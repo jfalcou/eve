@@ -8,6 +8,7 @@
 #pragma once
 
 #include <eve/detail/abi.hpp>
+#include <eve/detail/traits.hpp>
 #include <eve/deps/kumi.hpp>
 #include <eve/types/float16.hpp>
 #include <eve/as.hpp>
@@ -72,13 +73,6 @@ EVE_NAMESPACE::_
     : first_with_impl<Pred<T>::value,Pred,types<T,Ts...>>
   {};
 
-  // Type identity
-  template<typename T>
-  struct always
-  {
-    using type = T;
-  };
-
   // Extract abi_type from type
   template<typename T, typename Enable = void>
   struct abi_type
@@ -97,79 +91,34 @@ EVE_NAMESPACE::_
 
   // Generate integral types from sign + size
   template<std::size_t Size, typename Sign = unsigned>
-  struct make_integer;
+  extern undefined<> make_integer;
 
-  template<>
-  struct make_integer<1, signed>
-  {
-    using type = std::int8_t;
-  };
-  template<>
-  struct make_integer<2, signed>
-  {
-    using type = std::int16_t;
-  };
-  template<>
-  struct make_integer<4, signed>
-  {
-    using type = std::int32_t;
-  };
-  template<>
-  struct make_integer<8, signed>
-  {
-    using type = std::int64_t;
-  };
-  template<>
-  struct make_integer<1, unsigned>
-  {
-    using type = std::uint8_t;
-  };
-  template<>
-  struct make_integer<2, unsigned>
-  {
-    using type = std::uint16_t;
-  };
-  template<>
-  struct make_integer<4, unsigned>
-  {
-    using type = std::uint32_t;
-  };
-  template<>
-  struct make_integer<8, unsigned>
-  {
-    using type = std::uint64_t;
-  };
+  template<> inline std::int8_t  make_integer<1, signed>{};
+  template<> inline std::int16_t make_integer<2, signed>{};
+  template<> inline std::int32_t make_integer<4, signed>{};
+  template<> inline std::int64_t make_integer<8, signed>{};
+
+  template<> inline std::uint8_t  make_integer<1, unsigned>{};
+  template<> inline std::uint16_t make_integer<2, unsigned>{};
+  template<> inline std::uint32_t make_integer<4, unsigned>{};
+  template<> inline std::uint64_t make_integer<8, unsigned>{};
 
   template<std::size_t Size, typename Sign = unsigned>
-  using make_integer_t = typename make_integer<Size, Sign>::type;
+  using make_integer_t = decltype(make_integer<Size, Sign>);
 
 
   ///////////////////////////////////////////////////////////////////
 
   // Generate floating point types from sign + size
   template<std::size_t Size>
-  struct make_floating_point;
+  extern undefined<> make_floating_point;
 
-  template<>
-  struct make_floating_point<2>
-  {
-    using type = eve::float16_t;
-  };
-
-  template<>
-  struct make_floating_point<4>
-  {
-    using type = float;
-  };
-
-  template<>
-  struct make_floating_point<8>
-  {
-    using type = double;
-  };
+  template<> inline eve::float16_t make_floating_point<2>{};
+  template<> inline float make_floating_point<4>{};
+  template<> inline double make_floating_point<8>{};
 
   template<std::size_t Size>
-  using make_floating_point_t = typename make_floating_point<Size>::type;
+  using make_floating_point_t = decltype(make_floating_point<Size>);
 
   // false_ value with dependent type
   template<typename... T>
