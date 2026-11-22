@@ -32,7 +32,7 @@ TTS_CASE("Check defaults use expected width")
   TTS_EQUAL(eve::aligned_ptr<short>::alignment(), eve::expected_width_v<short> * sizeof(short));
 };
 
-#include <eve/traits/product_type.hpp>
+#include <eve/utility/product_type.hpp>
 
 TTS_CASE("Check eve::expected_width works for tuples")
 {

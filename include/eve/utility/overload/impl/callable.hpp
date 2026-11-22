@@ -27,7 +27,7 @@ EVE_NAMESPACE
   //!   **Defined in Header**
   //!
   //!   @code
-  //!   #include <eve/traits/overload.hpp>
+  //!   #include <eve/utility/overload.hpp>
   //!   @endcode
   //!
   //!   All EVE @callable use a similar protocol to find and call proper architecture or type specific implementation.

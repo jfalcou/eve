@@ -8,8 +8,8 @@
 #pragma once
 
 
-#include <eve/traits/overload/impl/elementwise.hpp>
-#include <eve/traits/overload/impl/strict_elementwise.hpp>
+#include <eve/utility/overload/impl/elementwise.hpp>
+#include <eve/utility/overload/impl/strict_elementwise.hpp>
 
 EVE_NAMESPACE
 {

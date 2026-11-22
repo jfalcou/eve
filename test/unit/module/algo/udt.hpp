@@ -7,7 +7,7 @@
 //==================================================================================================
 #pragma once
 
-#include <eve/traits/product_type.hpp>
+#include <eve/utility/product_type.hpp>
 
 namespace udt
 {

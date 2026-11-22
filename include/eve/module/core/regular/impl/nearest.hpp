@@ -16,7 +16,7 @@
 #include <eve/module/core/regular/bitofsign.hpp>
 #include <eve/module/core/regular/if_else.hpp>
 #include <eve/module/core/regular/sign.hpp>
-#include <eve/traits/apply_fp16.hpp>
+#include <eve/utility/apply_fp16.hpp>
 
 EVE_NAMESPACE::_
 {

@@ -14,9 +14,9 @@
 #include <eve/detail/intrinsic_wrappers/x86/flags.hpp>
 #include <eve/detail/meta.hpp>
 #include <eve/detail/skeleton.hpp>
-#include <eve/traits/apply_fp16.hpp>
 #include <eve/traits/as_floating_point.hpp>
 #include <eve/traits/as_logical.hpp>
+#include <eve/utility/apply_fp16.hpp>
 
 EVE_NAMESPACE::_
 {

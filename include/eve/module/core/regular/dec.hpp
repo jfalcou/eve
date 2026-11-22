@@ -8,7 +8,7 @@
 #pragma once
 
 #include <eve/arch.hpp>
-#include <eve/traits/overload.hpp>
+#include <eve/utility/overload.hpp>
 #include <eve/module/core/decorator/core.hpp>
 #include <eve/module/core/constant/one.hpp>
 #include <eve/module/core/constant/maxrepint.hpp>
@@ -17,7 +17,7 @@
 #include <eve/module/core/regular/all.hpp>
 #include <eve/module/core/regular/convert.hpp>
 #include <eve/module/core/decorator/modular.hpp>
-#include <eve/traits/apply_fp16.hpp>
+#include <eve/utility/apply_fp16.hpp>
 
 EVE_NAMESPACE
 {
