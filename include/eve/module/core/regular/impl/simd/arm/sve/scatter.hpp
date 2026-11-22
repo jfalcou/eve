@@ -8,6 +8,7 @@
 #pragma once
 
 #include <eve/concept/conditional.hpp>
+#include <eve/traits/as_integer.hpp>
 #include <eve/concept/value.hpp>
 #include <eve/detail/implementation.hpp>
 #include <eve/module/core/regular/bit_cast.hpp>
@@ -51,7 +52,7 @@ EVE_NAMESPACE::_
     else
     {
       using s_t = std::conditional_t<std::is_signed_v<T>, signed, unsigned>;
-      using h_t = make_integer_t<2 * sizeof(T), s_t>;
+      using h_t = eve::make_integer_t<2 * sizeof(T), s_t>;
 
       if constexpr( aggregated_abi<wide<h_t, N>> )
       {
@@ -75,7 +76,7 @@ EVE_NAMESPACE::_
     }
     else
     {
-      using h_t = make_integer_t<2 * sizeof(T)>;
+      using h_t = eve::make_integer_t<2 * sizeof(T)>;
 
       if constexpr( aggregated_abi<wide<h_t, N>> )
       {
@@ -126,18 +127,18 @@ EVE_NAMESPACE::_
     else if constexpr( aggregated_abi<wide<T, N>> )          scatter.behavior(cpu_{}, opts, v, ptr, idx);
     else if constexpr( sizeof(T) < lane )
     {
-      using u_t = make_integer_t<sizeof(T)>;
-      using w_t = make_integer_t<lane>;
+      using u_t = eve::make_integer_t<sizeof(T)>;
+      using w_t = eve::make_integer_t<lane>;
 
       auto m = sve_widen<w_t>(expand_mask(opts[condition_key], as<wide<u_t, N>>{}));
       auto d = sve_widen<w_t>(bit_cast(v, as<wide<u_t, N>>{}));
-      auto i = sve_widen<make_integer_t<lane, s_t>>(idx);
+      auto i = sve_widen<eve::make_integer_t<lane, s_t>>(idx);
       sve_scatter_truncated(reinterpret_cast<u_t*>(unalign(ptr)), m, d, i);
     }
     else
     {
       auto m = expand_mask(opts[condition_key], as<wide<T, N>>{});
-      svst1_scatter_index(m, unalign(ptr), sve_widen<make_integer_t<lane, s_t>>(idx), v);
+      svst1_scatter_index(m, unalign(ptr), sve_widen<eve::make_integer_t<lane, s_t>>(idx), v);
     }
   }
 }

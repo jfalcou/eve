@@ -27,8 +27,15 @@ EVE_NAMESPACE
   //!                        `#include <eve/traits.hpp>`
   //! @}
   //================================================================================================
-  template <typename T>
-  inline constexpr std::size_t max_scalar_size_v = kumi::max_flat( kumi::as_tuple_t<T>{}
-                                                          , [](auto m) { return sizeof(m); }
-                                                          );
+  template<typename T>
+  inline constexpr std::size_t max_scalar_size_v = sizeof(T);
+
+  namespace _
+  {
+    template<typename... Ts>
+    using max_scalar_size_t = std::integral_constant<std::size_t, kumi::_::max(std::size_t{0}, static_cast<std::size_t>(eve::max_scalar_size_v<Ts>)...)>;
+  }
+
+  template <eve::product_type T>
+  inline constexpr std::size_t max_scalar_size_v<T> = kumi::apply_traits_t<_::max_scalar_size_t, T>::value;
 }

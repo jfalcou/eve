@@ -10,6 +10,7 @@
 #include <eve/detail/wide_forward.hpp>
 #include <eve/concept/vectorizable.hpp>
 #include <eve/concept/vectorized.hpp>
+#include <eve/concept/translation.hpp>
 #include <eve/traits/is_logical.hpp>
 #include <eve/traits/element_type.hpp>
 
@@ -48,7 +49,7 @@ EVE_NAMESPACE
   //! - `int`
   //! - `eve::wide<int, 1>`
   //================================================================================================
-  template<typename T> concept integral_value        = value<T> && std::integral<translated_element_type_t<T>>;
+  template<typename T> concept integral_value        = value<T> && _::integral_translated<translated_element_type_t<T>>;
   //================================================================================================
   //! @}
   //================================================================================================
@@ -65,7 +66,7 @@ EVE_NAMESPACE
   //! - `float`
   //! - `eve::wide<int, 1>`
   //================================================================================================
-  template<typename T> concept signed_value          = value<T> && (std::is_signed_v<translated_element_type_t<T>> || std::same_as<translated_element_type_t<T>, eve::float16_t>);
+  template<typename T> concept signed_value          = value<T> && _::signed_translated<translated_element_type_t<T>>;
   //================================================================================================
   //! @}
   //================================================================================================
@@ -81,7 +82,7 @@ EVE_NAMESPACE
   //! - `unsigned int`
   //! - `eve::wide<std::uint8_t, 1>`
   //================================================================================================
-  template<typename T> concept unsigned_value        = value<T> && std::unsigned_integral<translated_element_type_t<T>>;
+  template<typename T> concept unsigned_value        = value<T> && _::unsigned_translated<translated_element_type_t<T>>;
   //================================================================================================
   //! @}
   //================================================================================================
@@ -97,7 +98,7 @@ EVE_NAMESPACE
   //! - `short int`
   //! - `eve::wide<int, 1>`
   //================================================================================================
-  template<typename T> concept signed_integral_value = value<T> && std::signed_integral<translated_element_type_t<T>>;
+  template<typename T> concept signed_integral_value = value<T> && _::signed_integral_translated<translated_element_type_t<T>>;
   //================================================================================================
   //! @}
   //================================================================================================
@@ -113,9 +114,23 @@ EVE_NAMESPACE
   //! - `double`
   //! - `eve::wide<float, 1>`
   //================================================================================================
-  template<typename T> concept floating_value = value<T>
-                                                && (std::floating_point<translated_element_type_t<T>>
-                                                    || std::same_as<translated_element_type_t<T>, eve::float16_t>);
+  template<typename T> concept floating_value = value<T> && _::floating_translated<translated_element_type_t<T>>;
+  //================================================================================================
+  //! @}
+  //================================================================================================
+
+  //================================================================================================
+  //! @ingroup eve_simd_concepts
+  //! @{
+  //! @concept is_logical
+  //! @brief The concept `is_logical<T>` is satisfied if and only if T is a `eve::logical`
+  //! specialization, ignoring cv-qualifiers and references
+  //!
+  //! @groupheader{Examples}
+  //! - `eve::logical<eve::wide<char>>`
+  //! - `eve::logical<double>`
+  //================================================================================================
+  template<typename T> concept is_logical            = _::is_logical<std::remove_cvref_t<T>>;
   //================================================================================================
   //! @}
   //================================================================================================
@@ -125,13 +140,13 @@ EVE_NAMESPACE
   //! @{
   //! @concept logical_value
   //! @brief The concept `logical_value<T>` is satisfied if and only if T satisfies
-  //! `eve::value` and the element type satisfies is_logical_v
+  //! `eve::value` and `eve::is_logical`
   //!
   //! @groupheader{Examples}
   //! - `eve::logical<eve::wide<char>>`
   //! - `eve::logical<double>`
   //================================================================================================
-  template<typename T> concept logical_value         = value<T> && is_logical_v<T>;
+  template<typename T> concept logical_value         = value<T> && is_logical<T>;
   //================================================================================================
   //! @}
   //================================================================================================

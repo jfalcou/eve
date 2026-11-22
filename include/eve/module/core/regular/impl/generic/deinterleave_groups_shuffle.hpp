@@ -29,8 +29,9 @@ inline constexpr auto is_deinterleave_groups_shuffle = []()
   (std::make_index_sequence<std::bit_width(sz) - 1> {});
 
   // Find the fitting one
-  constexpr auto idx = _::find_index(pattern<I...>, x);
-  return lanes_t<sz / (1 << (idx + 1))> {};
+  constexpr auto idx = kumi::locate(x, [](auto p) { return p == pattern<I...>; });
+  constexpr auto l   = idx == kumi::size_v<decltype(x)> ? -1 : static_cast<std::ptrdiff_t>(idx);
+  return lanes_t<sz / (1 << (l + 1))> {};
 }();
 
 template<typename T, width_type N, std::ptrdiff_t G>

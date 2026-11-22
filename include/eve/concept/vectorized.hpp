@@ -8,6 +8,7 @@
 #pragma once
 
 #include <eve/concept/simd.hpp>
+#include <eve/concept/translation.hpp>
 #include <eve/traits/element_type.hpp>
 #include <eve/traits/width.hpp>
 #include <eve/traits/is_logical.hpp>
@@ -50,7 +51,7 @@ EVE_NAMESPACE
   //!  - `eve::wide<unsigned int, 1>`
   //================================================================================================
   template<typename T>
-  concept integral_simd_value = arithmetic_simd_value<T> && std::integral<translated_element_type_t<T>>;
+  concept integral_simd_value = arithmetic_simd_value<T> && _::integral_translated<translated_element_type_t<T>>;
   //================================================================================================
   //! @}
   //================================================================================================
@@ -69,8 +70,7 @@ EVE_NAMESPACE
   //!  - `eve::wide<std::int64_t, 4>`
   //================================================================================================
   template<typename T>
-  concept signed_simd_value = arithmetic_simd_value<T> && (std::is_signed_v<translated_element_type_t<T>>
-                                                          || std::same_as<translated_element_type_t<T>, eve::float16_t>);
+  concept signed_simd_value = arithmetic_simd_value<T> && _::signed_translated<translated_element_type_t<T>>;
   //================================================================================================
   //! @}
   //================================================================================================
@@ -90,7 +90,7 @@ EVE_NAMESPACE
   //================================================================================================
   template<typename T>
   concept unsigned_simd_value =     arithmetic_simd_value<T>
-                                &&  std::unsigned_integral<translated_element_type_t<T>>;
+                                &&  _::unsigned_translated<translated_element_type_t<T>>;
   //================================================================================================
   //! @}
   //================================================================================================
@@ -110,7 +110,7 @@ EVE_NAMESPACE
   //================================================================================================
   template<typename T>
   concept signed_integral_simd_value  =     arithmetic_simd_value<T>
-                                        &&  std::signed_integral<translated_element_type_t<T>>;
+                                        &&  _::signed_integral_translated<translated_element_type_t<T>>;
   //================================================================================================
   //! @}
   //================================================================================================
@@ -129,9 +129,7 @@ EVE_NAMESPACE
   //!  - `eve::wide<std::int16_t, 8>`
   //================================================================================================
   template<typename T>
-  concept floating_simd_value = arithmetic_simd_value<T>
-                                && (std::floating_point<translated_element_type_t<T>>
-                                  || std::same_as<translated_element_type_t<T>, eve::float16_t>);
+  concept floating_simd_value = arithmetic_simd_value<T> && _::floating_translated<translated_element_type_t<T>>;
 
   template<typename T> struct is_simd_value : std::bool_constant<simd_value<T>> {};
   //================================================================================================

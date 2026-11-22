@@ -11,6 +11,7 @@
 #include <eve/detail/implementation.hpp>
 #include <eve/module/core/detail/generic/lookup_helpers.hpp>
 #include <eve/module/core/regular/bit_cast.hpp>
+#include <eve/traits/as_integer.hpp>
 #include <eve/module/core/regular/convert.hpp>
 
 EVE_NAMESPACE::_
@@ -21,7 +22,7 @@ EVE_NAMESPACE::_
   {
     if constexpr( std::is_signed_v<I> )
     {
-      using utype = wide<make_integer_t<sizeof(I), unsigned>, N>;
+      using utype = wide<eve::make_integer_t<sizeof(I), unsigned>, N>;
       return lookup(a, bit_cast(idx, as<utype>()));
     }
     else

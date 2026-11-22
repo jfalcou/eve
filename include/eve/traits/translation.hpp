@@ -92,12 +92,12 @@ EVE_NAMESPACE
     //
     // Selection is done via partial specializations: a type declaring its own `translated_type`
     // member wins; otherwise the type is either its own final translation target, or we follow
-    // its `translation_of<T>::type` chain until it maps to itself. The primary falls back to
-    // `_::undefined` for non-translatable types.
+    // its `translation_of<T>::type` chain until it maps to itself.
     //
-    // Fallback for non-translatable types.
-    template<typename T>
-    extern undefined<T> as_translated;
+    // The primary provides the required declaration of the variable template; the partial
+    // specializations below drive the actual resolution for every `translatable` type.
+    template<typename>
+    extern undefined as_translated;
 
     // A type that declares its own translation target.
     template<has_translated_type T>

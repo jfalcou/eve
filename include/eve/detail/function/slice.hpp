@@ -8,14 +8,15 @@
 #pragma once
 
 #include <eve/arch.hpp>
-#include <eve/traits/overload.hpp>
+#include <eve/utility/overload.hpp>
+
+#include <cstddef>
+#include <type_traits>
 
 EVE_NAMESPACE
 {
   template<std::size_t Slice>
-  struct  slice_t
-        : std::integral_constant<std::size_t, Slice>
-  {};
+  using slice_t = std::integral_constant<std::size_t, Slice>;
 
   using upper_slice_t = slice_t<1>;
   using lower_slice_t = slice_t<0>;

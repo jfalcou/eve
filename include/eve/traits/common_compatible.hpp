@@ -83,7 +83,7 @@ EVE_NAMESPACE
   //!
   //! @}
   //================================================================================================
-  template<typename... Ts> extern _::undefined<Ts...> common_compatible;
+  template<typename...> extern _::undefined common_compatible;
 
   template<typename T>
   extern T common_compatible<T>;

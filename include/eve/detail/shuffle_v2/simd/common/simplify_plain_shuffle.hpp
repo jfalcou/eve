@@ -8,6 +8,7 @@
 #pragma once
 
 #include <eve/traits/width.hpp>
+#include <eve/traits/as_integer.hpp>
 #include <eve/detail/shuffle_v2/idxm.hpp>
 #include <eve/module/core/regular/bit_cast.hpp>
 
@@ -48,7 +49,7 @@ auto simplify_plain_up_the_type(pattern_t<I...> p, eve::lanes_t<G> g, kumi::tupl
     {
       using e_t = eve::element_type_t<typename T::mask_type>;
 
-      using u_t = typename T::template rebind<_::make_integer_t<sizeof(e_t), unsigned>, T::size()>;
+      using u_t = typename T::template rebind<eve::make_integer_t<sizeof(e_t), unsigned>, T::size()>;
       return simplify_plain_up_the_type(p, g, bit_cast_tuple(xs, as<u_t> {}));
     }
     else return simplified_pattern {xs, g, p};
@@ -56,13 +57,13 @@ auto simplify_plain_up_the_type(pattern_t<I...> p, eve::lanes_t<G> g, kumi::tupl
   else if constexpr( !std::unsigned_integral<eve::element_type_t<T>> )
   {
     using e_t = eve::element_type_t<T>;
-    using u_t = eve::wide<_::make_integer_t<sizeof(e_t), unsigned>, T::size()>;
+    using u_t = eve::wide<eve::make_integer_t<sizeof(e_t), unsigned>, T::size()>;
     return simplify_plain_up_the_type(p, g, bit_cast_tuple(xs, as<u_t> {}));
   }
   else if constexpr( G >= 2 && sizeof(eve::element_type_t<T>) < 8 )
   {
     using e_t  = eve::element_type_t<T>;
-    using up_t = eve::wide<_::make_integer_t<sizeof(e_t) * 2, unsigned>, T::size() / 2>;
+    using up_t = eve::wide<eve::make_integer_t<sizeof(e_t) * 2, unsigned>, T::size() / 2>;
     return simplify_plain_up_the_type(p, eve::lanes<G / 2>, bit_cast_tuple(xs, as<up_t> {}));
   }
   else { return simplified_pattern {xs, g, p}; }
