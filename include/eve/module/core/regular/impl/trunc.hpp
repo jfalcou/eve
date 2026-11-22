@@ -8,7 +8,7 @@
 #pragma once
 
 #include <eve/concept/value.hpp>
-#include <eve/traits/apply_fp16.hpp>
+#include <eve/utility/apply_fp16.hpp>
 #include <eve/module/core/constant/maxflint.hpp>
 #include <eve/module/core/regular/abs.hpp>
 #include <eve/module/core/regular/convert.hpp>

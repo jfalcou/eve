@@ -18,7 +18,7 @@
 #include <eve/module/core/regular/is_ordered.hpp>
 #include <eve/module/core/regular/is_unordered.hpp>
 #include <eve/module/core/regular/min.hpp>
-#include <eve/traits/as_wides.hpp>
+#include <eve/utility/as_wides.hpp>
 
 EVE_NAMESPACE::_
 {

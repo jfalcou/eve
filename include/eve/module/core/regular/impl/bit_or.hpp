@@ -8,7 +8,7 @@
 #pragma once
 
 #include <eve/concept/value.hpp>
-#include <eve/traits/as_wides.hpp>
+#include <eve/utility/as_wides.hpp>
 #include <eve/detail/validate_mask.hpp>
 #include <eve/forward.hpp>
 #include <eve/module/core/regular/simd_cast.hpp>

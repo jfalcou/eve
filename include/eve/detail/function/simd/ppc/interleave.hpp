@@ -9,7 +9,7 @@
 
 #include <eve/detail/abi.hpp>
 #include <eve/detail/function/bit_cast.hpp>
-#include <eve/traits/product_type.hpp>
+#include <eve/utility/product_type.hpp>
 
 EVE_NAMESPACE::_
 {

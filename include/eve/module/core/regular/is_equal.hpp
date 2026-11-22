@@ -13,7 +13,7 @@
 #include <eve/detail/abi.hpp>
 #include <eve/forward.hpp>
 #include <eve/module/core/decorator/core.hpp>
-#include <eve/traits/overload.hpp>
+#include <eve/utility/overload.hpp>
 
 EVE_NAMESPACE
 {

@@ -8,7 +8,7 @@
 #pragma once
 
 #include <eve/arch.hpp>
-#include <eve/traits/overload.hpp>
+#include <eve/utility/overload.hpp>
 #include <eve/module/core/decorator/core.hpp>
 #include <eve/module/core/regular/is_unordered.hpp>
 #include <eve/module/core/regular/is_nan.hpp>
@@ -17,7 +17,7 @@
 #include <eve/module/core/regular/min.hpp>
 #include <eve/module/core/constant/valmax.hpp>
 #include <eve/module/core/constant/inf.hpp>
-#include <eve/traits/apply_fp16.hpp>
+#include <eve/utility/apply_fp16.hpp>
 
 EVE_NAMESPACE
 {

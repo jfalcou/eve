@@ -8,7 +8,7 @@
 #pragma once
 
 #include <eve/traits/element_type.hpp>
-#include <eve/traits/overload/supports.hpp>
+#include <eve/utility/overload/supports.hpp>
 #include <eve/concept/simd.hpp>
 
 EVE_NAMESPACE

@@ -8,12 +8,12 @@
 #pragma once
 
 #include <eve/arch.hpp>
-#include <eve/traits/overload.hpp>
+#include <eve/utility/overload.hpp>
 #include <eve/concept/range.hpp>
 #include <eve/module/core/decorator/core.hpp>
 #include <eve/module/core.hpp>
 #include <eve/module/math/detail/generic/chunked_reverse_horner.hpp>
-#include <eve/traits/helpers.hpp>
+#include <eve/utility/helpers.hpp>
 
 EVE_NAMESPACE
 {

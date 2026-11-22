@@ -14,7 +14,7 @@
 #include <eve/forward.hpp>
 #include <eve/module/core/regular/is_less_equal.hpp>
 #include <eve/traits/as_logical.hpp>
-#include <eve/traits/apply_fp16.hpp>
+#include <eve/utility/apply_fp16.hpp>
 
 #include <type_traits>
 

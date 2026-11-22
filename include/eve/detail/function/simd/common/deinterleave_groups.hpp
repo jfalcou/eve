@@ -7,7 +7,7 @@
 //==================================================================================================
 #pragma once
 
-#include <eve/traits/product_type.hpp>
+#include <eve/utility/product_type.hpp>
 #include <eve/module/core/regular/deinterleave_groups_shuffle.hpp>
 #include <eve/module/core/regular/shuffle.hpp>
 

@@ -50,8 +50,8 @@ EVE_NAMESPACE::_
     }
     else
     {
-      using s_t = std::conditional_t<std::is_signed_v<T>, signed, unsigned>;
-      using h_t = make_integer_t<2 * sizeof(T), s_t>;
+      using s_t = _::conditional_t<std::is_signed_v<T>, signed, unsigned>;
+      using h_t = eve::make_integer_t<2 * sizeof(T), s_t>;
 
       if constexpr( aggregated_abi<wide<h_t, N>> )
       {
@@ -117,7 +117,7 @@ EVE_NAMESPACE::_
   requires sve_abi<abi_t<T, N>>
   {
     using i_t  = element_type_t<Idx>;
-    using s_t  = std::conditional_t<std::is_signed_v<i_t>, signed, unsigned>;
+    using s_t  = _::conditional_t<std::is_signed_v<i_t>, signed, unsigned>;
 
     // SVE scatter instructions store 32- or 64-bit data with index of the same width
     constexpr auto lane = std::max({sizeof(T), sizeof(i_t), std::size_t{4}});

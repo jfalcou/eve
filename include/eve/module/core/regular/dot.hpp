@@ -13,7 +13,7 @@
 #include <eve/traits/updown.hpp>
 #include <eve/module/core/regular/two_fma_approx.hpp>
 #include <eve/module/core/regular/mul.hpp>
-#include <eve/traits/apply_fp16.hpp>
+#include <eve/utility/apply_fp16.hpp>
 
 EVE_NAMESPACE
 {

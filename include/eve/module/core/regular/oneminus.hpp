@@ -18,7 +18,7 @@
 #include <eve/module/core/constant/valmin.hpp>
 #include <eve/module/core/constant/one.hpp>
 #include <eve/module/core/decorator/modular.hpp>
-#include <eve/traits/apply_fp16.hpp>
+#include <eve/utility/apply_fp16.hpp>
 
 EVE_NAMESPACE
 {

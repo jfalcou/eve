@@ -22,7 +22,7 @@
 #include <eve/module/core/decorator/safe.hpp>
 #include <eve/module/core/regular/unalign.hpp>
 #include <eve/traits/wide_value_type.hpp>
-#include <eve/traits/as_translation.hpp>
+#include <eve/utility/as_translation.hpp>
 #include <eve/concept/ptr_translation.hpp>
 #include <eve/wide.hpp>
 
