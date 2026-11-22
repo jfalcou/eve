@@ -9,6 +9,7 @@
 
 #include <eve/module/core/named_shuffles/swap_adjacent.hpp>
 #include <eve/module/core/regular/convert.hpp>
+#include <eve/traits/as_integer.hpp>
 
 EVE_NAMESPACE::_
 {
@@ -198,7 +199,7 @@ template<typename T, width_type N, std::ptrdiff_t G>
   {
     static_assert(g_sz == 2);
 
-    using idx_t = wide<make_integer_t<g_sz, unsigned>, n * 2>;
+    using idx_t = wide<eve::make_integer_t<g_sz, unsigned>, n * 2>;
     idx_t idx {[](int i, int size)
                {
                  if( i < size / 4 ) return i * 2;
@@ -212,7 +213,7 @@ template<typename T, width_type N, std::ptrdiff_t G>
   }
   else if constexpr( current_api == avx512 && g_sz >= 2 )
   {
-    using idx_t = wide<make_integer_t<g_sz, unsigned>, n>;
+    using idx_t = wide<eve::make_integer_t<g_sz, unsigned>, n>;
     idx_t lo_idx {[](int i, int) { return i * 2; }};
     idx_t hi_idx {[](int i, int) { return i * 2 + 1; }};
 

@@ -8,6 +8,7 @@
 #pragma once
 
 #include <eve/concept/conditional.hpp>
+#include <eve/traits/as_integer.hpp>
 #include <eve/concept/value.hpp>
 #include <eve/detail/category.hpp>
 #include <eve/detail/implementation.hpp>
@@ -24,7 +25,7 @@ EVE_NAMESPACE::_
     const auto cx = opts[condition_key];
 
     using out_t = wide<U, N>;
-    using u_t   = make_integer_t<sizeof(U)>;
+    using u_t   = eve::make_integer_t<sizeof(U)>;
 
     // Ignore All case : just return the alternative if any
     if      constexpr (C::is_complete && !C::is_inverted)  return alternative(cx, out_t{}, as<out_t>{});

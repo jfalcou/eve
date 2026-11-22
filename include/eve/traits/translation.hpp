@@ -92,20 +92,21 @@ EVE_NAMESPACE
     //
     // Selection is done via partial specializations: a type declaring its own `translated_type`
     // member wins; otherwise the type is either its own final translation target, or we follow
-    // its `translation_of<T>::type` chain until it maps to itself. The primary falls back to
-    // `_::undefined` for non-translatable types.
+    // its `translation_of<T>::type` chain until it maps to itself.
     //
-    // Fallback for non-translatable types.
-    template<typename T>
-    extern undefined<T> as_translated;
+    // The primary provides the required declaration of the variable template; the partial
+    // specializations below drive the actual resolution for every `translatable` type.
+    template<typename>
+    extern undefined as_translated;
 
     // A type that declares its own translation target.
     template<has_translated_type T>
     extern typename T::translated_type as_translated<T>;
 
-    // A type that translates to itself (already the final translation target).
+    // A type that translates to itself (already the final translation target). `void` is
+    // excluded as it cannot be the type of an extern variable.
     template<self_translated T>
-    requires (!has_translated_type<T>)
+    requires (!has_translated_type<T> && !std::same_as<T, void>)
     extern T as_translated<T>;
 
     // Otherwise, follow the translation chain.

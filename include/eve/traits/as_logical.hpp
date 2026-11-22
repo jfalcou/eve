@@ -9,7 +9,6 @@
 
 #include <eve/detail/wide_forward.hpp>
 #include <eve/traits/translation.hpp>
-#include <eve/traits/product_type.hpp>
 #include <eve/deps/kumi.hpp>
 
 EVE_NAMESPACE

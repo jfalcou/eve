@@ -81,7 +81,7 @@ EVE_NAMESPACE
     constexpr as_logical_t<T>
     is_finite_(EVE_REQUIRES(cpu_), O const &, T const& a) noexcept
     {
-      if constexpr( is_logical_v<T> || integral_value<T>)
+      if constexpr( logical_value<T> || integral_value<T>)
         return true_(eve::as(a));
       else
         return is_eqz(a - a);

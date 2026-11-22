@@ -28,13 +28,13 @@ EVE_NAMESPACE
   inline constexpr std::size_t alignment_v = alignof(Type);
 
   template<typename Type, std::ptrdiff_t Width>
-  inline constexpr std::size_t alignment_v<wide<Type, Width>> = wide<Type, Width>::alignment();
+  inline constexpr std::size_t alignment_v<wide<Type, Width>> = sizeof(Type) * Width;
 
   template<typename Type>
   inline constexpr std::size_t alignment_v<logical<Type>> = alignment_v<Type>;
 
   template<typename Type, std::ptrdiff_t Width>
-  inline constexpr std::size_t alignment_v<logical<wide<Type, Width>>> = logical<wide<Type, Width>>::alignment();
+  inline constexpr std::size_t alignment_v<logical<wide<Type, Width>>> = sizeof(Type) * Width;
 
   template<typename Type>
   using alignment_t = decltype(alignment_v<Type>);

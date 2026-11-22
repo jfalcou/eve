@@ -8,6 +8,7 @@
 #pragma once
 
 #include <eve/concept/scalar.hpp>
+#include <eve/concept/translation.hpp>
 #include <eve/traits/element_type.hpp>
 #include <concepts>
 
@@ -25,7 +26,7 @@ EVE_NAMESPACE
   //! - `std::int32_t`
   //================================================================================================
   template<typename T>
-  concept integral_scalar_value  = arithmetic_scalar_value<T> && std::integral<translate_t<T>>;
+  concept integral_scalar_value  = arithmetic_scalar_value<T> && _::integral_translated<T>;
   //================================================================================================
   //! @}
   //================================================================================================
@@ -43,8 +44,7 @@ EVE_NAMESPACE
   //! - `float`
   //================================================================================================
   template<typename T>
-  concept signed_scalar_value  = arithmetic_scalar_value<T> && (std::is_signed_v<translate_t<T>>
-                                                                || std::same_as<translate_t<T>, eve::float16_t>);
+  concept signed_scalar_value  = arithmetic_scalar_value<T> && _::signed_translated<T>;
   //================================================================================================
   //! @}
   //================================================================================================
@@ -61,7 +61,7 @@ EVE_NAMESPACE
   //! - `std::uint32_t`
   //================================================================================================
   template<typename T>
-  concept unsigned_scalar_value = arithmetic_scalar_value<T> && std::unsigned_integral<translate_t<T>>;
+  concept unsigned_scalar_value = arithmetic_scalar_value<T> && _::unsigned_translated<T>;
   //================================================================================================
   //! @}
   //================================================================================================
@@ -78,7 +78,7 @@ EVE_NAMESPACE
   //! - `std::int32_t`
   //================================================================================================
   template<typename T>
-  concept signed_integral_scalar_value = arithmetic_scalar_value<T> && std::signed_integral<translate_t<T>>;
+  concept signed_integral_scalar_value = arithmetic_scalar_value<T> && _::signed_integral_translated<T>;
   //================================================================================================
   //! @}
   //================================================================================================
@@ -96,9 +96,7 @@ EVE_NAMESPACE
   //! - `double`
   //================================================================================================
   template<typename T>
-  concept floating_scalar_value = eve::arithmetic_scalar_value<T>
-                                    && (std::floating_point<translate_t<T>>
-                                        || std::same_as<translate_t<T>, eve::float16_t>);
+  concept floating_scalar_value = eve::arithmetic_scalar_value<T> && _::floating_translated<T>;
   //================================================================================================
   //! @}
   //================================================================================================

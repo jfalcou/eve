@@ -8,6 +8,7 @@
 #pragma once
 
 #include <eve/arch/abi.hpp>
+#include <eve/traits/as_integer.hpp>
 #include <eve/module/core/regular/broadcast.hpp>
 #include <eve/module/core/regular/min.hpp>
 #include <eve/pattern.hpp>
@@ -79,7 +80,7 @@ requires((Group > 0) && (Group <= std::min(width_v<Wide>, Width)) && (Index >= 0
     // If the input wide is not aggregated and we don't bcast more than 64 bits
     else if constexpr( sizeof(v_t) * Group <= 8 )
     {
-      using outer_type = _::make_integer_t<sizeof(v_t) * Group>;
+      using outer_type = eve::make_integer_t<sizeof(v_t) * Group>;
       using w_t        = as_wide_t<outer_type, card / Group>;
       return bit_cast(broadcast(bit_cast(w, as<w_t>()), i, lanes<Width / Group>), as<that_t>());
     }

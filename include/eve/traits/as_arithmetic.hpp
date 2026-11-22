@@ -18,10 +18,6 @@ EVE_NAMESPACE
     extern T as_arithmetic;
 
     template<typename T>
-    requires( std::same_as<T,bool> )
-    extern bool as_arithmetic<T>;
-
-    template<typename T>
     extern T as_arithmetic<logical<T>>;
   }
 

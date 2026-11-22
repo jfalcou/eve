@@ -11,9 +11,12 @@
 
 EVE_NAMESPACE
 {
-  template<typename T>
-  inline constexpr bool is_logical_v = false;
+  namespace _
+  {
+    template<typename T>
+    inline constexpr bool is_logical = false;
 
-  template<typename T>
-  inline constexpr bool is_logical_v<logical<T>> = true;
+    template<typename T>
+    inline constexpr bool is_logical<logical<T>> = true;
+  }
 }

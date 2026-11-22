@@ -8,6 +8,7 @@
 #pragma once
 
 #include <eve/concept/value.hpp>
+#include <eve/traits/as_integer.hpp>
 #include <eve/detail/implementation.hpp>
 #include <eve/detail/intrinsic_wrappers/arm/sve/sve_true.hpp>
 
@@ -23,7 +24,7 @@ EVE_NAMESPACE::_
     }
     else
     {
-      wide<make_integer_t<sizeof(T), unsigned>, fundamental_width_v<T>> indices{
+      wide<eve::make_integer_t<sizeof(T), unsigned>, fundamental_width_v<T>> indices{
         [](auto i) { return (i + M) % N; }
       };
       return svtbl(x, indices);
