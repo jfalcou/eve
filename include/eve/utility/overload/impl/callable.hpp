@@ -65,15 +65,8 @@ EVE_NAMESPACE
       return  Func<decltype(new_traits)>{new_traits};
     }
 
-    // TEMPORARY - Map old decorator to the new ones
-    template<typename T> EVE_ABI auto operator[](T const& t) const requires(decorator<T>)
-    {
-      return (*this)[as_option(t)];
-    }
-
     template<typename T> EVE_ABI void operator[](T const& t) const
-    // This requires is also TEMPORARY
-    requires( !callable_options<T> && !requires(base const& b) { b[t];} && !decorator<T>) =delete;
+    requires( !callable_options<T> && !requires(base const& b) { b[t];}) =delete;
 
     template<typename... Args>
     EVE_ABI constexpr auto behavior(auto arch, Args&&... args) const

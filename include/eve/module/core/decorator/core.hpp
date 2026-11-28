@@ -14,8 +14,6 @@
 #include <eve/utility/as_element.hpp>
 #include <eve/utility/as.hpp>
 
-// temporary
-#include <eve/module/core/decorator/safe.hpp>
 #include <cfenv>
 
 EVE_NAMESPACE
@@ -52,6 +50,7 @@ EVE_NAMESPACE
   struct strict_mode      {};
   struct widen_mode       {};
   struct unsafe_mode      {};
+  struct safe_mode        {};
 
   struct radpi_mode       {};
   struct rad_mode         {};
@@ -105,6 +104,7 @@ EVE_NAMESPACE
   [[maybe_unused]] inline constexpr auto strict           = ::rbr::flag( strict_mode{}          );
   [[maybe_unused]] inline constexpr auto widen            = ::rbr::flag( widen_mode{}           );
   [[maybe_unused]] inline constexpr auto unsafe2          = ::rbr::flag( unsafe_mode{}          );
+  [[maybe_unused]] inline constexpr auto safe2            = ::rbr::flag( safe_mode{}            );
   [[maybe_unused]] inline constexpr auto splat            = ::rbr::flag( splat_mode{}           );
   [[maybe_unused]] inline constexpr auto to_nearest_odd   = ::rbr::flag( to_nearest_odd_mode{}  );
   [[maybe_unused]] inline constexpr auto unbiased         = ::rbr::flag( unbiased_mode{}        );
@@ -112,6 +112,12 @@ EVE_NAMESPACE
   [[maybe_unused]] inline constexpr auto radpi            = ::rbr::flag( radpi_mode{}           );
   [[maybe_unused]] inline constexpr auto rad              = ::rbr::flag( rad_mode{}             );
   [[maybe_unused]] inline constexpr auto deg              = ::rbr::flag( deg_mode{}             );
+
+  // safe / unsafe are both option flags and type tags (e.g. in the compress API)
+  using safe_type         = std::remove_cvref_t<decltype(safe2)>;
+  inline constexpr auto safe        = safe2;
+  using unsafe_type       = std::remove_cvref_t<decltype(unsafe2)>;
+  inline constexpr auto unsafe      = unsafe2;
 
 
 
@@ -156,8 +162,6 @@ EVE_NAMESPACE
   struct radpi_option           : _::exact_option<radpi>           {};
   struct rad_option             : _::exact_option<rad>             {};
   struct deg_option             : _::exact_option<deg>             {};
-
-  inline constexpr auto as_option(unsafe_type   const&) { return unsafe2; }
 
   // ----------------------------------------------------------------------------------
   // Turn rounding mode option into the proper constexpr flags for x86 intrinsic
