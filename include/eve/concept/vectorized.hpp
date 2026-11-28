@@ -131,7 +131,6 @@ EVE_NAMESPACE
   template<typename T>
   concept floating_simd_value = arithmetic_simd_value<T> && _::floating_translated<T>;
 
-  template<typename T> struct is_simd_value : std::bool_constant<simd_value<T>> {};
   //================================================================================================
   //! @}
   //================================================================================================

@@ -9,7 +9,6 @@
 
 #include <eve/concept/conditional.hpp>
 #include <eve/concept/value.hpp>
-#include <eve/concept/callable.hpp>
 #include <eve/detail/category.hpp>
 #include <eve/detail/implementation.hpp>
 #include <eve/module/core/regular/is_equal.hpp>
@@ -22,7 +21,7 @@ EVE_NAMESPACE::_
   constexpr  logical<wide<T, N>> has_equal_in_(EVE_REQUIRES(sve2_), O const& opts, wide<T, N> x, wide<T, N> match_against, Pred op) noexcept
     requires (sve_abi<abi_t<T, N>> && (sizeof(T) <= 2) && integral_scalar_value<T>)
   {
-    if constexpr (!same_callable<Pred, eve::is_equal>)
+    if constexpr (!std::same_as<std::remove_cvref_t<Pred>, std::remove_cvref_t<decltype(eve::is_equal)>>)
     {
       return has_equal_in.behavior(cpu_{}, opts, x, match_against, op);
     }

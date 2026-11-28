@@ -18,62 +18,53 @@
 
 EVE_NAMESPACE::_
 {
-    template<typename Type, width_type Width>
-    struct blob
+  template<typename Type, width_type Width>
+  struct blob
+  {
+    static constexpr auto replication = Width / max_native_width_v<Type>;
+
+    using value_type                  = as_wide_t<Type, max_native_width_v<Type>>;
+    using subvalue_type               = as_wide_t<Type, Width / 2>;
+    using storage_type                = kumi::result::fill_t<replication, value_type>;
+
+    storage_type storage;
+
+    void assign_parts(subvalue_type const& l, subvalue_type const& h)
     {
-      static constexpr auto replication = Width / max_native_width_v<Type>;
+      auto src = reinterpret_cast<std::byte const*>(&l);
+      auto dst = reinterpret_cast<std::byte*>(this);
+      std::memcpy(dst, src, sizeof(*this) / 2);
 
-      using value_type                  = as_wide_t<Type, max_native_width_v<Type>>;
-      using subvalue_type               = as_wide_t<Type, Width / 2>;
-      using storage_type                = kumi::result::fill_t<replication, value_type>;
+      auto src2 = reinterpret_cast<std::byte const*>(&h);
+      auto dst2 = dst + sizeof(*this) / 2;
+      std::memcpy(dst2, src2, sizeof(*this) / 2);
+    }
 
-      storage_type storage;
+    auto slice() const
+    {
+      std::array<subvalue_type, 2> data{};
 
-      void assign_parts(subvalue_type const& l, subvalue_type const& h)
-      {
-        auto src = reinterpret_cast<std::byte const*>(&l);
-        auto dst = reinterpret_cast<std::byte*>(this);
-        std::memcpy(dst, src, sizeof(*this) / 2);
+      auto src = reinterpret_cast<std::byte const*>(this);
+      auto dst = &data[0];
+      std::memcpy(dst, src, sizeof(*this) / 2);
 
-        auto src2 = reinterpret_cast<std::byte const*>(&h);
-        auto dst2 = dst + sizeof(*this) / 2;
-        std::memcpy(dst2, src2, sizeof(*this) / 2);
-      }
+      auto src2 = src + sizeof(*this) / 2;
+      auto dst2 = &data[1];
+      std::memcpy(dst2, src2, sizeof(*this) / 2);
 
-      auto slice() const
-      {
-        std::array<subvalue_type, 2> data{};
+      return data;
+    }
 
-        auto src = reinterpret_cast<std::byte const*>(this);
-        auto dst = &data[0];
-        std::memcpy(dst, src, sizeof(*this) / 2);
+    // Return a view of the blob as a collection of wide of the expected size for this type.
+    auto slice_to_expected() const noexcept { return storage; }
 
-        auto src2 = src + sizeof(*this) / 2;
-        auto dst2 = &data[1];
-        std::memcpy(dst2, src2, sizeof(*this) / 2);
+    template<std::size_t I>
+    friend  auto&        get(blob& b) noexcept       { return kumi::get<I>(b.storage); }
 
-        return data;
-      }
-
-      // Return a view of the blob as a collection of wide of the expected size for this type.
-      auto slice_to_expected() const noexcept { return storage; }
-
-      template<std::size_t I>
-      friend  auto&        get(blob& b) noexcept       { return kumi::get<I>(b.storage); }
-
-      template<std::size_t I>
-      friend  auto const&  get(blob const& b) noexcept { return kumi::get<I>(b.storage); }
-    };
-
-    template<typename T>
-    inline constexpr bool is_blob_impl = false;
-
-    template<typename Type, auto S>
-    inline constexpr bool is_blob_impl<blob<Type, S>> = true;
-
-    template<typename T>
-    concept is_blob = is_blob_impl<std::remove_cvref_t<T>>;
-  }
+    template<std::size_t I>
+    friend  auto const&  get(blob const& b) noexcept { return kumi::get<I>(b.storage); }
+  };
+}
 
 template<std::size_t I, typename T, eve::width_type N>
 struct std::tuple_element<I, eve::_::blob<T, N>>
