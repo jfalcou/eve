@@ -11,7 +11,7 @@
 #include <eve/deps/kumi.hpp>
 #include <eve/detail/wide_forward.hpp>
 #include <eve/detail/traits.hpp>
-#include <eve/as.hpp>
+#include <eve/utility/as.hpp>
 
 EVE_NAMESPACE
 {

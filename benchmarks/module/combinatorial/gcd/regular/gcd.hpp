@@ -6,7 +6,7 @@
 */
 //==================================================================================================
 #include <eve/module/core.hpp>
-#include <eve/as_element.hpp>
+#include <eve/utility/as_element.hpp>
 #include <eve/module/combinatorial.hpp>
 #include <numeric>
 

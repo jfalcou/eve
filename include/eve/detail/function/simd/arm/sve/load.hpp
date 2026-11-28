@@ -7,7 +7,7 @@
 //==================================================================================================
 #pragma once
 
-#include <eve/as.hpp>
+#include <eve/utility/as.hpp>
 #include <eve/concept/vectorizable.hpp>
 #include <eve/detail/implementation.hpp>
 #include <eve/detail/intrinsic_wrappers/arm/arm_utils.hpp>

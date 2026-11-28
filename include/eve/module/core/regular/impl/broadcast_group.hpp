@@ -11,7 +11,7 @@
 #include <eve/traits/as_integer.hpp>
 #include <eve/module/core/regular/broadcast.hpp>
 #include <eve/module/core/regular/min.hpp>
-#include <eve/pattern.hpp>
+#include <eve/utility/pattern.hpp>
 #include <optional>
 
 EVE_NAMESPACE::_
