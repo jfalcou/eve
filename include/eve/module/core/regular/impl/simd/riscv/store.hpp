@@ -60,15 +60,15 @@ template<relative_conditional_expr C, arithmetic_scalar_value T, width_type N, s
 {
   auto p = unalign(ptr);
 
-  if constexpr( C::is_complete )
-  {
-    if constexpr( !C::is_inverted ) return;
-    else riscv_store(v, p);
-  }
-  else if constexpr( C::has_alternative )
+  if constexpr( C::has_alternative )
   {
     auto full_data = eve::replace_ignored(v, cx, cx.alternative);
     riscv_store(full_data, p);
+  }
+  else if constexpr( C::is_complete )
+  {
+    if constexpr( !C::is_inverted ) return;
+    else riscv_store(v, p);
   }
   else riscv_store(cx.mask(as<wide<T, N>> {}), v, p);
 }
