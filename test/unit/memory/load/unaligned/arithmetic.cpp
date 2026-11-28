@@ -10,7 +10,9 @@
 #include "unit/memory/page.hpp"
 
 #include <array>
+#include <iterator>
 #include <list>
+#include <sstream>
 
 //==================================================================================================
 // Load into wide from a (non-contiguous) range
@@ -29,6 +31,21 @@ TTS_CASE_WITH( "Check load to wides from non-contiguous range"
   T from_range(ref_range);
 
   TTS_EQUAL(from_range, reference);
+};
+
+TTS_CASE("Check load from an input iterator does not read past the last lane")
+{
+  using w_t = eve::wide<int>;
+
+  std::stringstream stream;
+  for (int i = 0; i <= w_t::size(); ++i) stream << i << ' ';
+
+  std::istream_iterator<int> it(stream);
+  TTS_EQUAL(eve::load(it, eve::as<w_t> {}), w_t([](int i, int) { return i; }));
+
+  int next = -1;
+  stream >> next;
+  TTS_EQUAL(next, w_t::size());
 };
 
 //==================================================================================================

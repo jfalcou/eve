@@ -584,3 +584,23 @@ TTS_CASE_TPL("Translatable logical wide ctor - from range", eve::test::simd::all
     TTS_EQUAL(wt.get(i), trans_t{ (i % 2) == 0 });
   }
 };
+
+TTS_CASE_TPL("Translatable wide - set", eve::test::simd::all_types)
+<typename W>(tts::type<W>)
+{
+  using T       = eve::element_type_t<W>;
+  using trans_t = BaseStruct<T>;
+
+  if constexpr (std::integral<T>)
+  {
+    enum class E : T {};
+
+    eve::as_wide_as_t<E, W> wt { E { 0 } };
+    wt.set(W::size() - 1, E { 42 });
+    TTS_EQUAL(wt.get(W::size() - 1), E { 42 });
+  }
+
+  eve::as_wide_as_t<trans_t, W> wt { trans_t { 0 } };
+  wt.set(W::size() - 1, trans_t { 42 });
+  TTS_EQUAL(wt.get(W::size() - 1), trans_t { 42 });
+};

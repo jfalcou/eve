@@ -17,7 +17,7 @@
 EVE_NAMESPACE::_
 {
   template<typename T, width_type N, simd_compatible_ptr<wide<T, N>> Ptr>
-   wide<T, N> load_impl(vmx_, Ptr ptr, as<wide<T, N>> tgt) noexcept
+   wide<T, N> load_plain(vmx_, Ptr ptr, as<wide<T, N>> tgt) noexcept
     requires ppc_abi<abi_t<T, N>>
   {
     if constexpr( N * sizeof(T) >= ppc_::bytes )
@@ -42,7 +42,7 @@ EVE_NAMESPACE::_
         }
         else
         {
-          return load_impl(cpu_{}, ptr, tgt);
+          return load_plain(cpu_{}, ptr, tgt);
         }
       }
     }
@@ -55,7 +55,7 @@ EVE_NAMESPACE::_
   }
 
   template<typename T, typename U, width_type N, std::ptrdiff_t Lanes>
-   wide<T, N> load_impl(vmx_, aligned_ptr<U, Lanes> ptr, as<wide<T, N>> tgt) noexcept
+   wide<T, N> load_plain(vmx_, aligned_ptr<U, Lanes> ptr, as<wide<T, N>> tgt) noexcept
     requires ppc_abi<abi_t<T, N>> && simd_compatible_ptr<aligned_ptr<U, Lanes>, wide<T, N>>
   {
     if constexpr( N * sizeof(T) >= ppc_::bytes )
@@ -77,7 +77,7 @@ EVE_NAMESPACE::_
         if constexpr( sizeof(T) <= 8 )
         {
           if constexpr( aligned_ptr<T, Lanes>::alignment() >= 16 ) return vec_ld(0, ptr.get());
-          else                                                     return load_impl(current_api, ptr.get(), tgt);
+          else                                                     return load_plain(current_api, ptr.get(), tgt);
         }
       }
     }

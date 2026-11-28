@@ -58,12 +58,9 @@ TTS_CASE_TPL( "Check load to wides from re-aligned pointer", eve::test::simd::al
   {
     if (!eve::is_aligned(f, eve::lanes_t<A>{}))   return;
 
-    if constexpr (A*sizeof(P) >= D::alignment())
-    {
-      eve::aligned_ptr<P, A> ptr{f};
-      TTS_EQUAL(D{ptr}                                           , expected);
-      TTS_EQUAL(eve::load[eve::unsafe](ptr, eve::lanes<D::size()>), expected);
-    }
+    eve::aligned_ptr<P, A> ptr{f};
+    TTS_EQUAL(D{ptr}                                           , expected);
+    TTS_EQUAL(eve::load[eve::unsafe](ptr, eve::lanes<D::size()>), expected);
   };
   
   for (std::ptrdiff_t i = 0; i != ref.size() - T::size() + 1;++i)

@@ -19,7 +19,7 @@
 EVE_NAMESPACE::_
 {
   template<arithmetic_scalar_value T, width_type N, simd_compatible_ptr<wide<T, N>> Ptr>
-   wide<T, N> load_impl(neon128_, Ptr p, as<wide<T, N>>)
+   wide<T, N> load_plain(neon128_, Ptr p, as<wide<T, N>>)
     requires arm_abi<abi_t<T, N>>
   {
     auto ptr = arm_ptr_downcast(unalign(p));
@@ -56,14 +56,14 @@ EVE_NAMESPACE::_
 
 #if defined(SPY_COMPILER_IS_MSVC)
   template<arithmetic_scalar_value T, width_type N, typename U, typename Lanes>
-   wide<T, N> load_impl(neon128_, aligned_ptr<U, Lanes> p, as<wide<T, N>> tgt)
+   wide<T, N> load_plain(neon128_, aligned_ptr<U, Lanes> p, as<wide<T, N>> tgt)
     requires simd_compatible_ptr<aligned_ptr<U, Lanes>,wide<T, N>> && arm_abi<abi_t<T, N>>
   {
     auto ptr = arm_ptr_downcast(p.get());
 
     if constexpr( aligned_ptr<U, Lanes>::alignment() < 16 )
     {
-      return load_impl(cpu_{}, ptr, tgt);
+      return load_plain(cpu_{}, ptr, tgt);
     }
     else
     {
