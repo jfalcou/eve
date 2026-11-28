@@ -7,6 +7,7 @@
 //==================================================================================================
 #pragma once
 
+#include <eve/detail/concepts.hpp>
 #include <eve/module/core.hpp>
 #include <eve/module/algo/algo/concepts/relaxed.hpp>
 #include <eve/module/algo/algo/concepts/types_to_consider.hpp>
@@ -81,14 +82,14 @@ EVE_ALGO_VIEWS_NAMESPACE
         using Rng = decltype(rng);
 
              if constexpr( std::same_as<value_type_t<Rng>, T>              ) return rng;
-        else if constexpr( eve::_::instance_of<Rng, converting_range> ) return (*this)(rng.base, tgt);
+        else if constexpr( eve::instance_of<Rng, converting_range> ) return (*this)(rng.base, tgt);
         else                                                                 return converting_range<Rng, T> {rng};
       }
       else
       {
         using I = std::remove_cvref_t<Wrapped>;
              if constexpr( std::same_as<value_type_t<I>, T>                 ) return wrapped;
-        else if constexpr( eve::_::instance_of<I, converting_iterator> ) return (*this)(wrapped.base, tgt);
+        else if constexpr( eve::instance_of<I, converting_iterator> ) return (*this)(wrapped.base, tgt);
         else                                                                  return converting_iterator<I, T> {wrapped};
       }
     }

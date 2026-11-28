@@ -9,6 +9,7 @@
 
 #include <eve/arch/cpu/tags.hpp>
 #include <eve/config.hpp>
+#include <eve/detail/concepts.hpp>
 #include <eve/detail/meta.hpp>
 
 EVE_NAMESPACE
@@ -73,6 +74,6 @@ EVE_NAMESPACE
   //================================================================================================
   // PPC ABI concept
   //================================================================================================
-  template<typename T> concept ppc_abi = _::one_of<T, ppc_>;
+  template<typename T> concept ppc_abi = one_of<T, ppc_>;
   template<typename T> concept ppc_tag = requires(T) { typename T::is_ppc; };
 }
