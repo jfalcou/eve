@@ -13,7 +13,7 @@
 #include <eve/module/combinatorial/regular/gcd.hpp>
 #include <eve/module/core.hpp>
 #include <eve/traits/common_value.hpp>
-#include <eve/as_element.hpp>
+#include <eve/utility/as_element.hpp>
 #include <numeric>
 
 EVE_NAMESPACE

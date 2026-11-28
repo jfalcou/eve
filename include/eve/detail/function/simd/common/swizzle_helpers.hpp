@@ -10,7 +10,7 @@
 #include <eve/detail/meta.hpp>
 #include <eve/detail/abi.hpp>
 #include <eve/detail/function/bit_cast.hpp>
-#include <eve/pattern.hpp>
+#include <eve/utility/pattern.hpp>
 
 EVE_NAMESPACE::_
 {

@@ -15,7 +15,7 @@
 #include <eve/module/core/regular/slide_left.hpp>
 #include <eve/module/core/regular/slide_right.hpp>
 #include <eve/module/core/named_shuffles/core.hpp>
-#include <eve/pattern.hpp>
+#include <eve/utility/pattern.hpp>
 #include <eve/traits/as_wide.hpp>
 #include <eve/traits/width.hpp>
 
