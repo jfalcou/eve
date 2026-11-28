@@ -12,7 +12,6 @@
 #include <eve/concept/comparable.hpp>
 #include <eve/concept/compatible.hpp>
 #include <eve/detail/implementation.hpp>
-#include <eve/detail/overload.hpp>
 #include <eve/traits/as_logical.hpp>
 #include <eve/module/core/decorator/tolerance.hpp>
 

@@ -183,3 +183,20 @@ inline constexpr auto adl_helper = adl_helper_t {}                              
 
 // Register eve::_ as the deferred namespace by default
 EVE_NAMESPACE::_ { EVE_CALLABLE_NAMESPACE(); }
+
+//======================================================================================================================
+//! @addtogroup eve_extensions
+//! @{
+//!   @concept tag_dispatchable
+//!   @brief Detects whether a `tagged_dispatch` overload exists for a given tag and argument set
+//! @}
+//======================================================================================================================
+EVE_NAMESPACE::_
+{
+  // User-facing tag-dispatch helper: true when a tagged_dispatch(tag, args...) overload is callable
+  template <typename Tag, typename... Args>
+  concept tag_dispatchable = requires(Tag tag, Args... args)
+  {
+    { tagged_dispatch(tag, EVE_FWD(args)...) };
+  };
+}

@@ -9,7 +9,6 @@
 
 #include <eve/concept/conditional.hpp>
 #include <eve/concept/value.hpp>
-#include <eve/detail/overload.hpp>
 
 EVE_NAMESPACE::_
 {

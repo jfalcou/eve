@@ -9,7 +9,6 @@
 
 #include <eve/arch.hpp>
 #include <eve/concept/memory.hpp>
-#include <eve/detail/overload.hpp>
 #include <eve/utility/overload.hpp>
 
 EVE_NAMESPACE
