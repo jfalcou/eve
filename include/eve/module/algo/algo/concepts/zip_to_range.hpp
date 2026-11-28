@@ -7,6 +7,7 @@
 //==================================================================================================
 #pragma once
 
+#include <eve/detail/concepts.hpp>
 #include <eve/module/core.hpp>
 #include <eve/module/algo/algo/concepts/detail.hpp>
 #include <eve/module/algo/algo/concepts/relaxed.hpp>
@@ -23,7 +24,7 @@ EVE_ALGO_NAMESPACE
   };
 
   template <typename T>
-  concept zipped_range = eve::_::instance_of<std::remove_cvref_t<T>, views::zip_range>;
+  concept zipped_range = eve::instance_of<std::remove_cvref_t<T>, views::zip_range>;
 
   template <typename T>
   concept zipped_range_pair = zipped_range<T> && (std::tuple_size_v<std::remove_cvref_t<T>> == 2);

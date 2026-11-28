@@ -7,6 +7,7 @@
 //==================================================================================================
 #pragma once
 
+#include <eve/detail/concepts.hpp>
 #include <eve/module/core.hpp>
 #include <eve/module/algo/algo/concepts/relaxed.hpp>
 #include <eve/module/algo/algo/concepts/types_to_consider.hpp>
@@ -76,14 +77,14 @@ EVE_ALGO_VIEWS_NAMESPACE
         auto rng  = range_ref(EVE_FWD(wrapped));
         using Rng = decltype(rng);
 
-        if constexpr ( eve::_::instance_of<Rng, reverse_range> ) return rng.base;
+        if constexpr ( eve::instance_of<Rng, reverse_range> ) return rng.base;
         else                                                          return reverse_range<Rng>{rng};
       }
       else
       {
         using I = std::remove_cvref_t<Wrapped>;
 
-        if constexpr ( eve::_::instance_of<I, reverse_iterator> ) return wrapped.base;
+        if constexpr ( eve::instance_of<I, reverse_iterator> ) return wrapped.base;
         else                                                           return reverse_iterator<I>{wrapped};
       }
     }

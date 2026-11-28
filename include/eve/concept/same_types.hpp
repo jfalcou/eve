@@ -11,6 +11,7 @@
 #include <eve/traits/width.hpp>
 #include <eve/concept/vectorized.hpp>
 #include <eve/concept/same_lanes.hpp>
+#include <eve/detail/concepts.hpp>
 
 EVE_NAMESPACE
 {
@@ -19,8 +20,7 @@ EVE_NAMESPACE
     template<typename T0, typename... Ts>
     consteval auto type_check()
     {
-      if constexpr (sizeof...(Ts) == 0) return true;
-      else                              return (std::same_as<element_type_t<T0>, element_type_t<Ts>> && ...);
+      return all_the_same<element_type_t<T0>, element_type_t<Ts>...>;
     }
 
     template<eve::product_type T>

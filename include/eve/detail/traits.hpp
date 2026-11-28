@@ -87,32 +87,18 @@ namespace eve::_
   template<typename From, typename To>
   using copy_cvref_t = decltype(copy_cvref<From>)::template type<To>;
 
-  // instance concept
-  template <typename T, template <typename ...> class Templ>
-  struct instance_of_impl : std::false_type {};
-
-  template <typename ...Args, template <typename ...> class Templ>
-  struct instance_of_impl<Templ<Args...>, Templ> : std::true_type {};
-
-  template <typename T, template <typename ...> class Templ>
-  concept instance_of = instance_of_impl<std::remove_cvref_t<T>, Templ>::value;
-
-  // one_of concept
-  template<typename T, typename... Ts>
-  concept one_of = (std::same_as<T,Ts> || ... || false);
-
   template <bool>
-  struct conditional_impl_ {
-      template <typename T, typename U>
-      using type = U;
-  };
-
-  template <>
-  struct conditional_impl_<true> {
-      template <typename T, typename U>
+  struct conditional_ {
+      template <typename T, typename>
       using type = T;
   };
 
+  template <>
+  struct conditional_<false> {
+      template <typename, typename U>
+      using type = U;
+  };
+
   template <bool test, typename T, typename U>
-  using conditional_t = conditional_impl_<test>:: template type<T, U>;
+  using conditional_t = conditional_<test>::template type<T, U>;
 }
