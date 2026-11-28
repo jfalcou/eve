@@ -51,31 +51,35 @@ EVE_ALGO_NAMESPACE
     }
   }
 
+  // Pointer/aligned pointer sentinel pair
   template <typename Traits, typename I_, typename S_>
     requires _::pointer_iterator_sentinel<I_, S_>
-  EVE_ABI auto preprocess_range_::operator()(Traits traits_, I_ f_, S_ l_) const
+  EVE_ABI auto preprocess_range_(eve::_::adl_helper_t const&, eve::cpu_ const&, eve::callable_options auto const&,
+                                 Traits traits_, I_ f_, S_ l_)
   {
     // We have to force width here, because iterators
     // with different widths don't form a valid range.
     auto f = _::fix_up_width(traits_, _::ptr_to_iterator(f_));
     auto l = _::fix_up_width(traits_, _::ptr_to_iterator(l_));
 
-    return operator()(traits_, f, l);
+    return preprocess_range(traits_, f, l);
   }
 
   template<typename Traits, std::contiguous_iterator I, typename S>
     requires ( !std::is_pointer_v<I> )
-  EVE_ABI auto preprocess_range_::operator()(Traits traits_, I f, S l) const
+  EVE_ABI auto preprocess_range_(eve::_::adl_helper_t const&, eve::cpu_ const&, eve::callable_options auto const&,
+                                 Traits traits_, I f, S l)
   {
     auto* raw_f = std::to_address(f);
     auto* raw_l = raw_f + (l - f);
 
-    return operator()(traits_, raw_f, raw_l);
+    return preprocess_range(traits_, raw_f, raw_l);
   }
 
   // Base case. Should validate that I, S are a valid iterator pair
   template<typename Traits, iterator I_, sentinel_for<I_> S_>
-  EVE_ABI auto preprocess_range_::operator()(Traits with_equivalents_, I_ f_, S_ l_) const
+  EVE_ABI auto preprocess_range_(eve::_::adl_helper_t const&, eve::cpu_ const&, eve::callable_options auto const&,
+                                 Traits with_equivalents_, I_ f_, S_ l_)
   {
     auto traits_ = process_equivalents(with_equivalents_);
 
@@ -95,6 +99,14 @@ EVE_ALGO_NAMESPACE
     }();
 
     return preprocess_range_result { default_to(traits_, deduced), f, l};
+  }
+
+  // Range: forward to the begin/end pair
+  template <typename Traits, typename Rng>
+  EVE_ABI auto preprocess_range_(eve::_::adl_helper_t const&, eve::cpu_ const&, eve::callable_options auto const&,
+                                 Traits traits_, Rng&& rng)
+  {
+    return preprocess_range(traits_, rng.begin(), rng.end());
   }
 
   // FIX: 1629 - support common type and such

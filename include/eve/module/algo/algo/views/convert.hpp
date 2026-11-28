@@ -58,11 +58,14 @@ EVE_ALGO_VIEWS_NAMESPACE
   //!
   //!  @code{.cpp} eve::algo::views::convert(it_or_r, eve::as<int>{}); @endcode
   //!
-  //!  Behaviour for a specific iterator/range can be customized via tagged dispatch:
+  //!  Behaviour for a specific iterator/range can be customized by adding an overload,
+  //!  found via ADL on the iterator/range type:
   //!
   //!  @code{.cpp}
   //!  template <typename T>
-  //!  EVE_FORCEINLINE friend auto tagged_dispatch(eve::algo::views::convert_, my_rng self, eve::as<T> tgt);
+  //!  EVE_FORCEINLINE friend auto convert_(eve::_::adl_helper_t const&, eve::cpu_ const&,
+  //!                                       eve::callable_options auto const&,
+  //!                                       my_rng self, eve::as<T> tgt);
   //!  @endcode
   //!
   //!    **Required header:** `#include <eve/module/algo/algo/views/convert.hpp>`
@@ -72,38 +75,52 @@ EVE_ALGO_VIEWS_NAMESPACE
   //================================================================================================
 
 
-  struct convert_ {
-    template<typename Wrapped, typename T>
-    auto no_tagged_dispatch(Wrapped &&wrapped, eve::as<T> tgt) const
-    {
-      if constexpr( relaxed_range<Wrapped> )
-      {
-        auto rng  = range_ref(EVE_FWD(wrapped));
-        using Rng = decltype(rng);
+  // Default convert implementation: wrap the value in a converting_range/converting_iterator
+  // adapter, or return it as is when it already has the target value type.
+  // (Defined below the `convert` object so that it can dispatch recursively through it.)
+  template<typename Wrapped, typename T>
+  EVE_ABI auto convert_(eve::_::adl_helper_t const&, eve::cpu_ const&, eve::callable_options auto const&,
+                        Wrapped &&wrapped, eve::as<T> tgt);
 
-             if constexpr( std::same_as<value_type_t<Rng>, T>              ) return rng;
-        else if constexpr( eve::instance_of<Rng, converting_range> ) return (*this)(rng.base, tgt);
-        else                                                                 return converting_range<Rng, T> {rng};
-      }
-      else
-      {
-        using I = std::remove_cvref_t<Wrapped>;
-             if constexpr( std::same_as<value_type_t<I>, T>                 ) return wrapped;
-        else if constexpr( eve::instance_of<I, converting_iterator> ) return (*this)(wrapped.base, tgt);
-        else                                                                  return converting_iterator<I, T> {wrapped};
-      }
-    }
-
+  template<typename Options>
+  struct convert_t : callable<convert_t, Options>
+  {
+    // A single forwarding entry point. The actual overload set is the set of
+    // `convert_(adl, arch, options, ...)` implementations (found by ADL on the wrapped
+    // value); the default implementation wraps the value in a converting adapter.
     template <typename Wrapped, typename T>
-    auto operator()(Wrapped&& wrapped, eve::as<T> tgt) const
+    EVE_ABI auto operator()(Wrapped &&wrapped, eve::as<T> tgt) const
+      requires requires { convert_(eve::_::adl_helper, eve::current_api, this->options(), EVE_FWD(wrapped), tgt); }
     {
-      if constexpr (eve::_::tag_dispatchable<convert_, decltype(EVE_FWD(wrapped)), as<T>>)
-      {
-        return tagged_dispatch(*this, EVE_FWD(wrapped), tgt);
-      }
-      else return no_tagged_dispatch( EVE_FWD(wrapped), tgt);
+      return EVE_DISPATCH_CALL_NT(EVE_FWD(wrapped), tgt);
     }
-  } inline constexpr convert;
+
+    EVE_CALLABLE_OBJECT(convert_t, convert_);
+  };
+
+  inline constexpr auto convert = functor<convert_t>;
+
+  template<typename Wrapped, typename T>
+  EVE_ABI auto convert_(eve::_::adl_helper_t const&, eve::cpu_ const&, eve::callable_options auto const&,
+                        Wrapped &&wrapped, eve::as<T> tgt)
+  {
+    if constexpr( relaxed_range<Wrapped> )
+    {
+      auto rng  = range_ref(EVE_FWD(wrapped));
+      using Rng = decltype(rng);
+
+           if constexpr( std::same_as<value_type_t<Rng>, T>              ) return rng;
+      else if constexpr( eve::instance_of<Rng, converting_range> ) return convert(rng.base, tgt);
+      else                                                          return converting_range<Rng, T> {rng};
+    }
+    else
+    {
+      using I = std::remove_cvref_t<Wrapped>;
+           if constexpr( std::same_as<value_type_t<I>, T>                 ) return wrapped;
+      else if constexpr( eve::instance_of<I, converting_iterator> ) return convert(wrapped.base, tgt);
+      else                                                        return converting_iterator<I, T> {wrapped};
+    }
+  }
 
   template <non_owning_range R, typename T>
   struct converting_range
@@ -119,7 +136,8 @@ EVE_ALGO_VIEWS_NAMESPACE
     EVE_ABI auto end()   const { return convert(base.end(),   eve::as<T>{}); }
 
     template<typename Traits>
-    EVE_ABI friend auto tagged_dispatch(preprocess_range_, Traits tr, converting_range self)
+    EVE_ABI friend auto preprocess_range_(eve::_::adl_helper_t const&, eve::cpu_ const&, eve::callable_options auto const&,
+                                          Traits tr, converting_range self)
     {
       auto tr_with_width = default_to(tr, traits {consider_types<T>});
       auto processed        = preprocess_range(tr_with_width, self.base);
@@ -188,8 +206,9 @@ EVE_ALGO_VIEWS_NAMESPACE
 
     template <typename Traits>
     EVE_ABI
-    friend auto tagged_dispatch(preprocess_range_, Traits tr,
-                                converting_iterator f, converting_iterator l)
+    friend auto preprocess_range_(eve::_::adl_helper_t const&, eve::cpu_ const&, eve::callable_options auto const&,
+                                  Traits tr,
+                                  converting_iterator f, converting_iterator l)
       requires (!iterator<I>)
     {
       return preprocess_range(tr, convert(as_range(f.base, l.base), as<T>{}));
@@ -197,8 +216,9 @@ EVE_ALGO_VIEWS_NAMESPACE
 
     template <typename Traits>
     EVE_ABI
-    friend auto tagged_dispatch(preprocess_range_, Traits tr,
-                                converting_iterator f, unaligned_me l)
+    friend auto preprocess_range_(eve::_::adl_helper_t const&, eve::cpu_ const&, eve::callable_options auto const&,
+                                  Traits tr,
+                                  converting_iterator f, unaligned_me l)
       requires (!iterator<I>) && (!std::same_as<I, unaligned_t<I>>)
     {
       return preprocess_range(tr, convert(as_range(f.base, l.base), as<T>{}));
@@ -244,7 +264,7 @@ EVE_ALGO_VIEWS_NAMESPACE
     // pins it to the one type the friend takes.
     template<typename V>
       requires ( iterator<I> && std::same_as<V, as_wide_t<T, iterator_width_v<I>>> )
-    EVE_ABI friend auto tagged_dispatch(eve::tag::store_equivalent_,
+    EVE_ABI friend auto store_equivalent_(eve::_::adl_helper_t const&, eve::cpu_ const&, eve::callable_options auto const&,
                                                 relative_conditional_expr auto c,
                                                 V v,
                                                 converting_iterator self)
