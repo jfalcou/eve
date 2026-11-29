@@ -29,10 +29,10 @@ TTS_CASE_WITH( "Check behavior of broadcast_groups swizzle"
 {
   constexpr auto ssz = std::bit_width( std::size_t(T::size()) );
 
-  eve::_::for_<0,1,ssz>
+  eve::_::unroll<ssz>
   ( [&]<typename Group>(Group)
   {
-    eve::_::for_<0,1,(1<<Group::value)>
+    eve::_::unroll<(1<<Group::value)>
     ( [&]<typename Index>(Index)
     {
       T ref = [=](auto i, auto c)
