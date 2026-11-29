@@ -48,18 +48,13 @@ EVE_NAMESPACE
 
   namespace _
   {
-    template <typename T>
-    struct supports_equality {
-      static constexpr bool has_eq = requires(T a, T b) { comparisons<element_type_t<T>>::equal(a, b); };
-      static constexpr bool has_ne = requires(T a, T b) { comparisons<element_type_t<T>>::not_equal(a, b); };
+    template<typename T>
+    inline constexpr bool supports_equality_v = requires(T a, T b) { comparisons<element_type_t<T>>::equal(a, b); };
 
-      static_assert(has_eq == has_ne,
-        "Either both or none of eve::comparisons::equal and eve::comparisons::not_equal must be provided");
-
-      static constexpr bool value = has_eq && has_ne;
-    };
+    template<typename T>
+    inline constexpr bool supports_inequality_v = requires(T a, T b) { comparisons<element_type_t<T>>::not_equal(a, b); };
   }
 
   template<typename T>
-  inline constexpr bool has_equality_support = _::supports_equality<T>::value;
+  inline constexpr bool has_equality_support = _::supports_equality_v<T> && _::supports_inequality_v<T>;
 }
