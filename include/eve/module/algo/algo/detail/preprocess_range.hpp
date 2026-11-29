@@ -27,6 +27,15 @@ EVE_ALGO_NAMESPACE
       (std::is_pointer_v<S> || eve::_::is_aligned_ptr_v<S>) &&
       std::same_as<typename eve::pointer_traits<I>::value_type,
                    typename eve::pointer_traits<S>::value_type>;
+
+    // True if an implementation exists for the given argument types: one of the base
+    // implementations for a pointer/contiguous/iterator pair or a range, or a
+    // user-provided customization found via ADL on the arguments.
+    template <typename Options, typename Traits, typename... Args>
+    concept preprocess_range_applicable =
+      requires { preprocess_range_(eve::_::adl_helper, eve::current_api,
+                                   std::declval<Options>(),
+                                   std::declval<Traits>(), std::declval<Args>()...); };
   }
 
   template<typename Options>
@@ -34,10 +43,11 @@ EVE_ALGO_NAMESPACE
   {
     // A single forwarding entry point. The actual overload set is the set of
     // `preprocess_range_(adl, arch, options, ...)` implementations (found by ADL on the
-    // arguments); the constraint simply requires that such an implementation exists.
+    // arguments); `_::preprocess_range_applicable` is the type-level statement that
+    // such an implementation exists.
     template <typename Traits, typename... Args>
     EVE_ABI auto operator()(Traits traits_, Args &&...args) const
-      requires requires { preprocess_range_(eve::_::adl_helper, eve::current_api, this->options(), traits_, EVE_FWD(args)...); }
+      requires _::preprocess_range_applicable<Options, Traits, Args...>
     {
       return EVE_DISPATCH_CALL_NT(traits_, EVE_FWD(args)...);
     }

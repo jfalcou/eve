@@ -39,7 +39,7 @@ EVE_ALGO_NAMESPACE
   template <typename I>
   concept relaxed_iterator =
     _::iterator_operations<I> &&
-    std::invocable<decltype(preprocess_range), decltype(eve::algo::traits{}), I, I>;
+    _::preprocess_range_applicable<eve::options<>, decltype(eve::algo::traits{}), I, I>;
 
   //================================================================================================
   //! @addtogroup eve_algo_concepts
@@ -58,7 +58,7 @@ EVE_ALGO_NAMESPACE
     relaxed_iterator<I> &&
     relaxed_iterator<S> &&
     std::totally_ordered_with<I, S> &&
-    std::invocable<decltype(preprocess_range), decltype(eve::algo::traits{}), I, S> &&
+    _::preprocess_range_applicable<eve::options<>, decltype(eve::algo::traits{}), I, S> &&
     requires (I f, S l) {
       { l - f } -> std::same_as<std::ptrdiff_t>;
     };
@@ -81,5 +81,5 @@ EVE_ALGO_NAMESPACE
   concept relaxed_range =
     _::has_begin_end<R> &&
     relaxed_sentinel_for<sentinel_t<R>, iterator_t<R>> &&
-    std::invocable<decltype(preprocess_range), decltype(eve::algo::traits{}), R>;
+    _::preprocess_range_applicable<eve::options<>, decltype(eve::algo::traits{}), R>;
 }

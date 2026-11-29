@@ -82,15 +82,25 @@ EVE_ALGO_VIEWS_NAMESPACE
   EVE_ABI auto convert_(eve::_::adl_helper_t const&, eve::cpu_ const&, eve::callable_options auto const&,
                         Wrapped &&wrapped, eve::as<T> tgt);
 
+  // True if an implementation exists for a (wrapped value, target value type) pair:
+  // the default implementation below, or a user-provided customization found via
+  // ADL on the wrapped value.
+  template <typename Options, typename Wrapped, typename T>
+  concept convert_applicable =
+    requires { convert_(eve::_::adl_helper, eve::current_api,
+                        std::declval<Options>(),
+                        std::declval<Wrapped>(), std::declval<eve::as<T>>()); };
+
   template<typename Options>
   struct convert_t : callable<convert_t, Options>
   {
     // A single forwarding entry point. The actual overload set is the set of
     // `convert_(adl, arch, options, ...)` implementations (found by ADL on the wrapped
-    // value); the default implementation wraps the value in a converting adapter.
+    // value); `convert_applicable` is the type-level statement that such an
+    // implementation exists.
     template <typename Wrapped, typename T>
     EVE_ABI auto operator()(Wrapped &&wrapped, eve::as<T> tgt) const
-      requires requires { convert_(eve::_::adl_helper, eve::current_api, this->options(), EVE_FWD(wrapped), tgt); }
+      requires convert_applicable<Options, Wrapped, T>
     {
       return EVE_DISPATCH_CALL_NT(EVE_FWD(wrapped), tgt);
     }
