@@ -42,10 +42,10 @@ EVE_NAMESPACE
       if constexpr(eve::sized_product_type<T,0>) return true;
       else
       {
-        return [&]<std::size_t... I>(std::index_sequence<I...>)
+        return eve::_::apply<kumi::size_v<T>>([&](auto... I)
         {
           return lanes_check<kumi::element_t<I,T>...>();
-        }(std::make_index_sequence<kumi::size_v<T>>());
+        });
       }
     }
   }

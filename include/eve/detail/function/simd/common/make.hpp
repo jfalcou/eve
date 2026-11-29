@@ -31,10 +31,10 @@ EVE_NAMESPACE::_
   {
     using s_t = typename Pack::storage_type;
     using t_t = typename Pack::value_type;
-    return [&]<std::size_t... N>( std::index_sequence<N...> )
+    return eve::_::apply<s_t{}.size()>([&](auto... N)
     {
       return s_t{ ((void)N,static_cast<t_t>(v))... };
-    }(std::make_index_sequence<s_t{}.size()>{});
+    });
   }
 
   //================================================================================================
@@ -90,7 +90,7 @@ EVE_NAMESPACE::_
     {
       if constexpr (sizeof...(vs) == 0)
       {
-        return [&]<std::size_t... N>(std::index_sequence<N...> const&)
+        return eve::_::apply<Target::size()>([&](auto... N)
         {
           auto val = [](auto vv, auto)
           {
@@ -99,7 +99,7 @@ EVE_NAMESPACE::_
           };
 
           return type { val(v, N)... };
-        }(std::make_index_sequence<Target::size()>());
+        });
       }
       else
       {

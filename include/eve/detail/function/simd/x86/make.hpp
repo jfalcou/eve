@@ -37,10 +37,10 @@ EVE_NAMESPACE::_
       // splat make
       if constexpr(wide<T, N>::size() < eve::fundamental_width_v<T>)
       {
-        return [&]<std::size_t... I>(std::index_sequence<I...> const&)
+        return eve::_::apply<fundamental_width_v<T>>([&](auto... I)
         {
           return make(as<wide<T, fundamental_width_v<T>>>{}, (I < N ? v : 0)...);
-        }(std::make_index_sequence<fundamental_width_v<T>>());
+        });
       }
       else
       {
@@ -98,20 +98,20 @@ EVE_NAMESPACE::_
               if constexpr( c == category::float64x2) return _mm_setr_pd(v, static_cast<T>(vs)...);
         else  if constexpr( c == category::float32x4)
         {
-          return [&]<std::size_t... I>(std::index_sequence<I...> const&)
+          return eve::_::apply<4 - sizeof...(vs) - 1>([&](auto... I)
           {
             return _mm_setr_ps(v, vs..., (I ? 0 : 0)...);
-          }(std::make_index_sequence<4 - sizeof...(vs) - 1>());
+          });
         }
         else  if constexpr( c == category::float16x8)
         {
           if constexpr (avx512fp16)
           {
-            return [&]<std::size_t... I>(std::index_sequence<I...> const&)
+            return eve::_::apply<8 - sizeof...(vs) - 1>([&](auto... I)
             {
               return  []( auto a0,auto a1,auto a2,auto a3, auto a4,auto a5,auto a6,auto a7)
                     { return _mm_setr_ph(a0,a1,a2,a3,a4,a5,a6,a7); }(v, vs..., (I ? 0 : 0)...);
-            }(std::make_index_sequence<8 - sizeof...(vs) - 1>());
+            });
           }
           else
           {
@@ -120,24 +120,24 @@ EVE_NAMESPACE::_
         }
         else  if constexpr( match(c,category::int8x16, category::uint8x16) )
         {
-          return [&]<std::size_t... I>(std::index_sequence<I...> const&)
+          return eve::_::apply<16 - sizeof...(vs) - 1>([&](auto... I)
           {
             return _mm_setr_epi8(v, vs..., (I ? 0 : 0)...);
-          }(std::make_index_sequence<16 - sizeof...(vs) - 1>());
+          });
         }
         else  if constexpr( match(c,category::int16x8, category::uint16x8) )
         {
-          return [&]<std::size_t... I>(std::index_sequence<I...> const&)
+          return eve::_::apply<8 - sizeof...(vs) - 1>([&](auto... I)
           {
             return _mm_setr_epi16(v, vs..., (I ? 0 : 0)...);
-          }(std::make_index_sequence<8 - sizeof...(vs) - 1>());
+          });
         }
         else  if constexpr( match(c,category::int32x4, category::uint32x4) )
         {
-          return [&]<std::size_t... I>(std::index_sequence<I...> const&)
+          return eve::_::apply<4 - sizeof...(vs) - 1>([&](auto... I)
           {
             return _mm_setr_epi32(v, vs..., (I ? 0 : 0)...);
-          }(std::make_index_sequence<4 - sizeof...(vs) - 1>());
+          });
         }
         else  if constexpr( match(c,category::int64x2, category::uint64x2) )
         {
@@ -275,8 +275,11 @@ EVE_NAMESPACE::_
       {
         typename logical<wide<T, N>>::storage_type that{};
         that.value |= v ? 1ULL : 0;
-        [&]<std::size_t... I>(auto& val, std::index_sequence<I...>){ (( val |= vs ? (1ULL << (I + 1)) : 0), ...); }
-          (that.value, std::make_index_sequence<sizeof...(vs)>{});
+        auto bits = kumi::make_tuple(vs...);
+        eve::_::unroll<sizeof...(vs)>([&](auto I)
+        {
+          that.value |= get<I>(bits) ? (1ULL << (I + 1)) : 0;
+        });
 
         return that;
       }

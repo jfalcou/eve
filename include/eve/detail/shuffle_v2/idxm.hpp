@@ -9,6 +9,7 @@
 
 #include <eve/arch/spec.hpp>
 #include <eve/utility/pattern.hpp>
+#include <eve/detail/meta.hpp>
 
 #include <span>
 #include <optional>
@@ -189,8 +190,8 @@ template<auto arr>
 constexpr auto
 to_pattern()
 {
-  return []<std::size_t... i>(std::index_sequence<i...>)
-  { return pattern<arr[i]...>; }(std::make_index_sequence<arr.size()> {});
+  return apply<arr.size()>([]<std::size_t... i>(std::integral_constant<std::size_t, i>...)
+  { return pattern<arr[i]...>; });
 }
 
 template<std::size_t N>
@@ -566,10 +567,10 @@ slice_pattern(pattern_t<I...>)
       return res;
     }();
 
-    return [&]<std::size_t... i>(std::index_sequence<i...>)
+    return apply<sizeof...(I) / Part>([&]<std::size_t... i>(std::integral_constant<std::size_t, i>...)
     {
       return kumi::tuple {to_pattern<sliced_array[i]>()...};
-    }(std::make_index_sequence<sizeof...(I) / Part> {});
+    });
   }
 }
 

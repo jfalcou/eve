@@ -46,11 +46,11 @@ namespace _
       I&        f;
       Delegate& delegate;
 
-      template<int i>  bool operator()(std::integral_constant<int, i>)
+      template<std::size_t i>  bool operator()(std::integral_constant<std::size_t, i>)
       {
-        if( delegate.step(f + i * iterator_width_v<I>, eve::ignore_none) )
+        if( delegate.step(f + static_cast<std::ptrdiff_t>(i) * iterator_width_v<I>, eve::ignore_none) )
         {
-          f += i * iterator_width_v<I>;
+          f += static_cast<std::ptrdiff_t>(i) * iterator_width_v<I>;
           return true;
         }
         return false;
@@ -62,8 +62,9 @@ namespace _
     {
       while( f <= unroll_l )
       {
-        if( eve::_::for_until_<0, 1, get_unrolling<Traits>()>(
-                unrolled_steps_lambda<I, S, Delegate> {f, delegate}) )
+        unrolled_steps_lambda<I, S, Delegate> unrolled {f, delegate};
+
+        if( !eve::_::unroll<get_unrolling<Traits>()>([&](auto i) { return !unrolled(i); }) )
         {
           return true;
         }

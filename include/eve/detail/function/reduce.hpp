@@ -27,11 +27,11 @@ EVE_NAMESPACE::_
     {
       constexpr auto depth = std::bit_width(std::size_t{Wide::size()}) - 1;
 
-      return [&]<std::size_t... I>(std::index_sequence<I...>) mutable
+      eve::_::unroll<depth>([&](auto I)
       {
-        ((v = f(v,swap_adjacent(v, lanes<(1<<I)> ))),...);
-        return v;
-      }(std::make_index_sequence<depth>{});
+        v = f(v, swap_adjacent(v, lanes<(1 << I)>));
+      });
+      return v;
     }
   }
 
