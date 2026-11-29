@@ -12,16 +12,19 @@
 EVE_NAMESPACE::_
 {
 
-template<relative_conditional_expr C, typename T, typename U, width_type N>
+template<callable_options O, typename T, typename U, width_type N>
 auto
-compress_(EVE_SUPPORTS(cpu_), C c, wide<T, N> v, logical<wide<U, N>> mask) noexcept
+compress_(EVE_REQUIRES(cpu_), O const& o, wide<T, N> v, logical<wide<U, N>> mask) noexcept
 {
+  using C = rbr::result::fetch_t<condition_key, O>;
+  auto c  = o[condition_key];
+
   if constexpr( C::is_complete && !C::is_inverted )
   {
     kumi::tuple cur {v, (std::ptrdiff_t)0};
     return kumi::tuple<decltype(cur)> {cur};
   }
-  else return compress_using_masks[c](v, mask);
+  else return compress_using_masks(c, v, mask);
 }
 
 template<typename L> struct compress_bits_to_logical
@@ -41,28 +44,21 @@ template<typename L> struct compress_bits_to_logical
   }
 };
 
-template<relative_conditional_expr C, logical_simd_value T, logical_simd_value L>
+template<callable_options O, logical_simd_value T, logical_simd_value L>
 auto
-compress_(EVE_SUPPORTS(cpu_), C c, T v, L mask) noexcept
+compress_(EVE_REQUIRES(cpu_), O const& o, T v, L mask) noexcept
 requires(T::size() == L::size())
 {
+  auto c = o[condition_key];
   auto compressed = compress[c](v.bits(), mask);
   return kumi::map(compress_bits_to_logical<T> {}, compressed);
 }
 
-template<relative_conditional_expr C, simd_value T, logical_simd_value L>
+template<callable_options O, simd_value T, logical_simd_value L>
 auto
-compress_(EVE_SUPPORTS(cpu_), C, T, L) noexcept
+compress_(EVE_REQUIRES(cpu_), O const&, T, L) noexcept
 requires(T::size() == L::size()) && (bundle_abi<T>)
 {
   static_assert(!bundle_abi<T>, "FIX: 1647, eve::compress does not support bundle at the moment.");
-}
-
-template<simd_value T, logical_simd_value L>
-auto
-compress_(EVE_SUPPORTS(cpu_), T v, L mask) noexcept
-requires(T::size() == L::size())
-{
-  return compress[ignore_none](v, mask);
 }
 }

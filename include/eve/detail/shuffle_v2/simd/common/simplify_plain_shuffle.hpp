@@ -108,8 +108,8 @@ auto simplify_plain_pad_fundamental(pattern_t<I...> p, eve::lanes_t<G> g, kumi::
   else return simplify_plain_shuffle_upscale_pattern(p, g, xs);
 }
 
-template<std::ptrdiff_t G, std::ptrdiff_t... I, typename... Ts>
-auto simplify_plain_shuffle_(EVE_SUPPORTS(cpu_),
+template<std::ptrdiff_t G, std::ptrdiff_t... I, typename... Ts, callable_options O>
+auto simplify_plain_shuffle_(EVE_REQUIRES(cpu_), O const&,
                         pattern_t<I...>    p,
                         eve::lanes_t<G>      g,
                         kumi::tuple<Ts...> xs)

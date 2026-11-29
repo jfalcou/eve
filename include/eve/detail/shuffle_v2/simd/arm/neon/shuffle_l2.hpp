@@ -158,9 +158,9 @@ shuffle_l2_neon_copy_lane_self(P, lanes_t<G>, wide<T, N> x)
   else return vcopy_lane(x, eve::index<(*to_from)[0]>, x, eve::index<(*to_from)[1]>);
 }
 
-template<typename P, arithmetic_scalar_value T, width_type N, std::ptrdiff_t G>
+template<typename P, arithmetic_scalar_value T, width_type N, std::ptrdiff_t G, callable_options O>
  auto
-shuffle_l2_(EVE_SUPPORTS(neon128_), P p, lanes_t<G> g, wide<T, N> x)
+shuffle_l2_(EVE_REQUIRES(neon128_), O const&, P p, lanes_t<G> g, wide<T, N> x)
 requires(P::out_reg_size == P::reg_size)
 {
   if constexpr( auto r = shuffle_l2_element_bit_shift(p, g, x); matched_shuffle<decltype(r)> )
@@ -221,9 +221,9 @@ shuffle_l2_neon_ext_2(P, lanes_t<G>, wide<T, N> x, wide<T, N> y)
   else return vext(x, y, eve::index<*starts_from>);
 }
 
-template<typename P, arithmetic_scalar_value T, width_type N, std::ptrdiff_t G>
+template<typename P, arithmetic_scalar_value T, width_type N, std::ptrdiff_t G, callable_options O>
  auto
-shuffle_l2_(EVE_SUPPORTS(neon128_), P p, lanes_t<G> g, wide<T, N> x, wide<T, N> y)
+shuffle_l2_(EVE_REQUIRES(neon128_), O const&, P p, lanes_t<G> g, wide<T, N> x, wide<T, N> y)
 requires(P::out_reg_size == P::reg_size)
 {
   if constexpr( auto r = shuffle_l2_neon_copy_lane_other(p, g, x, y); matched_shuffle<decltype(r)> )

@@ -9,18 +9,18 @@
 
 EVE_NAMESPACE::_
 {
-template<scalar_value T, width_type N, std::ptrdiff_t Shift>
+template<scalar_value T, width_type N, std::ptrdiff_t Shift, callable_options O>
  auto
-slide_right_(EVE_SUPPORTS(sve_), wide<T, N> v, index_t<Shift>) noexcept
+slide_right_(EVE_REQUIRES(sve_), O const&, wide<T, N> v, index_t<Shift>) noexcept
 requires(Shift > 0 && Shift < N && sve_abi<abi_t<T, N>>)
 {
   constexpr auto i = max_native_width_v<T> - Shift;
   return wide<T, N>(svext(eve::zero(as(v)),v,i));
 }
 
-template<scalar_value T, width_type N, std::ptrdiff_t Shift>
+template<scalar_value T, width_type N, std::ptrdiff_t Shift, callable_options O>
  auto
-slide_right_(EVE_SUPPORTS(sve_), wide<T, N> v, wide<T, N> w, index_t<Shift> s) noexcept
+slide_right_(EVE_REQUIRES(sve_), O const&, wide<T, N> v, wide<T, N> w, index_t<Shift> s) noexcept
 requires(Shift > 0 && Shift < N && sve_abi<abi_t<T, N>>)
 {
   if constexpr(N == max_native_width_v<T>)
@@ -34,17 +34,17 @@ requires(Shift > 0 && Shift < N && sve_abi<abi_t<T, N>>)
   }
 }
 
-template<scalar_value T, width_type N, std::ptrdiff_t Shift>
+template<scalar_value T, width_type N, std::ptrdiff_t Shift, callable_options O>
  auto
-slide_right_(EVE_SUPPORTS(sve_), logical<wide<T, N>> v, index_t<Shift> s) noexcept
+slide_right_(EVE_REQUIRES(sve_), O const&, logical<wide<T, N>> v, index_t<Shift> s) noexcept
 requires(Shift > 0 && Shift < N && sve_abi<abi_t<T, N>>)
 {
   return to_logical(slide_right(v.mask(),s));
 }
 
-template<scalar_value T, width_type N, std::ptrdiff_t Shift>
+template<scalar_value T, width_type N, std::ptrdiff_t Shift, callable_options O>
  auto
-slide_right_(EVE_SUPPORTS(sve_), logical<wide<T, N>> v, logical<wide<T, N>> w, index_t<Shift> s) noexcept
+slide_right_(EVE_REQUIRES(sve_), O const&, logical<wide<T, N>> v, logical<wide<T, N>> w, index_t<Shift> s) noexcept
 requires(Shift > 0 && Shift < N && sve_abi<abi_t<T, N>>)
 {
   return to_logical(slide_right(v.mask(),w.mask(),s));

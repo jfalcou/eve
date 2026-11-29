@@ -122,8 +122,8 @@ EVE_NAMESPACE::_
     }
   };
 
-  template <typename T, width_type N>
-  auto compress_using_masks_shuffle_(EVE_SUPPORTS(cpu_), wide<T, N> v, std::ptrdiff_t num) noexcept
+  template <typename T, width_type N, callable_options O>
+  auto compress_using_masks_shuffle_(EVE_REQUIRES(cpu_), O const&, wide<T, N> v, std::ptrdiff_t num) noexcept
   {
     if constexpr ( eve::product_type<T> )
     {
@@ -164,8 +164,8 @@ EVE_NAMESPACE::_
     }
   }
 
-  template <typename T, width_type N>
-  auto compress_using_masks_to_left_(EVE_SUPPORTS(cpu_), wide<T, N> v)
+  template <typename T, width_type N, callable_options O>
+  auto compress_using_masks_to_left_(EVE_REQUIRES(cpu_), O const&, wide<T, N> v)
   {
     if constexpr ( !eve::product_type<T> ) return eve::slide_left(v, eve::index<1>);
     else
@@ -185,8 +185,9 @@ EVE_NAMESPACE::_
     else                                                        return true;
   }
 
-  template<relative_conditional_expr C, typename T, typename U, width_type N>
-  auto compress_using_masks_(EVE_SUPPORTS(cpu_),
+  template<relative_conditional_expr C, typename T, typename U, width_type N, callable_options O>
+  auto compress_using_masks_(EVE_REQUIRES(cpu_),
+                             O const& o,
                              C c,
                              wide<T, N> v,
                              logical<wide<U, N>> mask) noexcept
@@ -202,7 +203,7 @@ EVE_NAMESPACE::_
     else if constexpr ( (treat_like_aggregate || N != 4) && !C::is_complete )
     {
       mask = mask && c.mask(as(mask));
-      return compress_using_masks_(EVE_RETARGET(cpu_), ignore_none, v, mask);
+      return compress_using_masks_(EVE_TARGETS(cpu_), o, ignore_none, v, mask);
     }
     else if constexpr ( treat_like_aggregate )
     {
@@ -229,7 +230,7 @@ EVE_NAMESPACE::_
     }
     else if constexpr ( N == 4 )
     {
-      auto [num, count] = compress_store_swizzle_mask_num[c](mask);
+      auto [num, count] = compress_store_swizzle_mask_num(c, mask);
       kumi::tuple cur { compress_using_masks_shuffle(v, num), count };
       return kumi::tuple<decltype(cur)> { cur };
     }

@@ -8,19 +8,27 @@
 #pragma once
 
 #include <eve/arch.hpp>
+#include <eve/concept/vectorized.hpp>
 #include <eve/detail/implementation.hpp>
+#include <eve/traits/as_wide.hpp>
+#include <eve/utility/overload.hpp>
+#include <eve/utility/pattern.hpp>
 
 EVE_NAMESPACE
 {
-EVE_REGISTER_CALLABLE(basic_shuffle_)
-EVE_DECLARE_CALLABLE(basic_shuffle_, basic_shuffle)
-
-namespace _
+template<typename Options>
+struct basic_shuffle_t : callable<basic_shuffle_t, Options>
 {
-  EVE_ALIAS_CALLABLE(basic_shuffle_, basic_shuffle);
-}
+  template<simd_value V, shuffle_pattern Pattern>
+  EVE_ABI constexpr as_wide_t<V, Pattern::size()> operator()(V v, Pattern p) const noexcept
+  {
+    return EVE_DISPATCH_CALL(v, p);
+  }
 
-EVE_CALLABLE_API(basic_shuffle_, basic_shuffle)
+  EVE_CALLABLE_OBJECT(basic_shuffle_t, basic_shuffle_);
+};
+
+inline constexpr auto basic_shuffle = functor<basic_shuffle_t>;
 }
 
 #include <eve/module/core/detail/generic/basic_shuffle.hpp>

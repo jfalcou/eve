@@ -12,14 +12,14 @@
 
 EVE_NAMESPACE::_
 {
-  template<eve::relative_conditional_expr C, typename T>
+  template<eve::relative_conditional_expr C, typename T, callable_options O>
   std::pair<int, int>
-  compress_store_swizzle_mask_num_(EVE_SUPPORTS(sse2_), C c, logical<wide<T, 4>> mask)
+  compress_store_swizzle_mask_num_(EVE_REQUIRES(sse2_), O const& o, C c, logical<wide<T, 4>> mask)
     requires (current_api < avx512) && (sizeof(T) <= 4)
   {
     if constexpr (sizeof(T) == 4 && eve::current_api >= sse4_1)
     {
-      return compress_store_swizzle_mask_num_(EVE_RETARGET(cpu_), c, mask);
+      return compress_store_swizzle_mask_num_(EVE_TARGETS(cpu_), o, c, mask);
     }
     else if constexpr (sizeof(T) == 4)
     {
@@ -42,9 +42,9 @@ EVE_NAMESPACE::_
     }
   }
 
-  template<typename T>
+  template<typename T, callable_options O>
   std::pair<int, int>
-  compress_store_swizzle_mask_num_(EVE_SUPPORTS(sse2_), logical<wide<T, 8>> mask)
+  compress_store_swizzle_mask_num_(EVE_REQUIRES(sse2_), O const&, logical<wide<T, 8>> mask)
     requires (current_api < avx512)
   {
     // aggregated
@@ -104,9 +104,9 @@ EVE_NAMESPACE::_
     }
   }
 
-  template<typename T>
+  template<typename T, callable_options O>
   auto
-  compress_store_swizzle_mask_num_(EVE_SUPPORTS(sse2_), logical<wide<T, 16>> mask)
+  compress_store_swizzle_mask_num_(EVE_REQUIRES(sse2_), O const&, logical<wide<T, 16>> mask)
     requires (current_api < avx512) && x86_abi<abi_t<T, 16>> // For aggregated 16 elements
   // just do the base case.
   {

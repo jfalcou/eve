@@ -64,8 +64,8 @@ EVE_NAMESPACE::_
     }
   }
 
-  template <typename T, width_type N>
-  auto compress_using_masks_shuffle_(EVE_SUPPORTS(avx2_), wide<T, N> v, std::ptrdiff_t num) noexcept
+  template <typename T, width_type N, callable_options O>
+  auto compress_using_masks_shuffle_(EVE_REQUIRES(avx2_), O const&, wide<T, N> v, std::ptrdiff_t num) noexcept
     requires ( std::same_as<abi_t<T, N>, x86_256_> )
   {
     using u_t = eve::as_integer_t<T, unsigned>;
@@ -87,8 +87,8 @@ EVE_NAMESPACE::_
   }
 
 
-  template <typename T, width_type N>
-  wide<T, N> compress_using_masks_to_left_(EVE_SUPPORTS(avx_), wide<T, N> v)
+  template <typename T, width_type N, callable_options O>
+  wide<T, N> compress_using_masks_to_left_(EVE_REQUIRES(avx_), O const& o, wide<T, N> v)
     requires ( std::same_as<abi_t<T, N>, x86_256_> && sizeof(T) <= 4 )
   {
          if constexpr ( std::same_as<T, float>                ) return _mm256_permute_ps   (v, _MM_SHUFFLE(0, 3, 2, 1));
@@ -106,7 +106,7 @@ EVE_NAMESPACE::_
       h = _mm_bsrli_si128(h, 2);
       return {l, h};
     }
-    else compress_using_masks_to_left_(EVE_RETARGET(cpu_), v);
+    else compress_using_masks_to_left_(EVE_TARGETS(cpu_), o, v);
   }
 
   struct compress_using_masks_shuffle_16
@@ -159,11 +159,11 @@ EVE_NAMESPACE::_
   };
 
 
-  template <typename T, width_type N, typename U>
-  auto compress_using_masks_(EVE_SUPPORTS(ssse3_), ignore_none_ c, wide<T, N> v, logical<wide<U, N>> mask)
+  template <typename T, width_type N, typename U, callable_options O>
+  auto compress_using_masks_(EVE_REQUIRES(ssse3_), O const& o, ignore_none_ c, wide<T, N> v, logical<wide<U, N>> mask)
     requires ( N == 16 ) && (max_scalar_size_v<T> <= 2)
   {
-    if constexpr ( max_scalar_size_v<T> == 2 && current_api < avx ) return compress_using_masks_(EVE_RETARGET(cpu_), c, v, mask);
+    if constexpr ( max_scalar_size_v<T> == 2 && current_api < avx ) return compress_using_masks_(EVE_TARGETS(cpu_), o, c, v, mask);
     else
     {
       v = eve::if_else(mask, v, compress_using_masks_to_left( v ) );

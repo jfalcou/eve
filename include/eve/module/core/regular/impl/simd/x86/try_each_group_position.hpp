@@ -18,9 +18,9 @@ constexpr auto try_each_group_rotate_halfs_pattern = [](int i, int size)
   return (i >= half) * half + (i + 1) % half;
 };
 
-template<arithmetic_scalar_value T, width_type N, std::ptrdiff_t G>
+template<arithmetic_scalar_value T, width_type N, std::ptrdiff_t G, callable_options O>
  auto
-try_each_group_position_(EVE_SUPPORTS(avx2_), wide<T, N> x, eve::lanes_t<G>) noexcept
+try_each_group_position_(EVE_REQUIRES(avx2_), O const&, wide<T, N> x, eve::lanes_t<G>) noexcept
 requires std::same_as<abi_t<T, N>, x86_256_> && (G < N / 2)
 {
   auto x_1 = shuffle_l<2>(x, lanes<G>, try_each_group_rotate_halfs_pattern);
