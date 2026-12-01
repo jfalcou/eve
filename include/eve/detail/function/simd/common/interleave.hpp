@@ -54,27 +54,29 @@ EVE_NAMESPACE::_
     {
       constexpr auto card = T::size();
 
-      return [&]<std::size_t... J>(std::index_sequence<J...>)
-      {
-        return kumi::make_tuple
-          ( [&]<std::size_t O, std::size_t... I>
-            (std::index_sequence<I...>, std::integral_constant<std::size_t,O>)
-            {
-              /*
-                We look at interleave as a matrix transpose task:
-                - I+card*O gives a linear index into the card * nb values matrix
-                - We then compute the row and col to look for the proper data using / and %
-                - We use those pseudo-coordinate to select the register in the tuple and the
-                the value inside the register.
+      /*
+        We look at interleave as a matrix transpose task:
+        - I+card*O gives a linear index into the card * nb values matrix
+        - We then compute the row and col to look for the proper data using / and %
+        - We use those pseudo-coordinate to select the register in the tuple and the
+          the value inside the register.
 
-                Note on codegen quality:
-                - g++ and clang are able to turn this mess into an intrinsic based code if able
-                - special cases are optimized in their respective arch file
-              */
-              return T{ kumi::get<((I+card*O)%nb)>(values).get((I+card*O)/nb)... };
-            }( std::make_index_sequence<card>{}, std::integral_constant<std::size_t,J>{})...
-          );
-      }( std::make_index_sequence<nb>{});
+        Note on codegen quality:
+        - g++ and clang are able to turn this mess into an intrinsic based code if able
+        - special cases are optimized in their respective arch file
+      */
+      return eve::_::apply<nb>([&](auto... J)
+      {
+        auto one_field = [&]<std::size_t O>(std::integral_constant<std::size_t, O>)
+        {
+          return eve::_::apply<card>([&]<std::size_t... I>(std::integral_constant<std::size_t, I>...)
+          {
+            return T{ kumi::get<((I+card*O)%nb)>(values).get((I+card*O)/nb)... };
+          });
+        };
+
+        return kumi::make_tuple(one_field(J)...);
+      });
     }
   }
 

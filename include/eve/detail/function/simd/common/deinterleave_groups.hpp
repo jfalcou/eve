@@ -18,9 +18,9 @@ EVE_NAMESPACE::_
     template <std::size_t first, std::size_t step, eve::product_type T>
      auto select_every_step_from_tuple(T t)
     {
-      return [&]<std::size_t ...i>(std::index_sequence<i...>) {
-        return kumi::reorder<(first + i * step)...>(t);
-      }(std::make_index_sequence<std::tuple_size_v<T> / step>{});
+      return eve::_::apply<std::tuple_size_v<T> / step>([&](auto... i) {
+        return kumi::reorder<(first + decltype(i)::value * step)...>(t);
+      });
     }
 
     template <std::ptrdiff_t G>
@@ -56,15 +56,15 @@ EVE_NAMESPACE::_
 
       auto one_field = [&]<std::size_t field>(std::integral_constant<std::size_t, field>)
       {
-        return [&]<std::size_t... in>(std::index_sequence<in...>) {
+        return eve::_::apply<T::size()>([&](auto... in) {
           return T { kumi::get<prev_idx(field, in) / T::size()>(values).get(prev_idx(field, in) % T::size())... };
-        }(std::make_index_sequence<T::size()>{});
+        });
       };
 
-      return [&]<std::size_t... fields>(std::index_sequence<fields...>)
+      return eve::_::apply<n_vs>([&](auto... fields)
       {
-        return kumi::make_tuple(one_field(std::integral_constant<std::size_t, fields>{}) ...);
-      }(std::make_index_sequence<n_vs> {});
+        return kumi::make_tuple(one_field(fields) ...);
+      });
     }
   }
 

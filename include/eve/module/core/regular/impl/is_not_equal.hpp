@@ -8,6 +8,7 @@
 #pragma once
 
 #include <eve/detail/implementation.hpp>
+#include <eve/detail/skeleton.hpp>
 #include <eve/concept/value.hpp>
 #include <eve/traits/comparisons.hpp>
 #include <eve/traits/as_logical.hpp>
@@ -59,10 +60,10 @@ EVE_NAMESPACE::_
     else
     {
       if constexpr(scalar_value<T>) return as_logical_t<T>(a != b);
-      else                          return apply_over( []<typename E>(E const& e, E const& f)
-                                                        { return as_logical_t<E>(e != f); }
-                                                      , a, b
-                                                      );
+      else                          return map( []<typename E>(E const& e, E const& f)
+                                                { return as_logical_t<E>(e != f); }
+                                              , a, b
+                                              );
     }
   }
 }

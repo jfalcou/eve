@@ -54,16 +54,13 @@ EVE_ALGO_NAMESPACE
 
   struct unroll_by_calling_single_step
   {
-    template<typename I, std::size_t N, typename Delegate, std::size_t... i>
-    EVE_ABI bool impl(std::array<I, N> arr, Delegate& delegate, std::index_sequence<i...>) const
-    {
-      return (delegate.step(arr[i], ignore_none, eve::index<(std::ptrdiff_t)i>) || ...);
-    }
-
     template<typename I, std::size_t N, typename Delegate>
     EVE_ABI bool operator()(std::array<I, N> arr, Delegate& delegate) const
     {
-      return impl(arr, delegate, std::make_index_sequence<N> {});
+      return !eve::_::unroll<N>([&](auto i)
+      {
+        return !delegate.step(arr[i], ignore_none, eve::index<(std::ptrdiff_t)i>);
+      });
     }
   };
 

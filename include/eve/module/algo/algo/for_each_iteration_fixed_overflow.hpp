@@ -75,9 +75,9 @@ namespace _
         // single steps
         bool should_break = false;
 
-        if( eve::_::for_until_<0, 1, unrolling>(
-                for_each_iteration_common::small_steps_lambda<I, S, Delegate> {
-                    should_break, f, l, delegate}) )
+        for_each_iteration_common::small_steps_lambda<I, S, Delegate> single_steps { should_break, f, l, delegate };
+
+        if( !eve::_::unroll<unrolling>([&](auto i) { return !single_steps(i); }) )
         {
           return should_break;
         }
@@ -89,7 +89,7 @@ namespace _
         while( big_steps_count )
         {
           std::array<I, unrolling> arr;
-          eve::_::for_<0, 1, unrolling>(
+          eve::_::unroll<unrolling>(
               [&](auto idx) mutable
               {
                 arr[idx()] = f;

@@ -94,12 +94,12 @@ EVE_NAMESPACE
       else if constexpr(sizeof(T)==2) return bit_shl(x, 8) | bit_shr(x, 8);
       else if constexpr(sizeof(T)==4)
       {
-        if constexpr(has_builtin_swap32())  return builtin_bswap32(x);
+        if constexpr(has_builtin_swap32)  return builtin_bswap32(x);
         else return bs(x);
       }
       else if constexpr(sizeof(T)==8)
       {
-        if constexpr(has_builtin_swap64()) return builtin_bswap64(x);
+        if constexpr(has_builtin_swap64) return builtin_bswap64(x);
         else return bs(x);
       }
     }

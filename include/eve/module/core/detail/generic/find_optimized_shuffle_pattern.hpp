@@ -117,11 +117,10 @@ inline constexpr auto is_swag = []()
 {
   // List all possible swags for a current size
   constexpr auto sz = sizeof...(I);
-  constexpr auto x  = []<std::size_t... N>(std::index_sequence<N...>)
+  constexpr auto x  = apply<std::bit_width(sz) - 1>([](auto... N)
   {
     return kumi::make_tuple(swap_adjacent_groups_pattern<sz / (1 << (N + 1)), sz>...);
-  }
-  (std::make_index_sequence<std::bit_width(sz) - 1> {});
+  });
 
   // Find the fitting one
   constexpr auto idx = kumi::locate(x, [](auto p) { return p == pattern<I...>; });

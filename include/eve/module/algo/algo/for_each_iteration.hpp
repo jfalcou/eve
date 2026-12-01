@@ -45,8 +45,8 @@ EVE_ALGO_NAMESPACE
           S& l;
           Delegate& delegate;
 
-          template <int i>
-           bool operator()(std::integral_constant<int, i>)
+          template <std::size_t i>
+           bool operator()(std::integral_constant<std::size_t, i>)
           {
             if (f == l) return true;
 
@@ -71,8 +71,9 @@ EVE_ALGO_NAMESPACE
           // single steps
           bool should_break = false;
 
-          if( eve::_::for_until_<0, 1, unrolling>(
-                  small_steps_lambda<I, S, Delegate> {should_break, f, l, delegate}) )
+          small_steps_lambda<I, S, Delegate> single_steps {should_break, f, l, delegate};
+
+          if( !eve::_::unroll<unrolling>([&](auto i) { return !single_steps(i); }) )
           {
             return should_break;
           }
@@ -82,7 +83,7 @@ EVE_ALGO_NAMESPACE
           while( big_steps_count )
           {
             std::array<I, unrolling> arr;
-            eve::_::for_<0, 1, unrolling>([&](auto idx) mutable {
+            eve::_::unroll<unrolling>([&](auto idx) mutable {
               arr[idx()] = f;
               f += iterator_width_v<I>;
             });

@@ -14,6 +14,8 @@
 
 EVE_NAMESPACE
 {
+  template<typename T>
+  using unattribute_t = std::remove_cvref_t<decltype(std::declval<T>())>;
   //================================================================================================
   //! @addtogroup eve_traits
   //! @{
@@ -37,7 +39,7 @@ EVE_NAMESPACE
   // GCC 16 emits -Wignored-attributes when a SIMD register type (e.g. `__m128`) is used directly
   // as a template argument, due to the `may-alias` attribute. `declval` removes it.
   template<typename T, width_type N, typename ABI>
-  using as_register_t = std::remove_cvref_t<decltype(std::declval<decltype(_::as_register<T, N, ABI>)>())>;
+  using as_register_t = unattribute_t<decltype(_::as_register<T, N, ABI>)>;
 #endif
 
   //================================================================================================
@@ -61,6 +63,6 @@ EVE_NAMESPACE
   using as_logical_register_t = /* Implementation defined */;
 #else
   template<typename T, width_type N, typename ABI>
-  using as_logical_register_t = std::remove_cvref_t<decltype(std::declval<decltype(_::as_logical_register<T, N, ABI>)>())>;
+  using as_logical_register_t = unattribute_t<decltype(_::as_logical_register<T, N, ABI>)>;
 #endif
 }

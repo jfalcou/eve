@@ -30,14 +30,15 @@ TTS_CASE_TPL( "Check behavior of slide_right shuffle", eve::test::scalar::all_ty
                                           };
                             };
 
-  eve::_::for_<0,1,w_t::size()>
+  eve::_::unroll<w_t::size()>
   ( [&]<typename Shift>(Shift)
   {
+    constexpr auto shift = static_cast<std::ptrdiff_t>(Shift::value);
     eve::wide<s_t> ref =  [&](auto i, auto )
                           {
-                            return (i < Shift::value) ? x.get(w_t::size() + i - Shift::value) : y.get(i-Shift::value);
+                            return (i < shift) ? x.get(w_t::size() + i - shift) : y.get(i - shift);
                           };
 
-    TTS_EQUAL( eve::slide_right(x, y,eve::index<Shift::value>)       , ref );
+    TTS_EQUAL( eve::slide_right(x, y, eve::index<shift>)              , ref );
   });
 };

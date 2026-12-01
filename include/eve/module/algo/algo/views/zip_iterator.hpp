@@ -215,9 +215,10 @@ EVE_ALGO_VIEWS_NAMESPACE
           else                    return eve::unalign(f) + distance;
         };
 
-        auto real_l =[&]<std::size_t ... idxs>(std::index_sequence<idxs...>) {
-          return zip_iterator{ map_one_it(get<idxs>(self), std::integral_constant<std::size_t, idxs>{}) ... };
-        }(std::index_sequence_for<Is...>{});
+        auto real_l = eve::_::apply<sizeof...(Is)>([&](auto... idxs)
+        {
+          return zip_iterator{ map_one_it(get<idxs>(self), idxs)... };
+        });
 
         return preprocess_range(traits, self, real_l);
       }
@@ -268,9 +269,8 @@ EVE_ALGO_VIEWS_NAMESPACE
 
         auto self1_tuple = kumi::map([](auto v1_self1) { return kumi::get<1>(v1_self1); }, recursed );
 
-        auto self1 = []<std::size_t ... is>(auto tup, std::index_sequence<is...>)
-        { return zip_iterator<std::tuple_element_t<is, decltype(tup)>...> { get<is>(tup) ... }; }
-        ( self1_tuple, std::make_index_sequence<std::tuple_size_v<decltype(self1_tuple)>>{} );
+        auto self1 = eve::_::apply<std::tuple_size_v<decltype(self1_tuple)>>([&](auto... is)
+        { return zip_iterator<std::tuple_element_t<is, decltype(self1_tuple)>...> { get<is>(self1_tuple) ... }; });
 
         wide<value_type_t<decltype(self1)>, N> v1;
         kumi::for_each([](auto& v1_res, auto v1_self1) { v1_res = get<0>(v1_self1); }, v1, recursed);
@@ -325,12 +325,11 @@ EVE_ALGO_VIEWS_NAMESPACE
           else                                           return get<idx>(*this) - offset;
         };
 
-        return [&]<std::size_t... idxs>(std::index_sequence<idxs...>)
+        return eve::_::apply<1 + sizeof...(Is)>([&](auto... idxs)
         {
           return zip_iterator<decltype(map_one(eve::index<static_cast<std::ptrdiff_t>(idxs)>))...> {
               map_one(eve::index<static_cast<std::ptrdiff_t>(idxs)>)...};
-        }
-        (std::index_sequence_for<I, Is...> {});
+        });
       }
     }
 
@@ -350,12 +349,11 @@ EVE_ALGO_VIEWS_NAMESPACE
           else                                           return get<idx>(*this) + offset;
         };
 
-        return [&]<std::size_t... idxs>(std::index_sequence<idxs...>)
+        return eve::_::apply<1 + sizeof...(Is)>([&](auto... idxs)
         {
           return zip_iterator<decltype(map_one(eve::index<static_cast<std::ptrdiff_t>(idxs)>))...> {
               map_one(eve::index<static_cast<std::ptrdiff_t>(idxs)>)...};
-        }
-        (std::index_sequence_for<I, Is...> {});
+        });
       }
     }
 
