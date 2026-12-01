@@ -19,12 +19,12 @@ EVE_NAMESPACE::_
 {
   // ---------------------------------------------------------------------------------------------
   // x86 128
-  template<typename T> extern no_register<void> x86_128_register;
+  template<typename T, typename... Ts> extern no_register<void> x86_128_register;
 
-  template<std::same_as<double> T>                                                extern __m128d x86_128_register<T>;
-  template<std::same_as<float> T>                                                 extern __m128  x86_128_register<T>;
-  template<std::same_as<eve::float16_t> T> requires( _::supports_fp16_vector_ops) extern __m128h x86_128_register<T>;
-  template<std::same_as<eve::float16_t> T> requires(!_::supports_fp16_vector_ops) extern __m128i x86_128_register<T>;
+  template<typename... Ts>                                                        extern __m128d x86_128_register<double, Ts...>;
+  template<typename... Ts>                                                        extern __m128  x86_128_register<float, Ts...>;
+  template<typename... Ts> requires( _::supports_fp16_vector_ops)                 extern __m128h x86_128_register<eve::float16_t, Ts...>;
+  template<typename... Ts> requires(!_::supports_fp16_vector_ops)                 extern __m128i x86_128_register<eve::float16_t, Ts...>;
   template<std::integral T>                                                       extern __m128i x86_128_register<T>;
 
   template<typename T, width_type N> requires(sizeof(T) * N <= 16)
@@ -32,12 +32,12 @@ EVE_NAMESPACE::_
 
   // ---------------------------------------------------------------------------------------------
   // x86 256
-  template<typename T> extern no_register<void> x86_256_register;
+  template<typename T, typename... Ts> extern no_register<void> x86_256_register;
 
-  template<std::same_as<double> T>                                                extern __m256d x86_256_register<T>;
-  template<std::same_as<float> T>                                                 extern __m256  x86_256_register<T>;
-  template<std::same_as<eve::float16_t> T> requires( _::supports_fp16_vector_ops) extern __m256h x86_256_register<T>;
-  template<std::same_as<eve::float16_t> T> requires(!_::supports_fp16_vector_ops) extern __m256i x86_256_register<T>;
+  template<typename... Ts>                                                        extern __m256d x86_256_register<double, Ts...>;
+  template<typename... Ts>                                                        extern __m256  x86_256_register<float, Ts...>;
+  template<typename... Ts> requires( _::supports_fp16_vector_ops)                 extern __m256h x86_256_register<eve::float16_t, Ts...>;
+  template<typename... Ts> requires(!_::supports_fp16_vector_ops)                 extern __m256i x86_256_register<eve::float16_t, Ts...>;
   template<std::integral T>                                                       extern __m256i x86_256_register<T>;
 
   template<typename T, width_type N> requires(sizeof(T) * N <= 32)
@@ -45,12 +45,12 @@ EVE_NAMESPACE::_
 
   // ---------------------------------------------------------------------------------------------
   // x86 512
-  template<typename T> extern no_register<void> x86_512_register;
+  template<typename T, typename... Ts> extern no_register<void> x86_512_register;
 
-  template<std::same_as<double> T>                                                extern __m512d x86_512_register<T>;
-  template<std::same_as<float> T>                                                 extern __m512  x86_512_register<T>;
-  template<std::same_as<eve::float16_t> T> requires( _::supports_fp16_vector_ops) extern __m512h x86_512_register<T>;
-  template<std::same_as<eve::float16_t> T> requires(!_::supports_fp16_vector_ops) extern __m512i x86_512_register<T>;
+  template<typename... Ts>                                                        extern __m512d x86_512_register<double, Ts...>;
+  template<typename... Ts>                                                        extern __m512  x86_512_register<float, Ts...>;
+  template<typename... Ts> requires( _::supports_fp16_vector_ops)                 extern __m512h x86_512_register<eve::float16_t, Ts...>;
+  template<typename... Ts> requires(!_::supports_fp16_vector_ops)                 extern __m512i x86_512_register<eve::float16_t, Ts...>;
   template<std::integral T>                                                       extern __m512i x86_512_register<T>;
 
   template<typename T, width_type N> requires(sizeof(T) * N <= 64)
@@ -58,12 +58,12 @@ EVE_NAMESPACE::_
 
   // ---------------------------------------------------------------------------------------------
   // Masks
-  template<int N> extern no_register<void> inner_mask;
+  template<int N, typename... Ts> extern no_register<void> inner_mask;
 
-  template<int N> requires(N ==  8) extern  __mmask8 inner_mask<N>;
-  template<int N> requires(N == 16) extern __mmask16 inner_mask<N>;
-  template<int N> requires(N == 32) extern __mmask32 inner_mask<N>;
-  template<int N> requires(N == 64) extern __mmask64 inner_mask<N>;
+  template<typename... Ts>          extern  __mmask8 inner_mask< 8, Ts...>;
+  template<typename... Ts>          extern __mmask16 inner_mask<16, Ts...>;
+  template<typename... Ts>          extern __mmask32 inner_mask<32, Ts...>;
+  template<typename... Ts>          extern __mmask64 inner_mask<64, Ts...>;
 
   template<int N>
   struct mask_n
