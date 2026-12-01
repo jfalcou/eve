@@ -164,8 +164,9 @@ EVE_NAMESPACE::_
     else                  return false;
   }
 
-  template<typename T, typename U, width_type N>
-  auto compress_using_bmi_(EVE_SUPPORTS(avx2_),
+  template<typename T, typename U, width_type N, callable_options O>
+  auto compress_using_bmi_(EVE_REQUIRES(avx2_),
+                           O const&,
                            wide<T, N> v,
                            top_bits<logical<wide<U, N>>> mask) noexcept
     requires (N >= 4)

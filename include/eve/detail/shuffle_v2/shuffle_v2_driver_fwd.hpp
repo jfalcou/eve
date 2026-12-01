@@ -15,15 +15,20 @@
 EVE_NAMESPACE
 {
 
-EVE_REGISTER_CALLABLE(shuffle_v2_driver_impl_)
-EVE_DECLARE_CALLABLE(shuffle_v2_driver_impl_, shuffle_v2_driver_impl)
-
-namespace _
+template<typename Options>
+struct shuffle_v2_driver_impl_t : callable<shuffle_v2_driver_impl_t, Options>
 {
-  EVE_ALIAS_CALLABLE(shuffle_v2_driver_impl_, shuffle_v2_driver_impl);
-} // namespace _
+  EVE_CALLABLE_OBJECT(shuffle_v2_driver_impl_t, shuffle_v2_driver_impl_);
 
-EVE_CALLABLE_API(shuffle_v2_driver_impl_, shuffle_v2_driver_impl)
+  template<typename... Args>
+  EVE_ABI auto operator()(Args... args) const noexcept
+    requires requires { deferred_call(eve::current_api, this->options(), args...); }
+  {
+    return EVE_DISPATCH_CALL_NT(args...);
+  }
+};
+
+inline constexpr auto shuffle_v2_driver_impl = functor<shuffle_v2_driver_impl_t>;
 
 template<std::ptrdiff_t G> struct not_positive_group_size
 {

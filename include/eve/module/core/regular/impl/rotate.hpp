@@ -19,8 +19,8 @@ template<std::ptrdiff_t M> struct rotate_lambda
 };
 
 
-template<simd_value T, std::ptrdiff_t M>
- T rotate_(EVE_SUPPORTS(cpu_), T x, index_t<M>)
+template<simd_value T, std::ptrdiff_t M, callable_options O>
+ T rotate_(EVE_REQUIRES(cpu_), O const&, T x, index_t<M>)
   requires (M <= T::size())
 {
        if constexpr ( M == T::size() || M == 0 ) return x;

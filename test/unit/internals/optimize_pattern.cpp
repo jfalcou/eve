@@ -233,7 +233,7 @@ TTS_CASE("Check broadcast_group patterns get optimized")
   using eve::index_t;
   using eve::_::find_optimized_shuffle_pattern;
   using eve::_::bound;
-  using eve::callable_broadcast_group_;
+  using callable_broadcast_group_ = eve::tag_t<eve::broadcast_group>;
 
   TTS_EXPR_IS ( (find_optimized_shuffle_pattern<4,0,1,0,1>())
               , (bound<callable_broadcast_group_,lanes_t<2>,index_t<0>,lanes_t<4>>)
@@ -444,7 +444,7 @@ TTS_CASE("Check reverse get optimized")
               , (bound<callable>)
               );
   TTS_EXPR_IS ( (find_optimized_shuffle_pattern<16, 3, 2, 1, 0>())
-              , (bound<eve::callable_basic_shuffle_,
+              , (bound<eve::tag_t<eve::basic_shuffle>,
                        eve::pattern_t<3, 2, 1, 0>>)
               );
 };
@@ -454,7 +454,7 @@ TTS_CASE("Check slide_left get optimized")
   using eve::index_t;
   using eve::_::find_optimized_shuffle_pattern;
   using eve::_::bound;
-  using eve::callable_slide_left_;
+  using callable_slide_left_ = eve::tag_t<eve::slide_left>;
 
   TTS_EXPR_IS ( (find_optimized_shuffle_pattern<2,1,-1>())
               , (bound<callable_slide_left_,index_t<1>>)
@@ -507,7 +507,7 @@ TTS_CASE("Check slide_right get optimized")
   using eve::index_t;
   using eve::_::find_optimized_shuffle_pattern;
   using eve::_::bound;
-  using eve::callable_slide_right_;
+  using callable_slide_right_ = eve::tag_t<eve::slide_right>;
 
   TTS_EXPR_IS ( (find_optimized_shuffle_pattern<2,-1,0>())
               , (bound<callable_slide_right_,index_t<1>>)
@@ -559,7 +559,7 @@ TTS_CASE("Check deinterleave get optimized")
   using eve::lanes_t;
   using eve::_::find_optimized_shuffle_pattern;
   using eve::_::bound;
-  using deinter = eve::callable_deinterleave_groups_shuffle_;
+  using deinter = eve::tag_t<eve::deinterleave_groups_shuffle>;
 
   TTS_EXPR_IS ( (find_optimized_shuffle_pattern<4,0,2,1,3>())
               , (bound<deinter, lanes_t<1>>)
@@ -588,8 +588,8 @@ TTS_CASE("Check rotate get optimized")
   using eve::index_t;
   using eve::_::find_optimized_shuffle_pattern;
   using eve::_::bound;
-  using eve::callable_rotate_;
-  using eve::callable_basic_shuffle_;
+  using callable_rotate_ = eve::tag_t<eve::rotate>;
+  using callable_basic_shuffle_ = eve::tag_t<eve::basic_shuffle>;
 
   TTS_EXPR_IS ( (find_optimized_shuffle_pattern<4,1,2,3,0>())
               , (bound<callable_rotate_,index_t<1>>)

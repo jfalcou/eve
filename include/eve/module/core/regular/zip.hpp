@@ -9,6 +9,7 @@
 
 #include <eve/arch.hpp>
 #include <eve/deps/kumi.hpp>
+#include <eve/detail/traits.hpp>
 #include <eve/utility/overload.hpp>
 #include <eve/concept/same_lanes.hpp>
 
@@ -89,7 +90,7 @@ EVE_NAMESPACE
 
 /// @brief Type helper to compute tuple-like result-type
   template<typename... Vs>
-  using zipped = eve::result_t<zip,Vs...>;
+  using zipped = eve::_::callable_result_t<decltype(zip),Vs...>;
 }
 
 EVE_NAMESPACE::_

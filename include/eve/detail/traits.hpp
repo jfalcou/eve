@@ -10,6 +10,7 @@
 #include <cstddef>
 #include <type_traits>
 #include <concepts>
+#include <utility>
 
 namespace eve::_
 {
@@ -101,4 +102,12 @@ namespace eve::_
 
   template <bool test, typename T, typename U>
   using conditional_t = conditional_<test>::template type<T, U>;
+
+  // The return type of invoking a callable object of type `Func` with the given arguments.
+  template<typename Func, typename... Ts>
+  using callable_result_t = decltype(std::declval<Func>()(std::declval<Ts>()...));
+
+  // Evaluates to `true` if the callable `Func` supports all the specified options.
+  template<typename Func, auto... Opt>
+  inline constexpr bool supports_options = requires{ (std::declval<Func>()[Opt], ...); };
 }

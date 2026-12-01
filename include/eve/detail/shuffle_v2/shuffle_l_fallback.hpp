@@ -9,19 +9,24 @@
 
 #include <eve/detail/shuffle_v2/shuffle_v2_fwd.hpp>
 
+#include <eve/utility/overload.hpp>
+
 EVE_NAMESPACE
 {
-EVE_REGISTER_CALLABLE(shuffle_l_fallback_)
-EVE_DECLARE_CALLABLE(shuffle_l_fallback_, shuffle_l_fallback)
-
-namespace _
+template<typename Options>
+struct shuffle_l_fallback_t : callable<shuffle_l_fallback_t, Options>
 {
-  EVE_ALIAS_CALLABLE(shuffle_l_fallback_, shuffle_l_fallback);
-} // namespace _
+  EVE_CALLABLE_OBJECT(shuffle_l_fallback_t, shuffle_l_fallback_);
 
-// l fallback does some of known things that are quite bad
-// but are the best we can do in some cases.
-EVE_CALLABLE_API(shuffle_l_fallback_, shuffle_l_fallback)
+  template<typename... Args>
+  EVE_ABI auto operator()(Args... args) const noexcept
+    requires requires { deferred_call(eve::current_api, this->options(), args...); }
+  {
+    return EVE_DISPATCH_CALL_NT(args...);
+  }
+};
+
+inline constexpr auto shuffle_l_fallback = functor<shuffle_l_fallback_t>;
 }
 
 #include <eve/detail/shuffle_v2/simd/common/shuffle_l_fallback.hpp>

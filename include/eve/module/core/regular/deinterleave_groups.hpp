@@ -8,7 +8,9 @@
 #pragma once
 
 #include <eve/arch.hpp>
-#include <eve/detail/overload.hpp>
+#include <eve/concept/vectorized.hpp>
+#include <eve/utility/overload.hpp>
+#include <eve/utility/product_type.hpp>
 
 EVE_NAMESPACE
 {
@@ -42,7 +44,21 @@ EVE_NAMESPACE
 //!
 //! @}
 //================================================================================================
-EVE_MAKE_CALLABLE(deinterleave_groups_, deinterleave_groups);
+template<typename Options>
+struct deinterleave_groups_t : callable<deinterleave_groups_t, Options>
+{
+  template<std::ptrdiff_t G, simd_value T, std::same_as<T>... Ts>
+  EVE_ABI constexpr kumi::tuple<T, Ts...>
+  operator()(lanes_t<G> g, T v0, Ts... vs) const noexcept
+  requires(T::size() >= G)
+  {
+    return EVE_DISPATCH_CALL(g, v0, vs...);
+  }
+
+  EVE_CALLABLE_OBJECT(deinterleave_groups_t, deinterleave_groups_);
+};
+
+inline constexpr auto deinterleave_groups = functor<deinterleave_groups_t>;
 }
 
 #include <eve/detail/function/simd/common/deinterleave_groups.hpp>

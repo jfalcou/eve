@@ -27,14 +27,15 @@ EVE_NAMESPACE::_
 //================================================================================================
 // Unary basic shuffle - logical on AVX512 ABI, call general case on others
 //================================================================================================
-template<typename T, width_type N, shuffle_pattern Pattern>
+template<typename T, width_type N, shuffle_pattern Pattern, callable_options O>
  auto
-basic_shuffle_(EVE_SUPPORTS(sse2_),
+basic_shuffle_(EVE_REQUIRES(sse2_),
+               O const& o,
                logical<wide<T, N>> const& v,
                Pattern                    p) noexcept requires x86_abi<abi_t<T, N>>
 {
   if constexpr( current_api >= avx512 ) return to_logical(shuffle(v.mask(), p));
-  else return basic_shuffle_(EVE_RETARGET(cpu_), v, p);
+  else return basic_shuffle_(EVE_TARGETS(cpu_), o, v, p);
 }
 
 //================================================================================================
@@ -59,9 +60,10 @@ is_x86_shuffle_compatible(pattern_t<I...> p)
 //================================================================================================
 // SSE2-SSSE3 variant
 //================================================================================================
-template<typename T, width_type N, shuffle_pattern Pattern>
+template<typename T, width_type N, shuffle_pattern Pattern, callable_options O>
  auto
-basic_shuffle_(EVE_SUPPORTS(sse2_),
+basic_shuffle_(EVE_REQUIRES(sse2_),
+               O const& o,
                wide<T, N> const& v,
                Pattern const&) requires std::same_as<abi_t<T, N>, x86_128_>
 {
@@ -118,19 +120,20 @@ basic_shuffle_(EVE_SUPPORTS(sse2_),
           return process_zeros(that_t {shuffle(v, lp), shuffle(v, hp)}, q);
         else if constexpr( hp.strictly_under(4) && lp.over(4) )
           return process_zeros(that_t {shuffle(v, lp), shuffle(v, hp)}, q);
-        else return basic_shuffle_(EVE_RETARGET(cpu_), v, q);
+        else return basic_shuffle_(EVE_TARGETS(cpu_), o, v, q);
       }
     }
-    else { return basic_shuffle_(EVE_RETARGET(cpu_), v, q); }
+    else { return basic_shuffle_(EVE_TARGETS(cpu_), o, v, q); }
   }
 }
 
 //================================================================================================
 // AVX+ variant
 //================================================================================================
-template<typename T, width_type N, shuffle_pattern Pattern>
+template<typename T, width_type N, shuffle_pattern Pattern, callable_options O>
  auto
-basic_shuffle_(EVE_SUPPORTS(avx_),
+basic_shuffle_(EVE_REQUIRES(avx_),
+               O const& o,
                wide<T, N> const& v,
                Pattern const&) requires x86_abi<abi_t<T, N>>
 {
@@ -148,14 +151,14 @@ basic_shuffle_(EVE_SUPPORTS(avx_),
   else if constexpr( width_in == 64 )
   {
     /// TODO: AVX512VBMI supports 128-bits permutexvar
-    if constexpr( width_out <= 16 ) return basic_shuffle_(EVE_RETARGET(cpu_), v, q);
+    if constexpr( width_out <= 16 ) return basic_shuffle_(EVE_TARGETS(cpu_), o, v, q);
     else if constexpr( width_out == 32 )
     {
       if constexpr( q.strictly_under(cd / 2) ) return shuffle(v.slice(lower_), q);
       else if constexpr( q.over(cd / 2) )
         return shuffle(v.slice(upper_), slide_pattern<cd / 2, sz>(q));
       /// TODO: optimize using SSSE3 + binary shuffle
-      else return basic_shuffle_(EVE_RETARGET(cpu_), v, q);
+      else return basic_shuffle_(EVE_TARGETS(cpu_), o, v, q);
     }
     else
     {
@@ -169,7 +172,7 @@ basic_shuffle_(EVE_SUPPORTS(avx_),
         s = _mm512_permutexvar_epi32(m, v);
       else if constexpr( match(c, category::int16x32, category::uint16x32) )
         s = _mm512_permutexvar_epi16(m, v);
-      else return basic_shuffle_(EVE_RETARGET(cpu_), v, q);
+      else return basic_shuffle_(EVE_TARGETS(cpu_), o, v, q);
 
       return process_zeros(s, q);
     }
@@ -182,7 +185,7 @@ basic_shuffle_(EVE_SUPPORTS(avx_),
       else if constexpr( q.over(cd / 2) )
         return shuffle(v.slice(upper_), slide_pattern<cd / 2, sz>(q));
       /// TODO: optimize using SSSE3 + binary shuffle
-      else return basic_shuffle_(EVE_RETARGET(cpu_), v, q);
+      else return basic_shuffle_(EVE_TARGETS(cpu_), o, v, q);
     }
     else
     {
@@ -204,7 +207,7 @@ basic_shuffle_(EVE_SUPPORTS(avx_),
         else if constexpr( match(c, category::int8x32, category::uint8x32) )
         {
           if constexpr( eve::current_abi_type::supports_avx512vbmi_ ) s = _mm256_permutexvar_epi8(m, v);
-          else return basic_shuffle_(EVE_RETARGET(cpu_), v, q);
+          else return basic_shuffle_(EVE_TARGETS(cpu_), o, v, q);
         }
         else if constexpr( c == category::float64x4 ) s = _mm256_permutexvar_pd(m, v);
         else if constexpr( c == category::float32x8 ) s = _mm256_permutexvar_ps(m, v);
@@ -232,7 +235,7 @@ basic_shuffle_(EVE_SUPPORTS(avx_),
         else
         {
           /// TODO: optimize sub 32-bits using SSSE3 + binary shuffle
-          return basic_shuffle_(EVE_RETARGET(cpu_), v, q);
+          return basic_shuffle_(EVE_TARGETS(cpu_), o, v, q);
         }
       }
       else
@@ -266,11 +269,11 @@ basic_shuffle_(EVE_SUPPORTS(avx_),
         else
         {
           /// TODO: optimize sub 32-bits using SSSE3 + shuffle
-          return basic_shuffle_(EVE_RETARGET(cpu_), v, q);
+          return basic_shuffle_(EVE_TARGETS(cpu_), o, v, q);
         }
       }
     }
   }
-  else if constexpr( width_in <= 16 ) { return basic_shuffle_(EVE_RETARGET(sse2_), v, q); }
+  else if constexpr( width_in <= 16 ) { return basic_shuffle_(EVE_TARGETS(sse2_), o, v, q); }
 }
 }
