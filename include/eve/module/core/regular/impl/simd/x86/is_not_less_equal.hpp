@@ -8,7 +8,6 @@
 #pragma once
 
 #include <eve/detail/abi.hpp>
-#include <eve/detail/overload.hpp>
 #include <eve/forward.hpp>
 #include <eve/module/core/regular/is_greater.hpp>
 #include <eve/traits/as_logical.hpp>

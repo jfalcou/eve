@@ -40,7 +40,8 @@ EVE_ALGO_NAMESPACE
       auto end() const { return rng->end(); }
 
       template<typename Traits>
-      EVE_ABI friend auto tagged_dispatch(preprocess_range_, Traits traits, range_ref_wrapper self)
+      EVE_ABI friend auto preprocess_range_(eve::_::adl_helper_t const&, eve::cpu_ const&, eve::callable_options auto const&,
+                                            Traits traits, range_ref_wrapper self)
       {
         return preprocess_range(traits, *self.rng);
       }

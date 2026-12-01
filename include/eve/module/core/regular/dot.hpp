@@ -8,7 +8,6 @@
 #pragma once
 
 #include <eve/arch.hpp>
-#include <eve/detail/overload.hpp>
 #include <eve/module/core/decorator/core.hpp>
 #include <eve/traits/updown.hpp>
 #include <eve/module/core/regular/two_fma_approx.hpp>

@@ -14,14 +14,14 @@ EVE_NAMESPACE::_
 {
   template<callable_options O, simd_value W, typename Index>
    auto
-  broadcast_(EVE_SUPPORTS(vmx_), O const&, W v, Index) noexcept requires ppc_abi<typename W::abi_type>
+  broadcast_(EVE_REQUIRES(vmx_), O const&, W v, Index) noexcept requires ppc_abi<typename W::abi_type>
   {
     return W{vec_splat(v.storage(), Index::value)};
   }
 
   template<callable_options O, simd_value W, typename Index, width_type N>
    auto
-  broadcast_(EVE_SUPPORTS(vmx_), O const&, W v, Index, lanes_t<N>) noexcept requires ppc_abi<typename W::abi_type>
+  broadcast_(EVE_REQUIRES(vmx_), O const&, W v, Index, lanes_t<N>) noexcept requires ppc_abi<typename W::abi_type>
   {
     return as_wide_t<W, N>{vec_splat(v.storage(), Index::value)};
   }
