@@ -18,6 +18,7 @@
 #include <eve/memory/soa_ptr.hpp>
 #include <eve/memory/stack_buffer.hpp>
 #include <eve/module/core/regular/bit_cast.hpp>
+#include <eve/module/core/regular/if_else.hpp>
 #include <eve/module/core/regular/replace.hpp>
 #include <eve/module/core/regular/safe.hpp>
 #include <eve/module/core/regular/unsafe.hpp>
@@ -34,23 +35,18 @@ EVE_NAMESPACE::_
   //================================================================================================
   // Load helper
   //================================================================================================
-  template<typename Wide, typename Iterator>
-   auto piecewise_load(Iterator ptr, as<Wide>) noexcept
+  template<typename Wide, typename Iterator, std::size_t... I>
+  Wide piecewise_load_impl(Iterator ptr, as<Wide>, std::index_sequence<I...>) noexcept
   {
-    auto impl = [&](auto... I)
-    {
-      std::array<element_type_t<Wide>, Wide::size()> values;
+    // This shape follows std::copy_n, it is a bit weird.
+    // It avoids an increment past the last element.
+    return Wide {(I == 0 ? *ptr : *++ptr)...};
+  }
 
-      values[0] = translate(*ptr);
-      for(std::size_t i = 1; i < Wide::size(); ++i)
-      {
-        values[i] = translate(*(ptr = std::next(ptr)));
-      }
-
-      return Wide(values[I]...);
-    };
-
-    return apply<Wide::size()>(impl);
+  template<typename Wide, typename Iterator>
+  Wide piecewise_load(Iterator ptr, as<Wide> tgt) noexcept
+  {
+    return piecewise_load_impl(ptr, tgt, std::make_index_sequence<Wide::size()> {});
   }
 
   template<relative_conditional_expr C, typename Wide, typename Iterator>
@@ -75,7 +71,7 @@ EVE_NAMESPACE::_
         for (std::ptrdiff_t i = begin + 1; i < end; ++i)
         {
           ++ptr;
-          res.set(i, translate(*ptr));
+          res.set(i, *ptr);
         }
       }
 
@@ -83,64 +79,113 @@ EVE_NAMESPACE::_
     }
   }
 
-  template<typename Wide, typename Pointer>
-   auto aggregate_load(Pointer ptr, as<Wide>) noexcept
+  template<typename Part, typename Pointer> struct aggregate_load_parts
   {
-    Wide that;
+    Pointer ptr;
 
-    auto cast = []<typename Ptr, typename Sub>(Ptr p, as<Sub>)
+    template<typename I>
+    Part operator()(I) const noexcept
     {
-      using type = value_type_t<Ptr>;
-      using a_p = eve::aligned_ptr<const type, Sub::size()>;
-      if constexpr (std::is_pointer_v<Ptr>) return p;
-      else                                  return a_p{p.get()};
-    };
+      return load_plain(current_api, ptr + I::value * Part::size(), as<Part> {});
+    }
+  };
 
-    kumi::apply([&]<typename... Sub>(Sub&... v)
-      {
-        int offset = 0;
-        (((v = Sub(cast(ptr, as<Sub>{}) + offset), offset += Sub::size()), ...));
-      }, that.storage());
+  template<typename Wide, typename Pointer>
+  Wide aggregate_load(Pointer ptr, as<Wide>) noexcept
+  {
+    using storage_t = typename Wide::storage_type;
+    using part      = kumi::element_t<0, storage_t>;
 
-    return that;
+    auto part_ptr = reduce_alignment(ptr, lanes<part::size()>);
+    auto loader   = aggregate_load_parts<part, decltype(part_ptr)> {part_ptr};
+    return storage_t {kumi::generate<kumi::size_v<storage_t>>(loader)};
   }
 
-  //================================================================================================
-  // Load impl
-  //================================================================================================
-
-  template<_::data_source DS, typename T,  width_type N>
-   logical<wide<T, N>> load_impl(cpu_, DS src, as<logical<wide<T, N>>> tgt) noexcept
+  template<relative_conditional_expr C, typename Wide>
+  Wide replace_alternative(C const& cx, Wide res) noexcept
   {
-    using w_src = wide_value_type_t<DS>;
+    if constexpr (C::has_alternative) return replace_ignored(res, cx, cx.alternative);
+    else                              return res;
+  }
 
-    if constexpr (logical_simd_value<w_src> && abi_t<T, N>::is_wide_logical)
+  template<typename T>
+  constexpr bool has_masked_load_for = current_api >= sve
+                                    || current_api >= rvv
+                                    || current_api >= avx512
+                                    || (current_api >= avx && sizeof(T) >= 4);
+
+  template<typename T> struct aggregate_load_masked_parts
+  {
+    T const* p;
+
+    template<typename I, typename Mask>
+    auto operator()(I, Mask m) const noexcept
     {
-      return bit_cast(load(ptr_cast<T const>(src), as<wide<T, N>>{}), tgt);
+      using part = as_arithmetic_t<Mask>;
+      return load_masked(current_api, m, p + I::value * part::size(), as<part> {});
+    }
+
+    template<typename I, typename Mask, typename Part>
+    Part operator()(I, Mask m, Part alt) const noexcept
+    {
+      auto const* part_p = p + I::value * Part::size();
+      return load_masked_with_alternative(current_api, m, alt, part_p, as<Part> {});
+    }
+  };
+
+  template<typename Wide>
+  Wide load_masked(cpu_, logical<Wide> m, element_type_t<Wide> const* p, as<Wide>) noexcept
+    requires aggregated_abi<Wide>
+  {
+    using storage_t = typename Wide::storage_type;
+
+    auto loader = aggregate_load_masked_parts<element_type_t<Wide>> {p};
+    return storage_t {kumi::to_tuple(kumi::map_index(loader, m.storage()))};
+  }
+
+  template<typename Wide>
+  Wide load_masked_with_alternative(cpu_,
+                                    logical<Wide>               m,
+                                    Wide                        alt,
+                                    element_type_t<Wide> const* p,
+                                    as<Wide>                    tgt) noexcept
+  {
+    if constexpr (aggregated_abi<Wide>)
+    {
+      using storage_t = typename Wide::storage_type;
+
+      auto loader = aggregate_load_masked_parts<element_type_t<Wide>> {p};
+      return storage_t {kumi::to_tuple(kumi::map_index(loader, m.storage(), alt.storage()))};
     }
     else
     {
-      return to_logical(load(ptr_cast<T const>(src), as<wide<T, N>>{}));
+      return if_else(m, load_masked(current_api, m, p, tgt), alt);
     }
   }
 
-  // Implementation of load[ignore](ptr): [f, l) is the loaded subpart. f != l.
+  // Implementation of load[ignore](ptr): [ptr + offset, ptr + offset + count) is the loaded subpart.
   // Idea from Robert Clausecker (@clausecker).
-  template<std::ptrdiff_t B>
+  template<bool NeverEmpty, std::ptrdiff_t B>
   wide<std::uint8_t, B> load_windowed(std::uint8_t const* ptr,
-                                      std::uint8_t const* f,
-                                      std::uint8_t const* l,
+                                      std::ptrdiff_t offset,
+                                      std::ptrdiff_t count,
                                       lanes_t<B>) noexcept
   {
     using bytes = wide<std::uint8_t, B>;
     constexpr as<bytes> tgt {};
 
+    // buffer needs to be 3 registers to accommodate all possible offsets.
+    stack_buffer<bytes, 3> buf;
+
+    if constexpr (!NeverEmpty) ptr = (count == 0) ? buf.ptr().get() + B : ptr;
+
+    auto const* f = ptr + offset;
+    auto const* l = f + count;
+
     auto aligned_f = previous_aligned_address(f, lanes<B>);
     auto aligned_l = previous_aligned_address(l - 1, lanes<B>);
 
     // Unconditionally copying to the stack.
-    // ptr can be before aligned_f so keeping an extra register of buffer
-    stack_buffer<bytes, 3> buf;
     call_store(eve::load[unsafe](aligned_f, tgt), buf.ptr() + B);
     call_store(eve::load[unsafe](aligned_l, tgt), buf.ptr() + 2 * B);
     std::uint8_t const* on_stack = buf.ptr().get() + B + (ptr - aligned_f.get());
@@ -153,8 +198,6 @@ EVE_NAMESPACE::_
 
     return eve::load[unsafe](load_from, tgt);
   }
-
-
 
   template<relative_conditional_expr C, _::data_source DS, typename Wide>
   Wide load_ignore_memcpy(C const& cx, DS src, as<Wide> tgt) noexcept
@@ -169,207 +212,284 @@ EVE_NAMESPACE::_
   }
 
   template<relative_conditional_expr C, _::data_source DS, typename Wide>
-   Wide load_cx_(C const& cx, DS src, as<Wide> tgt) noexcept
+  SPY_DISABLE_SANITIZERS Wide load_unsafe_asan(C const& cx, DS src, as<Wide> tgt) noexcept
   {
-    using e_t = typename pointer_traits<Wide>::value_type;
+    auto res = _::alternative(cx, Wide {}, tgt);
 
-    // If the ignore/keep is complete we can jump over if_else
-    if constexpr (C::is_complete)
-    {
-      if constexpr (C::has_alternative) return Wide {cx.alternative};
-      else                              return Wide {};
-    }
-    else if constexpr (logical_simd_value<Wide> && !Wide::abi_type::is_wide_logical)
-    {
-      using W = as_arithmetic_t<Wide>;
-      using T = element_type_t<W>;
+    auto offset = cx.offset(tgt);
+    auto count  = cx.count(tgt);
 
-      auto const mcx = map_alternative(cx, [](auto alt) { return alt.mask(); });
-      return to_logical(load[mcx](ptr_cast<T const>(src), as<W>{}));
-    }
-    else if constexpr (spy::supports::sanitizers_status || emulated_abi<Wide>)
+    for (std::ptrdiff_t i = offset; i != count + offset; ++i)
+      res.set(i, src[i]);
+
+    return res;
+  }
+
+  template<callable_options O, typename Wide> struct load_bundle_parts
+  {
+    O opts;
+
+    template<typename I, typename Src>
+    auto operator()(I, Src src) const noexcept
     {
-      return load_ignore_memcpy(cx, src, tgt);
+      using part = kumi::element_t<I::value, typename Wide::storage_type>;
+      return load[opts](src, as<part> {});
+    }
+
+    template<typename I, typename Src, typename Alt>
+    auto operator()(I, Src src, Alt alt) const noexcept
+    {
+      using part = kumi::element_t<I::value, typename Wide::storage_type>;
+
+      auto cx = map_alternative(opts[condition_key], [&](auto) { return alt; });
+      return load[opts][cx](src, as<part> {});
+    }
+  };
+
+  template<callable_options O, _::data_source DS, typename Wide>
+  Wide load_bundle_(O const& opts, DS src, as<Wide>) noexcept
+  {
+    using C         = rbr::result::fetch_t<condition_key, O>;
+    using storage_t = typename Wide::storage_type;
+
+    auto loader = load_bundle_parts<O, Wide> {opts};
+
+    if constexpr (C::has_alternative)
+    {
+      auto const& alt = opts[condition_key].alternative;
+      return storage_t {kumi::to_tuple(kumi::map_index(loader, src, alt))};
     }
     else
     {
-      if constexpr (!_::is_never_empty<C>)
-      {
-        if (cx.count(tgt) == 0) return _::alternative(cx, Wide {}, tgt);
-      }
-
-      if constexpr (is_aligned_ptr_v<DS>)
-      {
-        constexpr bool is_aligned_enough = width_v<Wide> * sizeof(e_t) >= DS::alignment();
-
-        if constexpr (is_aligned_enough)
-        {
-          const auto res = eve::load[unsafe](src, tgt);
-
-          if constexpr (C::has_alternative) return replace_ignored(res, cx, cx.alternative);
-          else                              return res;
-        }
-        else
-        {
-          return eve::load[cx](src.get(), tgt);
-        }
-      }
-      else
-      {
-        constexpr std::ptrdiff_t bytes = sizeof(e_t) * Wide::size();
-
-        auto const* ptr = (std::uint8_t const*)src;
-        auto const* f   = ptr + sizeof(e_t) * cx.offset(tgt);
-        auto const* l   = f + sizeof(e_t) * cx.count(tgt);
-
-        auto res = bit_cast(load_windowed(ptr, f, l, lanes<bytes>), tgt);
-
-        if constexpr (C::has_alternative) return replace_ignored(res, cx, cx.alternative);
-        else                              return res;
-      }
+      return storage_t {kumi::to_tuple(kumi::map_index(loader, src))};
     }
   }
 
-
-  template<callable_options O, std::input_iterator It, typename Wide>
-   Wide load_iterator_(O const& opts, It src, as<Wide> tgt) noexcept
+  template<callable_options O, _::data_source DS, typename Wide, typename To>
+  Wide load_bit_cast_(O const& opts, DS src, as<Wide> tgt, as<To> to) noexcept
   {
-    if constexpr (std::contiguous_iterator<It>)
+    auto cx  = opts[condition_key];
+    auto ptr = ptr_cast<element_type_t<To> const>(src);
+
+    auto new_cx = map_alternative(cx, [&](auto) {
+      return bit_cast(_::alternative(cx, Wide {}, tgt), to);
+    });
+
+    return bit_cast(load[opts][new_cx](ptr, to), tgt);
+  }
+
+  template<callable_options O, _::data_source DS, typename Wide>
+  Wide load_logical_(O const& opts, DS src, as<Wide> tgt) noexcept
+  {
+    using W = as_arithmetic_t<Wide>;
+
+    if constexpr (Wide::abi_type::is_wide_logical)
     {
-      return load.behavior(cpu_{}, opts, std::to_address(src), tgt);
-    }
-    else if constexpr (logical_simd_value<Wide> && !Wide::abi_type::is_wide_logical)
-    {
-      return to_logical(piecewise_load_cx(opts[condition_key], src, as<as_arithmetic_t<Wide>>{}));
+      return load_bit_cast_(opts, src, tgt, as<W> {});
     }
     else
     {
-      return piecewise_load_cx(opts[condition_key], src, tgt);
+      auto cx  = opts[condition_key];
+      auto ptr = ptr_cast<element_type_t<W> const>(src);
+      auto res = to_logical(load[opts][drop_alternative(cx)](ptr, as<W> {}));
+      return replace_alternative(cx, res);
     }
   }
 
   template<relative_conditional_expr C, _::data_source DS, typename Wide>
-   Wide load_common(auto api, C const& cx, DS src, as<Wide> tgt) noexcept
+  Wide load_partial_(C const& cx, DS src, as<Wide> tgt) noexcept
   {
-    constexpr auto aggregated = aggregated_abi<Wide>;
-    constexpr auto emulated = emulated_abi<Wide>;
+    using T = element_type_t<Wide>;
 
-    if constexpr (aggregated || emulated)
+    constexpr bool           NeverEmpty  = _::is_never_empty<C>;
+    constexpr std::ptrdiff_t bytes       = sizeof(T) * Wide::size();
+
+    if constexpr (is_aligned_ptr_v<DS> && pointer_alignment_v<DS> >= bytes)
     {
-      if constexpr (C::is_complete && C::is_inverted)
+      if constexpr (NeverEmpty)
       {
-        if constexpr (logical_simd_value<Wide>)
-        {
-          return load_impl(cpu_{}, src, tgt);
-        }
-        else if constexpr (aggregated)
-        {
-          return aggregate_load(src, tgt);
-        }
-        else if constexpr (emulated)
-        {
-          return piecewise_load(unalign(src), tgt);
-        }
+        cx.check_not_empty(tgt);
+        return replace_alternative(cx, load[unsafe](src, tgt));
       }
       else
       {
-        return load_cx_(cx, src, tgt);
+        using a_ptr = aligned_ptr<T const, Wide::size()>;
+
+        stack_buffer<Wide> buf;
+        a_ptr ptr = (cx.count(tgt) == 0) ? a_ptr {buf.ptr()} : a_ptr {src};
+        return replace_alternative(cx, load[unsafe](ptr, tgt));
       }
     }
-    else if constexpr (match(categorize<Wide>(), category::int_))
+    else if constexpr (Wide::size() == 1)
     {
-      using wide_uint_t = as_uinteger_t<Wide>;
-      using uint_t      = element_type_t<wide_uint_t>;
-
-      auto r = load_common(api, bit_cast_alternative(cx, as<uint_t>{}), ptr_cast<uint_t const>(src), as<wide_uint_t>{});
-      return bit_cast(r, tgt);
+      if constexpr (NeverEmpty)
+      {
+        cx.check_not_empty(tgt);
+        return load(src, tgt);
+      }
+      else
+      {
+        stack_buffer<Wide> buf;
+        T const* ptr = (cx.count(tgt) == 0) ? buf.ptr().get() : unalign(src);
+        return replace_alternative(cx, load(ptr, tgt));
+      }
     }
-    else if constexpr (requires { load_impl(api, cx, src, tgt); })
+    else if constexpr (has_masked_load_for<T>)
     {
-      // If there's a backend that can handle the load along with the condition,
-      // we use it directly.
-      return load_impl(api, cx, src, tgt);
-    }
-    else if constexpr (C::is_complete && C::is_inverted)
-    {
-      return load_impl(api, src, tgt);
-    }
-    else
-    {
-      return load_cx_(cx, src, tgt);
-    }
-  }
+      auto m = cx.mask(tgt);
+      auto p = unalign(src);
 
-  template<callable_options O, _::data_source DS, typename Wide>
-  SPY_DISABLE_SANITIZERS Wide load_unsafe_(O const& opts, DS src, as<Wide> tgt) noexcept
-  {
-    if constexpr (spy::supports::sanitizers_status)
-    {
-      auto cx = opts[condition_key];
-
-      auto res = _::alternative(cx, Wide {}, tgt);
-
-      auto offset = cx.offset(tgt);
-      auto count  = cx.count(tgt);
-
-      for (std::ptrdiff_t i = offset; i != count + offset; ++i)
-        res.set(i, src[i]);
-
-      return res;
+      if constexpr (C::has_alternative)
+      {
+        auto alt = _::alternative(cx, Wide {}, tgt);
+        return load_masked_with_alternative(current_api, m, alt, p, tgt);
+      }
+      else
+      {
+        return load_masked(current_api, m, p, tgt);
+      }
     }
     else
     {
-      return eve::load[opts.drop(unsafe2)](src, tgt);
+      auto const* ptr = (std::uint8_t const*)unalign(src);
+      auto        res = load_windowed<NeverEmpty>( ptr
+                                                  , sizeof(T) * cx.offset(tgt)
+                                                  , sizeof(T) * cx.count(tgt)
+                                                  , lanes<bytes>
+                                                  );
+      return replace_alternative(cx, bit_cast(res, tgt));
     }
   }
 
+  /*
+   * # All the considerations for load distribution.
+   *
+   * ## Always empty
+   * ignore_all
+   *
+   * ## Custom loads.
+   * Calling the custom overloads for a data source.
+   *
+   * ## non ptr data sources
+   * contiguous iterators - becomes ptr
+   * non contiguous iterators - piecewise_load
+   *
+   * ## Translation.
+   * The types that have equivalents (like enums or custom types)
+   * are translated immediately.
+   *
+   * ## Bundles.
+   * Distributing bundles we consider always optimal.
+   * Ofc there are some checks on ignore but we assume the compiler can
+   * merge those in an optimal way.
+   *
+   * ## Logicals.
+   * The wide logicals are immediately casted to the relevant bits types.
+   * The non wide logicals: do the alternative mapping themselves
+   *                        (we believe that's reasonable).
+   *                        Then we load the bits without alternatives.
+   *
+   * ## Type casting
+   * Casting signed integers to unsigned numbers. Keeping floats
+   * because compilers do not select appropriate instructions.
+   *
+   * ## Asan with unsafe mode
+   * Custom loop with disable sanitizers
+   *
+   * ## Asan without unsafe mode or emulated
+   * memcpy
+   *
+   * ## Aligned pointer, with ignore
+   * for non-empty - just unsafe load.
+   * otherwise cmov for pointer + unsafe load
+   *
+   * ## wide, len = 1, never empty
+   * just load
+   *
+   * ## wide, len = 1
+   * cmov pointer, load
+   *
+   * ## ignore, mask load supported
+   * in the platform specific code - convert ignore to logical.
+   * aggregate over the resulting mask if necessary.
+   *
+   * ## ignore, mask load not supported
+   * Do the load windowed.
+   *
+   * ## Aggregate, no ignore
+   * split
+   *
+   * ## no ignore
+   * platform load
+   */
   template<callable_options O, _::data_source DS, typename Wide>
-   Wide load_(EVE_REQUIRES(cpu_), O const& opts, DS src, as<Wide> tgt) noexcept
+  Wide load_(EVE_REQUIRES(cpu_), O const& opts, DS src, as<Wide> tgt) noexcept
   {
     using C = rbr::result::fetch_t<condition_key, O>;
     [[maybe_unused]] auto cx = opts[condition_key];
 
-    if constexpr (translatable_ptr<DS>)
+    constexpr std::size_t bytes = sizeof(element_type_t<Wide>) * Wide::size();
+
+    if constexpr (C::is_complete && !C::is_inverted)
     {
-      return load.behavior(cpu_{}, opts, translate_ptr(src), tgt);
+      return _::alternative(cx, Wide {}, tgt);
     }
     else if constexpr (requires { src.load(opts, tgt); })
     {
       return src.load(opts, tgt);
     }
+    else if constexpr (std::contiguous_iterator<DS> && !_::scalar_pointer<DS>)
+    {
+      return load.behavior(cpu_{}, opts, std::to_address(src), tgt);
+    }
     else if constexpr (std::input_iterator<DS> && !_::scalar_pointer<DS>)
     {
-      return load_iterator_(opts, src, tgt);
+      return piecewise_load_cx(cx, src, tgt);
     }
-    else if constexpr (O::contains(unsafe2))
+    else if constexpr (translatable_ptr<DS>)
     {
-      return load_unsafe_(opts, src, tgt);
+      auto new_cx = bit_cast_alternative(cx, as<translate_t<element_type_t<Wide>>> {});
+      return bit_cast(load[opts][new_cx](translate_ptr(src), translate(tgt)), tgt);
     }
     else if constexpr (bundle_abi<Wide>)
     {
-      Wide res;
-
-      if constexpr (C::has_alternative)
-      {
-        kumi::for_each( [=]<typename M>(M& m, auto part_alt, auto p) {
-              auto new_c = cx.map_alternative([&](auto) { return part_alt; });
-              m = load[opts][new_c](p, as<M>{});
-            }
-            , res.storage(), cx.alternative, src
-            );
-      }
-      else
-      {
-        kumi::for_each( [=]<typename M>(M& m, auto p) { m = load[opts](p, as<M>{}); }
-                      , res.storage(), src
-                      );
-      }
-
-      return res;
+      return load_bundle_(opts, src, tgt);
+    }
+    else if constexpr (is_aligned_ptr_v<DS> && pointer_alignment_v<DS> < bytes)
+    {
+      return load[opts](unalign(src), tgt);
+    }
+    else if constexpr (is_aligned_ptr_v<DS> && pointer_alignment_v<DS> > bytes)
+    {
+      return load[opts](reduce_alignment(src, lanes<Wide::size()>), tgt);
+    }
+    else if constexpr (logical_simd_value<Wide>)
+    {
+      return load_logical_(opts, src, tgt);
+    }
+    else if constexpr (std::signed_integral<element_type_t<Wide>>)
+    {
+      return load_bit_cast_(opts, src, tgt, as<as_uinteger_t<Wide>> {});
+    }
+    else if constexpr (spy::supports::sanitizers_status && O::contains(unsafe2))
+    {
+      return load_unsafe_asan(cx, src, tgt);
+    }
+    else if constexpr (emulated_abi<Wide> || (spy::supports::sanitizers_status && !C::is_complete))
+    {
+      return load_ignore_memcpy(cx, src, tgt);
+    }
+    else if constexpr (!C::is_complete)
+    {
+      return load_partial_(cx, src, tgt);
+    }
+    else if constexpr (aggregated_abi<Wide>)
+    {
+      return aggregate_load(src, tgt);
     }
     else
     {
-      return load_common(current_api, opts[condition_key], src, tgt);
+      return load_plain(current_api, src, tgt);
     }
   }
 }

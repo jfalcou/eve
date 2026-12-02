@@ -11,6 +11,7 @@
 #include <eve/deps/kumi.hpp>
 #include <eve/concept/range.hpp>
 
+#include <algorithm>
 #include <concepts>
 
 EVE_NAMESPACE
@@ -70,14 +71,26 @@ EVE_NAMESPACE::_
   };
 
   template <typename U, typename T, std::ptrdiff_t Lanes>
-  EVE_ABI auto ptr_cast(eve::aligned_ptr<T, Lanes> p)
+  auto ptr_cast(eve::aligned_ptr<T, Lanes> p)
   {
     return aligned_ptr<U, Lanes * sizeof(T) / sizeof(U)>{(U*)(p.get())};
   }
 
   template <typename U, typename T>
-  EVE_ABI auto ptr_cast(T* p)
+  auto ptr_cast(T* p)
   {
     return (U*)p;
+  }
+
+  template<typename T, width_type L, width_type Lanes>
+  auto reduce_alignment(aligned_ptr<T, L> p, lanes_t<Lanes>) noexcept
+  {
+    return aligned_ptr<T, std::min(L, Lanes)> {p};
+  }
+
+  template<typename T, width_type Lanes>
+  T* reduce_alignment(T* p, lanes_t<Lanes>) noexcept
+  {
+    return p;
   }
 }

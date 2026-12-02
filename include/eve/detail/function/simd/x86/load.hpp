@@ -21,7 +21,7 @@ EVE_NAMESPACE::_
   // Regular loads
   //================================================================================================
   template<typename T, width_type N, simd_compatible_ptr<wide<T, N>> Ptr>
-   wide<T, N> load_impl(sse2_, Ptr p, as<wide<T, N>>) noexcept
+   wide<T, N> load_plain(sse2_, Ptr p, as<wide<T, N>>) noexcept
     requires (dereference_as<T, Ptr>::value && x86_abi<abi_t<T, N>>)
   {
     constexpr auto cat = categorize<wide<T, N>>();
@@ -93,90 +93,91 @@ EVE_NAMESPACE::_
   }
 
   //================================================================================================
-  // Conditional loads
+  // Masked loads
   //================================================================================================
-  template<relative_conditional_expr C, typename Ptr, typename T, width_type N>
-   wide<T, N> load_impl(sse2_, C const& cond, Ptr p, as<wide<T, N>> tgt) noexcept
-    requires (x86_abi<abi_t<T, N>> && simd_compatible_ptr<Ptr, wide<T, N>> && std::is_pointer_v<Ptr>)
+  template<typename T, width_type N>
+  wide<T, N> load_masked_with_alternative(sse2_,
+                                          logical<wide<T, N>> m,
+                                          wide<T, N>          alt,
+                                          T const*            p,
+                                          as<wide<T, N>>) noexcept
+    requires (x86_abi<abi_t<T, N>> && current_api >= avx512)
   {
-    using r_t = wide<T, N>;
+    using r_t               = wide<T, N>;
     constexpr bool has_fp16 = _::supports_fp16_vector_ops;
     constexpr auto c        = categorize<r_t>();
 
-    if constexpr (C::is_complete)
-    {
-      if      constexpr (C::is_inverted)     return load_impl(current_api, p, tgt);
-      else if constexpr (C::has_alternative) return r_t { cond.alternative };
-      else                                   return r_t { };
-    }
-    else if constexpr( current_api >= avx512 )
-    {
-      r_t  that;
-      auto src = [&](auto const& vs)
-      {
-        if constexpr( C::has_alternative ) return r_t {cond.alternative};
-        else return vs;
-      };
-      auto mask = cond.mask(as<r_t> {}).storage().value;
+    auto mask = m.storage().value;
 
-      if constexpr( c == category::float64x8 ) return _mm512_mask_loadu_pd(src(that), mask, p);
-      else if constexpr( c == category::float64x4 ) return _mm256_mask_loadu_pd(src(that), mask, p);
-      else if constexpr( c == category::float64x2 ) return _mm_mask_loadu_pd(src(that), mask, p);
-      else if constexpr( c == category::float32x16 ) return _mm512_mask_loadu_ps(src(that), mask, p);
-      else if constexpr( c == category::float32x8 ) return _mm256_mask_loadu_ps(src(that), mask, p);
-      else if constexpr( c == category::float32x4 ) return _mm_mask_loadu_ps(src(that), mask, p);
-      else if constexpr( c == category::float16x32 )
-      {
-        if constexpr (has_fp16) return _mm512_castsi512_ph(_mm512_mask_loadu_epi16(_mm512_castph_si512(src(that)), mask, p));
-        else                    return _mm512_mask_loadu_epi16(src(that), mask, p);
-      }
-      else if constexpr( c == category::float16x16 )
-      {
-        if constexpr (has_fp16) return _mm256_castsi256_ph(_mm256_mask_loadu_epi16(_mm256_castph_si256(src(that)), mask, p));
-        else                    return _mm256_mask_loadu_epi16(src(that), mask, p);
-      }
-      else if constexpr( c == category::float16x8 )
-      {
-        if constexpr (has_fp16) return _mm_castsi128_ph(_mm_mask_loadu_epi16(_mm_castph_si128(src(that)), mask, p));
-        else                    return _mm_mask_loadu_epi16(src(that), mask, p);
-      }
-      else if constexpr( c == category::uint64x8 ) return _mm512_mask_loadu_epi64(src(that), mask, p);
-      else if constexpr( c == category::uint64x4 ) return _mm256_mask_loadu_epi64(src(that), mask, p);
-      else if constexpr( c == category::uint64x2 ) return _mm_mask_loadu_epi64(src(that), mask, p);
-      else if constexpr( c == category::uint32x16 ) return _mm512_mask_loadu_epi32(src(that), mask, p);
-      else if constexpr( c == category::uint32x8 ) return _mm256_mask_loadu_epi32(src(that), mask, p);
-      else if constexpr( c == category::uint32x4 ) return _mm_mask_loadu_epi32(src(that), mask, p);
-      else if constexpr( c == category::uint16x32 ) return _mm512_mask_loadu_epi16(src(that), mask, p);
-      else if constexpr( c == category::uint16x16 ) return _mm256_mask_loadu_epi16(src(that), mask, p);
-      else if constexpr( c == category::uint16x8 ) return _mm_mask_loadu_epi16(src(that), mask, p);
-      else if constexpr( c == category::uint8x64 ) return _mm512_mask_loadu_epi8(src(that), mask, p);
-      else if constexpr( c == category::uint8x32 ) return _mm256_mask_loadu_epi8(src(that), mask, p);
-      else if constexpr( c == category::uint8x16 ) return _mm_mask_loadu_epi8(src(that), mask, p);
+         if constexpr ( c == category::float64x8  ) return _mm512_mask_loadu_pd(alt, mask, p);
+    else if constexpr ( c == category::float64x4  ) return _mm256_mask_loadu_pd(alt, mask, p);
+    else if constexpr ( c == category::float64x2  ) return _mm_mask_loadu_pd(alt, mask, p);
+    else if constexpr ( c == category::float32x16 ) return _mm512_mask_loadu_ps(alt, mask, p);
+    else if constexpr ( c == category::float32x8  ) return _mm256_mask_loadu_ps(alt, mask, p);
+    else if constexpr ( c == category::float32x4  ) return _mm_mask_loadu_ps(alt, mask, p);
+    else if constexpr ( c == category::float16x32 )
+    {
+      if constexpr (has_fp16) return _mm512_castsi512_ph(_mm512_mask_loadu_epi16(_mm512_castph_si512(alt), mask, p));
+      else                    return _mm512_mask_loadu_epi16(alt, mask, p);
     }
-    else if constexpr( current_api == avx && match(c, category::uint32, category::uint64) )
+    else if constexpr ( c == category::float16x16 )
+    {
+      if constexpr (has_fp16) return _mm256_castsi256_ph(_mm256_mask_loadu_epi16(_mm256_castph_si256(alt), mask, p));
+      else                    return _mm256_mask_loadu_epi16(alt, mask, p);
+    }
+    else if constexpr ( c == category::float16x8 )
+    {
+      if constexpr (has_fp16) return _mm_castsi128_ph(_mm_mask_loadu_epi16(_mm_castph_si128(alt), mask, p));
+      else                    return _mm_mask_loadu_epi16(alt, mask, p);
+    }
+    else if constexpr ( c == category::uint64x8  ) return _mm512_mask_loadu_epi64(alt, mask, p);
+    else if constexpr ( c == category::uint64x4  ) return _mm256_mask_loadu_epi64(alt, mask, p);
+    else if constexpr ( c == category::uint64x2  ) return _mm_mask_loadu_epi64(alt, mask, p);
+    else if constexpr ( c == category::uint32x16 ) return _mm512_mask_loadu_epi32(alt, mask, p);
+    else if constexpr ( c == category::uint32x8  ) return _mm256_mask_loadu_epi32(alt, mask, p);
+    else if constexpr ( c == category::uint32x4  ) return _mm_mask_loadu_epi32(alt, mask, p);
+    else if constexpr ( c == category::uint16x32 ) return _mm512_mask_loadu_epi16(alt, mask, p);
+    else if constexpr ( c == category::uint16x16 ) return _mm256_mask_loadu_epi16(alt, mask, p);
+    else if constexpr ( c == category::uint16x8  ) return _mm_mask_loadu_epi16(alt, mask, p);
+    else if constexpr ( c == category::uint8x64  ) return _mm512_mask_loadu_epi8(alt, mask, p);
+    else if constexpr ( c == category::uint8x32  ) return _mm256_mask_loadu_epi8(alt, mask, p);
+    else if constexpr ( c == category::uint8x16  ) return _mm_mask_loadu_epi8(alt, mask, p);
+  }
+
+  template<typename T, width_type N>
+  wide<T, N> load_masked(sse2_, logical<wide<T, N>> m, T const* p, as<wide<T, N>> tgt) noexcept
+    requires (x86_abi<abi_t<T, N>> && (current_api >= avx512 || (current_api >= avx && sizeof(T) >= 4)))
+  {
+    using r_t        = wide<T, N>;
+    constexpr auto c = categorize<r_t>();
+
+    if constexpr ( current_api >= avx512 )
+    {
+      r_t src;
+      return load_masked_with_alternative(current_api, m, src, p, tgt);
+    }
+    else if constexpr ( current_api == avx && match(c, category::uint_) )
     {
       using f_t = conditional_t<sizeof(T) == 8, double, float>;
-      auto  r   = load_impl(current_api, bit_cast_alternative(cond, as<f_t> {}), (f_t const *)p, as<wide<f_t, N>> {});
-      return bit_cast(r, tgt);
+      using f_w = wide<f_t, N>;
+
+      auto const f_m = bit_cast(m, as<logical<f_w>> {});
+      auto const f_p = (f_t const *)p;
+
+      return bit_cast(load_masked(current_api, f_m, f_p, as<f_w> {}), tgt);
     }
-    else if constexpr( current_api >= avx )
+    else
     {
-      r_t  that;
-      auto mask = cond.mask(as<r_t> {}).bits();
+      auto mask = m.bits();
 
-            if constexpr( c == category::float64x4 ) that = _mm256_maskload_pd(p, mask);
-      else  if constexpr( c == category::float64x2 ) that = _mm_maskload_pd(p, mask);
-      else  if constexpr( c == category::float32x8 ) that = _mm256_maskload_ps(p, mask);
-      else  if constexpr( c == category::float32x4 ) that = _mm_maskload_ps(p, mask);
-      else  if constexpr( c == category::uint64x4  ) that = _mm256_maskload_epi64((long long const *)p, mask);
-      else  if constexpr( c == category::uint64x2  ) that = _mm_maskload_epi64((long long const *)p, mask);
-      else  if constexpr( c == category::uint32x8  ) that = _mm256_maskload_epi32((std::int32_t const *)p, mask);
-      else  if constexpr( c == category::uint32x4  ) that = _mm_maskload_epi32((std::int32_t const *)p, mask);
-      else  return load_common(cpu_{}, cond, p, tgt);
-
-      if constexpr( C::has_alternative ) return replace_ignored(that, cond, cond.alternative);
-      else                               return that;
+           if constexpr ( c == category::float64x4 ) return _mm256_maskload_pd(p, mask);
+      else if constexpr ( c == category::float64x2 ) return _mm_maskload_pd(p, mask);
+      else if constexpr ( c == category::float32x8 ) return _mm256_maskload_ps(p, mask);
+      else if constexpr ( c == category::float32x4 ) return _mm_maskload_ps(p, mask);
+      else if constexpr ( c == category::uint64x4  ) return _mm256_maskload_epi64((long long const *)p, mask);
+      else if constexpr ( c == category::uint64x2  ) return _mm_maskload_epi64((long long const *)p, mask);
+      else if constexpr ( c == category::uint32x8  ) return _mm256_maskload_epi32((std::int32_t const *)p, mask);
+      else if constexpr ( c == category::uint32x4  ) return _mm_maskload_epi32((std::int32_t const *)p, mask);
     }
-    else return load_common(cpu_{}, cond, p, tgt);
   }
 }
