@@ -63,7 +63,7 @@ EVE_NAMESPACE::_
 
     if constexpr( aligned_ptr<U, Lanes>::alignment() < 16 )
     {
-      return load_plain(cpu_{}, ptr, tgt);
+      return load_plain(current_api, ptr, tgt);
     }
     else
     {

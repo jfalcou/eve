@@ -17,7 +17,7 @@
 EVE_NAMESPACE::_
 {
   template<typename T, width_type N, simd_compatible_ptr<wide<T, N>> Ptr>
-   wide<T, N> load_plain(vmx_, Ptr ptr, as<wide<T, N>> tgt) noexcept
+   wide<T, N> load_plain(vmx_, Ptr ptr, as<wide<T, N>>) noexcept
     requires ppc_abi<abi_t<T, N>>
   {
     if constexpr( N * sizeof(T) >= ppc_::bytes )
@@ -36,14 +36,7 @@ EVE_NAMESPACE::_
       }
       else if constexpr( current_api >= eve::vmx )
       {
-        if constexpr( sizeof(T) <= 8 )
-        {
-          return vec_perm(vec_ld(0, ptr), vec_ld(16, ptr), vec_lvsl(0, ptr));
-        }
-        else
-        {
-          return load_plain(cpu_{}, ptr, tgt);
-        }
+        return vec_perm(vec_ld(0, ptr), vec_ld(16, ptr), vec_lvsl(0, ptr));
       }
     }
     else

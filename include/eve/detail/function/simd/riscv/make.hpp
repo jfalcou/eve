@@ -153,8 +153,9 @@ requires rvv_abi<abi_t<T, N>>
                 rvv_make_enumerated(eve::as<wide<T, N>>, Vs... vs)
 {
   static_assert(sizeof...(Vs) == N, "[eve::make] - Invalid number of arguments");
-  std::array on_stack {static_cast<T>(vs)...};
-  return load(on_stack.data(), as<wide<T, N>>{});
+  constexpr std::ptrdiff_t full = N < fundamental_width_v<T> ? fundamental_width_v<T> : N;
+  std::array<T, full> on_stack {static_cast<T>(vs)...}; // fills the rest with 0s
+  return bit_cast(load(on_stack.data(), as<wide<T, full>> {}), as<wide<T, N>> {});
 }
 
 template<callable_options O, arithmetic_scalar_value T, width_type N, typename V1, typename... Vs>

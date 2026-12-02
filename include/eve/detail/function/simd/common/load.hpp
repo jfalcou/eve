@@ -79,27 +79,26 @@ EVE_NAMESPACE::_
     }
   }
 
-  template<typename Pointer> struct aggregate_load_parts
+  template<typename Part, typename Pointer> struct aggregate_load_parts
   {
     Pointer ptr;
 
-    template<typename I, typename Part>
-    void operator()(I, Part& part) const noexcept
+    template<typename I>
+    Part operator()(I) const noexcept
     {
-      part = Part(ptr + I::value * Part::size());
+      return load_plain(current_api, ptr + I::value * Part::size(), as<Part> {});
     }
   };
 
   template<typename Wide, typename Pointer>
   Wide aggregate_load(Pointer ptr, as<Wide>) noexcept
   {
-    using part = kumi::element_t<0, typename Wide::storage_type>;
+    using storage_t = typename Wide::storage_type;
+    using part      = kumi::element_t<0, storage_t>;
 
     auto part_ptr = reduce_alignment(ptr, lanes<part::size()>);
-
-    Wide that;
-    kumi::for_each_index(aggregate_load_parts<decltype(part_ptr)> {part_ptr}, that.storage());
-    return that;
+    auto loader   = aggregate_load_parts<part, decltype(part_ptr)> {part_ptr};
+    return storage_t {kumi::generate<kumi::size_v<storage_t>>(loader)};
   }
 
   template<relative_conditional_expr C, typename Wide>
@@ -119,18 +118,18 @@ EVE_NAMESPACE::_
   {
     T const* p;
 
-    template<typename I, typename Part, typename Mask>
-    void operator()(I, Part& part, Mask m) const noexcept
+    template<typename I, typename Mask>
+    auto operator()(I, Mask m) const noexcept
     {
-      auto const* part_p = p + I::value * Part::size();
-      part = load_masked(current_api, m, part_p, as<Part> {});
+      using part = as_arithmetic_t<Mask>;
+      return load_masked(current_api, m, p + I::value * part::size(), as<part> {});
     }
 
-    template<typename I, typename Part, typename Mask>
-    void operator()(I, Part& part, Mask m, Part alt) const noexcept
+    template<typename I, typename Mask, typename Part>
+    Part operator()(I, Mask m, Part alt) const noexcept
     {
       auto const* part_p = p + I::value * Part::size();
-      part = load_masked_with_alternative(current_api, m, alt, part_p, as<Part> {});
+      return load_masked_with_alternative(current_api, m, alt, part_p, as<Part> {});
     }
   };
 
@@ -138,10 +137,10 @@ EVE_NAMESPACE::_
   Wide load_masked(cpu_, logical<Wide> m, element_type_t<Wide> const* p, as<Wide>) noexcept
     requires aggregated_abi<Wide>
   {
-    Wide res;
-    auto parts = aggregate_load_masked_parts<element_type_t<Wide>> {p};
-    kumi::for_each_index(parts, res.storage(), m.storage());
-    return res;
+    using storage_t = typename Wide::storage_type;
+
+    auto loader = aggregate_load_masked_parts<element_type_t<Wide>> {p};
+    return storage_t {kumi::to_tuple(kumi::map_index(loader, m.storage()))};
   }
 
   template<typename Wide>
@@ -153,10 +152,10 @@ EVE_NAMESPACE::_
   {
     if constexpr (aggregated_abi<Wide>)
     {
-      Wide res;
-      auto parts = aggregate_load_masked_parts<element_type_t<Wide>> {p};
-      kumi::for_each_index(parts, res.storage(), m.storage(), alt.storage());
-      return res;
+      using storage_t = typename Wide::storage_type;
+
+      auto loader = aggregate_load_masked_parts<element_type_t<Wide>> {p};
+      return storage_t {kumi::to_tuple(kumi::map_index(loader, m.storage(), alt.storage()))};
     }
     else
     {
@@ -166,7 +165,7 @@ EVE_NAMESPACE::_
 
   // Implementation of load[ignore](ptr): [ptr + offset, ptr + offset + count) is the loaded subpart.
   // Idea from Robert Clausecker (@clausecker).
-  template<bool never_empty, std::ptrdiff_t B>
+  template<bool NeverEmpty, std::ptrdiff_t B>
   wide<std::uint8_t, B> load_windowed(std::uint8_t const* ptr,
                                       std::ptrdiff_t offset,
                                       std::ptrdiff_t count,
@@ -178,7 +177,7 @@ EVE_NAMESPACE::_
     // buffer needs to be 3 registers to accommodate all possible offsets.
     stack_buffer<bytes, 3> buf;
 
-    if constexpr (!never_empty) ptr = (count == 0) ? buf.ptr().get() + B : ptr;
+    if constexpr (!NeverEmpty) ptr = (count == 0) ? buf.ptr().get() + B : ptr;
 
     auto const* f = ptr + offset;
     auto const* l = f + count;
@@ -226,51 +225,44 @@ EVE_NAMESPACE::_
     return res;
   }
 
-  template<callable_options O> struct load_bundle_parts
+  template<callable_options O, typename Wide> struct load_bundle_parts
   {
     O opts;
 
-    template<typename Part, typename Src>
-    void operator()(Part& part, Src src) const noexcept
+    template<typename I, typename Src>
+    auto operator()(I, Src src) const noexcept
     {
-      part = load[opts](src, as<Part> {});
+      using part = kumi::element_t<I::value, typename Wide::storage_type>;
+      return load[opts](src, as<part> {});
     }
 
-    template<typename Part, typename Src, typename Alt>
-    void operator()(Part& part, Src src, Alt alt) const noexcept
+    template<typename I, typename Src, typename Alt>
+    auto operator()(I, Src src, Alt alt) const noexcept
     {
+      using part = kumi::element_t<I::value, typename Wide::storage_type>;
+
       auto cx = map_alternative(opts[condition_key], [&](auto) { return alt; });
-      part    = load[opts][cx](src, as<Part> {});
+      return load[opts][cx](src, as<part> {});
     }
   };
 
   template<callable_options O, _::data_source DS, typename Wide>
   Wide load_bundle_(O const& opts, DS src, as<Wide>) noexcept
   {
-    using C = rbr::result::fetch_t<condition_key, O>;
+    using C         = rbr::result::fetch_t<condition_key, O>;
+    using storage_t = typename Wide::storage_type;
 
-    Wide res;
-    auto parts = load_bundle_parts<O> {opts};
+    auto loader = load_bundle_parts<O, Wide> {opts};
 
-    if constexpr (!C::has_alternative)
+    if constexpr (C::has_alternative)
     {
-      kumi::for_each(parts, res.storage(), src);
+      auto const& alt = opts[condition_key].alternative;
+      return storage_t {kumi::to_tuple(kumi::map_index(loader, src, alt))};
     }
     else
     {
-      auto const& alt = opts[condition_key].alternative;
-
-      if constexpr (product_type<typename C::alternative_type>)
-      {
-        kumi::for_each(parts, res.storage(), src, alt);
-      }
-      else
-      {
-        kumi::for_each(parts, res.storage(), src, alt.storage());
-      }
+      return storage_t {kumi::to_tuple(kumi::map_index(loader, src))};
     }
-
-    return res;
   }
 
   template<callable_options O, _::data_source DS, typename Wide, typename To>
@@ -309,15 +301,15 @@ EVE_NAMESPACE::_
   {
     using T = element_type_t<Wide>;
 
-    constexpr bool           never_empty = _::is_never_empty<C>;
+    constexpr bool           NeverEmpty  = _::is_never_empty<C>;
     constexpr std::ptrdiff_t bytes       = sizeof(T) * Wide::size();
 
     if constexpr (is_aligned_ptr_v<DS> && pointer_alignment_v<DS> >= bytes)
     {
-      if constexpr (never_empty)
+      if constexpr (NeverEmpty)
       {
         cx.check_not_empty(tgt);
-        return replace_alternative(cx, load(src, tgt));
+        return replace_alternative(cx, load[unsafe](src, tgt));
       }
       else
       {
@@ -325,12 +317,12 @@ EVE_NAMESPACE::_
 
         stack_buffer<Wide> buf;
         a_ptr ptr = (cx.count(tgt) == 0) ? a_ptr {buf.ptr()} : a_ptr {src};
-        return replace_alternative(cx, load(ptr, tgt));
+        return replace_alternative(cx, load[unsafe](ptr, tgt));
       }
     }
     else if constexpr (Wide::size() == 1)
     {
-      if constexpr (never_empty)
+      if constexpr (NeverEmpty)
       {
         cx.check_not_empty(tgt);
         return load(src, tgt);
@@ -360,7 +352,7 @@ EVE_NAMESPACE::_
     else
     {
       auto const* ptr = (std::uint8_t const*)unalign(src);
-      auto        res = load_windowed<never_empty>( ptr
+      auto        res = load_windowed<NeverEmpty>( ptr
                                                   , sizeof(T) * cx.offset(tgt)
                                                   , sizeof(T) * cx.count(tgt)
                                                   , lanes<bytes>

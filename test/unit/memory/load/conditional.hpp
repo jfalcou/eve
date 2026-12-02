@@ -88,6 +88,10 @@ template<eve::simd_value W, eve::simd_compatible_ptr<W> Ptr> void check_loads(W 
       TTS_EQUAL(eve::replace_ignored(eve::load[c](ptr, eve::as<W> {}), c, eve::zero),
                 eve::replace_ignored(expected, c, eve::zero)) << c;
 
+      auto scalar_alt = alt.get(0);
+      W expected_scalar_alt = [&](auto i, auto) { return (i >= first && i < last) ? eve::read(base + i) : scalar_alt; };
+      TTS_EQUAL(eve::load[c.else_(scalar_alt)](ptr, eve::as<W> {}), expected_scalar_alt) << c;
+
       if constexpr( std::same_as<decltype(eve::load(ptr)), W> )
       {
         TTS_EQUAL(eve::load[c.else_(alt)](ptr), expected) << c;
@@ -104,6 +108,12 @@ template<eve::simd_value W, eve::simd_compatible_ptr<W> Ptr> void check_loads(W 
     check_const(end - last, end - last);
     check_const(begin, load_test::aligned<n>(begin));
     check_const(end - n, load_test::aligned<n>(end - n));
+    check_const(begin, load_test::aligned<2 * n>(begin));
+
+    if constexpr( n > 1 )
+    {
+      check_const(begin + n / 2, load_test::aligned<n / 2>(begin + n / 2));
+    }
 
     if constexpr( std::is_pointer_v<ptr_t> )
     {

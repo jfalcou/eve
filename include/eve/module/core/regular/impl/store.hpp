@@ -99,12 +99,6 @@ EVE_NAMESPACE::_
       {
         if constexpr (C::has_alternative)
         {
-          auto alt = [&]
-          {
-            if constexpr (eve::product_type<typename C::alternative_type>) return cx.alternative;
-            else return cx.alternative.storage();
-          }();
-
           kumi::for_each(
               [&](auto v, auto part_alt, auto p)
               {
@@ -112,7 +106,7 @@ EVE_NAMESPACE::_
                 store[new_c](v, p);
               },
               value.storage(),
-              alt,
+              cx.alternative,
               dst);
         }
         else
