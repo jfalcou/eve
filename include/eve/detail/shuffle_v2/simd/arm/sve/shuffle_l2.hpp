@@ -7,6 +7,7 @@
 //==================================================================================================
 #pragma once
 
+#include <eve/detail/intrinsic_wrappers/arm/sve/sve_as_sizeless.hpp>
 #include <eve/module/core/regular/if_else.hpp>
 
 EVE_NAMESPACE::_
@@ -113,7 +114,7 @@ shuffle_l2_sve_blend(P, lanes_t<G>, wide<T, N> x, wide<T, N> y)
   else
   {
     eve::logical<wide<T, N>> m([](int i, int size) { return P::idxs[i / G] >= size / G; });
-    return wide<T, N> {svsel(m, y, x)};
+    return wide<T, N> {svsel(m, sve_as_sizeless(y), sve_as_sizeless(x))};
   }
 }
 
