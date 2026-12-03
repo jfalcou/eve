@@ -43,30 +43,23 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        cfg:
+        - { comp: gcc  , arch: sve  , opts: -Wno-psabi }
+        - { comp: gcc  , arch: sve2 , opts: -Wno-psabi }
+        - { comp: clang, arch: sve2 , opts: -Wno-psabi }
         ## A hosted runner per chunk, ten per target: under qemu a chunk of a whole module runs over an hour.
         ## unit.algo.algorithm is built for every qemu target but runs on the native targets only: the algorithms have no code per architecture.
-        ## api-rest compiles two units at a time on sve: four swizzle units each peak near 5 GiB under gcc, and a hosted runner has 16 GiB.
-        include:
-        - { cfg: { comp: gcc, arch: sve  , opts: -Wno-psabi }, chunk: { name: core-a, targets: "unit.core.exe", tests: "^unit\\.core\\.[a-i]" } }
-        - { cfg: { comp: gcc, arch: sve  , opts: -Wno-psabi }, chunk: { name: core-b, targets: "unit.core.exe", tests: "^unit\\.core\\.[j-z]" } }
-        - { cfg: { comp: gcc, arch: sve  , opts: -Wno-psabi }, chunk: { name: compress-scalar, targets: "unit.api.compress.exe", tests: "^unit\\.api\\.compress\\.compress_copy_scalar_" } }
-        - { cfg: { comp: gcc, arch: sve  , opts: -Wno-psabi }, chunk: { name: compress-simd, targets: "unit.api.compress.exe", tests: "^unit\\.api\\.compress\\.compress_copy_simd_" } }
-        - { cfg: { comp: gcc, arch: sve  , opts: -Wno-psabi }, chunk: { name: compress-rest, targets: "unit.api.compress.exe", tests: "^unit\\.api\\.compress\\.compress_copy_[ltw]|^unit\\.api\\.compress\\.compress_[lw]" } }
-        - { cfg: { comp: gcc, arch: sve  , opts: -Wno-psabi }, chunk: { name: api-rest, jobs: 2, targets: "unit.api.regular.exe unit.api.translation.exe unit.api.tuple.exe unit.api.udt.exe", tests: "^unit\\.api\\.regular\\.|^unit\\.api\\.translation\\.|^unit\\.api\\.tuple\\.|^unit\\.api\\.udt\\." } }
-        - { cfg: { comp: gcc, arch: sve  , opts: -Wno-psabi }, chunk: { name: math  , targets: "unit.math.exe", tests: "^unit\\.math\\." } }
-        - { cfg: { comp: gcc, arch: sve  , opts: -Wno-psabi }, chunk: { name: rest-a, targets: "unit.arch.exe unit.config.exe unit.meta.exe unit.internals.exe unit.polynomial.exe unit.combinatorial.exe", tests: "^unit\\.arch\\.|^unit\\.config\\.|^unit\\.meta\\.|^unit\\.internals\\.|^unit\\.polynomial\\.|^unit\\.combinatorial\\." } }
-        - { cfg: { comp: gcc, arch: sve  , opts: -Wno-psabi }, chunk: { name: rest-b, targets: "unit.bessel.exe unit.elliptic.exe unit.memory.exe unit.special.exe", tests: "^unit\\.bessel\\.|^unit\\.elliptic\\.|^unit\\.memory\\.|^unit\\.special\\." } }
-        - { cfg: { comp: gcc, arch: sve  , opts: -Wno-psabi }, chunk: { name: rest-c, targets: "unit.algo.exe examples.exe", tests: "^unit\\.algo\\.[b-z]|^unit\\.algo\\.array|^examples\\." } }
-        - { cfg: { comp: gcc, arch: sve2 , opts: -Wno-psabi }, chunk: { name: core-a, targets: "unit.core.exe", tests: "^unit\\.core\\.[a-i]" } }
-        - { cfg: { comp: gcc, arch: sve2 , opts: -Wno-psabi }, chunk: { name: core-b, targets: "unit.core.exe", tests: "^unit\\.core\\.[j-z]" } }
-        - { cfg: { comp: gcc, arch: sve2 , opts: -Wno-psabi }, chunk: { name: compress-scalar, targets: "unit.api.compress.exe", tests: "^unit\\.api\\.compress\\.compress_copy_scalar_" } }
-        - { cfg: { comp: gcc, arch: sve2 , opts: -Wno-psabi }, chunk: { name: compress-simd, targets: "unit.api.compress.exe", tests: "^unit\\.api\\.compress\\.compress_copy_simd_" } }
-        - { cfg: { comp: gcc, arch: sve2 , opts: -Wno-psabi }, chunk: { name: compress-rest, targets: "unit.api.compress.exe", tests: "^unit\\.api\\.compress\\.compress_copy_[ltw]|^unit\\.api\\.compress\\.compress_[lw]" } }
-        - { cfg: { comp: gcc, arch: sve2 , opts: -Wno-psabi }, chunk: { name: api-rest, targets: "unit.api.regular.exe unit.api.translation.exe unit.api.tuple.exe unit.api.udt.exe", tests: "^unit\\.api\\.regular\\.|^unit\\.api\\.translation\\.|^unit\\.api\\.tuple\\.|^unit\\.api\\.udt\\." } }
-        - { cfg: { comp: gcc, arch: sve2 , opts: -Wno-psabi }, chunk: { name: math  , targets: "unit.math.exe", tests: "^unit\\.math\\." } }
-        - { cfg: { comp: gcc, arch: sve2 , opts: -Wno-psabi }, chunk: { name: rest-a, targets: "unit.arch.exe unit.config.exe unit.meta.exe unit.internals.exe unit.polynomial.exe unit.combinatorial.exe", tests: "^unit\\.arch\\.|^unit\\.config\\.|^unit\\.meta\\.|^unit\\.internals\\.|^unit\\.polynomial\\.|^unit\\.combinatorial\\." } }
-        - { cfg: { comp: gcc, arch: sve2 , opts: -Wno-psabi }, chunk: { name: rest-b, targets: "unit.bessel.exe unit.elliptic.exe unit.memory.exe unit.special.exe", tests: "^unit\\.bessel\\.|^unit\\.elliptic\\.|^unit\\.memory\\.|^unit\\.special\\." } }
-        - { cfg: { comp: gcc, arch: sve2 , opts: -Wno-psabi }, chunk: { name: rest-c, targets: "unit.algo.exe examples.exe", tests: "^unit\\.algo\\.[b-z]|^unit\\.algo\\.array|^examples\\." } }
+        chunk:
+        - { name: core-a, targets: "unit.core.exe", tests: "^unit\\.core\\.[a-i]" }
+        - { name: core-b, targets: "unit.core.exe", tests: "^unit\\.core\\.[j-z]" }
+        - { name: compress-scalar, targets: "unit.api.compress.exe", tests: "^unit\\.api\\.compress\\.compress_copy_scalar_" }
+        - { name: compress-simd, targets: "unit.api.compress.exe", tests: "^unit\\.api\\.compress\\.compress_copy_simd_" }
+        - { name: compress-rest, targets: "unit.api.compress.exe", tests: "^unit\\.api\\.compress\\.compress_copy_[ltw]|^unit\\.api\\.compress\\.compress_[lw]" }
+        - { name: api-rest, targets: "unit.api.regular.exe unit.api.translation.exe unit.api.tuple.exe unit.api.udt.exe", tests: "^unit\\.api\\.regular\\.|^unit\\.api\\.translation\\.|^unit\\.api\\.tuple\\.|^unit\\.api\\.udt\\." }
+        - { name: math  , targets: "unit.math.exe", tests: "^unit\\.math\\." }
+        - { name: rest-a, targets: "unit.arch.exe unit.config.exe unit.meta.exe unit.internals.exe unit.polynomial.exe unit.combinatorial.exe", tests: "^unit\\.arch\\.|^unit\\.config\\.|^unit\\.meta\\.|^unit\\.internals\\.|^unit\\.polynomial\\.|^unit\\.combinatorial\\." }
+        - { name: rest-b, targets: "unit.bessel.exe unit.elliptic.exe unit.memory.exe unit.special.exe", tests: "^unit\\.bessel\\.|^unit\\.elliptic\\.|^unit\\.memory\\.|^unit\\.special\\." }
+        - { name: rest-c, targets: "unit.algo.exe examples.exe", tests: "^unit\\.algo\\.[b-z]|^unit\\.algo\\.array|^examples\\." }
     steps:
       - name: Fetch current branch
         if: needs.gate.outputs.run == 'true'
@@ -82,7 +75,7 @@ jobs:
         if: needs.gate.outputs.run == 'true'
         run:  |
           cd build
-          ninja ${{ matrix.chunk.targets }} -j ${{ matrix.chunk.jobs || 4 }}
+          ninja ${{ matrix.chunk.targets }} -j ${{ matrix.cfg.arch == 'sve' && matrix.chunk.name == 'api-rest' && 2 || 4 }}
       - name: Run ${{ matrix.chunk.name }}
         if: needs.gate.outputs.run == 'true'
         run:  |
