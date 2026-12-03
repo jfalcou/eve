@@ -15,6 +15,9 @@
 
 EVE_NAMESPACE::_
 {
+  using nullopt_t = std::nullopt_t;
+  inline constexpr nullopt_t nullopt = std::nullopt;
+
   template<typename T>
   requires std::is_trivially_copyable_v<T> && std::is_default_constructible_v<T>
   struct optional
@@ -22,7 +25,7 @@ EVE_NAMESPACE::_
     using value_type = T;
 
     constexpr optional() = default;
-    constexpr optional(std::nullopt_t) {}
+    constexpr optional(nullopt_t) {}
     constexpr optional(T v) : engaged(true), val(v) {}
 
     constexpr explicit operator bool() const { return engaged; }
