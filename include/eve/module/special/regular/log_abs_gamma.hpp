@@ -480,7 +480,7 @@ EVE_NAMESPACE
               r = helpers::large_negative(q);
               if( nb >= T::size() ) return if_else(inf_result, inf(as<T>()), r);
             }
-            T r1 = other(a0);
+            T r1 = other(if_else(test, T(2), a0));
             T r2 = if_else(test, r, r1);
             return if_else(inf_result, inf(as<T>()), r2);
           }

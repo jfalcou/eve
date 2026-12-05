@@ -32,7 +32,7 @@ int main()
   {
     using i_t = eve::as_integer_t<EVE_VALUE>;
     auto eve__horn = []<typename T>(T z) -> T{
-      return eve::detail::horn<T,
+      return eve::_::horn<T,
       i_t(0x403c896240f3081dll),
       i_t(0xc03991aaac01ab68ll),
       i_t(0x401bdff5baf33e6all),
@@ -47,7 +47,7 @@ int main()
   {
     using i_t = eve::as_integer_t<EVE_VALUE>;
     auto eve__horn = []<typename T>(T z) -> T{
-      return eve::detail::horn<T,
+      return eve::_::horn<T,
       i_t(0x3e2aaae4u),
       i_t(0x3d9980f6u),
       i_t(0x3d3a3ec7u),
