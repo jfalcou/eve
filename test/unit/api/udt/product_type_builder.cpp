@@ -55,6 +55,20 @@ TTS_CASE("Check that only the constructor of eve::wide from parts calls eve::pro
   TTS_EQUAL(get<1>(assigned), a);
 };
 
+TTS_CASE("Check that eve::zip of a product type orders the bounds on scalars and on registers")
+{
+  f_t a([](auto i, auto) { return float(i); });
+  f_t b([](auto i, auto c) { return float(c - 1 - i); });
+
+  auto scalar = eve::zip(eve::as<interval> {}, 3.f, 1.f);
+  TTS_EQUAL(get<0>(scalar), 1.f);
+  TTS_EQUAL(get<1>(scalar), 3.f);
+
+  auto registers = eve::zip(eve::as<interval> {}, a, b);
+  TTS_EQUAL(get<0>(registers), eve::min(a, b));
+  TTS_EQUAL(get<1>(registers), eve::max(a, b));
+};
+
 struct frozen : eve::struct_support<frozen, std::int16_t, std::int16_t>
 {};
 

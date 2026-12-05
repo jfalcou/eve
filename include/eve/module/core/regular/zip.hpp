@@ -38,8 +38,7 @@ EVE_NAMESPACE
     EVE_CALLABLE_OBJECT(zip_t, zip_);
 
     // Local helper callable with force inlining
-    struct to_ptr { EVE_ABI auto operator()(auto& m)            const { return &m; } };
-    struct filler { EVE_ABI auto operator()(auto in, auto *ptr) const { *ptr = in; } };
+    struct filler { EVE_ABI auto operator()(auto in, auto& field) const { field = in; } };
   };
 
 // TODO DOC
@@ -61,8 +60,10 @@ EVE_NAMESPACE
 //!   namespace eve
 //!   {
 //!      constexpr auto zip(scalar_value auto... parts)               noexcept; //1
+//!      template<product_type Target>
 //!      constexpr auto zip(as<Target> t, scalar_value auto... parts) noexcept; //2
-//!      constexpr auto zip()(simd_value auto... parts)               noexcept; //3
+//!      constexpr auto zip(simd_value auto... parts)                 noexcept; //3
+//!      template<product_type Target>
 //!      constexpr auto zip(as<Target> t, simd_value auto... parts)   noexcept; //4
 //!   }
 //!   @endcode
@@ -74,9 +75,12 @@ EVE_NAMESPACE
 //!
 //!   **Return value**
 //!     1. a kumi::tuple made from all the scalars passed as argument.
-//!     2. a `Target` instance made from all the scalars passed as argument.
+//!     2. a `Target` instance made from all the scalars passed as argument, by the constructor of
+//!        `Target` taking these scalars if `Target` has such a constructor, and by setting each of
+//!        its fields otherwise.
 //!     3. a kumi::tuple made from all the SIMD values passed as argument.
-//!     4. a `Target` instance made from all the SIMD values passed as argument.
+//!     4. a register of `Target` made from all the SIMD values passed as argument, through
+//!        eve::product_type_builder.
 //!
 //!   @groupheader{Example}
 //!   @godbolt{doc/core/zip.cpp}
@@ -112,9 +116,13 @@ EVE_NAMESPACE::_
   auto
   zip_(EVE_REQUIRES(cpu_), O const&, as<Target> const&, Vs... vs) noexcept
   {
-    Target      res;
-    kumi::for_each(tag_t<zip>::filler{}, kumi::tuple{vs...}, kumi::map(tag_t<zip>::to_ptr{}, res));
-    return res;
+    if constexpr( std::constructible_from<Target, Vs...> ) return Target(vs...);
+    else
+    {
+      Target res;
+      kumi::for_each(tag_t<zip>::filler {}, kumi::tuple {vs...}, res);
+      return res;
+    }
   }
 
   template<callable_options O, eve::product_type Target, simd_value V0, simd_value... Vs>
