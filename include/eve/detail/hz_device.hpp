@@ -10,7 +10,7 @@
 #include <eve/detail/implementation.hpp>
 #include <eve/forward.hpp>
 #include <eve/detail/overload.hpp>
-#include <eve/as.hpp>
+#include <eve/utility/as.hpp>
 #include <eve/concept/value.hpp>
 #include <eve/module/core/constant/false.hpp>
 #include <eve/module/core/regular/any.hpp>
@@ -24,7 +24,6 @@
 
 EVE_NAMESPACE
 {
-
   template <typename F, typename L, typename L1, typename R, typename ...Ts>
   auto next_interval(F const & f, L notdone, L1 test, R& r, Ts ... ts) noexcept
   {

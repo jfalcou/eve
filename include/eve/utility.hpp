@@ -25,3 +25,8 @@
 #include <eve/utility/as_wides.hpp>
 #include <eve/utility/apply_fp16.hpp>
 #include <eve/utility/helpers.hpp>
+#include <eve/utility/as.hpp>
+#include <eve/utility/as_element.hpp>
+#include <eve/utility/assert.hpp>
+#include <eve/utility/conditional.hpp>
+#include <eve/utility/pattern.hpp>

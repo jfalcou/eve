@@ -7,7 +7,7 @@
 //==================================================================================================
 #pragma once
 
-#include <eve/as.hpp>
+#include <eve/utility/as.hpp>
 #include <eve/concept/value.hpp>
 #include <eve/arch/abi.hpp>
 #include <eve/detail/implementation.hpp>
@@ -21,7 +21,7 @@
 #include <eve/utility/product_type.hpp>
 #include <eve/traits/as_integer.hpp>
 #include <eve/traits/as_wide.hpp>
-#include <eve/as_element.hpp>
+#include <eve/utility/as_element.hpp>
 
 #include <bit>
 

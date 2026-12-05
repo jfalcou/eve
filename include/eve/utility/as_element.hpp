@@ -7,7 +7,7 @@
 //==================================================================================================
 #pragma once
 
-#include <eve/as.hpp>
+#include <eve/utility/as.hpp>
 #include <eve/traits/element_type.hpp>
 #include <eve/traits/as_integer.hpp>
 #include <eve/traits/as_floating_point.hpp>
@@ -20,7 +20,7 @@ EVE_NAMESPACE
   //! @struct as_element
   //! @brief Lightweight type-wrapper over element type
   //!
-  //! **Required header:** `#include <eve/as.hpp>`
+  //! **Required header:** `#include <eve/utility/as_element.hpp>`
   //!
   //! eve::as_element<T> is a short-cut for eve::as<eve::element_type_t<T>> designed to work with
   //! automatic type deduction.

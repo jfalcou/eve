@@ -7,7 +7,7 @@
 //==================================================================================================
 #pragma once
 
-#include <eve/assert.hpp>
+#include <eve/utility/assert.hpp>
 #include <eve/memory/align.hpp>
 #include <eve/memory/is_aligned.hpp>
 #include <eve/traits/alignment.hpp>

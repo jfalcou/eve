@@ -8,6 +8,7 @@
 #pragma once
 
 #include <eve/concept/pattern.hpp>
+#include <eve/detail/concepts.hpp>
 #include <eve/detail/shuffle_v2/idxm.hpp>
 #include <eve/detail/shuffle_v2/shuffle_v2_helpers.hpp>
 
@@ -52,7 +53,7 @@ template<typename NativeSelector> struct shuffle_v2_driver
    auto operator()(pattern_t<I...> p, eve::lanes_t<G> g, T x, Ts... xs) const noexcept
   {
     if constexpr( G <= 0 ) return not_positive_group_size<G> {};
-    else if constexpr( !(std::same_as<T, Ts> && ...) )
+    else if constexpr( !eve::all_the_same<T, Ts...> )
     {
       return cant_shuffle_different_types<T, Ts...> {};
     }

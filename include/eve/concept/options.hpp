@@ -8,6 +8,7 @@
 #pragma once
 
 #include <eve/deps/raberu.hpp>
+#include <eve/detail/concepts.hpp>
 
 EVE_NAMESPACE
 {
@@ -29,6 +30,6 @@ EVE_NAMESPACE
 
   /// Checks if the type is one of the Choices
   template<typename T, typename... Choices>
-  concept only_if = _::one_of<T, Choices...>;
+  concept only_if = one_of<T, Choices...>;
 
 }

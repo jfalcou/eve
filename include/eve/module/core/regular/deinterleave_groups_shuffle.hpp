@@ -9,7 +9,7 @@
 
 #include <eve/arch.hpp>
 #include <eve/detail/overload.hpp>
-#include <eve/pattern.hpp>
+#include <eve/utility/pattern.hpp>
 
 EVE_NAMESPACE
 {

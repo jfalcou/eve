@@ -11,8 +11,8 @@
 #include <eve/detail/overload.hpp>
 #include <eve/deps/raberu.hpp>
 #include <eve/utility/overload.hpp>
-#include <eve/as_element.hpp>
-#include <eve/as.hpp>
+#include <eve/utility/as_element.hpp>
+#include <eve/utility/as.hpp>
 
 // temporary
 #include <eve/module/core/decorator/safe.hpp>
