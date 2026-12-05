@@ -54,6 +54,21 @@ TTS_CASE_WITH("Check behavior of log_abs_gamma on wide",
   TTS_IEEE_EQUAL(log_abs_gamma(T(5)), T(std::log(24.0)));
 };
 
+TTS_CASE_TPL("Check log_abs_gamma on a wide mixing huge negative and finite values", eve::test::simd::ieee_reals)
+<typename T>(tts::type<T>)
+{
+  using v_t = eve::element_type_t<T>;
+  using l_t = eve::as_logical_t<T>;
+
+  T   y     = [](auto i, auto) { return v_t(i) + v_t(0.5); };
+  l_t first = [](auto i, auto) { return i == 0; };
+  T   ref   = eve::if_else(first, eve::inf(eve::as<T>()), eve::log_abs_gamma(y));
+
+  TTS_IEEE_EQUAL(eve::log_abs_gamma(eve::if_else(first, T(-1e30), y)), ref);
+  if constexpr( eve::platform::supports_infinites )
+    TTS_IEEE_EQUAL(eve::log_abs_gamma(eve::if_else(first, eve::minf(eve::as<T>()), y)), ref);
+};
+
 
 //==================================================================================================
 // Tests for masked log_abs_gamma
