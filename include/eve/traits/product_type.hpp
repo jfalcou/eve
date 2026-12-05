@@ -8,6 +8,7 @@
 #pragma once
 
 #include <eve/deps/kumi.hpp>
+#include <eve/as.hpp>
 #include <eve/concept/compatible.hpp>
 #include <eve/concept/vectorized.hpp>
 #include <eve/traits/element_type.hpp>
@@ -100,6 +101,64 @@ EVE_NAMESPACE
   template<typename Wrapper, typename Self>
   concept like = std::same_as<std::remove_cvref_t<Wrapper>, Self> ||
                  supports_like<std::remove_cvref_t<Wrapper>, Self>::value;
+
+  //================================================================================================
+  //! @brief Customization point for product type construction
+  //!
+  //! **Required header:** `#include <eve/traits/product_type.hpp>`
+  //!
+  //! A product type whose parts satisfy an invariant specializes `eve::product_type_builder`, so
+  //! that `eve::wide<Type, N>(parts...)` enforces the invariant in every lane.
+  //!
+  //! If `Type` is a [eve::product_type](@ref kumi::concepts::product_type),
+  //! `eve::wide<Type, N>::storage_type` is a `kumi::tuple` with a register `eve::wide<T, N>` for
+  //! each part of type `T` in `Type`. `eve::wide<Type, N>(parts...)` builds this storage by calling
+  //! `product_type_builder<Type>::make(eve::as<Storage>{}, parts...)`.
+  //!
+  //! @tparam Type  Product type of the elements of the register
+  //!
+  //! @groupheader{Special Cases}
+  //!
+  //! Only `eve::wide<Type, N>(parts...)` calls `make`:
+  //!   - The generator-based constructor, the splat constructor, the constructors from lanes,
+  //!     `set`, and the assignment of a value of `Type` write each lane from a value of `Type`.
+  //!   - The default constructor leaves the parts indeterminate when `Type` is trivially default
+  //!     constructible, and splats `Type{}` otherwise.
+  //!   - [Shuffles](@ref eve_core_named_shuffles), `eve::wide::slice`, `eve::if_else`, and the
+  //!     constructor that combines smaller registers copy lanes of their arguments.
+  //!   - The constructor from an `eve::soa_ptr`, the constructor and the assignment from a
+  //!     `storage_type`, and the writes of a part through `get<I>` on the register, as in the
+  //!     [compound operators](@ref eve::struct_support) of `Type`, store the parts unchanged.
+  //!
+  //! None of these paths enforces the invariant. A lane satisfies it only if the value or the
+  //! parts copied into that lane already satisfy it.
+  //!
+  //! @groupheader{Examples}
+  //!
+  //! @godbolt{doc/traits/product_type_builder.cpp}
+  //================================================================================================
+  template<typename Type> struct product_type_builder
+  {
+    //! @brief Returns the parts given, completed by a register of `T{}` for each missing part of
+    //!        type `T`
+    //!
+    //! With fewer values than `Type` has parts, the values go to the first parts, in order.
+    //!
+    //! @tparam Storage `storage_type` of `eve::wide<Type, N>`
+    //! @param  parts   Values passed for the parts of `Type`, each converted to the register of its
+    //!                 part
+    //! @return A value of type `Storage`
+    template<typename Storage, typename... Parts>
+    EVE_ABI static constexpr auto make(as<Storage>, Parts const&...parts) noexcept
+    {
+      constexpr auto given   = sizeof...(Parts);
+      auto           missing = kumi::generate<kumi::size_v<Storage> - given>(
+          []<std::size_t I>(kumi::index_t<I>)
+          { return kumi::element_t<given + I, Storage>(kumi::element_t<given + I, Type> {}); });
+
+      return kumi::cat(kumi::tuple {parts...}, missing);
+    }
+  };
 
   //================================================================================================
   //! @brief CRTP base-class to declare operators for user-defined product type
