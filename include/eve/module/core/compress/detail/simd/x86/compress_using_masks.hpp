@@ -106,7 +106,7 @@ EVE_NAMESPACE::_
       h = _mm_bsrli_si128(h, 2);
       return {l, h};
     }
-    else compress_using_masks_to_left_(EVE_RETARGET(cpu_), v);
+    else return compress_using_masks_to_left_(EVE_RETARGET(cpu_), v);
   }
 
   struct compress_using_masks_shuffle_16
