@@ -39,8 +39,8 @@
 #include <eve/module/core/regular/is_less.hpp>
 #include <eve/module/core/regular/is_less_equal.hpp>
 #include <eve/memory/soa_ptr.hpp>
-#include <eve/traits/product_type.hpp>
-#include <eve/traits/as_translation.hpp>
+#include <eve/utility/product_type.hpp>
+#include <eve/utility/as_translation.hpp>
 
 #include <concepts>
 #include <iosfwd>

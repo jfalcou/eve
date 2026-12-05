@@ -9,7 +9,7 @@
 
 #include <eve/as_element.hpp>
 #include <eve/arch/abi.hpp>
-#include <eve/traits/overload/impl/strict_elementwise.hpp>
+#include <eve/utility/overload/impl/strict_elementwise.hpp>
 
 EVE_NAMESPACE::_
 {
@@ -38,7 +38,7 @@ EVE_NAMESPACE
   //!   **Defined in Header**
   //!
   //!   @code
-  //!   #include <eve/traits/overload.hpp>
+  //!   #include <eve/utility/overload.hpp>
   //!   @endcode
   //!
   //!   Elementwise functions in EVE are built using a very common pattern. Inheriting from eve::elementwise_callable

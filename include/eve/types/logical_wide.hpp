@@ -25,6 +25,7 @@
 #include <eve/detail/function/make.hpp>
 #include <eve/detail/function/slice.hpp>
 #include <eve/detail/function/subscript.hpp>
+#include <eve/traits/as_integer.hpp>
 #include <eve/module/core/regular/logical_and.hpp>
 #include <eve/module/core/regular/logical_or.hpp>
 #include <eve/module/core/regular/is_equal.hpp>
@@ -83,7 +84,7 @@ EVE_NAMESPACE
     using storage_type = typename storage_base::storage_type;
 
     //! Type representing the bits of the logical value
-    using bits_type = wide<_::make_integer_t<sizeof(translated_element_type), unsigned>, Width>;
+    using bits_type = wide<eve::make_integer_t<sizeof(translated_element_type), unsigned>, Width>;
 
     //! Type representing the numerical value associated to the mask
     using mask_type = wide<Type, Width>;

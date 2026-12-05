@@ -10,7 +10,7 @@
 #include <eve/concept/value.hpp>
 #include <eve/detail/apply_over.hpp>
 #include <eve/detail/implementation.hpp>
-#include <eve/traits/apply_fp16.hpp>
+#include <eve/utility/apply_fp16.hpp>
 #include <eve/module/core/regular/dec.hpp>
 #include <eve/module/core/regular/is_greater.hpp>
 #include <eve/module/core/regular/is_not_less_equal.hpp>
@@ -25,7 +25,7 @@
 #include <eve/module/core/regular/minus.hpp>
 #include <eve/module/core/regular/oneminus.hpp>
 #include <eve/module/core/regular/next.hpp>
-#include <eve/module/core/detail/tolerance.hpp>
+#include <eve/module/core/decorator/tolerance.hpp>
 
 EVE_NAMESPACE::_
 {

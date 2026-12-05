@@ -7,7 +7,7 @@
 //==================================================================================================
 #pragma once
 #include <eve/arch.hpp>
-#include <eve/traits/overload.hpp>
+#include <eve/utility/overload.hpp>
 #include <eve/module/core/decorator/core.hpp>
 #include <eve/module/core/constant/zero.hpp>
 #include <eve/module/core/constant/mzero.hpp>
@@ -81,7 +81,7 @@ EVE_NAMESPACE
     constexpr as_logical_t<T>
     is_eqz_(EVE_REQUIRES(cpu_), O const &, T const& a) noexcept
     {
-      if constexpr( scalar_value<T> || is_logical_v<T> )
+      if constexpr( scalar_value<T> || logical_value<T> )
       {
         return !a;
       }

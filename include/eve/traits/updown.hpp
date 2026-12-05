@@ -8,126 +8,113 @@
 #pragma once
 
 #include <eve/traits/as_wide.hpp>
+#include <eve/traits/as_floating_point.hpp>
+#include <eve/traits/as_integer.hpp>
+#include <eve/traits/element_type.hpp>
 #include <eve/module/core/decorator/core.hpp>
+
+#include <concepts>
+#include <type_traits>
 
 EVE_NAMESPACE
 {
   namespace _
   {
-    template<typename T> struct down;
+    // Element-level down/up variable traits. These mirror the former consteval `down`/`up`
+    // helpers: they select the next smaller/larger element type (if any) for a scalar
+    // element type. The public aliases lift the element out of a wide / logical through
+    // `element_type_t` and re-widen the result with `as_wide_as_t`, so these traits are
+    // only ever instantiated on scalar types.
 
-    template<value T> struct down<T>
-    {
-      using v_t = eve::element_type_t<T>;
+    // down: the next smaller type.
+    //
+    //   - float  -> float16_t, double -> float
+    //   - 1-byte types and floats of at most 4 bytes stay unchanged
+    //   - larger integrals halve their size, keeping their sign
+    //   - anything else (long double, ...) stays unchanged
+    //
+    // The primary is the identity, and each override is a constrained specialization.
+    // The `sizeof(...) > 1` guard sends 1-byte integrals (char, int8_t, bool, ...)
+    // back to the primary instead of halving them.
+    template<typename T>
+    extern T down;
 
-      static constexpr auto sd = [](){
-        if constexpr( std::same_as<v_t, float>)
-        {
-          return eve::float16_t();
-        }
-        else if constexpr( std::same_as<v_t, double>)
-        {
-          return float();
-        }
-        else if constexpr( (sizeof(v_t) == 1) || (floating_scalar_value<v_t> && (sizeof(v_t) <= 4)))
-        {
-          return v_t();
-        }
-        else if constexpr(std::signed_integral<v_t>)
-        {
-          using sd_t = typename eve::_::make_integer<sizeof(v_t)/2, signed>::type;
-          return sd_t();
-        }
-        else if constexpr(std::unsigned_integral<v_t>)
-        {
-          using sd_t = typename eve::_::make_integer<sizeof(v_t)/2, unsigned>::type;
-          return sd_t();
-        }
-        else
-          return T{};
-      };
-      using type = eve::as_wide_as_t<decltype(sd()), T>;
-    };
+    template<>
+    eve::float16_t down<float>;
 
-    template < typename T > struct up;
+    template<>
+    float down<double>;
 
-    template<value T> struct up<T>
-    {
-      using v_t = eve::element_type_t<T>;
+    template<std::signed_integral T> requires (sizeof(T) > 1)
+    extern make_integer_t<sizeof(T) / 2, signed> down<T>;
 
-      static constexpr auto ud = [](){
-        if constexpr( std::same_as<v_t, float>)
-        {
-          return double();
-        }
-        else if constexpr( std::same_as<v_t, eve::float16_t>)
-        {
-          return float();
-        }
-        else if constexpr( arithmetic_scalar_value<v_t> && sizeof(v_t) >= 8)
-        {
-          return v_t();
-        }
-        else if constexpr(std::signed_integral<v_t>)
-        {
-          using ud_t = typename eve::_::make_integer<sizeof(v_t)*2, signed>::type;
-          return ud_t();
-        }
-        else if constexpr(std::unsigned_integral<v_t>)
-        {
-          using ud_t = typename eve::_::make_integer<sizeof(v_t)*2, unsigned>::type;
-          return ud_t();
-        }
-        else
-          return T{};
-      };
-      using type = eve::as_wide_as_t<decltype(ud()), T>;
-    };
+    template<std::unsigned_integral T> requires (sizeof(T) > 1)
+    extern make_integer_t<sizeof(T) / 2, unsigned> down<T>;
+
+    // up: the next larger type.
+    //
+    //   - float -> double, float16_t -> float
+    //   - arithmetic types of at least 8 bytes stay unchanged
+    //   - smaller integrals double their size, keeping their sign
+    //     (bool counts as unsigned here: std::unsigned_integral<bool> is true)
+    //   - anything else (long double, ...) stays unchanged
+    //
+    // The `sizeof(...) < 8` guard sends int64_t / uint64_t / double back to the
+    // primary instead of doubling them.
+    template<typename T>
+    extern T up;
+
+    template<>
+    double up<float>;
+
+    template<>
+    float up<float16_t>;
+
+    template<std::signed_integral T> requires (sizeof(T) < 8)
+    extern make_integer_t<sizeof(T) * 2, signed> up<T>;
+
+    template<std::unsigned_integral T> requires (sizeof(T) < 8)
+    extern make_integer_t<sizeof(T) * 2, unsigned> up<T>;
   }
 
-  template < typename T > using downgrade_t = typename _::down<T>::type;
-  template < typename T > using upgrade_t = typename _::up<T>::type;
-  template < typename T > downgrade_t<T> downgrade(T const & a){return convert(a, as<element_type_t<downgrade_t<T>>>()); }
-  template < typename T >   upgrade_t<T>   upgrade(T const & a){return convert(a, as<element_type_t<upgrade_t  <T>>>()); }
+  template <value T> using downgrade_t = eve::as_wide_as_t<decltype(_::down<eve::element_type_t<T>>), T>;
+  template <value T> using upgrade_t   = eve::as_wide_as_t<decltype(  _::up<eve::element_type_t<T>>), T>;
 
-  template < typename O, typename T>
-  struct upgrade_if;
-
-  template < typename O, typename T>
-  requires( requires{typename _::up<T>::type;} )
-  struct upgrade_if<O,T>
-  {
-    using base = std::conditional_t<O::contains(eve::widen), _::up<T>, eve::_::always<T>>;
-    using type = typename base::type;
-  };
-
-  template< typename O, typename T> using upgrade_if_t = upgrade_if<O, T>::type;
+  template <value T> downgrade_t<T> downgrade(T const & a){return convert(a, as<element_type_t<downgrade_t<T>>>()); }
+  template <value T>   upgrade_t<T>   upgrade(T const & a){return convert(a, as<element_type_t<upgrade_t  <T>>>()); }
 
   namespace _
   {
-
-    template < simd_value T> struct split_down
+    // Lazy upgrade under an option set: `upgrade_if_t<Options, T>` is `upgrade_t<T>` when
+    // `Options` contains the [widen] flag, `T` otherwise. The specialization is only
+    // selected for values, so `upgrade_t<T>` is never formed for non-value `T`.
+    template<typename O, typename T, bool = value<T> && O::contains(eve::widen)>
+    struct upgrade_if_impl
     {
-      static constexpr auto spd = [](){
-        using v_t = eve::element_type_t<T>;
-        constexpr auto lowerN = integral_value<T> ? 1 : 2;
-        if constexpr(sizeof(v_t) == lowerN)
-        {
-          return T();
-        }
-        else
-        {
-          using d_t = eve::downgrade_t<v_t>;
-          constexpr auto N = width_v<T>;
-          constexpr auto N2 = N*2;
-          using spd_t = wide<d_t, N2>;
-          return spd_t();
-        }
-      };
-      using type = decltype(spd());
+      using type = T;
+    };
+
+    template<typename O, typename T>
+    struct upgrade_if_impl<O, T, true>
+    {
+      using type = upgrade_t<T>;
     };
   }
 
-  template < typename T> using split_down_t = typename _::split_down<T>::type;
+  template<typename O, typename T> using upgrade_if_t = typename _::upgrade_if_impl<O, T>::type;
 
+  namespace _
+  {
+    // Split an element into two of the next smaller type, doubling the width.
+    // Elements that are already the smallest of their kind keep the input unchanged.
+    template<typename T>
+    extern T split_down;
+
+    template<simd_value T>
+    requires (sizeof(element_type_t<T>) != (integral_value<T> ? 1 : 2))
+    extern eve::wide<downgrade_t<element_type_t<T>>, width_v<T> * 2> split_down<T>;
+  }
+
+  template <typename T>
+  using split_down_t = decltype(_::split_down<T>);
 }

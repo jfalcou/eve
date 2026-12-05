@@ -8,11 +8,11 @@
 #pragma once
 
 #include <eve/arch.hpp>
-#include <eve/traits/overload.hpp>
+#include <eve/utility/overload.hpp>
 #include <eve/concept/range.hpp>
 #include <eve/module/core/decorator/core.hpp>
 #include <eve/module/core.hpp>
-#include <eve/traits/helpers.hpp>
+#include <eve/utility/helpers.hpp>
 
 EVE_NAMESPACE
 {
@@ -87,7 +87,7 @@ EVE_NAMESPACE
 //!    * `ci...`: [floating values](@ref eve::floating_value) tchebytchev coefficients in increasing power order,
 //!        Note that the values of the `ci` are not necessarily floating but the non floating ones
 //!        are to be scalar
-//!    * `tci`: eve::coefficients is a specialization of [tuple](@ref kumi::concepts::product_type) of floating values,
+//!    * `tci`: eve::coefficients is a specialization of [tuple](@ref eve::product_type) of floating values,
 //!             used to avoid possible ambiguities
 //!    * `c`: [Conditional expression](@ref eve::conditional_expr) masking the operation.
 //!    * `m`: [Logical value](@ref eve::logical_value) masking the operation.

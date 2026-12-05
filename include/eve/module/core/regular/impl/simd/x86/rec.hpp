@@ -18,7 +18,7 @@
 #include <eve/module/core/regular/is_infinite.hpp>
 #include <eve/module/core/regular/is_nan.hpp>
 #include <eve/module/core/regular/is_not_nan.hpp>
-#include <eve/traits/apply_fp16.hpp>
+#include <eve/utility/apply_fp16.hpp>
 
 EVE_NAMESPACE::_
 {

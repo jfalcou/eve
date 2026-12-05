@@ -13,7 +13,7 @@
 #include <eve/module/core/regular/sum_of_squares.hpp>
 #include <eve/module/core/regular/rsqrt.hpp>
 #include <eve/module/core/decorator/core.hpp>
-#include <eve/traits/apply_fp16.hpp>
+#include <eve/utility/apply_fp16.hpp>
 
 EVE_NAMESPACE
 {

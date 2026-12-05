@@ -14,7 +14,7 @@
 #include <eve/concept/same_lanes.hpp>
 #include <eve/concept/same_types.hpp>
 #include <eve/traits/bit_value.hpp>
-#include <eve/traits/overload/supports.hpp>
+#include <eve/utility/overload/supports.hpp>
 
 #include <concepts>
 

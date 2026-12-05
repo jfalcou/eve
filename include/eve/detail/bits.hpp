@@ -7,14 +7,14 @@
 //==================================================================================================
 #pragma once
 
-#include <eve/detail/meta.hpp>
+#include <eve/traits/as_integer.hpp>
 
 EVE_NAMESPACE::_
 {
   template <typename N>
    constexpr N set_lower_n_bits(std::ptrdiff_t n)
   {
-    using uint_res = make_integer_t<sizeof(N), unsigned>;
+    using uint_res = eve::make_integer_t<sizeof(N), unsigned>;
 
     if constexpr (std::same_as<std::uint64_t, uint_res>) {
       if (n == 64) return { static_cast<std::uint64_t>(-1) };

@@ -13,7 +13,7 @@
 #include <eve/deps/kumi.hpp>
 #include <eve/memory/aligned_allocator.hpp>
 #include <eve/module/core.hpp>
-#include <eve/traits/product_type.hpp>
+#include <eve/utility/product_type.hpp>
 #include <cstddef>
 #include <type_traits>
 #include <memory>

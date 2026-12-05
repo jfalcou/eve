@@ -8,7 +8,7 @@
 #pragma once
 
 #include <eve/arch.hpp>
-#include <eve/traits/overload.hpp>
+#include <eve/utility/overload.hpp>
 #include <eve/module/core/decorator/core.hpp>
 #include <eve/module/core.hpp>
 #include <eve/module/math/regular/pow_abs.hpp>
@@ -68,7 +68,7 @@ EVE_NAMESPACE
 //!
 //!    * `f`, `g`: two functions that will be used to compute the mean (see note above).
 //!    * `xs`: [real](@ref eve::value) arguments.
-//!    * `tup`: [non empty tuple](@ref kumi::concepts::non_empty_product_type) of arguments.
+//!    * `tup`: [non empty tuple](@ref eve::non_empty_product_type) of arguments.
 //!    * `c`: [Conditional expression](@ref eve::conditional_expr) masking the operation.
 //!    * `m`: [Logical value](@ref eve::logical_value) masking the operation.
 //!

@@ -26,7 +26,7 @@ namespace adapt
 
 //! [simd-udt-adapt]
 // Opt-in for eve::product_type
-#include <eve/traits/product_type.hpp>
+#include <eve/utility/product_type.hpp>
 
 // Standard Structured Bindings adaptation
 namespace adapt
@@ -71,7 +71,7 @@ namespace adapt
 //! [simd-udt-to_polar]
 
 //! [simd-udt-create]
-#include <eve/traits/product_type.hpp>
+#include <eve/utility/product_type.hpp>
 
 namespace udt
 {
