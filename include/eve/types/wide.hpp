@@ -167,23 +167,17 @@ EVE_NAMESPACE
                                     static_cast<translated_element_type>(translate(vs))...))
     {}
 
-    //! Constructs a eve::wide from a sequence of values
+    //! @brief Constructs a eve::wide from one value per part, through eve::product_type_builder
     template<typename S0, typename... Ss>
     EVE_ABI explicit wide(S0 const& v0, Ss const&...vs) noexcept
     requires(eve::sized_product_type_or_more<Type,1+sizeof...(Ss)>)
     {
+      auto const values       = kumi::make_tuple(v0, vs...);
       storage_base::storage() = [&]<std::size_t... I>(std::index_sequence<I...>)
-        {
-          constexpr auto K = sizeof...(Ss);
-          return kumi::map([]<typename N, typename W>(N const& n, W const&)
-                            {
-                              if constexpr(scalar_value<N>) return W( typename W::value_type(n) );
-                              else                          return W(n);
-                            }
-                          , kumi::make_tuple(v0, vs..., kumi::element_t<K+I,Type>{}...)
-                          , *this
-                          );
-        }(std::make_index_sequence<kumi::size_v<Type> - (1+sizeof...(Ss))>{});
+      {
+        return product_type_builder<Type>::make(as<storage_type> {},
+                                                as_part<I>(kumi::get<I>(values))...);
+      }(std::index_sequence_for<S0, Ss...> {});
     }
 
 
@@ -1043,6 +1037,14 @@ EVE_NAMESPACE
         for( width_type i = 1; i != p.size(); ++i ) os << ", " << as_printable(that[i]);
         return os << ')';
       }
+    }
+
+    private:
+    template<std::size_t I, typename V> EVE_ABI static auto as_part(V const& v) noexcept
+    {
+      using part_t   = kumi::element_t<I, storage_type>;
+      using source_t = std::conditional_t<scalar_value<V>, typename part_t::value_type, V const&>;
+      return part_t(static_cast<source_t>(v));
     }
   };
 
