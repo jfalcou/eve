@@ -114,7 +114,7 @@ EVE_NAMESPACE::_
     }
   };
 
-  template <typename U, width_type N>
+  template <typename U, width_type N, bool ZmmOk>
   struct do_compress_bmi_avx512
   {
     top_bits<logical<wide<U, N>>> mask;
@@ -134,34 +134,79 @@ EVE_NAMESPACE::_
 
            if constexpr ( match(c, category::float32x4                     ) ) return _mm_maskz_compress_ps      (m, v);
       else if constexpr ( match(c, category::float32x8                     ) ) return _mm256_maskz_compress_ps   (m, v);
+      else if constexpr ( match(c, category::float32x16                    ) ) return _mm512_maskz_compress_ps   (m, v);
       else if constexpr ( match(c, category::int32x4  , category::uint32x4 ) ) return _mm_maskz_compress_epi32   (m, v);
       else if constexpr ( match(c, category::int32x8  , category::uint32x8 ) ) return _mm256_maskz_compress_epi32(m, v);
+      else if constexpr ( match(c, category::int32x16 , category::uint32x16) ) return _mm512_maskz_compress_epi32(m, v);
       else if constexpr ( match(c, category::float64x2                     ) ) return _mm_maskz_compress_pd      (m, v);
       else if constexpr ( match(c, category::float64x4                     ) ) return _mm256_maskz_compress_pd   (m, v);
+      else if constexpr ( match(c, category::float64x8                     ) ) return _mm512_maskz_compress_pd   (m, v);
       else if constexpr ( match(c, category::int64x2  , category::uint64x2 ) ) return _mm_maskz_compress_epi64   (m, v);
       else if constexpr ( match(c, category::int64x4  , category::uint64x4 ) ) return _mm256_maskz_compress_epi64(m, v);
-      else if constexpr ( match(c, category::int16x8  , category::uint16x8 ) && N == 8 )
-      {
-        auto cvt       = eve::convert(v, eve::as<std::int32_t>{});
-        auto cmpressed = (*this)(cvt);
-        return eve::convert(cmpressed, eve::as<T>{});
-      }
-      else
+      else if constexpr ( match(c, category::int64x8  , category::uint64x8 ) ) return _mm512_maskz_compress_epi64(m, v);
+      else if constexpr ( N == 16 && !ZmmOk )
       {
         do_compress_bmi_avx2<U, N> avx2_impl { mask };
         return  avx2_impl(v);
       }
+      else
+      {
+        auto widened    = eve::convert(v, eve::as<std::uint32_t>{});
+        auto compressed = (*this)(widened);
+        return eve::convert(compressed, eve::as<T>{});
+      }
     }
   };
 
-  template<typename T, width_type N> constexpr bool compress_bmi_should_split()
+  template<typename T> constexpr std::size_t compress_bmi_max_field_size()
   {
-    std::size_t max_field_size = kumi::max_flat( kumi::as_tuple_t<T> {}, [](auto m) { return sizeof(m); });
+    return kumi::max_flat( kumi::as_tuple_t<T> {}, [](auto m) { return sizeof(m); });
+  }
 
-         if ( N > 16  ) return true;
-    else if ( N == 16 ) return max_field_size > 1;
-    else if ( N == 8  ) return max_field_size > 4;
-    else                  return false;
+  template<typename T, width_type N>
+  constexpr bool compress_bmi_zmm_ok = current_api >= avx512
+                                    && (expected_width_v<std::uint8_t> == 64 || compress_bmi_max_field_size<T>() * N >= 64);
+
+  template<typename T, width_type N, bool ZmmOk> constexpr bool compress_bmi_should_split()
+  {
+    constexpr std::size_t max_field_size = compress_bmi_max_field_size<T>();
+
+    if constexpr ( current_api >= avx512 )
+    {
+           if ( max_field_size == 8 ) return N > 8;
+      else if ( max_field_size == 4 ) return N > 16;
+      else if ( max_field_size == 2 ) return N > (ZmmOk ? 16 : 8);
+      else                            return N > 16;
+    }
+    else
+    {
+           if ( max_field_size == 8 ) return N > 4;
+      else if ( max_field_size == 4 ) return N > 8;
+      else if ( max_field_size == 2 ) return N > 8;
+      else                            return N > 16;
+    }
+  }
+
+  template<bool ZmmOk, typename T, typename U, width_type N>
+  auto compress_using_bmi_impl(wide<T, N> v, top_bits<logical<wide<U, N>>> mask) noexcept
+  {
+    if constexpr ( compress_bmi_should_split<T, N, ZmmOk>() )
+    {
+      auto [l, h] = v.slice();
+      auto [ml, mh] = mask.slice();
+
+      auto lr = compress_using_bmi_impl<ZmmOk>(l, ml);
+      auto hr = compress_using_bmi_impl<ZmmOk>(h, mh);
+
+      return kumi::cat(lr, hr);
+    }
+    else
+    {
+      if constexpr ( current_api >= avx512 ) v = do_compress_bmi_avx512<U, N, ZmmOk>{mask}(v);
+      else                                   v = do_compress_bmi_avx2  <U, N>{mask}(v);
+      kumi::tuple cur {v, count_true(mask)};
+      return kumi::tuple<decltype(cur)>{ cur };
+    }
   }
 
   template<typename T, typename U, width_type N>
@@ -170,22 +215,6 @@ EVE_NAMESPACE::_
                            top_bits<logical<wide<U, N>>> mask) noexcept
     requires (N >= 4)
   {
-    if constexpr ( compress_bmi_should_split<T, N>() )
-    {
-      auto [l, h] = v.slice();
-      auto [ml, mh] = mask.slice();
-
-      auto lr = compress_using_bmi(l, ml);
-      auto hr = compress_using_bmi(h, mh);
-
-      return kumi::cat(lr, hr);
-    }
-    else
-    {
-      if constexpr ( current_api >= avx512 ) v = do_compress_bmi_avx512<U, N>{mask}(v);
-      else                                   v = do_compress_bmi_avx2  <U, N>{mask}(v);
-      kumi::tuple cur {v, count_true(mask)};
-      return kumi::tuple<decltype(cur)>{ cur };
-    }
+    return compress_using_bmi_impl<compress_bmi_zmm_ok<T, N>>(v, mask);
   }
 }
