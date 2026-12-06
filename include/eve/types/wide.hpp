@@ -70,7 +70,7 @@ EVE_NAMESPACE
   //! standardized API to access information, compute values and manipulate such register.
   //!
   //! @tparam Type  Type of value to store in the register
-  //! @tparam Size  Lane count of the register. By default, the best size for the current
+  //! @tparam Width Lane count of the register. By default, the best size for the current
   //!               architecture is selected.
   //================================================================================================
   template<arithmetic_scalar_value Type, width_type Width>
@@ -117,7 +117,6 @@ EVE_NAMESPACE
     //! default constructor.
     EVE_ABI wide() requires(std::is_trivially_constructible_v<Type>) {}
 
-    //! @overload
     EVE_ABI wide() requires(!std::is_trivially_constructible_v<Type>) : wide(Type {}) {}
 
     //! Constructs from ABI-specific storage
@@ -193,7 +192,7 @@ EVE_NAMESPACE
     //! The @callable must satisfy the following prototype:
     //!
     //! @code
-    //! T generator(std::ptrdiff_t index, std::ptrdiff_t width);
+    //! T g(std::ptrdiff_t index, std::ptrdiff_t width);
     //! @endcode
     //! <br/>
     //!
@@ -228,7 +227,7 @@ EVE_NAMESPACE
     //! The @callable must satisfy the following prototype:
     //!
     //! @code
-    //! T generator(std::ptrdiff_t index);
+    //! T g(std::ptrdiff_t index);
     //! @endcode
     //! <br/>
     //!

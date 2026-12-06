@@ -98,9 +98,8 @@ EVE_NAMESPACE
 //!      4. Equivalent to `{min[o], max[o]}` where `o` is one of these two options.
 //!
 //!   @note
-//!   @note
-//!     * If any element of the inputs is a `Nan`, the corresponding output element
-//!       is system-dependent.
+//!     * Without `pedantic` or `numeric`, if any element of the inputs is a `NaN`, the
+//!       corresponding output element is system-dependent.
 //!
 //!  @groupheader{Example}
 //!

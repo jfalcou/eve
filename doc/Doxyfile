@@ -54,12 +54,12 @@ ALIASES += "headerfile{1}=<div class=\"headerfile\"><b>Header file</b> <code>\#i
 ALIASES += "nullable=[NullablePointer](https://en.cppreference.com/w/cpp/named_req/NullablePointer)"
 ALIASES += "callable=[Callable Object](https://en.cppreference.com/w/cpp/named_req/Callable)"
 ALIASES += "container=[Container](https://en.cppreference.com/w/cpp/named_req/Container)"
-ALIASES += "iterator=[Input Iterator](https://en.cppreference.com/w/cpp/named_req/Inputterator)"
+ALIASES += "iterator=[Input Iterator](https://en.cppreference.com/w/cpp/named_req/InputIterator)"
 ALIASES += "raiterator=[Random Access Iterator](https://en.cppreference.com/w/cpp/named_req/RandomAccessIterator)"
 ALIASES += "callable{1}=[Callable Object\1](https://en.cppreference.com/w/cpp/named_req/Callable)"
 ALIASES += "container{1}=[Container\1](https://en.cppreference.com/w/cpp/named_req/Container)"
-ALIASES += "iterator{1}=[Input Iterator\1](https://en.cppreference.com/w/cpp/named_req/Inputterator)"
-ALIASES += "raiterator{1}=[Random Access Iterator\1](https://en.cppreference.com/w/cpp/named_req/RandomAccessIterator"
+ALIASES += "iterator{1}=[Input Iterator\1](https://en.cppreference.com/w/cpp/named_req/InputIterator)"
+ALIASES += "raiterator{1}=[Random Access Iterator\1](https://en.cppreference.com/w/cpp/named_req/RandomAccessIterator)"
 
 EXTENSION_MAPPING      =
 MARKDOWN_SUPPORT       = YES

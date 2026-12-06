@@ -178,8 +178,8 @@
 //!
 //! [convert](@ref eve::convert), [simd_cast](@ref eve::simd_cast),
 //!
-//! * conversion functions take two arguments a value and a scalar type to convert each lane of the value (the value itself, if it is scalar value)
-//! * The conversion can use the decorator  [eve::saturated](@ref eve::saturated) in which case (sic) the result is saturated in the target type.
+//! * conversion functions take two arguments, a value and an [eve::as](@ref eve::as) of a scalar type, to convert each lane of the value (the value itself, if it is scalar value)
+//! * The conversion can use the decorator [eve::saturated](@ref eve::saturated), in which case the result is saturated in the target type.
 //!
 //! @defgroup eve_core_simd SIMD Specific Operations
 //! @ingroup eve_core

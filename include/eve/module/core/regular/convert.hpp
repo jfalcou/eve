@@ -57,7 +57,8 @@ EVE_NAMESPACE
   //!   namespace eve
   //!   {
   //!      // Regular overloads
-  //!      template<value T, scalar_value Target> Target convert( T x, as_<Target> t)  noexcept; //1
+  //!      template<value T, scalar_value Target>
+  //!      constexpr as_wide_as_t<Target, T> convert(T x, as<Target> t)                noexcept; // 1
   //!
   //!      // Semantic option
   //!      constexpr auto convert[saturated](/* any of the above overloads */)         noexcept; // 2

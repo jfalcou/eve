@@ -86,12 +86,12 @@ EVE_NAMESPACE
 //!
 //!    **Return value**
 //!
-//!     1. the miniimal element is returned. If one of the elements is `NaN` the result is system dependent.
+//!     1. the minimal element is returned. If one of the elements is `NaN` the result is system dependent.
 //!     2. equivalent to the call on the elements of the tuple.
 //!     3. [The operation is performed conditionally](@ref conditional)
-//!     4. Ensures conformity to the standard. That is for two parameters to be equivalent to:
-//!       `(x < y) ? x : y` and this behaviour is also ensured on n parameters calls
-//!       as if this scheme is recursively used.
+//!     4. For two parameters, `x` when `x` or `y` is a `NaN`, `-0` when both are zeros and either is
+//!       `-0`, and the smaller value otherwise. Calls on n parameters behave as if this scheme is
+//!       recursively used.
 //!     5. `NaNs` are considered greater than anything else.
 //!
 //!  @groupheader{Example}
