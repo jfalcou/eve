@@ -13,7 +13,7 @@
 #include <eve/concept/invocable.hpp>
 #include <eve/types/wide.hpp>
 #include <eve/types/logical.hpp>
-#include <eve/conditional.hpp>
+#include <eve/utility/conditional.hpp>
 #include <eve/concept/memory.hpp>
 #include <eve/concept/range.hpp>
 #include <eve/detail/abi.hpp>

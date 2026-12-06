@@ -9,6 +9,7 @@
 
 #include <eve/arch/cpu/tags.hpp>
 #include <eve/config.hpp>
+#include <eve/detail/concepts.hpp>
 #include <eve/detail/meta.hpp>
 
 EVE_NAMESPACE
@@ -102,7 +103,7 @@ EVE_NAMESPACE
   // x86 ABI concept
   //================================================================================================
   template<typename T>
-  concept x86_abi = _::one_of<T, x86_128_, x86_256_, x86_512_>;
+  concept x86_abi = one_of<T, x86_128_, x86_256_, x86_512_>;
 
   template<typename T>
   concept x86_tag = requires(T) { typename T::is_x86; };

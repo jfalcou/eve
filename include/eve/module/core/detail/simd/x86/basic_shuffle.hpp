@@ -12,7 +12,7 @@
 #include <eve/detail/function/simd/common/swizzle_helpers.hpp>
 #include <eve/detail/function/slice.hpp>
 #include <eve/forward.hpp>
-#include <eve/pattern.hpp>
+#include <eve/utility/pattern.hpp>
 #include <eve/traits/as_floating_point.hpp>
 #include <eve/traits/as_integer.hpp>
 

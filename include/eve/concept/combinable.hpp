@@ -8,6 +8,7 @@
 #pragma once
 
 #include <eve/concept/vectorized.hpp>
+#include <eve/detail/concepts.hpp>
 
 #include <type_traits>
 #include <concepts>
@@ -24,8 +25,7 @@ EVE_NAMESPACE
   template <typename W0, typename W1, typename... Ws>
   concept combinable = std::has_single_bit(sizeof...(Ws) + 2)
                         && simd_value<W0>
-                        && std::same_as<W0, W1>
-                        && (std::same_as<W0, Ws> && ...);
+                        && all_the_same<W0, W1, Ws...>;
   //================================================================================================
   //! @}
   //================================================================================================

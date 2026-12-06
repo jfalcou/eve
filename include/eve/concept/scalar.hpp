@@ -8,6 +8,7 @@
 #pragma once
 
 #include <eve/deps/kumi.hpp>
+#include <eve/detail/concepts.hpp>
 #include <eve/detail/meta.hpp>
 #include <eve/traits/translation.hpp>
 #include <eve/concept/translation.hpp>
@@ -65,7 +66,7 @@ concept plain_scalar_value = _::is_plain<translate_t<T>>();
 //! - `logical<int>`
 //==================================================================================================
 template<typename T>
-concept logical_scalar_value = _::instance_of<T, logical>
+concept logical_scalar_value = instance_of<T, logical>
                                && plain_scalar_value<typename T::value_type>;
 //================================================================================================
 //! @}

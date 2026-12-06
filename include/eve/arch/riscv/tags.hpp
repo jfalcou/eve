@@ -9,6 +9,7 @@
 
 #include <eve/arch/cpu/tags.hpp>
 #include <eve/config.hpp>
+#include <eve/detail/concepts.hpp>
 #include <eve/detail/meta.hpp>
 
 EVE_NAMESPACE
@@ -49,7 +50,7 @@ EVE_NAMESPACE
   //================================================================================================
   // RISC-V RVV ABI concept
   //================================================================================================
-  template<typename T> concept rvv_abi = _::one_of<T, riscv_>;
+  template<typename T> concept rvv_abi = one_of<T, riscv_>;
   template<typename T> concept rvv_tag = requires(T) { typename T::is_rvv; };
 
   namespace _

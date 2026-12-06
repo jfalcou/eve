@@ -122,31 +122,16 @@ EVE_NAMESPACE
   //================================================================================================
   //! @ingroup eve_simd_concepts
   //! @{
-  //! @concept is_logical
-  //! @brief The concept `is_logical<T>` is satisfied if and only if T is a `eve::logical`
-  //! specialization, ignoring cv-qualifiers and references
-  //!
-  //! @groupheader{Examples}
-  //! - `eve::logical<eve::wide<char>>`
-  //! - `eve::logical<double>`
-  //================================================================================================
-  template<typename T> concept is_logical            = _::is_logical<std::remove_cvref_t<T>>;
-  //================================================================================================
-  //! @}
-  //================================================================================================
-
-  //================================================================================================
-  //! @ingroup eve_simd_concepts
-  //! @{
   //! @concept logical_value
   //! @brief The concept `logical_value<T>` is satisfied if and only if T satisfies
-  //! `eve::value` and `eve::is_logical`
+  //! `eve::value` and T is a `eve::logical` specialization, ignoring cv-qualifiers and
+  //! references
   //!
   //! @groupheader{Examples}
   //! - `eve::logical<eve::wide<char>>`
   //! - `eve::logical<double>`
   //================================================================================================
-  template<typename T> concept logical_value         = value<T> && is_logical<T>;
+  template<typename T> concept logical_value         = value<T> && _::is_logical_v<std::remove_cvref_t<T>>;
   //================================================================================================
   //! @}
   //================================================================================================

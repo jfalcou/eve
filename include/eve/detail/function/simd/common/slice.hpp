@@ -12,7 +12,7 @@
 #include <eve/arch/abi.hpp>
 #include <eve/arch/platform.hpp>
 #include <eve/traits/as_wide.hpp>
-#include <eve/as.hpp>
+#include <eve/utility/as.hpp>
 
 #include <array>
 #include <cstddef>

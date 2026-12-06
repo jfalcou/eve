@@ -9,6 +9,7 @@
 
 #include <eve/arch/cpu/tags.hpp>
 #include <eve/config.hpp>
+#include <eve/detail/concepts.hpp>
 #include <eve/detail/meta.hpp>
 
 EVE_NAMESPACE
@@ -42,7 +43,7 @@ EVE_NAMESPACE
   //================================================================================================
   // ARM ABI concept
   //================================================================================================
-  template<typename T> concept arm_abi = _::one_of<T, arm_64_, arm_128_>;
+  template<typename T> concept arm_abi = one_of<T, arm_64_, arm_128_>;
   template<typename T> concept arm_tag = requires(T) { typename T::is_arm; };
 
   namespace _
