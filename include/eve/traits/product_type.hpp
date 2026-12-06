@@ -8,6 +8,7 @@
 #pragma once
 
 #include <eve/deps/kumi.hpp>
+#include <eve/as.hpp>
 #include <eve/concept/compatible.hpp>
 #include <eve/concept/vectorized.hpp>
 #include <eve/traits/element_type.hpp>
@@ -101,6 +102,139 @@ EVE_NAMESPACE
   concept like = std::same_as<std::remove_cvref_t<Wrapper>, Self> ||
                  supports_like<std::remove_cvref_t<Wrapper>, Self>::value;
 
+  namespace _
+  {
+    // Member Detector idiom, https://en.wikibooks.org/wiki/More_C%2B%2B_Idioms/Member_Detector:
+    // construct_probe<Type>::construct is ambiguous exactly when Type declares a construct, member
+    // templates included, which neither &Type::construct nor void_t can see.
+    struct construct_fallback
+    { static void construct(); };
+
+    template<typename Type>
+    struct construct_probe
+        : Type
+        , construct_fallback
+    {};
+
+    template<typename Type>
+    concept declares_construct = std::is_class_v<Type> && !std::is_final_v<Type>
+                                 && !requires { &construct_probe<Type>::construct; };
+  }
+
+  //================================================================================================
+  //! @brief Customization point for product type construction
+  //!
+  //! **Required header:** `#include <eve/traits/product_type.hpp>`
+  //!
+  //! `eve::product_type_traits<Type>` enforces the invariant of the product type `Type` in every
+  //! lane that `eve::wide<Type, N>(values...)` builds. It uses a specialization of
+  //! `eve::product_type_traits<Type>`, or the static member function `Type::construct` if it
+  //! exists.
+  //!
+  //! This constructor turns each value into a register, `eve::wide<T, N>` for a part of type `T`
+  //! and a register of `N` lanes past the last part, then stores
+  //! `product_type_traits<Type>::construct(eve::as<Storage>{}, parts...)`. It exists only for the
+  //! values that `construct` accepts. `Storage` is a `kumi::tuple` of one register per part.
+  //!
+  //! A `Type::construct` that is a template on `Storage` also builds the parts of a scalar. A
+  //! constructor of a type derived from [eve::struct_support](@ref eve::struct_support) calls it
+  //! with `eve::as<tuple_type>{}`.
+  //!
+  //! @tparam Type  Product type of the elements of the register
+  //!
+  //! @groupheader{Special Cases}
+  //!
+  //! Only `eve::wide<Type, N>(values...)` calls `construct`. The other constructors, the shuffles,
+  //! and the writes of a part copy values, lanes, or parts unchanged, and a lane they write
+  //! satisfies the invariant when its source does. A read of a lane copies its parts into a
+  //! `Type{}`.
+  //!
+  //! @groupheader{Examples}
+  //!
+  //! @godbolt{doc/traits/product_type_traits.cpp}
+  //================================================================================================
+  template<typename Type> struct product_type_traits
+  {
+    //! @brief Builds a `Storage` from the parts given, by `Type::construct` when `Type` declares it
+    //!
+    //! When `Type` declares a member `construct`, `construct` accepts only the values it accepts.
+    //! Otherwise `construct` accepts at most as many values as `Type` has parts, and returns the
+    //! parts given, completed by a register of `T{}` for each missing part of type `T`. With fewer
+    //! values than `Type` has parts, the values go to the first parts, in order.
+    //!
+    //! @tparam Storage `storage_type` of `eve::wide<Type, N>`
+    //! @param  parts   Registers built from the values given to `eve::wide<Type, N>`
+    //! @return A value of type `Storage`
+    template<typename Storage, typename... Parts>
+    EVE_ABI static constexpr auto construct(as<Storage>, Parts const&...parts) noexcept
+    requires(requires(Parts const&...ps) { Type::construct(as<Storage> {}, ps...); }
+             || (!_::declares_construct<Type> && sizeof...(Parts) <= kumi::size_v<Storage>))
+    {
+      if constexpr( _::declares_construct<Type> )
+      {
+        return Type::construct(as<Storage> {}, parts...);
+      }
+      else
+      {
+        constexpr auto given   = sizeof...(Parts);
+        auto           missing = kumi::generate<kumi::size_v<Storage> - given>(
+            []<std::size_t I>(kumi::index_t<I>)
+            { return kumi::element_t<given + I, Storage>(kumi::element_t<given + I, Type> {}); });
+
+        return kumi::cat(kumi::tuple {parts...}, missing);
+      }
+    }
+  };
+
+  namespace _
+  {
+    template<std::size_t I, typename Storage, typename V>
+    struct part : as_wide_as<V, kumi::element_t<0, Storage>>
+    {};
+
+    template<std::size_t I, typename Storage, typename V>
+    requires(I < kumi::size_v<Storage>)
+    struct part<I, Storage, V> : kumi::element<I, Storage>
+    {};
+
+    template<std::size_t I, typename Storage, typename V>
+    using part_t = typename part<I, Storage, V>::type;
+
+    template<typename Type, typename Storage, std::size_t... I, typename... Vs>
+    EVE_ABI auto
+    construct_from_values(as<Storage>, std::index_sequence<I...>, Vs const&...vs) noexcept
+        -> decltype(product_type_traits<Type>::construct(as<Storage> {},
+                                                         part_t<I, Storage, Vs>(vs)...))
+    {
+      return product_type_traits<Type>::construct(as<Storage> {}, part_t<I, Storage, Vs>(vs)...);
+    }
+  }
+
+  //================================================================================================
+  //! @brief Specifies that eve::product_type_traits builds a `Storage` from a list of values
+  //!
+  //! **Required header:** `#include <eve/traits/product_type.hpp>`
+  //!
+  //! `eve::product_type_constructible<Type, Storage, Values...>` is satisfied when
+  //! `product_type_traits<Type>::construct(eve::as<Storage>{}, parts...)` is well-formed, where
+  //! `parts...` are the `Values...` turned into registers by the rules of eve::product_type_traits.
+  //! `eve::wide<Type, N>(values...)` requires it, with the `storage_type` of `eve::wide<Type, N>`
+  //! as `Storage`.
+  //!
+  //! @tparam Type    Product type of the elements of the register
+  //! @tparam Storage `storage_type` of `eve::wide<Type, N>`
+  //! @tparam Values  Types of the values given to `eve::wide<Type, N>`
+  //!
+  //! @groupheader{Examples}
+  //!  - With `s_t` the `storage_type` of `eve::wide<kumi::tuple<int, float>>`,
+  //!    `eve::product_type_constructible<kumi::tuple<int, float>, s_t, int>` is satisfied, and
+  //!    `eve::product_type_constructible<kumi::tuple<int, float>, s_t, int, float, float>` is not.
+  //================================================================================================
+  template<typename Type, typename Storage, typename... Values>
+  concept product_type_constructible = requires(Values const&...vs) {
+    _::construct_from_values<Type>(as<Storage> {}, std::index_sequence_for<Values...> {}, vs...);
+  };
+
   //================================================================================================
   //! @brief CRTP base-class to declare operators for user-defined product type
   //!
@@ -146,6 +280,7 @@ EVE_NAMESPACE
   template <typename Self, typename ... Fields>
   struct struct_support : kumi::tuple<Fields...>
   {
+    //! Type of the `kumi::tuple` base that stores the fields
     using tuple_type = kumi::tuple<Fields...>;
 
     template<like<Self> Z1, like<Self> Z2>

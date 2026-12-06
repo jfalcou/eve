@@ -167,23 +167,13 @@ EVE_NAMESPACE
                                     static_cast<translated_element_type>(translate(vs))...))
     {}
 
-    //! Constructs a eve::wide from a sequence of values
+    //! @brief Constructs a eve::wide from the values that eve::product_type_traits accepts
     template<typename S0, typename... Ss>
     EVE_ABI explicit wide(S0 const& v0, Ss const&...vs) noexcept
-    requires(eve::sized_product_type_or_more<Type,1+sizeof...(Ss)>)
+    requires(product_type<Type> && product_type_constructible<Type, storage_type, S0, Ss...>)
     {
-      storage_base::storage() = [&]<std::size_t... I>(std::index_sequence<I...>)
-        {
-          constexpr auto K = sizeof...(Ss);
-          return kumi::map([]<typename N, typename W>(N const& n, W const&)
-                            {
-                              if constexpr(scalar_value<N>) return W( typename W::value_type(n) );
-                              else                          return W(n);
-                            }
-                          , kumi::make_tuple(v0, vs..., kumi::element_t<K+I,Type>{}...)
-                          , *this
-                          );
-        }(std::make_index_sequence<kumi::size_v<Type> - (1+sizeof...(Ss))>{});
+      storage_base::storage() = _::construct_from_values<Type>(
+          as<storage_type> {}, std::index_sequence_for<S0, Ss...> {}, v0, vs...);
     }
 
 

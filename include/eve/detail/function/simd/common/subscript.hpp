@@ -26,12 +26,9 @@ EVE_NAMESPACE::_
 
     if constexpr( bundle_abi<Wide> )
     {
-      return kumi::apply( [=](auto const&... m)
-                          {
-                            return typename Wide::value_type{ m.get(i)... };
-                          }
-                          , p.storage()
-                        );
+      typename Wide::value_type r {};
+      kumi::for_each([i](auto const& m, auto& part) { part = m.get(i); }, p.storage(), r);
+      return r;
     }
     else if constexpr( aggregated_abi<Wide> && !abi_t::is_wide_logical )
     {
