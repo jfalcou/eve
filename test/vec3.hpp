@@ -12,7 +12,7 @@
 template < typename T> struct vec3 {  T x = 0, y = 0, z = 0;};
 
 template<std::size_t I, typename T>
-decltype(auto) get(vec3<T> & v) noexcept
+T& get(vec3<T> & v) noexcept
 {
   if constexpr(I==0) return v.x;
   if constexpr(I==1) return v.y;
@@ -20,7 +20,7 @@ decltype(auto) get(vec3<T> & v) noexcept
 }
 
 template<std::size_t I, typename T>
-auto get(vec3<T> const & v) noexcept
+T get(vec3<T> const & v) noexcept
 {
   if constexpr(I==0) return v.x;
   if constexpr(I==1) return v.y;
