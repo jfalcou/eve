@@ -8,23 +8,15 @@
 #pragma once
 
 #include <eve/detail/wide_forward.hpp>
-#include <type_traits>
 
 EVE_NAMESPACE
 {
-  template<typename T>
-  struct is_logical : std::false_type
+  namespace _
   {
-  };
+    template<typename T>
+    inline constexpr bool is_logical = false;
 
-  template<typename T>
-  struct is_logical<logical<T>> : std::true_type
-  {
-  };
-
-  template<typename T>
-  using is_logical_t = typename is_logical<T>::type;
-
-  template<typename T>
-  static inline constexpr bool is_logical_v = is_logical<T>::value;
+    template<typename T>
+    inline constexpr bool is_logical<logical<T>> = true;
+  }
 }

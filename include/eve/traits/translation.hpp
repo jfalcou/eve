@@ -74,28 +74,45 @@ EVE_NAMESPACE
                       || std::is_enum_v<T>
                       || translatable_struct<T>;
 
+  //================================================================================================
+  //! @brief A translatable type that declares its own translation target as a `translated_type` member.
+  //================================================================================================
+  template <typename T>
+  concept has_translated_type = requires { typename T::translated_type; };
+
+  //================================================================================================
+  //! @brief A type whose translation target is itself, i.e. it does not need further translation.
+  //================================================================================================
+  template <typename T>
+  concept self_translated = std::same_as<typename translation_of<T>::type, T>;
+
   namespace _
   {
-    template <typename T>
-    consteval auto as_translated_type(as<T>)
-    {
-      if constexpr (requires { typename T::translated_type; })
-      {
-        return as<typename T::translated_type>{};
-      }
-      else if constexpr (std::is_same_v<typename translation_of<T>::type, T>)
-      {
-        return as<T>{};
-      }
-      else if constexpr (std::is_enum_v<T>)
-      {
-        return as<typename translation_of<T>::type>{};
-      }
-      else
-      {
-        return as_translated_type(as<typename translation_of<T>::type>{});
-      }
-    }
+    // The translated type of `T`, exposed as an extern variable trait (read it through `decltype`).
+    //
+    // Selection is done via partial specializations: a type declaring its own `translated_type`
+    // member wins; otherwise the type is either its own final translation target, or we follow
+    // its `translation_of<T>::type` chain until it maps to itself.
+    //
+    // The primary provides the required declaration of the variable template; the partial
+    // specializations below drive the actual resolution for every `translatable` type.
+    template<typename>
+    extern undefined as_translated;
+
+    // A type that declares its own translation target.
+    template<has_translated_type T>
+    extern typename T::translated_type as_translated<T>;
+
+    // A type that translates to itself (already the final translation target). `void` is
+    // excluded as it cannot be the type of an extern variable.
+    template<self_translated T>
+    requires (!has_translated_type<T> && !std::same_as<T, void>)
+    extern T as_translated<T>;
+
+    // Otherwise, follow the translation chain.
+    template<typename T>
+    requires (!has_translated_type<T> && !self_translated<T>)
+    extern decltype(as_translated<typename translation_of<T>::type>) as_translated<T>;
   }
 
   //================================================================================================
@@ -104,7 +121,7 @@ EVE_NAMESPACE
   //! Recursively resolves the translation chain until reaching a fundamental type.
   //================================================================================================
   template <translatable T>
-  using translate_t = typename decltype(_::as_translated_type(as<T>{}))::type;
+  using translate_t = decltype(_::as_translated<T>) ;
 
   // All enums are translatable into their underlying type by default.
   template <typename T>

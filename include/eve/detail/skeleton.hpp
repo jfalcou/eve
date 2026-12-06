@@ -12,7 +12,7 @@
 #include <eve/traits/element_type.hpp>
 #include <eve/traits/as_wide.hpp>
 #include <eve/traits/width.hpp>
-#include <eve/traits/apply_fp16.hpp>
+#include <eve/utility/apply_fp16.hpp>
 #include <eve/arch/cpu/as_register.hpp>
 #include <type_traits>
 #include <algorithm>
@@ -43,23 +43,15 @@ EVE_NAMESPACE::_
   requires supports_mapping<F,Ts...>
   struct wide_result<F,Ts...>
   {
-    template<typename T>
-    static constexpr std::ptrdiff_t card() noexcept
-    {
-      if constexpr(simd_value<T>) return T::size(); else return 1;
-    }
-
-    static constexpr std::ptrdiff_t card_v = std::max({card<std::decay_t<Ts>>()...});
+    static constexpr std::ptrdiff_t card_v = std::max({eve::width_v<std::decay_t<Ts>>...});
     using value_t                       = decltype(std::declval<F>()(eve::_::get_at(std::declval<Ts>(), 0)...));
-    using fixed_t                       = lanes_t<card_v>;
 
-    template<typename S> struct widen : as_wide<S, card_v> {};
+    template<typename S> struct widen : std::type_identity<eve::as_wide_t<S, card_v>> {};
 
-    using base  = _::conditional_t< eve::product_type<value_t>
-                                    , kumi::as_tuple<value_t,widen>
-                                    , as_wide<value_t, card_v>
-                                    >;
-    using type = typename base::type;
+    using type = _::conditional_t< eve::product_type<value_t>
+                                   , typename kumi::as_tuple<value_t,widen>::type
+                                   , eve::as_wide_t<value_t, card_v>
+                                   >;
   };
 
   template<typename Out, typename... Bs>
@@ -122,14 +114,14 @@ EVE_NAMESPACE::_
       else                         return kumi::make_tuple(t,t);
     };
 
-    // Build the lists of all ready-to-aggregate values
-    auto parts = kumi::make_tuple(slicer(ts)...);
+    // zip the per-argument (lo,hi) pairs so `lows`/`his` group the two half-planes:
+    // applying `f` to each group computes both half-results, which are then recombined
+    // into the full-width result.
+    auto const [lows, his] = kumi::zip(slicer(ts)...);
+    using half_result_t    = decltype(kumi::apply(f, lows));
+    using wide_t           = half_result_t::template rescale<(width_v<half_result_t> * 2)>;
 
-    // Apply f on both side of the slices and re-combine
-    using half_result_t = decltype(f(get<0>(slicer(ts))...));
-    using wide_t = half_result_t::template rescale<(width_v<half_result_t> * 2)>;
-
-    return kumi::apply([&f](auto... m) { return wide_t { f(get<0>(m)...), f(get<1>(m)...)}; }, parts);
+    return wide_t { kumi::apply(f, lows), kumi::apply(f, his) };
   }
 
   // Aggregate replication count for a given type
@@ -147,110 +139,121 @@ EVE_NAMESPACE::_
     return std::max({ replication<Ts>()... });
   }
 
-  // Returns true if all Ts have the same replication count or 0.
-  // That is, if all Ts are either scalars or aggregates with the same internal replication count.
+  // Returns true if all Ts have the same replication count, scalars (replication 0)
+  // excluded as they are replicated into every register by `to_registers`.
   template<typename... Ts>
   constexpr bool has_same_replication()
   {
     constexpr auto max_repl = max_replication<Ts...>();
-    return ((( replication<Ts>() == max_repl) || (replication<Ts>() == 0) ) && ...);
+    return ((replication<Ts>() == max_repl || replication<Ts>() == 0) && ...);
   }
 
-  template<typename Func, typename... Ts>
-  auto aggregate(Func f, Ts... ts)
+  // Turn a scalar or (possibly aggregated) wide into a tuple of per-register wides.
+  // Aggregated wides are sliced into their registers; anything else (scalars) is
+  // replicated `Count` times (the max replication count) to fill every register slot.
+  template<std::ptrdiff_t Count>
+  auto to_registers(auto const& v)
   {
-    if constexpr (has_same_replication<Ts...>())
+    using V = std::decay_t<decltype(v)>;
+    if constexpr (aggregated_abi<V>) return v.storage().slice_to_expected();
+    else                             return kumi::fill<Count>(v);
+  }
+
+  // APPLY step: split a pack of arguments into their per-register native wides
+  // (aggregated wides are sliced into their registers, everything else -- scalars --
+  // is replicated), then zip-map `f` on each of the `max_repl` registers. Returns the
+  // tuple of per-register results, one element per native register.
+  template<typename Func, typename... Ts>
+  auto aggregate_parts(Func f, Ts... ts)
+  {
+    // zip every argument's per-register lists so each register-index becomes `f`'s
+    // argument group, then apply `f` on each group.
+    return kumi::map([&](auto reg){ return kumi::apply(f, reg); },
+                     kumi::zip(to_registers<max_replication<Ts...>()>(ts)...));
+  }
+
+  // FLATTEN step of the results: flatten a tuple of per-register results in case some
+  // of them are still aggregated (a single operation on a half-register may itself
+  // yield a full aggregated wide). Every element is turned into its registers (or kept
+  // as a singleton) and the whole tuple is concatenated into a flat tuple of registers.
+  template<typename... Vs>
+  auto aggregate_flatten(kumi::tuple<Vs...> const& results)
+  {
+    return kumi::apply([&](auto... m)
     {
-      constexpr auto max_repl = max_replication<Ts...>();
-
-      // Convert all values to tuples of wides of the expected width
-      auto slicer = []<typename T>(T t)
+      auto regs = []<typename V>(V const& v)
       {
-        if constexpr (simd_value<T>) return t.storage().slice_to_expected();
-        else                         return kumi::fill<max_repl>(t);
+        if constexpr (aggregated_abi<V>) return v.storage().slice_to_expected();
+        else                             return kumi::make_tuple(v);
       };
+      return kumi::cat(regs(m)...);
+    }, results);
+  }
 
-      // Build the lists of all ready-to-aggregate values
-      auto parts = kumi::make_tuple(slicer(ts)...);
-      auto process = [&]<std::size_t I>(kumi::index_t<I>) { return kumi::apply([&](auto... p) { return f( get<I>(p)... ); }, parts); };
+  // Rebuild the final `Wide` from a flat tuple of per-register results.
+  //
+  // Per-register results are first re-grouped into registers of the expected
+  // cardinal when a single operation produced less lanes than expected (e.g.
+  // when converting to a wider element type) and the resulting registers are
+  // then wrapped into their final `Wide`: blob storage for aggregated
+  // registers, direct construction otherwise.
+  template<typename Wide, typename... Rs>
+  auto aggregate_rebuild(kumi::tuple<Rs...> const& inner)
+  {
+    using r_t              = kumi::element_t<0, decltype(inner)>;
+    using e_t              = typename r_t::value_type;
+    constexpr auto per_reg = r_t::size();
+    constexpr auto expected_card = expected_width_v<e_t>;
 
-      using small_result_t = decltype(process(kumi::index<0>));
-      using wide_t = typename small_result_t::template rescale<small_result_t::size() * max_repl>;
-      using storage_t = typename wide_t::storage_type;
+    if constexpr (per_reg < expected_card)
+    {
+      // A single operation on a register produced a register narrower than
+      // expected (e.g. conversion to a wider element type): re-group the
+      // per-register results into registers of the expected cardinal.
+      using native_t = typename r_t::template rescale<expected_card>;
 
-      // Flatten the per-slice result in case it still contains aggregated values.
-      // In order to prepare them for the `rewrap` operation.
-      auto inner_output = kumi::apply([&](auto... m)
-        {
-          auto v_or_t = []<typename V>(V v) {
-            if constexpr (aggregated_abi<V>) return v.storage().slice_to_expected();
-            else                                   return kumi::make_tuple(v);
-          };
-
-          return kumi::cat(v_or_t(m)...);
-        }, kumi::generate<max_repl>(process));
-
-      // Returns decltype(auto) to ensure optimal codegen when dealing with non-product-type outputs
-      auto rewrap = [](auto const& inner) -> decltype(auto)
+      auto regs = kumi::map([&]<typename W>(W const& w)
       {
-        // Handle the case where the returned type's storage is itself a product type.
-        // Functions returning zipped values need an extra level of storage wrapping.
-        // This doesn't applies to blobs as they are already in the correct format and the result was already flattened.
-        // The check on range is used due to arrays now being considered `product types`
-        if constexpr (!range<storage_t> && eve::product_type<storage_t> && !is_blob<storage_t>)
-        {
-          return kumi::generate<kumi::size_v<storage_t>>([&]<std::size_t I>(kumi::index_t<I>)
-            {
-              using inner_wide_t = kumi::element_t<I, storage_t>;
-              // Whether we should re-wrap the inner storage into the proper product type.
-              if constexpr (aggregated_abi<inner_wide_t> || eve::product_type<kumi::element_t<0, decltype(inner)>>)
-              {
-                return kumi::apply([&](auto... m){ return inner_wide_t { kumi::get<I>(m.storage())... }; }, inner);
-              }
-              else
-              {
-                return kumi::get<I>(inner);
-              }
-            });
-        }
-        else
-        {
-          using current_wide = kumi::element_t<0, decltype(inner)>;
-          constexpr std::ptrdiff_t current_card = current_wide::size();
-          constexpr std::ptrdiff_t expected_card = max_native_width_v<typename current_wide::value_type>;
-          using expected_wide = typename current_wide::template rescale<expected_card>;
+        return kumi::apply([](auto... c){ return native_t{c...}; }, w);
+      }, kumi::chunks<expected_card / per_reg>(inner));
 
-          if constexpr (current_card < expected_card)
-          {
-            auto chunks = kumi::map([&]<typename W>(W const& w) -> decltype(auto)
-            {
-              return kumi::apply([](auto... c)
-              {
-                return expected_wide { c... };
-              }, w);
-            }, kumi::chunks<expected_card / current_card>(inner));
-
-            if constexpr (kumi::size_v<decltype(chunks)> == 1) return expected_wide{ kumi::get<0>(chunks) };
-            else                                               return chunks;
-          }
-          else
-          {
-            return inner;
-          }
-        }
-      };
-
-      const auto out = rewrap(inner_output);
-
-      if constexpr (emulated_abi<wide_t> && product_type<decltype(out)>)
-        return kumi::apply([](auto... m) { return wide_t{m...}; }, out);
-      else if constexpr (aggregated_abi<wide_t>)
-        return wide_t { storage_t { out } };
-      else
-        return out;
+      if constexpr (aggregated_abi<Wide>)                return Wide { typename Wide::storage_type { regs } };
+      else if constexpr (kumi::size_v<decltype(regs)> == 1) return kumi::get<0>(regs);
+      else                                                return kumi::apply([](auto... m) { return Wide{m...}; }, regs);
     }
     else
     {
+      if constexpr (aggregated_abi<Wide>)                return Wide { typename Wide::storage_type { inner } };
+      else if constexpr (kumi::size_v<decltype(inner)> == 1) return kumi::get<0>(inner);
+      else                                                return kumi::apply([](auto... m) { return Wide{m...}; }, inner);
+    }
+  }
+
+  // FLATTEN - APPLY - REBUILD skeleton for aggregated registers.
+  template<typename Func, typename... Ts>
+  auto aggregate(Func f, Ts... ts)
+  {
+    // Every argument either shares the same replication count or is a scalar that
+    // is replicated into every register, so the per-register grouping is trivial:
+    // flatten every argument into its per-register wides, apply `f` to each register,
+    // flatten the per-register results and rebuild the final wide from that flat
+    // register list.
+    if constexpr (has_same_replication<Ts...>())
+    {
+      auto inner  = aggregate_flatten(aggregate_parts(f, ts...));
+
+      using r_t     = kumi::element_t<0, decltype(inner)>;
+      constexpr auto total = r_t::size() * kumi::size_v<decltype(inner)>;
+      using wide_t  = typename r_t::template rescale<total>;
+
+      return aggregate_rebuild<wide_t>(inner);
+    }
+    else
+    {
+      // Arguments with heterogeneous replication counts (e.g. an aggregated logical
+      // mask over native branches in if_else) cannot be grouped into per-register
+      // arguments at a common cardinal, so fall back to slicing every argument in
+      // halves and applying `f` once per slice.
       return slice_apply(f, ts...);
     }
   }

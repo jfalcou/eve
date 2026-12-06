@@ -8,6 +8,7 @@
 #pragma once
 
 #include <eve/module/core/regular/convert.hpp>
+#include <eve/traits/as_integer.hpp>
 
 EVE_NAMESPACE::_
 {
@@ -49,7 +50,7 @@ EVE_NAMESPACE::_
     // aggregated
     if constexpr ( eve::aggregated_abi<wide<T, 8>> )
     {
-      using half_t = make_integer_t<sizeof(T) / 2, unsigned>;
+      using half_t = eve::make_integer_t<sizeof(T) / 2, unsigned>;
       auto half = eve::convert(mask, eve::as<logical<half_t>>{});
       return compress_store_swizzle_mask_num(half);
     }

@@ -8,7 +8,7 @@
 #pragma once
 
 #include <eve/arch.hpp>
-#include <eve/traits/overload.hpp>
+#include <eve/utility/overload.hpp>
 #include <eve/concept/generator.hpp>
 EVE_NAMESPACE
 {
@@ -21,20 +21,20 @@ EVE_NAMESPACE
 
     template<typename C, typename T, typename U>
     requires(requires { typename common_value<T,U>::type; } && !conditional_expr<C>)
-    struct result<C,T,U> : as_wide_as<common_value_t<T,U>,C> {};
+    struct result<C,T,U> : std::type_identity<eve::as_wide_as_t<common_value_t<T,U>,C>> {};
 
     template<typename C, typename T, typename U>
     requires(requires { typename common_logical<T,U>::type; } && !conditional_expr<C>)
-    struct result<C, logical<T>, logical<U>> : as_wide_as<common_logical_t<T,U>,C> {};
+    struct result<C, logical<T>, logical<U>> : std::type_identity<eve::as_wide_as_t<common_logical_t<T,U>,C>> {};
 
     template<typename C, typename  T, generator U>
     requires(!conditional_expr<C>)
-    struct result<C, T, U> : as_wide_as<T,C>
+    struct result<C, T, U> : std::type_identity<eve::as_wide_as_t<T,C>>
     {};
 
     template<typename C, generator T, typename  U>
     requires(!conditional_expr<C>)
-    struct result<C, T, U> : as_wide_as<U,C>
+    struct result<C, T, U> : std::type_identity<eve::as_wide_as_t<U,C>>
     {};
 
     // Handle conditional_expr so that mask is properly computed in all case

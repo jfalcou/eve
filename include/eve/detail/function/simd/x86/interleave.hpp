@@ -11,7 +11,7 @@
 #include <eve/detail/category.hpp>
 #include <eve/module/core/regular/bit_cast.hpp>
 #include <eve/detail/function/slice.hpp>
-#include <eve/traits/product_type.hpp>
+#include <eve/utility/product_type.hpp>
 
 EVE_NAMESPACE::_
 {

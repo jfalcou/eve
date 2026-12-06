@@ -17,32 +17,28 @@ EVE_NAMESPACE
   template<typename... Ts>
   struct common_logical;
 
-  template<typename T>
-  struct as_logical
+  namespace _
   {
-    using type = logical<T>;
-  };
+    template<typename T>
+    extern logical<T> as_logical;
 
-  template<>
-  struct as_logical<bool>
-  {
-    using type = bool;
-  };
+    template<typename T>
+    requires(std::same_as<T,bool>)
+    extern bool as_logical<T>;
 
-  template<typename T>
-  struct as_logical<logical<T>>
-  {
-    using type = logical<T>;
-  };
+    template<typename T>
+    extern logical<T> as_logical<logical<T>>;
 
-  template<has_plain_translation T>
-  struct as_logical<T> : as_logical< translate_t<T> >
-  {};
+    template<has_plain_translation T>
+    extern decltype(as_logical<translate_t<T>>) as_logical<T>;
 
-  template<eve::product_type T>
-  struct as_logical<T>: kumi::apply_traits<common_logical, T>
-  {};
+    // Scalar product types (and types that decompose into a kumi tuple) map to a common
+    // logical built from their elements. Translating types are handled by the
+    // has_plain_translation specialization above.
+    template<eve::product_type T>
+    extern typename kumi::apply_traits<common_logical, T>::type as_logical<T>;
+  }
 
   template<typename T>
-  using as_logical_t = typename as_logical<T>::type;
+  using as_logical_t = decltype(_::as_logical<T>);
 }

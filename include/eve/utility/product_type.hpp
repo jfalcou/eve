@@ -21,7 +21,7 @@
 //! **EVE** provides various elements to simplify the management of user-defined structures
 //! as vectorized types.
 //!
-//! **Convenience header:** @code{.cpp} #include <eve/traits/product_type.hpp> @endcode
+//! **Convenience header:** @code{.cpp} #include <eve/utility/product_type.hpp> @endcode
 //==================================================================================================
 
 EVE_NAMESPACE
@@ -36,57 +36,46 @@ EVE_NAMESPACE
   //!
   //! @tparam Type  Type to register as supporting ordering operators
   //!
-  //! **Required header:** `#include <eve/traits/product_type.hpp>`
+  //! **Required header:** `#include <eve/utility/product_type.hpp>`
   //!
   //! By default, instances of `eve::wide<T>` where `T` is an User-Defined Product Type supports
-  //! ordering. However, one can specialize `eve::supports_ordering` for a given type to evaluates
+  //! ordering. However, one can specialize `eve::supports_ordering_v` for a given type to evaluates
   //! to `false` in order to disable ordering for this type.
   //!
   //! Alternatively, any type `T` providing an internal `eve_disable_ordering` type will be
-  //! treated as if `eve::supports_ordering<T>::``value` evaluates to `false`, thus disabling
+  //! treated as if `eve::supports_ordering_v<T>` evaluates to `false`, thus disabling
   //! ordering operators for `eve::wide<T>`.
-  //!
-  //! ### Helper variable template
-  //!
-  //! @code
-  //! template<typename Type>
-  //! inline constexpr bool supports_ordering_v = eve::supports_ordering<Type>::value;
-  //! @endcode
   //================================================================================================
-  template<typename Type> struct supports_ordering : std::true_type
-  {};
+  template<typename Type>
+  inline constexpr bool supports_ordering_v = true;
 
   template<typename Type>
-  requires requires(Type t) { typename Type::eve_disable_ordering; }
-  struct supports_ordering<Type> : std::false_type
-  {};
-
-  template<typename Type>
-  inline constexpr bool supports_ordering_v = supports_ordering<Type>::value;
+  requires requires { typename Type::eve_disable_ordering; }
+  inline constexpr bool supports_ordering_v<Type> = false;
 
   //================================================================================================
   //! @brief Opt-in traits for eve::like concept compliance
   //!
-  //! **Required header:** `#include <eve/traits/product_type.hpp>`
+  //! **Required header:** `#include <eve/utility/product_type.hpp>`
   //!
-  //! `eve::supports_like` is meant ot be specialized to indicates that `Wrapper` models
+  //! `eve::supports_like_v` is meant to be specialized to indicate that `Wrapper` models
   //! `eve::like<Wrapper,T>`.
   //!
   //! @tparam Wrapper Type to adapt for the eve::like concept
   //! @tparam Self    Type to
   //================================================================================================
-  template<typename Wrapper, typename Self> struct supports_like : std::false_type {};
+  template<typename Wrapper, typename Self>
+  inline constexpr bool supports_like_v = false;
 
   template <typename Wrapper, typename Self>
   requires requires(Wrapper) { typename Wrapper::is_like; }
-  struct supports_like<Wrapper, Self> :
-  std::bool_constant<std::same_as<Self, typename std::remove_cvref_t<Wrapper>::is_like>>
-  {};
+  inline constexpr bool supports_like_v<Wrapper, Self> =
+  std::same_as<Self, typename std::remove_cvref_t<Wrapper>::is_like>;
 
   //================================================================================================
   //! @brief Specifies semantic compatibility between wrapper/wrapped types
   //!
-  //! **Required header:** `#include <eve/traits/product_type.hpp>`
+  //! **Required header:** `#include <eve/utility/product_type.hpp>`
   //!
   //! `eve::like<Wrapper, T>` is a concept that indicates that a wrapper type provides most of the
   //! functionality of another type `T`. By definition `T` always models `eve::like<T>`.
@@ -99,12 +88,12 @@ EVE_NAMESPACE
   //================================================================================================
   template<typename Wrapper, typename Self>
   concept like = std::same_as<std::remove_cvref_t<Wrapper>, Self> ||
-                 supports_like<std::remove_cvref_t<Wrapper>, Self>::value;
+                 supports_like_v<std::remove_cvref_t<Wrapper>, Self>;
 
   //================================================================================================
   //! @brief CRTP base-class to declare operators for user-defined product type
   //!
-  //! **Required header:** `#include <eve/traits/product_type.hpp>`
+  //! **Required header:** `#include <eve/utility/product_type.hpp>`
   //!
   //! `eve::struct_support` is a CRTP based helper class to define product type like user-defined
   //! type. If `Self` is this type that inherits from `eve::struct_supports<Self,Fields...>`, it will

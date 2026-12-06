@@ -6,7 +6,7 @@
 //==================================================================================================
 #pragma once
 
-#include <eve/traits/overload.hpp>
+#include <eve/utility/overload.hpp>
 #include <eve/detail/function/bit_cast.hpp>
 
 EVE_NAMESPACE

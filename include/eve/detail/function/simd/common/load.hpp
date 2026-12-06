@@ -20,11 +20,10 @@
 #include <eve/module/core/regular/bit_cast.hpp>
 #include <eve/module/core/regular/if_else.hpp>
 #include <eve/module/core/regular/replace.hpp>
-#include <eve/module/core/regular/safe.hpp>
-#include <eve/module/core/regular/unsafe.hpp>
+#include <eve/module/core/decorator/safe.hpp>
 #include <eve/module/core/regular/unalign.hpp>
 #include <eve/traits/wide_value_type.hpp>
-#include <eve/traits/as_translation.hpp>
+#include <eve/utility/as_translation.hpp>
 #include <eve/concept/ptr_translation.hpp>
 #include <eve/wide.hpp>
 

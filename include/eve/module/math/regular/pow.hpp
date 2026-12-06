@@ -8,13 +8,13 @@
 #pragma once
 
 #include <eve/arch.hpp>
-#include <eve/traits/overload.hpp>
+#include <eve/utility/overload.hpp>
 #include <eve/module/core/decorator/core.hpp>
 #include <eve/module/core.hpp>
 #include <eve/module/math/regular/log.hpp>
 #include <eve/module/math/regular/exp.hpp>
 #include <eve/module/math/regular/pow_abs.hpp>
-#include <eve/module/core/detail/modular.hpp>
+#include <eve/module/core/decorator/modular.hpp>
 
 EVE_NAMESPACE
 {

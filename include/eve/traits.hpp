@@ -31,7 +31,6 @@
 #include <eve/traits/is_logical.hpp>
 #include <eve/traits/iterator_width.hpp>
 #include <eve/traits/max_scalar_size.hpp>
-#include <eve/traits/product_type.hpp>
 #include <eve/traits/underlying_type.hpp>
 #include <eve/traits/value_type.hpp>
 #include <eve/traits/wide_value_type.hpp>

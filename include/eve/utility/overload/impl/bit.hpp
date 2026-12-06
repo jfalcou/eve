@@ -7,7 +7,7 @@
 //======================================================================================================================
 #pragma once
 
-#include <eve/traits/overload/impl/tuple.hpp>
+#include <eve/utility/overload/impl/tuple.hpp>
 #include <eve/detail/function/bit_cast.hpp>
 #include <eve/traits/bit_value.hpp>
 #include <eve/conditional.hpp>
@@ -34,7 +34,7 @@ EVE_NAMESPACE
     EVE_ABI constexpr static auto process_alternative(T v, as<Tgt>) noexcept
     {
       using utgt_t = as_uinteger_t<Tgt>;
-      using inner_tgt_t = std::conditional_t<emulated_abi<Tgt>, utgt_t, Tgt>;
+      using inner_tgt_t = _::conditional_t<emulated_abi<Tgt>, utgt_t, Tgt>;
 
       if constexpr (scalar_value<T>)
       {
