@@ -149,12 +149,12 @@ EVE_NAMESPACE
     }
 
     template<value T0, value... Ts, callable_options O>
-    auto minmax_(EVE_REQUIRES(cpu_), O const & , T0 v0, Ts... vs) noexcept
-    -> decltype(zip(eve::min(v0, vs...), eve::max(v0, vs...)))
+    auto minmax_(EVE_REQUIRES(cpu_), O const & o, T0 v0, Ts... vs) noexcept
+    -> decltype(zip(eve::min[o](v0, vs...), eve::max[o](v0, vs...)))
     {
       if constexpr( prefer_min_max<common_value_t<T0, Ts...>>()  || sizeof...(Ts) > 1)
       {
-        return zip(eve::min(v0, vs...), eve::max(v0, vs...));
+        return zip(eve::min[o](v0, vs...), eve::max[o](v0, vs...));
       }
       else
       {
@@ -187,10 +187,10 @@ EVE_NAMESPACE
 
     template<conditional_expr C, value T0, value... Ts, callable_options O>
     auto
-    minmax_(EVE_REQUIRES(cpu_), C const& c, O const &, T0 v0, Ts... vs) noexcept
-    -> decltype(zip(eve::min[c](v0, vs...), eve::max[c](v0, vs...)))
+    minmax_(EVE_REQUIRES(cpu_), C const& c, O const & o, T0 v0, Ts... vs) noexcept
+    -> decltype(zip(eve::min[o][c](v0, vs...), eve::max[o][c](v0, vs...)))
     {
-      return zip(eve::min[c](v0, vs...), eve::max[c](v0, vs...));
+      return zip(eve::min[o][c](v0, vs...), eve::max[o][c](v0, vs...));
     }
   }
 }
