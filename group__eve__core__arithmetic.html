@@ -3328,10 +3328,10 @@ Variables</h2></td></tr>
 </ul>
 <p><b>Return value</b></p>
 <ol type="1">
-<li>the miniimal element is returned. If one of the elements is <span class="tt">NaN</span> the result is system dependent.</li>
+<li>the minimal element is returned. If one of the elements is <span class="tt">NaN</span> the result is system dependent.</li>
 <li>equivalent to the call on the elements of the tuple.</li>
 <li><a class="el" href="conditional.html" title="Conditional operations">The operation is performed conditionally</a></li>
-<li>Ensures conformity to the standard. That is for two parameters to be equivalent to: <span class="tt">(x &lt; y) ? x : y</span> and this behaviour is also ensured on n parameters calls as if this scheme is recursively used.</li>
+<li>For two parameters, <span class="tt">x</span> when <span class="tt">x</span> or <span class="tt">y</span> is a <span class="tt">NaN</span>, <span class="tt">-0</span> when both are zeros and either is <span class="tt">-0</span>, and the smaller value otherwise. Calls on n parameters behave as if this scheme is recursively used.</li>
 <li><span class="tt">NaNs</span> are considered greater than anything else.</li>
 </ol>
 <h2 class="groupheader">Example </h2>
@@ -3613,7 +3613,7 @@ Variables</h2></td></tr>
 <div class="line">   <span class="keyword">constexpr</span> <span class="keyword">auto</span> <a class="code hl_variable" href="#gab5afa8e5630450ad2ab117f96535356e">minmax</a>[<a class="code hl_variable" href="group__eve__core__decorators.html#gaf3483e5e000367c812b507ed46399367">pedantic</a>](<span class="comment">/* any of the above overloads */</span>)                <span class="keyword">noexcept</span>; <span class="comment">// 4</span></div>
 <div class="line">   <span class="keyword">constexpr</span> <span class="keyword">auto</span> <a class="code hl_variable" href="#gab5afa8e5630450ad2ab117f96535356e">minmax</a>[<a class="code hl_variable" href="group__eve__core__decorators.html#ga493e4e10b2fd953a22f9e08305820ab3">numeric</a> ](<span class="comment">/* any of the above overloads */</span>)                <span class="keyword">noexcept</span>; <span class="comment">// 4</span></div>
 <div class="line">}</div>
-<div class="ttc" id="agroup__eve__core__arithmetic_html_gab5afa8e5630450ad2ab117f96535356e"><div class="ttname"><a href="#gab5afa8e5630450ad2ab117f96535356e">eve::minmax</a></div><div class="ttdeci">constexpr auto minmax</div><div class="ttdoc">Computes the minimum and maximum of its arguments.</div><div class="ttdef"><b>Definition</b> minmax.hpp:121</div></div>
+<div class="ttc" id="agroup__eve__core__arithmetic_html_gab5afa8e5630450ad2ab117f96535356e"><div class="ttname"><a href="#gab5afa8e5630450ad2ab117f96535356e">eve::minmax</a></div><div class="ttdeci">constexpr auto minmax</div><div class="ttdoc">Computes the minimum and maximum of its arguments.</div><div class="ttdef"><b>Definition</b> minmax.hpp:120</div></div>
 </div><!-- fragment --><p><b>Parameters</b></p>
 <ul>
 <li><span class="tt">x</span>, <span class="tt">xs...</span>: <a class="el" href="concepteve_1_1value.html" title="eve::value">arguments</a>.</li>
@@ -3628,10 +3628,8 @@ Variables</h2></td></tr>
 <li><a class="el" href="conditional.html" title="Conditional operations">The operation is performed conditionally</a></li>
 <li>Equivalent to <span class="tt">{<a class="el" href="#ga11d112beae386b529269a6ba2eb02471" title="Computes the minimum of its arguments.">min</a>[o], <a class="el" href="#ga208ca607f968474fa9e4d016e0eb4e5f" title="Computes the maximum of its arguments.">max</a>[o]}</span> where <span class="tt">o</span> is one of these two options.</li>
 </ol>
-<dl class="section note"><dt>Note</dt><dd></dd>
-<dd>
-<ul>
-<li>If any element of the inputs is a <span class="tt">Nan</span>, the corresponding output element is system-dependent.</li>
+<dl class="section note"><dt>Note</dt><dd><ul>
+<li>Without <span class="tt"><a class="el" href="group__eve__core__decorators.html#gaf3483e5e000367c812b507ed46399367" title="Follows the corner cases of the corresponding standard function.">pedantic</a></span> or <span class="tt"><a class="el" href="group__eve__core__decorators.html#ga493e4e10b2fd953a22f9e08305820ab3" title="Makes NaN lose against any definite value.">numeric</a></span>, if any element of the inputs is a <span class="tt">NaN</span>, the corresponding output element is system-dependent.</li>
 </ul>
 </dd></dl>
 <h2 class="groupheader">Example </h2>

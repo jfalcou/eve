@@ -130,8 +130,8 @@ $(function(){initNavTree('group__eve__core__conversions.html','',''); });
 <div class="textblock"><p>Type conversions</p>
 <p><a class="el" href="#gaa346ad56036f22b3571c873b7ae5bebd" title="eve::convert">convert</a>, <a class="el" href="#ga4610128f928ca0244050bfdfdf9710c9" title="eve::simd_cast">simd_cast</a>,</p>
 <ul>
-<li>conversion functions take two arguments a value and a scalar type to convert each lane of the value (the value itself, if it is scalar value)</li>
-<li>The conversion can use the decorator <a class="el" href="group__eve__core__decorators.html#gaada98a0e92f1b86e9a3dd930ca345b13" title="eve::saturated">eve::saturated</a> in which case (sic) the result is saturated in the target type.</li>
+<li>conversion functions take two arguments, a value and an <a class="el" href="structeve_1_1as.html" title="eve::as">eve::as</a> of a scalar type, to convert each lane of the value (the value itself, if it is scalar value)</li>
+<li>The conversion can use the decorator <a class="el" href="group__eve__core__decorators.html#gaada98a0e92f1b86e9a3dd930ca345b13" title="eve::saturated">eve::saturated</a>, in which case the result is saturated in the target type.</li>
 </ul>
 </div><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
@@ -238,12 +238,13 @@ Variables</h2></td></tr>
 <div class="fragment"><div class="line"><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceeve.html">eve</a></div>
 <div class="line">{</div>
 <div class="line">   <span class="comment">// Regular overloads</span></div>
-<div class="line">   <span class="keyword">template</span>&lt;value T, scalar_value Target&gt; Target <a class="code hl_variable" href="#gaa346ad56036f22b3571c873b7ae5bebd">convert</a>( T x, as_&lt;Target&gt; t)  <span class="keyword">noexcept</span>; <span class="comment">//1</span></div>
+<div class="line">   <span class="keyword">template</span>&lt;value T, scalar_value Target&gt;</div>
+<div class="line">   <span class="keyword">constexpr</span> as_wide_as_t&lt;Target, T&gt; <a class="code hl_variable" href="#gaa346ad56036f22b3571c873b7ae5bebd">convert</a>(T x, <a class="code hl_struct" href="structeve_1_1as.html">as&lt;Target&gt;</a> t)                <span class="keyword">noexcept</span>; <span class="comment">// 1</span></div>
 <div class="line"> </div>
 <div class="line">   <span class="comment">// Semantic option</span></div>
 <div class="line">   <span class="keyword">constexpr</span> <span class="keyword">auto</span> <a class="code hl_variable" href="#gaa346ad56036f22b3571c873b7ae5bebd">convert</a>[<a class="code hl_variable" href="group__eve__core__decorators.html#gaada98a0e92f1b86e9a3dd930ca345b13">saturated</a>](<span class="comment">/* any of the above overloads */</span>)         <span class="keyword">noexcept</span>; <span class="comment">// 2</span></div>
 <div class="line">}</div>
-<div class="ttc" id="agroup__eve__core__conversions_html_gaa346ad56036f22b3571c873b7ae5bebd"><div class="ttname"><a href="#gaa346ad56036f22b3571c873b7ae5bebd">eve::convert</a></div><div class="ttdeci">constexpr auto convert</div><div class="ttdoc">Converts a value to another type.</div><div class="ttdef"><b>Definition</b> convert.hpp:84</div></div>
+<div class="ttc" id="agroup__eve__core__conversions_html_gaa346ad56036f22b3571c873b7ae5bebd"><div class="ttname"><a href="#gaa346ad56036f22b3571c873b7ae5bebd">eve::convert</a></div><div class="ttdeci">constexpr auto convert</div><div class="ttdoc">Converts a value to another type.</div><div class="ttdef"><b>Definition</b> convert.hpp:85</div></div>
 <div class="ttc" id="agroup__eve__core__decorators_html_gaada98a0e92f1b86e9a3dd930ca345b13"><div class="ttname"><a href="group__eve__core__decorators.html#gaada98a0e92f1b86e9a3dd930ca345b13">eve::saturated</a></div><div class="ttdeci">constexpr auto saturated</div><div class="ttdoc">Keeps the result inside the range of its type instead of wrapping or overflowing.</div><div class="ttdef"><b>Definition</b> core.hpp:104</div></div>
 </div><!-- fragment --><p><b>Parameters</b></p>
 <ul>

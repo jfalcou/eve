@@ -2882,13 +2882,6 @@
       <type></type>
       <name>wide</name>
       <anchorfile>structeve_1_1wide.html</anchorfile>
-      <anchor>a74ae4ddd6869e9c622613c4659684fea</anchor>
-      <arglist>()</arglist>
-    </member>
-    <member kind="function">
-      <type></type>
-      <name>wide</name>
-      <anchorfile>structeve_1_1wide.html</anchorfile>
       <anchor>a1c31ff087ca8f7a5a4f89bbbb7a0e445</anchor>
       <arglist>(storage_type const &amp;r) noexcept</arglist>
     </member>
@@ -3513,13 +3506,6 @@
       <name>wide</name>
       <anchorfile>structeve_1_1wide.html</anchorfile>
       <anchor>a9f1fc5e9c0b8a99c69d513c60152d61a</anchor>
-      <arglist>()</arglist>
-    </member>
-    <member kind="function">
-      <type></type>
-      <name>wide</name>
-      <anchorfile>structeve_1_1wide.html</anchorfile>
-      <anchor>a74ae4ddd6869e9c622613c4659684fea</anchor>
       <arglist>()</arglist>
     </member>
     <member kind="function">

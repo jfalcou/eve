@@ -137,7 +137,7 @@ struct eve::wide&lt; Type, Width &gt;</div><p>Wrapper for SIMD registers. </p>
 <dl class="tparams"><dt>Template Parameters</dt><dd>
   <table class="tparams">
     <tr><td class="paramname">Type</td><td>Type of value to store in the register </td></tr>
-    <tr><td class="paramname">Size</td><td>Lane count of the register. By default, the best size for the current architecture is selected. </td></tr>
+    <tr><td class="paramname">Width</td><td>Lane count of the register. By default, the best size for the current architecture is selected. </td></tr>
   </table>
   </dd>
 </dl>
@@ -177,9 +177,6 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a9f1fc5e9c0b8a99c69d513c60152d61a" id="r_a9f1fc5e9c0b8a99c69d513c60152d61a"><td class="memItemLeft"><a id="a9f1fc5e9c0b8a99c69d513c60152d61a" name="a9f1fc5e9c0b8a99c69d513c60152d61a"></a>
 &#160;</td><td class="memItemRight"><b>wide</b> ()</td></tr>
 <tr class="memdesc:a9f1fc5e9c0b8a99c69d513c60152d61a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Default constructor This operation is a no-op unless <span class="tt">Type</span> satisfies eve::product_type and has a non trivial default constructor. <br /></td></tr>
-<tr class="memitem:a74ae4ddd6869e9c622613c4659684fea" id="r_a74ae4ddd6869e9c622613c4659684fea"><td class="memItemLeft"><a id="a74ae4ddd6869e9c622613c4659684fea" name="a74ae4ddd6869e9c622613c4659684fea"></a>
-&#160;</td><td class="memItemRight"><b>wide</b> ()</td></tr>
-<tr class="memdesc:a74ae4ddd6869e9c622613c4659684fea"><td class="mdescLeft">&#160;</td><td class="mdescRight">This is an overloaded member function, provided for convenience. It differs from the above function only in what argument(s) it accepts. <br /></td></tr>
 <tr class="memitem:a1c31ff087ca8f7a5a4f89bbbb7a0e445" id="r_a1c31ff087ca8f7a5a4f89bbbb7a0e445"><td class="memItemLeft"><a id="a1c31ff087ca8f7a5a4f89bbbb7a0e445" name="a1c31ff087ca8f7a5a4f89bbbb7a0e445"></a>
 &#160;</td><td class="memItemRight"><b>wide</b> (<a class="el" href="#ae78a44f87494299a80288651af66ebbb">storage_type</a> const &amp;r) noexcept</td></tr>
 <tr class="memdesc:a1c31ff087ca8f7a5a4f89bbbb7a0e445"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructs from ABI-specific storage. <br /></td></tr>
@@ -187,7 +184,7 @@ Public Member Functions</h2></td></tr>
 template&lt;_::range Range&gt; <br />
 requires (std::same_as&lt;<a class="el" href="group__eve__traits.html#gaae6fbba5b56b9fab940a05b444c15e6f">value_type_t</a>&lt;Range&gt;, Type&gt; &amp;&amp; !std::same_as&lt;<a class="el" href="#ae78a44f87494299a80288651af66ebbb">storage_type</a>, Range&gt;)</td></tr>
 <tr class="memitem:aa57429282610a20ee45502d18f9d881c template"><td class="memItemLeft">&#160;</td><td class="memItemRight"><b>wide</b> (Range &amp;&amp;r) noexcept</td></tr>
-<tr class="memdesc:aa57429282610a20ee45502d18f9d881c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructs a <a class="el" href="structeve_1_1wide.html" title="Wrapper for SIMD registers.">eve::wide</a> from a <a href="https://en.cppreference.com/w/cpp/named_req/Container">Container</a>. Construction is done piecewise unless the <a href="https://en.cppreference.com/w/cpp/named_req/Inputterator">Input Iterators</a> extracted from <span class="tt">r</span> are [Random Access Iterators](<a href="https://en.cppreference.com/w/cpp/named_req/RandomAccessIterator">https://en.cppreference.com/w/cpp/named_req/RandomAccessIterator</a>. <br /></td></tr>
+<tr class="memdesc:aa57429282610a20ee45502d18f9d881c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructs a <a class="el" href="structeve_1_1wide.html" title="Wrapper for SIMD registers.">eve::wide</a> from a <a href="https://en.cppreference.com/w/cpp/named_req/Container">Container</a>. Construction is done piecewise unless the <a href="https://en.cppreference.com/w/cpp/named_req/InputIterator">Input Iterators</a> extracted from <span class="tt">r</span> are <a href="https://en.cppreference.com/w/cpp/named_req/RandomAccessIterator">Random Access Iterators</a>. <br /></td></tr>
 <tr class="memitem:a56847b7282c4b6f705ccaa838254bb38" id="r_a56847b7282c4b6f705ccaa838254bb38"><td class="memTemplParams" colspan="2"><a id="a56847b7282c4b6f705ccaa838254bb38" name="a56847b7282c4b6f705ccaa838254bb38"></a>
 template&lt;simd_compatible_ptr&lt; wide &gt; Ptr&gt; </td></tr>
 <tr class="memitem:a56847b7282c4b6f705ccaa838254bb38 template"><td class="memItemLeft">&#160;</td><td class="memItemRight"><b>wide</b> (Ptr ptr) noexcept</td></tr>
@@ -539,8 +536,7 @@ template&lt;eve::invocable&lt; width_type, width_type &gt; Generator&gt; </div>
 
 <p>Constructs a <a class="el" href="structeve_1_1wide.html" title="Wrapper for SIMD registers.">eve::wide</a> from a <a href="https://en.cppreference.com/w/cpp/named_req/Callable">Callable Object</a>. </p>
 <p>The <a href="https://en.cppreference.com/w/cpp/named_req/Callable">Callable Object</a> must satisfy the following prototype:</p>
-<div class="fragment"><div class="line">T <a class="code hl_concept" href="concepteve_1_1generator.html">generator</a>(std::ptrdiff_t index, std::ptrdiff_t width);</div>
-<div class="ttc" id="aconcepteve_1_1generator_html"><div class="ttname"><a href="concepteve_1_1generator.html">eve::generator</a></div><div class="ttdef"><b>Definition</b> generator.hpp:30</div></div>
+<div class="fragment"><div class="line">T g(std::ptrdiff_t index, std::ptrdiff_t width);</div>
 </div><!-- fragment --><p> <br  />
 </p>
 <p>and is supposed to return the value computed from the current index and the width to store at said index.</p>
@@ -593,7 +589,7 @@ template&lt;eve::invocable&lt; width_type &gt; Generator&gt; </div>
 
 <p>Constructs a <a class="el" href="structeve_1_1wide.html" title="Wrapper for SIMD registers.">eve::wide</a> from a <a href="https://en.cppreference.com/w/cpp/named_req/Callable">Callable Object</a>. </p>
 <p>The <a href="https://en.cppreference.com/w/cpp/named_req/Callable">Callable Object</a> must satisfy the following prototype:</p>
-<div class="fragment"><div class="line">T <a class="code hl_concept" href="concepteve_1_1generator.html">generator</a>(std::ptrdiff_t index);</div>
+<div class="fragment"><div class="line">T g(std::ptrdiff_t index);</div>
 </div><!-- fragment --><p> <br  />
 </p>
 <p>and is supposed to return the value computed from the current index to store at said index.</p>
@@ -658,7 +654,7 @@ template&lt;arithmetic_scalar_value Type, width_type Width&gt; </div>
 <div class="line">}</div>
 <div class="ttc" id="agroup__eve__core__bitops_html_ga61fa2a64540198462d0aed12e93967a1"><div class="ttname"><a href="group__eve__core__bitops.html#ga61fa2a64540198462d0aed12e93967a1">eve::lo</a></div><div class="ttdeci">constexpr auto lo</div><div class="ttdoc">Computes the least significant half of each lane.</div><div class="ttdef"><b>Definition</b> lo.hpp:70</div></div>
 <div class="ttc" id="agroup__eve__core__bitops_html_gac36375f33a27d2122d4ca0f3a006f7b2"><div class="ttname"><a href="group__eve__core__bitops.html#gac36375f33a27d2122d4ca0f3a006f7b2">eve::hi</a></div><div class="ttdeci">constexpr auto hi</div><div class="ttdoc">elementwise_callable computing the most significant half of each lane.</div><div class="ttdef"><b>Definition</b> hi.hpp:68</div></div>
-<div class="ttc" id="astructeve_1_1wide_html_a2a91e76c58b7e86b3c7a5f406af07d9e"><div class="ttname"><a href="#a2a91e76c58b7e86b3c7a5f406af07d9e">eve::wide::slice</a></div><div class="ttdeci">auto slice() const</div><div class="ttdoc">Slice a eve::wide into two eve::wide of half width. Does not participate in overload resolution if Wi...</div><div class="ttdef"><b>Definition</b> wide.hpp:335</div></div>
+<div class="ttc" id="astructeve_1_1wide_html_a2a91e76c58b7e86b3c7a5f406af07d9e"><div class="ttname"><a href="#a2a91e76c58b7e86b3c7a5f406af07d9e">eve::wide::slice</a></div><div class="ttdeci">auto slice() const</div><div class="ttdoc">Slice a eve::wide into two eve::wide of half width. Does not participate in overload resolution if Wi...</div><div class="ttdef"><b>Definition</b> wide.hpp:334</div></div>
 </div><!-- fragment --> 
 </div>
 </div>
