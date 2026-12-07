@@ -102,7 +102,7 @@ EVE_NAMESPACE
 //!
 //! ## Example Types
 //! - `kumi::tuple<float,int>`
-//! - `kumi::tuple<logical<double>, char>`
+//! - `kumi::tuple<logical<double>, std::uint8_t>`
 //==================================================================================================
 template<typename T>
 concept product_scalar_value = _::scalar_tuple<T>();
@@ -145,7 +145,7 @@ concept scalar_value = arithmetic_scalar_value<T> || logical_scalar_value<T>;
 //! boolean value or satisfies the `eve::logical_scalar_value` concept.
 //!
 //! @groupheader{Examples}
-//! - `eve::logical<char>`
+//! - `eve::logical<std::uint8_t>`
 //! - `bool`
 //================================================================================================
 template <typename T>
