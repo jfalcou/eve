@@ -17,10 +17,24 @@
 ## The list of targets comes from the measurement, see config/heavy-units.cmake.
 ##======================================================================================================================
 set( EVE_HEAVY_POOL 0
-     CACHE STRING "How many targets from heavy-units.cmake may compile at once, 0 to not pool them"
+     CACHE STRING "How many heavy targets may compile at once, 0 to not pool them"
+   )
+
+set( EVE_HEAVY_UNITS ""
+     CACHE STRING "File of targets to pool on top of heavy-units.cmake, one per line, relative to the sources"
    )
 
 include(${PROJECT_SOURCE_DIR}/cmake/config/heavy-units.cmake)
+
+if( EVE_HEAVY_UNITS )
+  get_filename_component(eve_heavy_file ${EVE_HEAVY_UNITS} ABSOLUTE BASE_DIR ${PROJECT_SOURCE_DIR})
+  if( NOT EXISTS ${eve_heavy_file} )
+    message(FATAL_ERROR "[eve] EVE_HEAVY_UNITS names ${eve_heavy_file}, which does not exist")
+  endif()
+  file(STRINGS ${eve_heavy_file} eve_heavy_extra)
+  list(APPEND EVE_HEAVY_TARGETS ${eve_heavy_extra})
+  list(REMOVE_DUPLICATES EVE_HEAVY_TARGETS)
+endif()
 
 if( EVE_HEAVY_POOL GREATER 0 )
   set_property(GLOBAL APPEND PROPERTY JOB_POOLS heavy=${EVE_HEAVY_POOL})

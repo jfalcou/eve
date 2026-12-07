@@ -1,0 +1,9 @@
+unit.memory.load.conditional_arithmetic_reals.exe
+unit.memory.load.conditional_arithmetic_signed.exe
+unit.memory.load.conditional_arithmetic_unsigned.exe
+unit.memory.load.conditional_logical_reals.exe
+unit.memory.load.conditional_logical_signed.exe
+unit.memory.load.conditional_logical_unsigned.exe
+unit.memory.load.tuple.exe
+unit.memory.stack_buffer.exe
+unit.memory.store.conditional.exe
