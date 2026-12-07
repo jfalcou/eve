@@ -39,6 +39,28 @@ TTS_CASE_WITH("Check behavior of minmax on all types full range",
   TTS_EQUAL(mmx, eve::max[m](a0,a1) );
 };
 
+TTS_CASE_WITH("Check behavior of minmax with pedantic and numeric",
+              eve::test::simd::ieee_reals_wf16,
+              tts::randoms(eve::valmin, eve::valmax),
+              tts::randoms(eve::valmin, eve::valmax),
+              tts::logicals(0, 3))
+<typename T, typename M>(T const& a0, T const& a1, M const& m)
+{
+  auto n = eve::if_else(m, eve::nan(eve::as(a1)), a1);
+
+  auto[pn,px] = eve::minmax[eve::pedantic](a0,n);
+  TTS_IEEE_EQUAL(pn, eve::min[eve::pedantic](a0,n));
+  TTS_IEEE_EQUAL(px, eve::max[eve::pedantic](a0,n));
+
+  auto[nn,nx] = eve::minmax[eve::numeric](a0,n);
+  TTS_IEEE_EQUAL(nn, eve::min[eve::numeric](a0,n));
+  TTS_IEEE_EQUAL(nx, eve::max[eve::numeric](a0,n));
+
+  auto[mn,mx] = eve::minmax[eve::numeric][m](a0,n);
+  TTS_IEEE_EQUAL(mn, eve::min[eve::numeric][m](a0,n));
+  TTS_IEEE_EQUAL(mx, eve::max[eve::numeric][m](a0,n));
+};
+
 TTS_CASE_WITH ( "Check predicate version of minmax",
                 eve::test::simd::all_types,
                  tts::randoms(eve::valmin, eve::valmax)
