@@ -211,7 +211,7 @@ EVE_NAMESPACE::_
               {
                 return kumi::get<I>(inner);
               }
-            });
+            }, kumi::as<storage_t>{});
         }
         else
         {

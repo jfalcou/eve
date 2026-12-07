@@ -119,7 +119,7 @@ EVE_NAMESPACE
         }
         else
         {
-          return kumi::make_tuple(x);
+          return kumi::make_array(x);
         }
       }
       else

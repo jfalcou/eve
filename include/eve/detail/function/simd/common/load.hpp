@@ -140,7 +140,7 @@ EVE_NAMESPACE::_
     using storage_t = typename Wide::storage_type;
 
     auto loader = aggregate_load_masked_parts<element_type_t<Wide>> {p};
-    return storage_t {kumi::to_tuple(kumi::map_index(loader, m.storage()))};
+    return storage_t {kumi::map_index(loader, m.storage())};
   }
 
   template<typename Wide>
@@ -155,7 +155,7 @@ EVE_NAMESPACE::_
       using storage_t = typename Wide::storage_type;
 
       auto loader = aggregate_load_masked_parts<element_type_t<Wide>> {p};
-      return storage_t {kumi::to_tuple(kumi::map_index(loader, m.storage(), alt.storage()))};
+      return storage_t {kumi::map_index(loader, m.storage(), alt.storage())};
     }
     else
     {

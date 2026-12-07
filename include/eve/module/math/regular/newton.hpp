@@ -26,14 +26,15 @@ EVE_NAMESPACE
       return EVE_DISPATCH_CALL(x, csns...);
     }
 
-    template<floating_value X, value... Cs, value... Ns>
-    requires(eve::same_lanes_or_scalar<X, Cs..., Ns...>)
+    template<floating_value X, product_type C, product_type N>
+    requires(eve::same_lanes_or_scalar_tuple<kumi::result::cat_t<kumi::tuple<X>, C, N>>)
     EVE_ABI constexpr
-    eve::common_value_t<X, Cs...,  Ns...>
-    operator()(X x, coefficients<kumi::tuple<Cs...>> const & t1, nodes<kumi::tuple<Ns...>> const & t2) const noexcept
+    kumi::apply_traits_t<eve::common_value, kumi::result::cat_t<kumi::tuple<X>, C, N>>
+    operator()(X x, coefficients<C> const & t1, nodes<N> const & t2) const noexcept
     {
-      static_assert((sizeof...(Cs) == 0 && sizeof...(Ns) == 0)||
-                 (sizeof...(Cs) ==  sizeof...(Ns)+1), "[eve::newton]: nodes and coefs have incompatible sizes");
+      static_assert((kumi::size_v<C> == 0 && kumi::size_v<N> == 0) ||
+                    (kumi::size_v<C> == kumi::size_v<N> + 1),
+                    "[eve::newton]: nodes and coefs have incompatible sizes");
       return EVE_DISPATCH_CALL(x, t1, t2);
     }
 
@@ -120,15 +121,11 @@ EVE_NAMESPACE
 
   namespace _
   {
-    template<typename X, typename ...Coefs, typename... Nodes, callable_options O >
+    template<typename X, typename C, typename N, callable_options O>
     constexpr auto
-    newton_(EVE_REQUIRES(cpu_), O const &o, X xx,  coefficients<kumi::tuple<Coefs...>> const& cs
-           , nodes<kumi::tuple<Nodes...>> const& ns)
+    newton_(EVE_REQUIRES(cpu_), O const &o, X xx, coefficients<C> const& cs, nodes<N> const& ns)
     {
-
-      using r1_t  = common_value_t<X, Coefs...>;
-      using r2_t  = common_value_t<X, Nodes...>;
-      using r_t   = common_value_t<r1_t, r2_t>;
+      using r_t = kumi::apply_traits_t<common_value, kumi::result::cat_t<kumi::tuple<X>, C, N>>;
       if constexpr(kumi::size_v<decltype(cs)> == 0)
       {
         return zero(as<r_t>());

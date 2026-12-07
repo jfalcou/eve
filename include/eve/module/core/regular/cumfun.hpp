@@ -113,13 +113,14 @@ EVE_NAMESPACE
       {
         using e_t =  kumi::apply_traits_t<eve::common_value, PT>;
         auto n = neutral(f)(eve::as<e_t>());
+        auto values = kumi::apply([](auto... m) { return kumi::make_array(e_t(m)...); }, tup);
         if constexpr(scalar_value<e_t>)
         {
           using w_t = eve::wide<e_t>;
           constexpr auto Last = w_t::size()-1;
           if constexpr((PT::size() > Last) && !O::contains(saturated))
           {
-            auto head = eve::as_wides(eve::zero(eve::as<e_t>()), tup);
+            auto head = eve::as_wides(eve::zero(eve::as<e_t>()), values);
             auto sc =  [ n, f, o](auto h){return eve::scan(h, f[o], n); };
             auto xxx = kumi::map(sc, head);
             auto yyy = kumi::exclusive_scan_left([f, o](auto nn, auto x)
@@ -130,12 +131,12 @@ EVE_NAMESPACE
           }
           else
           {
-            return kumi::inclusive_scan_left(f[o], tup, n);
+            return kumi::inclusive_scan_left(f[o], values, n);
           }
         }
         else
         {
-          return kumi::inclusive_scan_left(f[o], tup, n);
+          return kumi::inclusive_scan_left(f[o], values, n);
         }
       }
     }
