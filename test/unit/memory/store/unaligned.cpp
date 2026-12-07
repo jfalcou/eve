@@ -75,3 +75,27 @@ TTS_CASE_TPL("Check store refuses a pointer to const", eve::test::simd::all_type
   TTS_EXPECT_COMPILES    (lv, lp,  { eve::store(lv, lp);  });
   TTS_EXPECT_NOT_COMPILES(lv, lcp, { eve::store(lv, lcp); });
 };
+
+//==================================================================================================
+// Plain char is a type of its own, neither int8_t nor uint8_t, which is what ARM intrinsics take
+//==================================================================================================
+TTS_CASE("Check store of plain char to aligned and unaligned pointers")
+{
+  using T = eve::wide<char>;
+
+  T data([](auto i, auto) { return static_cast<char>(1 + i); });
+
+  alignas(eve::alignment_v<T>) std::array<char, 3 * T::size()> target = {};
+  std::array<char, 3 * T::size()> ref = {};
+
+  for(int i = 0; i < T::size(); ++i)
+  {
+    ref[i]                 = static_cast<char>(1 + i);
+    ref[i + T::size() + 1] = static_cast<char>(1 + i);
+  }
+
+  eve::store(data, eve::as_aligned(target.data(), eve::lanes<T::size()>));
+  eve::store(data, &target[T::size() + 1]);
+
+  TTS_ALL_EQUAL(target, ref);
+};

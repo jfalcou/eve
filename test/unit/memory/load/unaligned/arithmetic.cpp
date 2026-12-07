@@ -75,3 +75,21 @@ TTS_CASE_WITH( "Check load to wides from unaligned pointer"
     TTS_EQUAL(eve::load(const_ptr)  , reference );
   }
 };
+
+//==================================================================================================
+// Plain char is a type of its own, neither int8_t nor uint8_t, which is what ARM intrinsics take
+//==================================================================================================
+TTS_CASE("Check load to wides of plain char from aligned and unaligned pointers")
+{
+  using T = eve::wide<char>;
+
+  auto [data, idx] = page<char, T::size()>();
+  auto* ptr        = &data[idx];
+
+  T reference([](auto i, auto) { return static_cast<char>(1 + i); });
+  T shifted([](auto i, auto) { return static_cast<char>(i); });
+
+  TTS_EQUAL(eve::load(eve::as_aligned(ptr, eve::lanes<T::size()>)), reference);
+  TTS_EQUAL(eve::load(ptr)                                         , reference);
+  TTS_EQUAL(eve::load(ptr - 1)                                     , shifted  );
+};

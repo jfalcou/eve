@@ -31,30 +31,30 @@ template<relative_conditional_expr C, arithmetic_scalar_value T, width_type N>
   else
   {
     constexpr auto cat = categorize<wide<T, N>>();
-    if constexpr( cat == category::float32x2 ) vst1_f32(ptr, value);
-    else if constexpr( cat == category::float32x4 ) vst1q_f32(ptr, value);
+    if constexpr( cat == category::float32x2 ) vst1_f32(arm_ptr_downcast(ptr), value);
+    else if constexpr( cat == category::float32x4 ) vst1q_f32(arm_ptr_downcast(ptr), value);
     else if constexpr( cat == category::float16x4 ) vst1_f16(arm_ptr_downcast(ptr), value);
     else if constexpr( cat == category::float16x8 ) vst1q_f16(arm_ptr_downcast(ptr), value);
-    else if constexpr( cat == category::int64x1 ) vst1_s64(ptr, value);
-    else if constexpr( cat == category::int64x2 ) vst1q_s64(ptr, value);
-    else if constexpr( cat == category::uint64x1 ) vst1_u64(ptr, value);
-    else if constexpr( cat == category::uint64x2 ) vst1q_u64(ptr, value);
-    else if constexpr( cat == category::int32x2 ) vst1_s32(ptr, value);
-    else if constexpr( cat == category::int32x4 ) vst1q_s32(ptr, value);
-    else if constexpr( cat == category::uint32x2 ) vst1_u32(ptr, value);
-    else if constexpr( cat == category::uint32x4 ) vst1q_u32(ptr, value);
-    else if constexpr( cat == category::int16x4 ) vst1_s16(ptr, value);
-    else if constexpr( cat == category::int16x8 ) vst1q_s16(ptr, value);
-    else if constexpr( cat == category::uint16x4 ) vst1_u16(ptr, value);
-    else if constexpr( cat == category::uint16x8 ) vst1q_u16(ptr, value);
-    else if constexpr( cat == category::int8x8 ) vst1_s8(ptr, value);
-    else if constexpr( cat == category::int8x16 ) vst1q_s8(ptr, value);
-    else if constexpr( cat == category::uint8x8 ) vst1_u8(ptr, value);
-    else if constexpr( cat == category::uint8x16 ) vst1q_u8(ptr, value);
+    else if constexpr( cat == category::int64x1 ) vst1_s64(arm_ptr_downcast(ptr), value);
+    else if constexpr( cat == category::int64x2 ) vst1q_s64(arm_ptr_downcast(ptr), value);
+    else if constexpr( cat == category::uint64x1 ) vst1_u64(arm_ptr_downcast(ptr), value);
+    else if constexpr( cat == category::uint64x2 ) vst1q_u64(arm_ptr_downcast(ptr), value);
+    else if constexpr( cat == category::int32x2 ) vst1_s32(arm_ptr_downcast(ptr), value);
+    else if constexpr( cat == category::int32x4 ) vst1q_s32(arm_ptr_downcast(ptr), value);
+    else if constexpr( cat == category::uint32x2 ) vst1_u32(arm_ptr_downcast(ptr), value);
+    else if constexpr( cat == category::uint32x4 ) vst1q_u32(arm_ptr_downcast(ptr), value);
+    else if constexpr( cat == category::int16x4 ) vst1_s16(arm_ptr_downcast(ptr), value);
+    else if constexpr( cat == category::int16x8 ) vst1q_s16(arm_ptr_downcast(ptr), value);
+    else if constexpr( cat == category::uint16x4 ) vst1_u16(arm_ptr_downcast(ptr), value);
+    else if constexpr( cat == category::uint16x8 ) vst1q_u16(arm_ptr_downcast(ptr), value);
+    else if constexpr( cat == category::int8x8 ) vst1_s8(arm_ptr_downcast(ptr), value);
+    else if constexpr( cat == category::int8x16 ) vst1q_s8(arm_ptr_downcast(ptr), value);
+    else if constexpr( cat == category::uint8x8 ) vst1_u8(arm_ptr_downcast(ptr), value);
+    else if constexpr( cat == category::uint8x16 ) vst1q_u8(arm_ptr_downcast(ptr), value);
     else if constexpr( current_api >= asimd )
     {
-      if constexpr( cat == category::float64x1 ) vst1_f64(ptr, value);
-      else if constexpr( cat == category::float64x2 ) vst1q_f64(ptr, value);
+      if constexpr( cat == category::float64x1 ) vst1_f64(arm_ptr_downcast(ptr), value);
+      else if constexpr( cat == category::float64x2 ) vst1q_f64(arm_ptr_downcast(ptr), value);
     }
   }
 }
