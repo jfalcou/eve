@@ -8,6 +8,7 @@
 #pragma once
 
 #include <eve/as.hpp>
+#include <eve/detail/meta.hpp>
 
 #include <type_traits>
 #include <concepts>
@@ -111,6 +112,12 @@ EVE_NAMESPACE
   requires (std::is_enum_v<T>)
   struct translation_of<T>: std::underlying_type<T>
   { };
+
+  template <>
+  struct translation_of<char>
+  {
+    using type = _::conditional_t<std::is_signed_v<char>, std::int8_t, std::uint8_t>;
+  };
 
   // If `T` can be translated to `U`, then `std::array<T, N>` can be translated to `std::array<U, N>`.
   template <typename T, size_t N>
