@@ -80,7 +80,7 @@ EVE_NAMESPACE
 //! @addtogroup eve_core_arithmetic
 //! @{
 //!   @var cumtrapz
-///!   @brief `callable` converting a pack of values into a tuple of the cumulative
+///!   @brief `callable` converting a pack of values into a `kumi::array` of the cumulative
 ///!   trapezoidal of its values.
 //!
 //!   @groupheader{Header file}
@@ -120,13 +120,13 @@ EVE_NAMESPACE
 //!
 //!    **Return value**
 //!
-//!     1. return a kumi tuple of the values of the cumulated trapz of all `xs` converted to
+//!     1. return a `kumi::array` of the values of the cumulated trapz of all `xs` converted to
 //!         the element type of the common value of the `xs`. the xs have to be sorted in ascending order.
 //!     2. same as 1., using the tuple elements.
 //!     3. same of 1. or 2., but upgrading the elements of the result.
 //!
-//!  @note Where [trapz}(@ref eve::trapz) returns only the overall integral, `cumtrapz` returns a tuple
-//!        of the current partialintegral values.
+//!  @note Where [trapz}(@ref eve::trapz) returns only the overall integral, `cumtrapz` returns a
+//!        `kumi::array` of the current partialintegral values.
 //!
 //!  @groupheader{External references}
 //!   *  [Wikipedia trapezoidal rule](https://en.wikipedia.org/wiki/Trapezoidal_rule)

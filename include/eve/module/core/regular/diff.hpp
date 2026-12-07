@@ -86,8 +86,8 @@ EVE_NAMESPACE
 //!
 //!    **Return value**
 //!
-//!      * 1. Return a tuple containing the elementwise adjacent differences of the parameters or of the elements of the tuple.
-//!      * 2. Return a tuple containing the elementwise Nth adjacent differences of the parameters or of the elements of the tuple.
+//!      * 1. Return a `kumi::array` containing the elementwise adjacent differences of the parameters or of the elements of the tuple.
+//!      * 2. Return a `kumi::array` containing the elementwise Nth adjacent differences of the parameters or of the elements of the tuple.
 //!
 //!  @groupheader{External references}
 //!   *  [Wikipedia divided differences](https://en.cppreference.com/w/cpp/types/integral_constant.html)

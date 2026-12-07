@@ -51,7 +51,7 @@ EVE_NAMESPACE
 //! @{
 //!   @var cumfun
 ///!   @brief `callable` converting a pack of values into
-//!     a tuple of the cumulative application of a two parameter eve function defining
+//!     a `kumi::array` of the cumulative application of a two parameter eve function defining
 //!     an abelian monoid.
 //!
 //!   @groupheader{Header file}
@@ -83,7 +83,7 @@ EVE_NAMESPACE
 //!
 //!    **Return value**
 //!
-//!     1. return a kumi tuple of the values of the cumulated values of all `xs` converted to
+//!     1. return a `kumi::array` of the values of the cumulated values of all `xs` converted to
 //!         the element type of the common value of the `xs` using f.
 //!     2. same as 1., using the tuple elements.
 //!     3. same of 1. or 2., but the computation is made on upgraded elements.
