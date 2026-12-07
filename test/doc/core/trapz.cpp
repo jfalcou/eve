@@ -19,8 +19,8 @@ int main()
     auto f = [](auto p){return w_t([p](auto q){return p*p+q*3; }); };
     auto g = [](auto p){return 2*(p+1); };
     w_t h([](auto p){return p+1; });
-    kumi::tuple tt1(kumi::generate<8>(f));
-    kumi::tuple xx(kumi::generate<8>(g));
+    auto tt1 = kumi::generate<8>(f);
+    auto xx = kumi::generate<8>(g);
     std::cout << " <- xx                                                 = " << xx << std::endl;
     std::cout << " <- tt1                                                = " << tt1 << std::endl;
     std::cout << " <- h                                                  = " << h   << std::endl;

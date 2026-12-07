@@ -18,9 +18,9 @@ TTS_CASE_TPL("Check return types of diff", eve::test::simd::ieee_reals)
 {
   using v_t = eve::element_type_t<T>;
 
-  TTS_EXPR_IS(eve::diff(T(), T(), T(), T()), (kumi::tuple<T, T, T>));
-  TTS_EXPR_IS(eve::diff(v_t(), v_t(), v_t(), v_t()), (kumi::tuple<v_t, v_t, v_t>));
-  TTS_EXPR_IS(eve::diff(v_t(), T()  , v_t(), v_t()), (kumi::tuple<T, T, T>));
+  TTS_EXPR_IS(eve::diff(T(), T(), T(), T()), (kumi::array<T, 3>));
+  TTS_EXPR_IS(eve::diff(v_t(), v_t(), v_t(), v_t()), (kumi::array<v_t, 3>));
+  TTS_EXPR_IS(eve::diff(v_t(), T()  , v_t(), v_t()), (kumi::array<T, 3>));
 };
 
 //==================================================================================================
