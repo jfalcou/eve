@@ -184,7 +184,7 @@ EVE_NAMESPACE::_
         {
           auto v_or_t = []<typename V>(V v) {
             if constexpr (aggregated_abi<V>) return v.storage().slice_to_expected();
-            else                                   return kumi::make_tuple(v);
+            else                                   return kumi::make_array(v);
           };
 
           return kumi::cat(v_or_t(m)...);
@@ -211,7 +211,7 @@ EVE_NAMESPACE::_
               {
                 return kumi::get<I>(inner);
               }
-            });
+            }, kumi::as<storage_t>{});
         }
         else
         {

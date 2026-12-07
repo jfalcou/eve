@@ -58,7 +58,8 @@ EVE_NAMESPACE
 //! @addtogroup eve_core_arithmetic
 //! @{
 //!   @var unfold
-//!   @brief `tuple_callable` utility to convert a pack of values into a tuple of scalar values.
+//!   @brief `tuple_callable` utility to convert a pack of values into a `kumi::array` of scalar
+//!   values.
 //!
 //!   @groupheader{Header file}
 //!
@@ -88,7 +89,7 @@ EVE_NAMESPACE
 //!
 //!    **Return value**
 //!
-//!     1. return a kumi tuple of scalar values of the elements of all `xs` converted to the element type of the common value of the `xs`.
+//!     1. return a `kumi::array` of scalar values of the elements of all `xs` converted to the element type of the common value of the `xs`.
 //!     2. same as 1., using the tuple elements.
 //!     3. same of 1. or 2., but upgrading the elements of the result.
 //!
@@ -119,7 +120,7 @@ EVE_NAMESPACE
         }
         else
         {
-          return kumi::make_tuple(x);
+          return kumi::make_array(x);
         }
       }
       else

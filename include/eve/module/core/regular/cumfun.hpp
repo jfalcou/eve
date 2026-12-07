@@ -51,7 +51,7 @@ EVE_NAMESPACE
 //! @{
 //!   @var cumfun
 ///!   @brief `callable` converting a pack of values into
-//!     a tuple of the cumulative application of a two parameter eve function defining
+//!     a `kumi::array` of the cumulative application of a two parameter eve function defining
 //!     an abelian monoid.
 //!
 //!   @groupheader{Header file}
@@ -83,7 +83,7 @@ EVE_NAMESPACE
 //!
 //!    **Return value**
 //!
-//!     1. return a kumi tuple of the values of the cumulated values of all `xs` converted to
+//!     1. return a `kumi::array` of the values of the cumulated values of all `xs` converted to
 //!         the element type of the common value of the `xs` using f.
 //!     2. same as 1., using the tuple elements.
 //!     3. same of 1. or 2., but the computation is made on upgraded elements.
@@ -113,13 +113,14 @@ EVE_NAMESPACE
       {
         using e_t =  kumi::apply_traits_t<eve::common_value, PT>;
         auto n = neutral(f)(eve::as<e_t>());
+        auto values = kumi::apply([](auto... m) { return kumi::make_array(e_t(m)...); }, tup);
         if constexpr(scalar_value<e_t>)
         {
           using w_t = eve::wide<e_t>;
           constexpr auto Last = w_t::size()-1;
           if constexpr((PT::size() > Last) && !O::contains(saturated))
           {
-            auto head = eve::as_wides(eve::zero(eve::as<e_t>()), tup);
+            auto head = eve::as_wides(eve::zero(eve::as<e_t>()), values);
             auto sc =  [ n, f, o](auto h){return eve::scan(h, f[o], n); };
             auto xxx = kumi::map(sc, head);
             auto yyy = kumi::exclusive_scan_left([f, o](auto nn, auto x)
@@ -130,12 +131,12 @@ EVE_NAMESPACE
           }
           else
           {
-            return kumi::inclusive_scan_left(f[o], tup, n);
+            return kumi::inclusive_scan_left(f[o], values, n);
           }
         }
         else
         {
-          return kumi::inclusive_scan_left(f[o], tup, n);
+          return kumi::inclusive_scan_left(f[o], values, n);
         }
       }
     }

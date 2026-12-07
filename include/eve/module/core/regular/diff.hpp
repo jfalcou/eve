@@ -86,8 +86,8 @@ EVE_NAMESPACE
 //!
 //!    **Return value**
 //!
-//!      * 1. Return a tuple containing the elementwise adjacent differences of the parameters or of the elements of the tuple.
-//!      * 2. Return a tuple containing the elementwise Nth adjacent differences of the parameters or of the elements of the tuple.
+//!      * 1. Return a `kumi::array` containing the elementwise adjacent differences of the parameters or of the elements of the tuple.
+//!      * 2. Return a `kumi::array` containing the elementwise Nth adjacent differences of the parameters or of the elements of the tuple.
 //!
 //!  @groupheader{External references}
 //!   *  [Wikipedia divided differences](https://en.cppreference.com/w/cpp/types/integral_constant.html)
@@ -163,7 +163,7 @@ EVE_NAMESPACE
         return  dif(x);
       else
       {
-        auto xx =  kumi::map([](auto m){ return r_t(m); }, x);
+        auto xx = kumi::apply([](auto... m) { return kumi::make_array(r_t(m)...); }, x);
         return kumi::map(eve::sub, kumi::pop_back(xx), kumi::pop_front(xx));
       }
     }
@@ -175,7 +175,7 @@ EVE_NAMESPACE
     {
       using r_t = kumi::apply_traits_t<common_value, PT>;
       using ur_t = eve::upgrade_t<r_t>;
-      auto xx =  kumi::map([](auto m){ return ur_t(m); }, x);
+      auto xx = kumi::apply([](auto... m) { return kumi::make_array(ur_t(m)...); }, x);
       return kumi::map(eve::sub, kumi::pop_back(xx), kumi::pop_front(xx));
     }
 
@@ -185,9 +185,9 @@ EVE_NAMESPACE
     requires(!O::contains(widen))
     {
       using r_t = kumi::apply_traits_t<common_value, PT>;
-      auto xx =  kumi::map([](auto m){ return r_t(m); }, x);
+      auto xx = kumi::apply([](auto... m) { return kumi::make_array(r_t(m)...); }, x);
       if constexpr(N >= kumi::size_v<PT>)
-        return kumi::tuple{};
+        return kumi::fill<0>(r_t{});
       else if constexpr(N == 0)
         return xx;
       else
@@ -204,7 +204,7 @@ EVE_NAMESPACE
     {
       using r_t = kumi::apply_traits_t<common_value, PT>;
       using ur_t = eve::upgrade_t<r_t>;
-      auto xx =  kumi::map([](auto m){ return ur_t(m); }, x);
+      auto xx = kumi::apply([](auto... m) { return kumi::make_array(ur_t(m)...); }, x);
       return diff[o.drop(widen)](n, xx);
     }
   }

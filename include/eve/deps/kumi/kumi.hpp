@@ -14,6 +14,7 @@ namespace kumi
   template<typename... Ts> struct tuple;
   template<typename... Ts> struct record;
   template<auto... Vs> struct projection_map;
+  template<typename T> struct builder;
 }
 namespace kumi
 {
@@ -32,7 +33,6 @@ namespace kumi
 #include "KUMI requires C++20 or higher. Use -std=c++20 or higher to enable C++20 features."
 #endif
 #endif
-#define KUMI_FWD(...) static_cast<decltype(__VA_ARGS__)&&>(__VA_ARGS__)
 #if defined(__EDG__) || defined(__EDG_VERSION__) || defined(__NVCC__)
 #define KUMI_FRONTEND_EDG 1
 #elif defined(__clang__)
@@ -110,6 +110,14 @@ namespace kumi::_
 #include <iosfwd>
 #include <type_traits>
 #include <utility>
+#define KUMI_FWD(...) static_cast<decltype(__VA_ARGS__)&&>(__VA_ARGS__)
+#define KUMI_MOVE(...) static_cast<std::remove_reference_t<decltype(__VA_ARGS__)>&&>(__VA_ARGS__)
+namespace kumi
+{
+  template<typename T> using declfn_t = auto (*)() noexcept -> T;
+  template<typename T, typename...> extern kumi::declfn_t<T&&> declval;
+  template<typename... Ts> extern kumi::declfn_t<void> declval<void, Ts...>;
+}
 namespace kumi::_
 {
   consteval std::size_t min(std::same_as<std::size_t> auto... sizes) noexcept
@@ -323,7 +331,10 @@ namespace kumi::_
   template<typename T, typename V, typename Seq> inline constexpr bool has_homogeneous_tuple_element = false;
   template<typename T, typename V, std::size_t... I>
   inline constexpr bool has_homogeneous_tuple_element<T, V, std::index_sequence<I...>> =
-    ((requires { typename std::tuple_element<I, T>::type; } && std::same_as<std::tuple_element_t<I, T>, V>) && ...);
+    ((requires { typename std::tuple_element<I, T>::type; } &&
+      std::same_as<std::tuple_element_t<I, T>, std::tuple_element_t<0, T>> &&
+      std::same_as<std::remove_cvref_t<std::tuple_element_t<I, T>>, std::remove_cvref_t<V>>) &&
+     ...);
   template<typename T>
   concept tuple_like =
     kumi::_::has_tuple_size<T> && kumi::_::has_tuple_element<T, std::make_index_sequence<std::tuple_size<T>::value>>;
@@ -358,21 +369,26 @@ namespace kumi::_
     field
   };
   template<typename...> struct undefined;
-  template<std::size_t I, typename T> extern std::integral_constant<std::size_t, I> index_or_key;
+  template<std::size_t I, typename T>
+  extern std::integral_constant<std::size_t, I> index_or_key;
   template<std::size_t I, kumi::_::field T> extern kumi::_::identifier_of_t<T> index_or_key<I, T>;
   template<std::size_t I, typename T> using index_or_key_t = decltype(index_or_key<I, T>);
   template<std::size_t I, typename T> struct unique
   {
-    operator std::type_identity<T>();
-    operator std::integral_constant<std::size_t, I>();
+    using type = std::type_identity<T>;
+    using idx = std::integral_constant<std::size_t, I>;
+    explicit(false) operator type();
+    explicit(false) operator idx();
     template<typename U>
     requires(std::same_as<T, U>)
     std::integral_constant<std::size_t, I> operator()(U const&);
   };
   template<std::size_t I, kumi::_::field T> struct unique<I, T>
   {
-    operator std::type_identity<T>();
-    operator kumi::_::identifier_of_t<T>();
+    using type = std::type_identity<T>;
+    using idx = kumi::_::identifier_of_t<T>;
+    explicit(false) operator type();
+    explicit(false) operator idx();
     template<typename U>
     requires(std::same_as<kumi::_::type_of_t<T>, U>)
     std::integral_constant<std::size_t, I> operator()(U const&);
@@ -382,13 +398,13 @@ namespace kumi::_
     std::integral_constant<std::size_t, I> operator()(U const&);
   };
   template<typename T, typename... Keys>
-  concept is_set = requires { (void(static_cast<Keys&&>(std::declval<T>())), ...); };
+  concept is_set = requires { (void(static_cast<Keys&&>(kumi::declval<T>())), ...); };
   template<typename Seq, typename... Ts> struct family;
   template<std::size_t... I, typename... Ts> struct family<std::index_sequence<I...>, Ts...> : kumi::_::unique<I, Ts>...
   {
     using kumi::_::unique<I, Ts>::operator()...;
     kumi::_::invalid operator()(...);
-    template<typename Ref> using type = decltype(std::declval<family>()(std::declval<Ref>()));
+    template<typename Ref> using type = decltype(kumi::declval<family>()(kumi::declval<Ref>()));
   };
   template<typename... Ts> using make_family = family<std::index_sequence_for<Ts...>, Ts...>;
   template<typename T> inline constexpr bool is_set_v = false;
@@ -554,22 +570,15 @@ namespace kumi
   template<typename T> struct as
   {
     using type = T;
-    constexpr as() noexcept {}
+    constexpr as() noexcept = default;
     explicit constexpr as(T const&) noexcept {}
     constexpr inline operator std::type_identity<T>() const noexcept { return {}; }
   };
   template<> struct as<void>
   {
     using type = void;
-    constexpr as() noexcept {}
+    constexpr as() noexcept = default;
   };
-}
-namespace kumi
-{
-  template<typename T> struct builder;
-  template<typename T> using builder_t = typename builder<std::remove_cvref_t<T>>::type;
-  template<typename T, typename... Args>
-  using builder_make_t = typename builder<std::remove_cvref_t<T>>::template to<Args...>;
 }
 namespace kumi
 {
@@ -600,13 +609,13 @@ namespace kumi
   {
     using type = kumi::element_t<I, T>;
   };
-  template<std::size_t I, typename T> using member_t = decltype(get<I>(std::declval<T&&>()));
+  template<std::size_t I, typename T> using member_t = decltype(get<I>(kumi::declval<T&&>()));
   template<std::size_t I, typename T> struct member
   {
     using type = kumi::member_t<I, T>;
   };
   template<typename Field, typename T>
-  using field_of_t = decltype(get<kumi::_::identifier_of_t<Field>{}>(std::declval<T&&>()));
+  using field_of_t = decltype(get<kumi::_::identifier_of_t<Field>{}>(kumi::declval<T&&>()));
   template<typename Field, typename T> struct field_of
   {
     using type = kumi::field_of_t<Field, T>;
@@ -643,7 +652,8 @@ namespace kumi
   };
   namespace _
   {
-    template<typename T> extern kumi::_::undefined<T> container_type;
+    template<typename T>
+    extern kumi::_::undefined<T> container_type;
     template<typename T>
     requires(kumi::_::container_like<T>)
     extern typename T::value_type container_type<T>;
@@ -690,10 +700,12 @@ namespace kumi
   };
   namespace _
   {
-    template<std::size_t I, typename T> extern kumi::member_t<I, T> stored_member;
+    template<std::size_t I, typename T> using member_at = kumi::_::identifier_of_t<kumi::element_t<I, T>>;
+    template<std::size_t I, typename T>
+    extern kumi::member_t<I, T> stored_member;
     template<std::size_t I, typename T>
     requires(kumi::is_record_type_v<std::remove_cvref_t<T>>)
-    extern decltype(get<kumi::_::identifier_of_t<kumi::element_t<I, T>>{}>(std::declval<T&&>())) stored_member<I, T>;
+    extern decltype(get<kumi::_::member_at<I, T>{}>(kumi::declval<T&&>())) stored_member<I, T>;
   }
   template<std::size_t I, typename T> using stored_member_t = decltype(kumi::_::stored_member<I, T>);
   template<std::size_t I, typename T> struct stored_member
@@ -702,7 +714,8 @@ namespace kumi
   };
   namespace _
   {
-    template<std::size_t I, typename T> extern kumi::element_t<I, T> stored_element;
+    template<std::size_t I, typename T>
+    extern kumi::element_t<I, T> stored_element;
     template<std::size_t I, typename T>
     requires(kumi::is_record_type_v<std::remove_cvref_t<T>>)
     extern typename kumi::element_t<I, T>::type stored_element<I, T>;
@@ -769,8 +782,8 @@ namespace kumi
     template<typename T, typename U, std::size_t... I>
     requires(kumi::is_record_type_v<T> && kumi::is_record_type_v<U>)
     inline constexpr bool is_equality_comparable<T, U, std::index_sequence<I...>>{
-      (kumi::is_comparable_v<decltype(std::declval<kumi::_::set<kumi::element_t<I, T>...>>()(
-                               std::declval<kumi::_::identifier_of_t<kumi::element_t<I, U>>>())),
+      (kumi::is_comparable_v<decltype(kumi::declval<kumi::_::set<kumi::element_t<I, T>...>>()(
+                               kumi::declval<kumi::_::identifier_of_t<kumi::element_t<I, U>>>())),
                              kumi::_::type_of_t<kumi::element_t<I, U>>> &&
        ...)};
     template<typename T, typename U, std::size_t... I>
@@ -823,7 +836,8 @@ namespace kumi
            (requires { typename Traits<kumi::element_t<Is, T>>::type; } && ...)
   struct map_traits<Traits, T, std::index_sequence<Is...>>
   {
-    using type = kumi::builder_make_t<T, typename Traits<kumi::element_t<Is, T>>::type...>;
+    using type =
+      typename kumi::builder<std::remove_cvref_t<T>>::template to<typename Traits<kumi::element_t<Is, T>>::type...>;
   };
   template<template<typename...> typename Traits, typename T>
   requires kumi::is_product_type_v<std::remove_cvref_t<T>>
@@ -920,7 +934,8 @@ namespace kumi
     concept non_empty_product_type = kumi::concepts::product_type<T> && (kumi::size_v<T> != 0);
     template<typename T>
     concept homogeneous_product_type =
-      kumi::concepts::product_type<T> && kumi::is_homogeneous_v<std::remove_cvref_t<T>>;
+      kumi::concepts::power_type<T> ||
+      (kumi::concepts::product_type<T> && kumi::is_homogeneous_v<std::remove_cvref_t<T>>);
     template<typename... Ts>
     concept has_named_fields = (... || kumi::concepts::field<Ts>);
     template<typename... Ts>
@@ -1003,6 +1018,49 @@ namespace kumi
     using type = kumi::array<>;
   };
 #endif
+}
+namespace kumi
+{
+  template<typename T> struct builder;
+  template<typename T> using builder_t = typename builder<std::remove_cvref_t<T>>::type;
+  template<typename T, typename... Args>
+  using builder_make_t = typename builder<std::remove_cvref_t<T>>::template to<Args...>;
+  namespace _
+  {
+    template<typename T>
+    using fallback_t = std::conditional_t<kumi::concepts::power_type<T>, kumi::array<>, kumi::tuple<>>;
+    template<typename T, typename... Vs>
+    concept makes_from = requires(Vs&&... vs) {
+      { kumi::builder<T>::make(KUMI_FWD(vs)...) } -> kumi::concepts::sized_product_type<sizeof...(Vs)>;
+    };
+    template<typename T, typename... Us>
+    concept has_to = requires { typename kumi::builder<T>::template to<Us...>; };
+    template<typename T, typename... Vs>
+    concept accepts = requires(Vs&&... vs) {
+      { T{KUMI_FWD(vs)...} } -> kumi::concepts::sized_product_type<sizeof...(Vs)>;
+    };
+    template<typename T> struct make_as
+    {
+      template<typename... Vs> KUMI_HIDDEN_ABI constexpr auto operator()(Vs&&... vs) const
+      {
+        using type = std::remove_cvref_t<T>;
+        if constexpr (kumi::_::makes_from<type, Vs...>) return kumi::builder<type>::make(KUMI_FWD(vs)...);
+        else return kumi::builder<kumi::_::fallback_t<type>>::make(KUMI_FWD(vs)...);
+      }
+    };
+    template<typename T, typename... Us> struct build_as
+    {
+      template<typename... Vs> KUMI_HIDDEN_ABI constexpr auto operator()(Vs&&... vs) const
+      {
+        using type = std::remove_cvref_t<T>;
+        if constexpr (!kumi::_::has_to<type, Us...>)
+          return kumi::builder_make_t<kumi::_::fallback_t<type>, Us...>{KUMI_FWD(vs)...};
+        else if constexpr (kumi::_::accepts<kumi::builder_make_t<type, Us...>, Vs...>)
+          return kumi::builder_make_t<type, Us...>{KUMI_FWD(vs)...};
+        else return kumi::builder_make_t<kumi::_::fallback_t<type>, Us...>{KUMI_FWD(vs)...};
+      }
+    };
+  }
 }
 namespace kumi
 {
@@ -1427,18 +1485,18 @@ namespace kumi
     {
       using type = kumi::result::label_of_t<T>;
     };
-    template<typename T> using field_value_of_t = decltype(kumi::field_value_of(std::declval<T>()));
+    template<typename T> using field_value_of_t = decltype(kumi::field_value_of(kumi::declval<T>()));
     template<typename T> struct field_value_of
     {
       using type = kumi::result::field_value_of_t<T>;
     };
     template<_::identifier auto Name, typename T>
-    using capture_field_t = decltype(kumi::capture_field<Name>(std::declval<T>()));
+    using capture_field_t = decltype(kumi::capture_field<Name>(kumi::declval<T>()));
     template<kumi::_::identifier auto Name, typename T> struct capture_field
     {
       using type = kumi::result::capture_field_t<Name, T>;
     };
-    template<typename U, typename T> using field_cast_t = decltype(kumi::field_cast<U, T>(std::declval<T>()));
+    template<typename U, typename T> using field_cast_t = decltype(kumi::field_cast<U, T>(kumi::declval<T>()));
     template<typename U, typename T> struct field_cast
     {
       using type = kumi::result::field_cast_t<U, T>;
@@ -1613,7 +1671,8 @@ namespace kumi
 {
   namespace _
   {
-    template<std::size_t I, typename T> extern std::size_t value_at;
+    template<std::size_t I, typename T>
+    extern std::size_t value_at;
     template<std::size_t I, auto Head, auto... Tail>
     inline constexpr auto value_at<I, kumi::projection_map<Head, Tail...>> =
       kumi::_::value_at<I - 1, kumi::projection_map<Tail...>>;
@@ -1672,13 +1731,17 @@ namespace kumi
 #if !defined(KUMI_DOXYGEN_INVOKED)
 namespace kumi::_
 {
-  template<std::size_t I, typename T> extern kumi::_::undefined<T> tuple_element;
+  template<std::size_t I, typename T>
+  extern kumi::_::undefined<T> tuple_element;
   template<template<class...> class Box, typename Head, typename... Tail>
-  extern std::type_identity<Head> tuple_element<0, Box<Head, Tail...>>;
+  extern std::type_identity<Head>
+    tuple_element<0, Box<Head, Tail...>>;
   template<std::size_t I, template<class...> typename Box, typename Head, typename... Tail>
-  extern decltype(kumi::_::tuple_element<I - 1, Box<Tail...>>) tuple_element<I, Box<Head, Tail...>>;
+  extern decltype(kumi::_::tuple_element<I - 1, Box<Tail...>>)
+    tuple_element<I, Box<Head, Tail...>>;
   template<std::size_t I, template<class...> typename Box, typename... Ts>
-  extern decltype(kumi::_::tuple_element<I, Box<Ts...>>) const tuple_element<I, Box<Ts...> const>;
+  extern decltype(kumi::_::tuple_element<I, Box<Ts...>>)
+    const tuple_element<I, Box<Ts...> const>;
 }
 template<std::size_t I, typename... Ts> struct std::tuple_element<I, kumi::tuple<Ts...>>
 {
@@ -1914,15 +1977,17 @@ namespace kumi
     KUMI_ABI constexpr tuple& operator=(tuple<Us...>&& other) noexcept((std::is_nothrow_assignable_v<Ts&, Us&&> && ...))
     requires(sizeof...(Ts) == sizeof...(Us)) && ((std::is_assignable_v<Ts&, Us&&> && ...))
     {
-      kumi::_::assign(*this, std::move(other), std::make_index_sequence<sizeof...(Ts)>{});
+      kumi::_::assign(*this, KUMI_MOVE(other), std::make_index_sequence<sizeof...(Ts)>{});
       return *this;
     }
-    KUMI_ABI friend constexpr void swap(tuple& a, tuple& b) noexcept((std::is_nothrow_swappable_v<Ts> && ...))
-    requires((std::is_swappable_v<Ts> && ...))
-    {
-      kumi::_::swap(a, b, std::make_index_sequence<sizeof...(Ts)>{});
-    }
   };
+  template<typename... Ts>
+  KUMI_ABI constexpr void swap(tuple<Ts...>& a, tuple<Ts...>& b)
+    noexcept((std::is_nothrow_swappable_v<Ts> && ...))
+  requires(sizeof...(Ts) > 0) && ((std::is_swappable_v<Ts> && ...))
+  {
+    kumi::_::swap(a, b, std::make_index_sequence<sizeof...(Ts)>{});
+  }
   template<typename... Ts, typename... Us>
   KUMI_ABI constexpr auto operator==(tuple<Ts...> const& self, tuple<Us...> const& other) noexcept
   requires(sizeof...(Ts) > 0) && (kumi::is_comparable_v<Ts, Us> && ...)
@@ -2139,7 +2204,7 @@ namespace kumi
     {
       using type = kumi::result::members_of_t<T>;
     };
-    template<kumi::concepts::product_type T> using values_of_t = decltype(kumi::values_of(std::declval<T>()));
+    template<kumi::concepts::product_type T> using values_of_t = decltype(kumi::values_of(kumi::declval<T>()));
     template<kumi::concepts::product_type T> struct values_of
     {
       using type = kumi::result::values_of_t<T>;
@@ -2328,15 +2393,17 @@ namespace kumi
     KUMI_ABI constexpr array& operator=(array<U, N>&& other) noexcept(std::is_nothrow_assignable_v<T&, U&&>)
     requires(std::is_assignable_v<T&, U&&>)
     {
-      kumi::_::assign(*this, std::move(other), std::make_index_sequence<N>{});
+      kumi::_::assign(*this, KUMI_MOVE(other), std::make_index_sequence<N>{});
       return *this;
     }
-    KUMI_ABI friend constexpr void swap(array& a, array& b) noexcept(std::is_nothrow_swappable_v<T>)
-    requires(std::is_swappable_v<T>)
-    {
-      kumi::_::swap(a, b, std::make_index_sequence<N>{});
-    }
   };
+  template<typename T, std::size_t N>
+  KUMI_ABI constexpr void swap(array<T, N>& a, array<T, N>& b)
+    noexcept(std::is_nothrow_swappable_v<T>)
+  requires(N > 0 && std::is_swappable_v<T>)
+  {
+    kumi::_::swap(a, b, std::make_index_sequence<N>{});
+  }
   template<typename T, typename U, std::size_t N>
   KUMI_ABI constexpr auto operator==(array<T, N> const& self, array<U, N> const& other) noexcept
   requires(N == 0) || (kumi::is_comparable_v<T, U>)
@@ -2389,13 +2456,13 @@ namespace kumi
     static constexpr auto empty() noexcept { return true; }
     KUMI_ABI friend constexpr void swap(array<T, 0>&, array<T, 0>&) noexcept {}
     template<typename U>
-    [[nodiscard]] KUMI_ABI constexpr operator U() const noexcept
+    [[nodiscard]] KUMI_ABI constexpr explicit(false) operator U() const noexcept
     requires(kumi::concepts::unit_type<U>)
     {
       return {};
     }
     template<typename U>
-    [[nodiscard]] KUMI_ABI constexpr operator U() noexcept
+    [[nodiscard]] KUMI_ABI constexpr explicit(false) operator U() noexcept
     requires(kumi::concepts::unit_type<U>)
     {
       return {};
@@ -2522,13 +2589,15 @@ namespace kumi
 #endif
   namespace _
   {
-    template<typename... Us> extern kumi::tuple<Us...> array_result;
+    template<typename... Us>
+    extern kumi::tuple<Us...> array_result;
     template<typename... Ts>
     requires(sizeof...(Ts) == 0)
     extern kumi::array<> array_result<Ts...>;
     template<typename U, typename... Us>
     requires(kumi::_::all_the_same<U, Us...>)
-    extern kumi::array<U, sizeof...(Us) + 1> array_result<U, Us...>;
+    extern kumi::array<U, sizeof...(Us) + 1>
+      array_result<U, Us...>;
   }
   template<kumi::concepts::power_type T> struct builder<T>
   {
@@ -2704,14 +2773,15 @@ namespace kumi
       ((get<kumi::identifier_of<Ts>()>(*this) = get<kumi::identifier_of<Ts>()>(KUMI_FWD(other))), ...);
       return *this;
     }
-    KUMI_ABI friend constexpr void swap(record& a, record& b)
-      noexcept((std::is_nothrow_swappable_v<kumi::_::type_of_t<Ts>> && ...))
-    requires((std::is_swappable_v<kumi::_::type_of_t<Ts>> && ...))
-    {
-      using std::swap;
-      ((swap(get<kumi::identifier_of<Ts>()>(a), get<kumi::identifier_of<Ts>()>(b))), ...);
-    }
   };
+  template<typename... Ts>
+  KUMI_ABI constexpr void swap(record<Ts...>& a, record<Ts...>& b)
+    noexcept((std::is_nothrow_swappable_v<kumi::_::type_of_t<Ts>> && ...))
+  requires(sizeof...(Ts) > 0) && ((std::is_swappable_v<kumi::_::type_of_t<Ts>> && ...))
+  {
+    using std::swap;
+    ((swap(get<kumi::identifier_of<Ts>()>(a), get<kumi::identifier_of<Ts>()>(b))), ...);
+  }
   template<typename... Ts, typename... Us>
   KUMI_ABI constexpr auto operator==(record<Ts...> const& self, record<Us...> const& other) noexcept
   requires((kumi::is_comparable_v<std::remove_reference_t<kumi::field_of_t<Us, record<Ts...>>>, typename Us::type> &&
@@ -2742,13 +2812,13 @@ namespace kumi
     KUMI_ABI friend constexpr auto operator<=>(record<>, record<>) noexcept = default;
     KUMI_ABI friend constexpr void swap(record<>&, record<>&) noexcept {}
     template<typename T>
-    [[nodiscard]] KUMI_ABI constexpr operator T() const noexcept
+    [[nodiscard]] KUMI_ABI constexpr explicit(false) operator T() const noexcept
     requires(kumi::concepts::unit_type<T>)
     {
       return {};
     }
     template<typename T>
-    [[nodiscard]] KUMI_ABI constexpr operator T() noexcept
+    [[nodiscard]] KUMI_ABI constexpr explicit(false) operator T() noexcept
     requires(kumi::concepts::unit_type<T>)
     {
       return {};
@@ -2764,9 +2834,9 @@ namespace kumi
            !kumi::concepts::uniquely_labeled<Ts...>)
   struct record<Ts...>
   {
-    static_assert(kumi::concepts::uniquely_named<Ts...>, "Duplicate fields in record definition");
-    static_assert(kumi::concepts::uniquely_labeled<Ts...>, "Duplicate identifier representation in record definition");
-    static_assert(kumi::concepts::fully_named<Ts...>, "Anonymous field usage in record definition");
+    static_assert(kumi::concepts::uniquely_named<Ts...>, "Duplicate identifier in record definition");
+    static_assert(kumi::concepts::uniquely_labeled<Ts...>, "Duplicate label in record definition");
+    static_assert(kumi::concepts::fully_named<Ts...>, "Element that is not a field in record definition");
     record(Ts&&...) = delete;
   };
   template<typename... Ts> record(Ts&&...) -> record<std::unwrap_ref_decay_t<Ts>...>;
@@ -2963,7 +3033,9 @@ namespace kumi
   {
     using type = R;
     template<typename... Us> using to = kumi::record<Us...>;
-    template<typename... Args> [[nodiscard]] KUMI_ABI static constexpr auto make(Args&&... args)
+    template<typename... Args>
+    requires(kumi::concepts::uniquely_named<Args...> && kumi::concepts::fully_named<Args...>)
+    [[nodiscard]] KUMI_ABI static constexpr auto make(Args&&... args)
     {
       return kumi::make_record(KUMI_FWD(args)...);
     }
@@ -2984,31 +3056,58 @@ namespace kumi
     inline constexpr bool is_reference_wrapper_v =
       !std::is_same_v<std::decay_t<typename std::unwrap_reference<T&&>::type>,
                       typename std::unwrap_ref_decay<T&&>::type>;
-    template<typename T> KUMI_HIDDEN_ABI constexpr decltype(auto) unwrap_memptr(T&& obj)
+    template<typename C, typename T> KUMI_HIDDEN_ABI constexpr decltype(auto) unwrap_memptr(T&& obj)
     {
-      if constexpr (kumi::_::is_reference_wrapper_v<std::remove_cvref_t<T>>) return KUMI_FWD(obj).get();
-      else if constexpr (std::is_pointer_v<std::remove_cvref_t<T>>) return *KUMI_FWD(obj);
-      else return KUMI_FWD(obj);
+      using U = std::remove_cvref_t<T>;
+      if constexpr (std::is_base_of_v<C, U>) return KUMI_FWD(obj);
+      else if constexpr (is_reference_wrapper_v<U>) return KUMI_FWD(obj).get();
+      else return *KUMI_FWD(obj);
     }
     template<typename C, typename P, typename O, typename... Ts>
     KUMI_HIDDEN_ABI constexpr decltype(auto) invoke_memptr(P C::* member, O&& o, Ts&&... ts)
     {
       using callable_t = P C::*;
-      if constexpr (std::is_member_object_pointer_v<callable_t>) return unwrap_memptr(KUMI_FWD(o)).*member;
-      else return (unwrap_memptr(KUMI_FWD(o)).*member)(KUMI_FWD(ts)...);
+      if constexpr (std::is_member_object_pointer_v<callable_t>) return unwrap_memptr<C>(KUMI_FWD(o)).*member;
+      else return (unwrap_memptr<C>(KUMI_FWD(o)).*member)(KUMI_FWD(ts)...);
     }
   }
-  template<typename C, typename... Ts> KUMI_ABI constexpr decltype(auto) invoke(C&& c, Ts&&... ts)
+  struct invoke_t
   {
-    if constexpr (std::is_member_pointer_v<std::decay_t<C>>) return kumi::_::invoke_memptr(c, KUMI_FWD(ts)...);
-    else return KUMI_FWD(c)(KUMI_FWD(ts)...);
-  }
-  template<typename R, typename C, typename... Ts>
-  KUMI_ABI constexpr R invoke_r(C&& c, Ts&&... ts) noexcept(std::is_nothrow_invocable_r_v<R, C, Ts...>)
-  requires(std::is_invocable_r_v<R, C, Ts...>)
+    template<typename C, typename... Ts>
+    KUMI_ABI constexpr decltype(auto) operator()(C&& c, Ts&&... ts) const
+      noexcept(std::is_nothrow_invocable_v<C, Ts...>)
+    requires(std::is_invocable_v<C, Ts...>)
+    {
+      if constexpr (std::is_member_pointer_v<std::decay_t<C>>) return kumi::_::invoke_memptr(c, KUMI_FWD(ts)...);
+      else return KUMI_FWD(c)(KUMI_FWD(ts)...);
+    }
+  };
+  KUMI_VARIABLE_ABI constexpr invoke_t invoke{};
+  template<typename R> struct invoke_r_t
   {
-    if constexpr (std::is_void_v<R>) kumi::invoke(KUMI_FWD(c), KUMI_FWD(ts)...);
-    else return kumi::invoke(KUMI_FWD(c), KUMI_FWD(ts)...);
+    template<typename C, typename... Ts>
+    KUMI_ABI constexpr R operator()(C&& c, Ts&&... ts) const noexcept(std::is_nothrow_invocable_r_v<R, C, Ts...>)
+    requires(std::is_invocable_r_v<R, C, Ts...>)
+    {
+      if constexpr (std::is_void_v<R>) kumi::invoke(KUMI_FWD(c), KUMI_FWD(ts)...);
+      else return kumi::invoke(KUMI_FWD(c), KUMI_FWD(ts)...);
+    }
+  };
+  template<typename R> KUMI_VARIABLE_ABI constexpr invoke_r_t<R> invoke_r{};
+  namespace result
+  {
+    template<typename C, typename... Ts>
+    using invoke_t = decltype(kumi::invoke(kumi::declval<C>(), kumi::declval<Ts>()...));
+    template<typename C, typename... Ts> struct invoke
+    {
+      using type = kumi::result::invoke_t<C, Ts...>;
+    };
+    template<typename R, typename C, typename... Ts>
+    using invoke_r_t = decltype(kumi::invoke_r<R>(kumi::declval<C>(), kumi::declval<Ts>()...));
+    template<typename R, typename C, typename... Ts> struct invoke_r
+    {
+      using type = kumi::result::invoke_r_t<R, C, Ts...>;
+    };
   }
 }
 namespace kumi
@@ -3038,11 +3137,11 @@ namespace kumi
       }
       template<typename... Args> KUMI_HIDDEN_ABI constexpr decltype(auto) operator()(Args&&... args) &&
       {
-        return impl(seq, std::move(*this), KUMI_FWD(args)...);
+        return impl(seq, KUMI_MOVE(*this), KUMI_FWD(args)...);
       }
       template<typename... Args> KUMI_HIDDEN_ABI constexpr decltype(auto) operator()(Args&&... args) const&&
       {
-        return impl(seq, std::move(*this), KUMI_FWD(args)...);
+        return impl(seq, KUMI_MOVE(*this), KUMI_FWD(args)...);
       }
       template<std::size_t... Is, typename Self, typename... Args>
       KUMI_HIDDEN_ABI static constexpr decltype(auto) impl(std::index_sequence<Is...>, Self&& s, Args&&... args)
@@ -3089,38 +3188,61 @@ namespace kumi
 }
 namespace kumi::_
 {
-  template<typename T, typename...> extern T cat_index_sequence;
+  template<typename T, typename...>
+  extern T cat_index_sequence;
   template<std::size_t... I, std::size_t... J>
-  extern std::index_sequence<I..., J...> cat_index_sequence<std::index_sequence<I...>, std::index_sequence<J...>>;
+  extern std::index_sequence<I..., J...>
+    cat_index_sequence<std::index_sequence<I...>, std::index_sequence<J...>>;
   template<typename T, typename... Ts> using cat_index_sequence_t = decltype(kumi::_::cat_index_sequence<T, Ts...>);
   template<std::size_t... I, std::size_t... J, typename... Ts>
-  extern cat_index_sequence_t<std::index_sequence<I..., J...>, Ts...>
+  extern cat_index_sequence_t<std::index_sequence<I..., J...>,
+                              Ts...>
     cat_index_sequence<std::index_sequence<I...>, std::index_sequence<J...>, Ts...>;
-  template<std::size_t, typename T> extern T fill_index_sequence;
+  template<std::size_t, typename T>
+  extern T fill_index_sequence;
   template<std::size_t E, std::size_t... I>
-  extern std::index_sequence<((void)I, E)...> fill_index_sequence<E, std::index_sequence<I...>>;
-  template<std::size_t B, std::size_t S, std::size_t n, typename T> extern T remove_index_sequence;
+  extern std::index_sequence<((void)I, E)...>
+    fill_index_sequence<E, std::index_sequence<I...>>;
+  template<std::size_t B, std::size_t S, std::size_t n, typename T>
+  extern T remove_index_sequence;
   template<std::size_t B, std::size_t S, std::size_t n, std::size_t... I>
-  extern std::index_sequence<(I + (I < B ? 0 : (1 + (I - B) / (S - 1) < n ? 1 + (I - B) / (S - 1) : n)))...>
+  extern std::index_sequence<(
+    I + (I < B ? 0
+               : (1 + (I - B) / (S - 1) < n ? 1 + (I - B) / (S - 1)
+                                            : n)))...>
     remove_index_sequence<B, S, n, std::index_sequence<I...>>;
   template<std::size_t B, std::size_t n, std::size_t... I>
-  extern std::index_sequence<(I < B ? I : I + n)...> remove_index_sequence<B, 1, n, std::index_sequence<I...>>;
-  template<typename T> extern T reverse_index_sequence;
+  extern std::index_sequence<(I < B ? I : I + n)...>
+    remove_index_sequence<B, 1, n, std::index_sequence<I...>>;
+  template<typename T>
+  extern T reverse_index_sequence;
   template<std::size_t... I>
-  extern std::index_sequence<(sizeof...(I) - 1 - I)...> reverse_index_sequence<std::index_sequence<I...>>;
-  template<std::size_t, typename T> extern T rotate_index_sequence;
+  extern std::index_sequence<(sizeof...(I) - 1 - I)...> reverse_index_sequence<
+    std::index_sequence<I...>>;
+  template<std::size_t, typename T>
+  extern T rotate_index_sequence;
   template<std::size_t R, std::size_t... I>
-  extern std::index_sequence<((I + R) % sizeof...(I))...> rotate_index_sequence<R, std::index_sequence<I...>>;
-  template<std::size_t, typename T> extern T shift_index_sequence;
+  extern std::index_sequence<((I + R) % sizeof...(I))...>
+    rotate_index_sequence<R, std::index_sequence<I...>>;
+  template<std::size_t, typename T>
+  extern T shift_index_sequence;
   template<std::size_t O, std::size_t... I>
-  extern std::index_sequence<(I + O)...> shift_index_sequence<O, std::index_sequence<I...>>;
-  template<std::size_t B, std::size_t S, typename T> extern T slice_index_sequence;
+  extern std::index_sequence<(I + O)...>
+    shift_index_sequence<O, std::index_sequence<I...>>;
+  template<std::size_t B, std::size_t S, typename T>
+  extern T slice_index_sequence;
   template<std::size_t B, std::size_t S, std::size_t... I>
-  extern std::index_sequence<(B + I * S)...> slice_index_sequence<B, S, std::index_sequence<I...>>;
-  template<typename Sizes, typename Elts> extern Sizes strided_index_sequence;
+  extern std::index_sequence<(B + I * S)...>
+    slice_index_sequence<B, S, std::index_sequence<I...>>;
+  template<typename Sizes, typename Elts>
+  extern Sizes strided_index_sequence;
   template<std::size_t... I, std::size_t... J>
-  extern std::index_sequence<stride_at(J, std::index_sequence<I...>{}, std::index_sequence<J...>{})...>
-    strided_index_sequence<std::index_sequence<I...>, std::index_sequence<J...>>;
+  extern std::index_sequence<stride_at(
+    J,
+    std::index_sequence<I...>{},
+    std::index_sequence<J...>{})...>
+    strided_index_sequence<std::index_sequence<I...>,
+                           std::index_sequence<J...>>;
 }
 namespace kumi::function
 {
@@ -3168,15 +3290,24 @@ namespace kumi
       using kumi::_::multiset<std::index_sequence<Is...>, Ts...>::operator();
     };
     template<typename... Ts> using make_multiset_t = typename kumi::_::multiset<Ts...>;
-    template<typename T, bool... Bs> extern T unique_index_sequence;
+    template<typename T, bool... Bs>
+    extern T unique_index_sequence;
     template<std::size_t... I, bool... Bs>
-    extern std::index_sequence<kumi::_::nth_pos_v<I, Bs...>...> unique_index_sequence<std::index_sequence<I...>, Bs...>;
-    template<typename T, bool... Bs> extern T select_index_sequence;
+    extern std::index_sequence<kumi::_::nth_pos_v<I, Bs...>...>
+      unique_index_sequence<std::index_sequence<I...>,
+                            Bs...>;
+    template<typename T, bool... Bs>
+    extern T select_index_sequence;
     template<std::size_t... I, bool... Bs>
-    extern std::index_sequence<kumi::_::nth_pos_v<I, Bs...>...> select_index_sequence<std::index_sequence<I...>, Bs...>;
-    template<typename T, bool... Bs> extern T adjacent_index_sequence;
+    extern std::index_sequence<kumi::_::nth_pos_v<I, Bs...>...>
+      select_index_sequence<std::index_sequence<I...>,
+                            Bs...>;
+    template<typename T, bool... Bs>
+    extern T adjacent_index_sequence;
     template<std::size_t... I, bool... Bs>
-    extern std::index_sequence<0, (kumi::_::nth_pos_v<I, Bs...> + 1)...>
+    extern std::index_sequence<0,
+                               (kumi::_::nth_pos_v<I, Bs...> +
+                                1)...>
       adjacent_index_sequence<std::index_sequence<I...>, Bs...>;
   }
   namespace function
@@ -3235,7 +3366,8 @@ namespace kumi
   }
   namespace _
   {
-    template<typename T, typename> extern T common_product_type;
+    template<typename T, typename>
+    extern T common_product_type;
     template<typename T, std::size_t... I>
     extern kumi::common_product_type_t<std::remove_cvref_t<kumi::element_t<I, T>>...>
       common_product_type<T, std::index_sequence<I...>>;
@@ -3245,8 +3377,7 @@ namespace kumi
       template<kumi::concepts::product_type T, std::size_t... I>
       KUMI_HIDDEN_ABI constexpr auto operator()(T&& t, std::index_sequence<I...>) const
       {
-        using res_t = kumi::builder_make_t<T, kumi::element_t<I, T>...>;
-        return res_t{get<I>(KUMI_FWD(t))...};
+        return kumi::_::build_as<T, kumi::element_t<I, T>...>{}(get<I>(KUMI_FWD(t))...);
       }
       template<typename T, std::size_t N, std::size_t... I>
       KUMI_HIDDEN_ABI constexpr auto operator()(T&& t,
@@ -3254,15 +3385,13 @@ namespace kumi
                                                 std::index_sequence<I...>) const
       {
         using U = kumi::_::common_product_type_t<T>;
-        using res_t = kumi::builder_make_t<U, kumi::element_t<N, kumi::element_t<I, T>>...>;
-        return res_t{get<N>(get<I>(KUMI_FWD(t)))...};
+        return kumi::_::build_as<U, kumi::element_t<N, kumi::element_t<I, T>>...>{}(get<N>(get<I>(KUMI_FWD(t)))...);
       }
       template<typename T, std::size_t... E, std::size_t... I>
       KUMI_HIDDEN_ABI constexpr auto operator()(T&& t, std::index_sequence<E...>, std::index_sequence<I...>) const
       {
         using U = kumi::_::common_product_type_t<T>;
-        using res_t = kumi::builder_make_t<U, kumi::element_t<E, kumi::element_t<I, T>>...>;
-        return res_t{get<E>(get<I>(KUMI_FWD(t)))...};
+        return kumi::_::build_as<U, kumi::element_t<E, kumi::element_t<I, T>>...>{}(get<E>(get<I>(KUMI_FWD(t)))...);
       }
     };
     KUMI_VARIABLE_ABI constexpr builder_t builder{};
@@ -3342,7 +3471,7 @@ namespace kumi::function
     else return KUMI_FWD(v);
   }
   template<std::size_t I, typename T, typename U>
-  using element_or_t = std::remove_cvref_t<decltype(kumi::function::get_or<I>(std::declval<T>(), std::declval<U>()))>;
+  using element_or_t = std::remove_cvref_t<decltype(kumi::function::get_or<I>(kumi::declval<T>(), kumi::declval<U>()))>;
   template<std::size_t I, typename T, typename U> struct element_or
   {
     using type = kumi::function::element_or_t<I, T, U>;
@@ -3352,11 +3481,11 @@ namespace kumi::function
     T value;
     template<typename C> KUMI_ABI friend constexpr decltype(auto) operator>>(foldable&& f, C&& c)
     {
-      return kumi::function::foldable{kumi::invoke(c, f.value)};
+      return kumi::function::foldable{kumi::invoke(KUMI_FWD(c), f.value)};
     }
     template<typename C> KUMI_ABI friend constexpr decltype(auto) operator<<(C&& c, foldable&& f)
     {
-      return kumi::function::foldable{kumi::invoke(c, f.value)};
+      return kumi::function::foldable{kumi::invoke(KUMI_FWD(c), f.value)};
     }
     KUMI_ABI constexpr auto operator()() const noexcept { return value; }
   };
@@ -3366,13 +3495,13 @@ namespace kumi::function
     V value;
     template<typename C> KUMI_ABI friend constexpr decltype(auto) operator>>(scannable&& s, C&& c)
     {
-      auto res = kumi::invoke(c, s.value);
-      return kumi::function::scannable{kumi::bind_front(std::move(s.func), std::move(s.value)), res};
+      auto res = kumi::invoke(KUMI_FWD(c), s.value);
+      return kumi::function::scannable{kumi::bind_front(KUMI_MOVE(s.func), KUMI_MOVE(s.value)), res};
     }
     template<typename C> KUMI_ABI friend constexpr decltype(auto) operator<<(C&& c, scannable&& s)
     {
-      auto res = kumi::invoke(c, s.value);
-      return kumi::function::scannable{kumi::bind_back(std::move(s.func), std::move(s.value)), res};
+      auto res = kumi::invoke(KUMI_FWD(c), s.value);
+      return kumi::function::scannable{kumi::bind_back(KUMI_MOVE(s.func), KUMI_MOVE(s.value)), res};
     }
     KUMI_ABI constexpr decltype(auto) operator()() const noexcept { return kumi::invoke(func, value); }
   };
@@ -3417,13 +3546,13 @@ namespace kumi
   namespace result
   {
     template<typename Function, kumi::concepts::product_type T>
-    using apply_t = decltype(kumi::apply(std::declval<Function>(), std::declval<T>()));
+    using apply_t = decltype(kumi::apply(kumi::declval<Function>(), kumi::declval<T>()));
     template<typename Function, kumi::concepts::product_type T> struct apply
     {
       using type = kumi::result::apply_t<Function, T>;
     };
     template<typename Function, concepts::record_type R>
-    using apply_field_t = decltype(kumi::apply_field(std::declval<Function>(), std::declval<R>()));
+    using apply_field_t = decltype(kumi::apply_field(kumi::declval<Function>(), kumi::declval<R>()));
     template<typename Function, kumi::concepts::record_type R> struct apply_field
     {
       using type = kumi::result::apply_field_t<Function, R>;
@@ -3480,7 +3609,7 @@ namespace kumi
     KUMI_HIDDEN_ABI constexpr auto cartesian_product_(
       kumi::_::adl_tag_t, T&& t, Sizes s, Elts e, Strides st, std::index_sequence<I...>)
     {
-      return kumi::make_tuple(cartesian_element_<I>(kumi::_::adl_tag, t, s, e, st)...);
+      return kumi::make_tuple(cartesian_element_<I>(kumi::_::adl_tag, KUMI_FWD(t), s, e, st)...);
     }
   }
   struct cartesian_product_t
@@ -3504,7 +3633,7 @@ namespace kumi
   KUMI_VARIABLE_ABI constexpr cartesian_product_t cartesian_product{};
   namespace result
   {
-    template<typename... Ts> using cartesian_product_t = decltype(kumi::cartesian_product(std::declval<Ts>()...));
+    template<typename... Ts> using cartesian_product_t = decltype(kumi::cartesian_product(kumi::declval<Ts>()...));
     template<typename... Ts> struct cartesian_product
     {
       using type = kumi::result::cartesian_product_t<Ts...>;
@@ -3520,8 +3649,8 @@ namespace kumi
     KUMI_HIDDEN_ABI constexpr decltype(auto) member_cast_(kumi::_::adl_tag_t, T&& t, std::index_sequence<I...>)
     {
       if constexpr (kumi::concepts::record_type<T>)
-        return kumi::builder<T>::make(kumi::field_cast<Target>(get<I>(KUMI_FWD(t)))...);
-      else return kumi::builder_make_t<T, kumi::_::always_t<I, Target>...>{static_cast<Target>(get<I>(KUMI_FWD(t)))...};
+        return kumi::_::make_as<T>{}(kumi::field_cast<Target>(get<I>(KUMI_FWD(t)))...);
+      else return kumi::_::build_as<T, kumi::_::always_t<I, Target>...>{}(static_cast<Target>(get<I>(KUMI_FWD(t)))...);
     }
   }
   template<typename Target> struct member_cast_t
@@ -3536,7 +3665,7 @@ namespace kumi
   namespace result
   {
     template<typename Target, kumi::concepts::product_type T>
-    using member_cast_t = decltype(kumi::member_cast<Target>(std::declval<T>()));
+    using member_cast_t = decltype(kumi::member_cast<Target>(kumi::declval<T>()));
     template<typename Target, kumi::concepts::product_type T> struct member_cast
     {
       using type = kumi::result::member_cast_t<Target, T>;
@@ -3573,7 +3702,7 @@ namespace kumi
   KUMI_VARIABLE_ABI constexpr cat_t cat{};
   namespace result
   {
-    template<concepts::product_type... Ts> using cat_t = decltype(kumi::cat(std::declval<Ts>()...));
+    template<concepts::product_type... Ts> using cat_t = decltype(kumi::cat(kumi::declval<Ts>()...));
     template<kumi::concepts::product_type... Ts> struct cat
     {
       using type = kumi::result::cat_t<Ts...>;
@@ -3610,20 +3739,19 @@ namespace kumi
   struct contains_any_t
   {
     template<kumi::concepts::product_type T, kumi::concepts::identifier... Is>
-    [[nodiscard]] KUMI_ABI constexpr auto operator()([[maybe_unused]] T&& t, Is const&... ids) const noexcept
+    [[nodiscard]] KUMI_ABI constexpr auto operator()(T&&, Is const&... ids) const noexcept
     {
       if constexpr (kumi::concepts::empty_product_type<T>) return std::false_type{};
       else if constexpr (sizeof...(Is) == 0) return std::false_type{};
       else
         return std::bool_constant<(
-          decltype(contains_(kumi::_::adl_tag, std::declval<T>(), ids, kumi::function::indexes_for<T>{})){} || ...)>{};
+          decltype(contains_(kumi::_::adl_tag, kumi::declval<T>(), ids, kumi::function::indexes_for<T>{})){} || ...)>{};
     }
   };
   struct contains_only_t
   {
     template<kumi::concepts::product_type T, kumi::concepts::identifier... Is>
-    [[nodiscard]] KUMI_ABI constexpr auto operator()([[maybe_unused]] T&& t,
-                                                     [[maybe_unused]] Is const&... ids) const noexcept
+    [[nodiscard]] KUMI_ABI constexpr auto operator()(T&& t, Is const&... ids) const noexcept
     {
       if constexpr (kumi::concepts::empty_product_type<T>) return std::false_type{};
       else if constexpr (sizeof...(Is) == 0) return std::false_type{};
@@ -3634,9 +3762,9 @@ namespace kumi
   struct contains_none_t : private contains_any_t
   {
     template<kumi::concepts::product_type T, kumi::concepts::identifier... Is>
-    [[nodiscard]] KUMI_ABI constexpr auto operator()([[maybe_unused]] T&& t, Is const&... ids) const noexcept
+    [[nodiscard]] KUMI_ABI constexpr auto operator()(T&&, Is const&... ids) const noexcept
     {
-      using R = decltype(contains_any_t::operator()(std::declval<T>(), ids...));
+      using R = decltype(contains_any_t::operator()(kumi::declval<T>(), ids...));
       return std::bool_constant<!R{}>{};
     }
   };
@@ -3647,25 +3775,25 @@ namespace kumi
   namespace result
   {
     template<kumi::concepts::product_type T, kumi::concepts::identifier ID>
-    using contains_t = decltype(kumi::contains(std::declval<T>(), std::declval<ID>()));
+    using contains_t = decltype(kumi::contains(kumi::declval<T>(), kumi::declval<ID>()));
     template<kumi::concepts::product_type T, kumi::concepts::identifier ID> struct contains
     {
       using type = kumi::result::contains_t<T, ID>;
     };
     template<kumi::concepts::product_type T, kumi::concepts::identifier... IDs>
-    using contains_any_t = decltype(kumi::contains_any(std::declval<T>(), std::declval<IDs>()...));
+    using contains_any_t = decltype(kumi::contains_any(kumi::declval<T>(), kumi::declval<IDs>()...));
     template<kumi::concepts::product_type T, kumi::concepts::identifier... IDs> struct contains_any
     {
       using type = kumi::result::contains_any_t<T, IDs...>;
     };
     template<kumi::concepts::product_type T, kumi::concepts::identifier... IDs>
-    using contains_only_t = decltype(kumi::contains_only(std::declval<T>(), std::declval<IDs>()...));
+    using contains_only_t = decltype(kumi::contains_only(kumi::declval<T>(), kumi::declval<IDs>()...));
     template<kumi::concepts::product_type T, kumi::concepts::identifier... IDs> struct contains_only
     {
       using type = kumi::result::contains_only_t<T, IDs...>;
     };
     template<kumi::concepts::product_type T, kumi::concepts::identifier... IDs>
-    using contains_none_t = decltype(kumi::contains_none(std::declval<T>(), std::declval<IDs>()...));
+    using contains_none_t = decltype(kumi::contains_none(kumi::declval<T>(), kumi::declval<IDs>()...));
     template<kumi::concepts::product_type T, kumi::concepts::identifier... IDs> struct contains_none
     {
       using type = kumi::result::contains_none_t<T, IDs...>;
@@ -3731,7 +3859,7 @@ namespace kumi
       static_assert(I <= kumi::size_v<T>, "[KUMI] - Invalid index");
       using first = std::make_index_sequence<I>;
       using last = kumi::function::shift_index_sequence<I, kumi::size_v<T> - I>;
-      return kumi::tuple{kumi::_::builder(KUMI_FWD(t), first{}), kumi::_::builder(KUMI_FWD(t), last{})};
+      return kumi::_::make_as<T>{}(kumi::_::builder(KUMI_FWD(t), first{}), kumi::_::builder(KUMI_FWD(t), last{}));
     }
   };
   KUMI_VARIABLE_ABI constexpr extract_t extract{};
@@ -3740,25 +3868,25 @@ namespace kumi
   namespace result
   {
     template<kumi::concepts::product_type T, std::size_t... I>
-    requires((sizeof...(I) == 1) || (sizeof...(I) == 2))
-    using extract_t = decltype(kumi::extract(std::declval<T>(), kumi::index_t<I>{}...));
+    requires((1 <= sizeof...(I)) && (sizeof...(I) <= 3))
+    using extract_t = decltype(kumi::extract(kumi::declval<T>(), kumi::index_t<I>{}...));
     template<kumi::concepts::product_type T, std::size_t... I>
-    requires((sizeof...(I) == 1) || (sizeof...(I) == 2))
+    requires((1 <= sizeof...(I)) && (sizeof...(I) <= 3))
     struct extract
     {
       using type = kumi::result::extract_t<T, I...>;
     };
     template<kumi::concepts::product_type T, std::size_t... I>
-    requires((sizeof...(I) == 1) || (sizeof...(I) == 2))
-    using remove_t = decltype(kumi::remove(std::declval<T>(), kumi::index_t<I>{}...));
+    requires((1 <= sizeof...(I)) && (sizeof...(I) <= 3))
+    using remove_t = decltype(kumi::remove(kumi::declval<T>(), kumi::index_t<I>{}...));
     template<kumi::concepts::product_type T, std::size_t... I>
-    requires((sizeof...(I) == 1) || (sizeof...(I) == 2))
+    requires((1 <= sizeof...(I)) && (sizeof...(I) <= 3))
     struct remove
     {
       using type = kumi::result::remove_t<T, I...>;
     };
     template<kumi::concepts::product_type T, std::size_t I>
-    using split_t = decltype(kumi::split(std::declval<T>(), kumi::index_t<I>{}));
+    using split_t = decltype(kumi::split(kumi::declval<T>(), kumi::index_t<I>{}));
     template<kumi::concepts::product_type T, std::size_t I> struct split
     {
       using type = kumi::result::split_t<T, I>;
@@ -3845,9 +3973,10 @@ namespace kumi
     template<typename Pred, typename T, std::size_t... I>
     KUMI_HIDDEN_ABI constexpr std::size_t locate_(kumi::_::adl_tag_t, Pred p, T&& t, std::index_sequence<I...>) noexcept
     {
-      std::size_t index = kumi::size_v<T>;
-      ((kumi::invoke(p, get<I>(KUMI_FWD(t))) && ((index = I), true)) || ...);
-      return index;
+      std::size_t idx = kumi::size_v<T>;
+      ((kumi::invoke(p, get<I>(KUMI_FWD(t))) && ((idx = I), true)) ||
+       ...);
+      return idx;
     }
   }
   struct locate_t
@@ -3901,8 +4030,8 @@ namespace kumi
     KUMI_HIDDEN_ABI constexpr auto flatten_intern_(
       kumi::_::adl_tag_t, T&& t, V visitor, std::index_sequence<J...>, std::index_sequence<I...>)
     {
-      if constexpr (sizeof...(I) == 0) return kumi::builder<T>::make();
-      else return kumi::builder<T>::make(visitor(KUMI_FWD(t), get<I>(KUMI_FWD(t)), kumi::index<J>)...);
+      if constexpr (sizeof...(I) == 0) return kumi::_::make_as<T>{}();
+      else return kumi::_::make_as<T>{}(visitor(KUMI_FWD(t), get<I>(KUMI_FWD(t)), kumi::index<J>)...);
     }
     template<typename T, typename V, std::size_t... I>
     KUMI_HIDDEN_ABI constexpr auto flatten_(kumi::_::adl_tag_t, T&& t, V visitor, std::index_sequence<I...>)
@@ -3917,19 +4046,18 @@ namespace kumi
     KUMI_HIDDEN_ABI constexpr auto flatten_all_(
       kumi::_::adl_tag_t, T&& t, V visitor, F f, S self, std::index_sequence<I...>)
     {
-      return kumi::builder<T>::make(visitor(KUMI_FWD(t), get<I>(KUMI_FWD(t)), f, self)...);
+      return kumi::_::make_as<T>{}(visitor(KUMI_FWD(t), get<I>(KUMI_FWD(t)), f, self)...);
     }
     template<typename E, std::size_t... I>
     KUMI_HIDDEN_ABI constexpr auto compress_(kumi::_::adl_tag_t, E&& e, std::index_sequence<I...>)
     {
       using V = kumi::result::field_value_of_t<E>;
-      if constexpr (sizeof...(I) == 0 || kumi::concepts::empty_product_type<V>) return kumi::builder<V>::make();
+      if constexpr (sizeof...(I) == 0 || kumi::concepts::empty_product_type<V>) return kumi::_::make_as<V>{}();
       else
       {
         constexpr auto outer = kumi::label_of<E>();
-        return kumi::builder<V>::make(
-          kumi::capture_field<kumi::name<outer + kumi::label_of<kumi::element_t<I, V>>()>{}>(
-            kumi::field_value_of(get<I>(kumi::field_value_of(KUMI_FWD(e)))))...);
+        return kumi::_::make_as<V>{}(kumi::capture_field<kumi::name<outer + kumi::label_of<kumi::element_t<I, V>>()>{}>(
+          kumi::field_value_of(get<I>(kumi::field_value_of(KUMI_FWD(e)))))...);
       }
     }
   }
@@ -3990,26 +4118,26 @@ namespace kumi
   KUMI_VARIABLE_ABI constexpr as_flat_ptr_t as_flat_ptr{};
   namespace result
   {
-    template<kumi::concepts::product_type T> using compress_t = decltype(kumi::compress(std::declval<T>()));
+    template<kumi::concepts::product_type T> using compress_t = decltype(kumi::compress(kumi::declval<T>()));
     template<kumi::concepts::product_type T> struct compress
     {
       using type = kumi::result::compress_t<T>;
     };
-    template<kumi::concepts::product_type T> using flatten_t = decltype(kumi::flatten(std::declval<T>()));
+    template<kumi::concepts::product_type T> using flatten_t = decltype(kumi::flatten(kumi::declval<T>()));
     template<kumi::concepts::product_type T> struct flatten
     {
       using type = kumi::result::flatten_t<T>;
     };
     template<kumi::concepts::product_type T, typename... Func>
     requires((sizeof...(Func) == 0) || (sizeof...(Func) == 1))
-    using flatten_all_t = decltype(kumi::flatten_all(std::declval<T>(), std::declval<Func>()...));
+    using flatten_all_t = decltype(kumi::flatten_all(kumi::declval<T>(), kumi::declval<Func>()...));
     template<kumi::concepts::product_type T, typename... Func>
     requires((sizeof...(Func) == 0) || (sizeof...(Func) == 1))
     struct flatten_all
     {
       using type = kumi::result::flatten_all_t<T>;
     };
-    template<kumi::concepts::product_type T> using as_flat_ptr_t = decltype(kumi::as_flat_ptr(std::declval<T>()));
+    template<kumi::concepts::product_type T> using as_flat_ptr_t = decltype(kumi::as_flat_ptr(kumi::declval<T>()));
     template<kumi::concepts::product_type T> struct as_flat_ptr
     {
       using type = kumi::result::as_flat_ptr_t<T>;
@@ -4020,36 +4148,38 @@ namespace kumi
 {
   namespace _
   {
-    template<typename F, std::size_t... I>
-    KUMI_HIDDEN_ABI constexpr decltype(auto) generate_(kumi::_::adl_tag_t, F&& f, std::index_sequence<I...>) noexcept
+    template<typename F, typename Out, std::size_t... I>
+    KUMI_HIDDEN_ABI constexpr auto generate_(kumi::_::adl_tag_t,
+                                             F&& f,
+                                             kumi::as<Out>,
+                                             std::index_sequence<I...>) noexcept
     {
-      return kumi::tuple{kumi::invoke(KUMI_FWD(f), kumi::index<I>)...};
+      return kumi::_::make_as<Out>{}(kumi::invoke(KUMI_FWD(f), kumi::index<I>)...);
     }
   }
   template<std::size_t N> struct generate_t
   {
-    template<typename Function> [[nodiscard]] KUMI_ABI constexpr auto operator()(Function const& f) const noexcept
+    template<typename Function, typename Out = kumi::array<>>
+    [[nodiscard]] KUMI_ABI constexpr auto operator()(Function const& f, kumi::as<Out> out = {}) const noexcept
     {
-      if constexpr (N == 0) return kumi::tuple{};
-      else return generate_(kumi::_::adl_tag, f, std::make_index_sequence<N>{});
+      return generate_(kumi::_::adl_tag, f, out, std::make_index_sequence<N>{});
     }
   };
   template<std::size_t N> struct fill_t
   {
-    template<typename T> [[nodiscard]] KUMI_ABI constexpr auto operator()(T const& v) const noexcept
+    template<typename T, typename Out = kumi::array<>>
+    [[nodiscard]] KUMI_ABI constexpr auto operator()(T const& v, kumi::as<Out> out = {}) const noexcept
     {
-      if constexpr (N == 0) return kumi::tuple{};
-      else return generate_(kumi::_::adl_tag, [&](auto) { return v; }, std::make_index_sequence<N>{});
+      return generate_(kumi::_::adl_tag, [&v](auto) { return v; }, out, std::make_index_sequence<N>{});
     }
   };
   template<std::size_t N> struct iota_t
   {
-    template<typename T> [[nodiscard]] KUMI_ABI constexpr auto operator()(T v) const noexcept
+    template<typename T, typename Out = kumi::array<>>
+    [[nodiscard]] KUMI_ABI constexpr auto operator()(T v, kumi::as<Out> out = {}) const noexcept
     {
-      if constexpr (N == 0) return kumi::tuple{};
-      else
-        return generate_(
-          kumi::_::adl_tag, [&](auto I) { return static_cast<T>(v + I); }, std::make_index_sequence<N>{});
+      return generate_(
+        kumi::_::adl_tag, [&v](auto I) { return static_cast<T>(v + I); }, out, std::make_index_sequence<N>{});
     }
   };
   template<std::size_t N> inline constexpr generate_t<N> generate{};
@@ -4057,20 +4187,23 @@ namespace kumi
   template<std::size_t N> inline constexpr iota_t<N> iota{};
   namespace result
   {
-    template<std::size_t N, typename Function> using generate_t = decltype(kumi::generate<N>(std::declval<Function>()));
-    template<std::size_t N, typename Function> struct generate
+    template<std::size_t N, typename Function, typename Out = kumi::array<>>
+    using generate_t = decltype(kumi::generate<N>(kumi::declval<Function>(), kumi::as<Out>{}));
+    template<std::size_t N, typename Function, typename Out = kumi::array<>> struct generate
     {
-      using type = kumi::result::generate_t<N, Function>;
+      using type = kumi::result::generate_t<N, Function, Out>;
     };
-    template<std::size_t N, typename T> using fill_t = decltype(kumi::fill<N>(std::declval<T>()));
-    template<std::size_t N, typename T> struct fill
+    template<std::size_t N, typename T, typename Out = kumi::array<>>
+    using fill_t = decltype(kumi::fill<N>(kumi::declval<T>(), kumi::as<Out>{}));
+    template<std::size_t N, typename T, typename Out = kumi::array<>> struct fill
     {
-      using type = kumi::result::fill_t<N, T>;
+      using type = kumi::result::fill_t<N, T, Out>;
     };
-    template<std::size_t N, typename T> using iota_t = decltype(kumi::iota<N>(std::declval<T>()));
-    template<std::size_t N, typename T> struct iota
+    template<std::size_t N, typename T, typename Out = kumi::array<>>
+    using iota_t = decltype(kumi::iota<N>(kumi::declval<T>(), kumi::as<Out>{}));
+    template<std::size_t N, typename T, typename Out = kumi::array<>> struct iota
     {
-      using type = kumi::result::iota_t<N, T>;
+      using type = kumi::result::iota_t<N, T, Out>;
     };
   }
 }
@@ -4135,7 +4268,7 @@ namespace kumi
              typename... Operators>
     requires((sizeof...(Operators) == 0) || (sizeof...(Operators) == 2))
     using inner_product_t = decltype(kumi::inner_product(
-      std::declval<S1>(), std::declval<S2>(), std::declval<T>(), std::declval<Operators>()...));
+      kumi::declval<S1>(), kumi::declval<S2>(), kumi::declval<T>(), kumi::declval<Operators>()...));
     template<kumi::concepts::product_type S1,
              kumi::concepts::sized_product_type<kumi::size_v<S1>> S2,
              typename T,
@@ -4178,9 +4311,8 @@ namespace kumi
     KUMI_HIDDEN_ABI constexpr decltype(auto) map_(
       kumi::_::adl_tag_t, F&& f, std::index_sequence<I...>, T&& t, Ts&&... ts)
     {
-      if constexpr (sizeof...(I) == 0) return kumi::builder<T>::make();
-      else
-        return kumi::builder<T>::make(map_switch<Case>(kumi::index<I>, KUMI_FWD(f), KUMI_FWD(t), KUMI_FWD(ts)...)...);
+      if constexpr (sizeof...(I) == 0) return kumi::_::make_as<T>{}();
+      else return kumi::_::make_as<T>{}(map_switch<Case>(kumi::index<I>, KUMI_FWD(f), KUMI_FWD(t), KUMI_FWD(ts)...)...);
     }
   }
   struct map_t
@@ -4227,7 +4359,7 @@ namespace kumi
     template<typename Function,
              kumi::concepts::product_type T,
              kumi::concepts::sized_product_type<kumi::size_v<T>>... Ts>
-    using map_t = decltype(kumi::map(std::declval<Function>(), std::declval<T>(), std::declval<Ts>()...));
+    using map_t = decltype(kumi::map(kumi::declval<Function>(), kumi::declval<T>(), kumi::declval<Ts>()...));
     template<typename Function,
              kumi::concepts::product_type T,
              kumi::concepts::sized_product_type<kumi::size_v<T>>... Ts>
@@ -4238,7 +4370,8 @@ namespace kumi
     template<typename Function,
              kumi::concepts::product_type T,
              kumi::concepts::sized_product_type<kumi::size_v<T>>... Ts>
-    using map_index_t = decltype(kumi::map_index(std::declval<Function>(), std::declval<T>(), std::declval<Ts>()...));
+    using map_index_t =
+      decltype(kumi::map_index(kumi::declval<Function>(), kumi::declval<T>(), kumi::declval<Ts>()...));
     template<typename Function,
              kumi::concepts::product_type T,
              kumi::concepts::sized_product_type<kumi::size_v<T>>... Ts>
@@ -4249,7 +4382,8 @@ namespace kumi
     template<typename Function,
              kumi::concepts::record_type T,
              kumi::concepts::sized_product_type<kumi::size_v<T>>... Ts>
-    using map_field_t = decltype(kumi::map_field(std::declval<Function>(), std::declval<T>(), std::declval<Ts>()...));
+    using map_field_t =
+      decltype(kumi::map_field(kumi::declval<Function>(), kumi::declval<T>(), kumi::declval<Ts>()...));
     template<typename Function,
              kumi::concepts::record_type T,
              kumi::concepts::sized_product_type<kumi::size_v<T>>... Ts>
@@ -4266,12 +4400,12 @@ namespace kumi
     template<typename T, typename V, std::size_t... I>
     KUMI_HIDDEN_ABI constexpr auto push_front_(kumi::_::adl_tag_t, T&& t, V&& v, std::index_sequence<I...>)
     {
-      return kumi::builder<T>::make(KUMI_FWD(v), get<I>(KUMI_FWD(t))...);
+      return kumi::_::make_as<T>{}(KUMI_FWD(v), get<I>(KUMI_FWD(t))...);
     }
     template<typename T, typename V, std::size_t... I>
     KUMI_HIDDEN_ABI constexpr auto push_back_(kumi::_::adl_tag_t, T&& t, V&& v, std::index_sequence<I...>)
     {
-      return kumi::builder<T>::make(get<I>(KUMI_FWD(t))..., KUMI_FWD(v));
+      return kumi::_::make_as<T>{}(get<I>(KUMI_FWD(t))..., KUMI_FWD(v));
     }
   }
   struct push_front_t
@@ -4286,7 +4420,7 @@ namespace kumi
   {
     template<kumi::concepts::product_type T> [[nodiscard]] KUMI_ABI constexpr auto operator()(T&& t) const
     {
-      if constexpr (kumi::concepts::empty_product_type<T>) return kumi::builder<T>::make();
+      if constexpr (kumi::concepts::empty_product_type<T>) return kumi::_::make_as<T>{}();
       else return kumi::_::builder(KUMI_FWD(t), kumi::function::shift_index_sequence<1, kumi::size_v<T> - 1>{});
     }
   };
@@ -4302,7 +4436,7 @@ namespace kumi
   {
     template<kumi::concepts::product_type T> [[nodiscard]] KUMI_ABI constexpr auto operator()(T&& t) const
     {
-      if constexpr (kumi::concepts::empty_product_type<T>) return kumi::builder<T>::make();
+      if constexpr (kumi::concepts::empty_product_type<T>) return kumi::_::make_as<T>{}();
       else return kumi::_::builder(KUMI_FWD(t), std::make_index_sequence<kumi::size_v<T> - 1>{});
     }
   };
@@ -4313,23 +4447,23 @@ namespace kumi
   namespace result
   {
     template<kumi::concepts::product_type T, typename V>
-    using push_front_t = decltype(kumi::push_front(std::declval<T>(), std::declval<V>()));
+    using push_front_t = decltype(kumi::push_front(kumi::declval<T>(), kumi::declval<V>()));
     template<kumi::concepts::product_type T, typename V> struct push_front
     {
       using type = kumi::result::push_front_t<T, V>;
     };
-    template<kumi::concepts::product_type T> using pop_front_t = decltype(kumi::pop_front(std::declval<T>()));
+    template<kumi::concepts::product_type T> using pop_front_t = decltype(kumi::pop_front(kumi::declval<T>()));
     template<kumi::concepts::product_type T> struct pop_front
     {
       using type = kumi::result::pop_front_t<T>;
     };
     template<kumi::concepts::product_type T, typename V>
-    using push_back_t = decltype(kumi::push_back(std::declval<T>(), std::declval<V>()));
+    using push_back_t = decltype(kumi::push_back(kumi::declval<T>(), kumi::declval<V>()));
     template<kumi::concepts::product_type T, typename V> struct push_back
     {
       using type = kumi::result::push_back_t<T, V>;
     };
-    template<kumi::concepts::product_type T> using pop_back_t = decltype(kumi::pop_back(std::declval<T>()));
+    template<kumi::concepts::product_type T> using pop_back_t = decltype(kumi::pop_back(kumi::declval<T>()));
     template<kumi::concepts::product_type T> struct pop_back
     {
       using type = kumi::result::pop_back_t<T>;
@@ -4396,7 +4530,7 @@ namespace kumi
     template<typename Function, kumi::concepts::product_type T, typename... Value>
     requires((sizeof...(Value) == 0) || (sizeof...(Value) == 1))
     using fold_left_t =
-      decltype(kumi::fold_left(std::declval<Function>(), std::declval<T>(), std::declval<Value>()...));
+      decltype(kumi::fold_left(kumi::declval<Function>(), kumi::declval<T>(), kumi::declval<Value>()...));
     template<typename Function, kumi::concepts::product_type T, typename... Value>
     requires((sizeof...(Value) == 0) || (sizeof...(Value) == 1))
     struct fold_left
@@ -4406,7 +4540,7 @@ namespace kumi
     template<typename Function, kumi::concepts::product_type T, typename... Value>
     requires((sizeof...(Value) == 0) || (sizeof...(Value) == 1))
     using fold_right_t =
-      decltype(kumi::fold_right(std::declval<Function>(), std::declval<T>(), std::declval<Value>()...));
+      decltype(kumi::fold_right(kumi::declval<Function>(), kumi::declval<T>(), kumi::declval<Value>()...));
     template<typename Function, kumi::concepts::product_type T, typename... Value>
     requires((sizeof...(Value) == 0) || (sizeof...(Value) == 1))
     struct fold_right
@@ -4526,28 +4660,30 @@ namespace kumi
   {
     template<typename T, typename... F>
     requires((sizeof...(F) == 0) || (sizeof...(F) == 1))
-    using max_t = decltype(kumi::max(std::declval<T>(), std::declval<F>()...));
+    using max_t = decltype(kumi::max(kumi::declval<T>(), kumi::declval<F>()...));
     template<typename T, typename... F>
     requires((sizeof...(F) == 0) || (sizeof...(F) == 1))
     struct max
     {
       using type = kumi::result::max_t<T, F...>;
     };
-    template<typename T, typename F> using max_flat_t = decltype(kumi::max_flat(std::declval<T>(), std::declval<F>()));
+    template<typename T, typename F>
+    using max_flat_t = decltype(kumi::max_flat(kumi::declval<T>(), kumi::declval<F>()));
     template<typename T, typename F> struct max_flat
     {
       using type = kumi::result::max_flat_t<T, F>;
     };
     template<typename T, typename... F>
     requires((sizeof...(F) == 0) || (sizeof...(F) == 1))
-    using min_t = decltype(kumi::min(std::declval<T>(), std::declval<F>()...));
+    using min_t = decltype(kumi::min(kumi::declval<T>(), kumi::declval<F>()...));
     template<typename T, typename... F>
     requires((sizeof...(F) == 0) || (sizeof...(F) == 1))
     struct min
     {
       using type = kumi::result::min_t<T, F...>;
     };
-    template<typename T, typename F> using min_flat_t = decltype(kumi::min_flat(std::declval<T>(), std::declval<F>()));
+    template<typename T, typename F>
+    using min_flat_t = decltype(kumi::min_flat(kumi::declval<T>(), kumi::declval<F>()));
     template<typename T, typename F> struct min_flat
     {
       using type = kumi::result::min_flat_t<T, F>;
@@ -4573,7 +4709,8 @@ namespace kumi
   {
     template<kumi::concepts::product_type T> [[nodiscard]] KUMI_ABI constexpr auto operator()(T&& t) const noexcept
     {
-      if constexpr (kumi::concepts::empty_product_type<T>) return kumi::tuple{builder<T>::make(), builder<T>::make()};
+      if constexpr (kumi::concepts::empty_product_type<T>)
+        return kumi::tuple{kumi::_::make_as<T>{}(), kumi::_::make_as<T>{}()};
       else
       {
         constexpr auto in = select_in_<T, Pred>(kumi::_::adl_tag, kumi::function::indexes_for<T>{});
@@ -4586,7 +4723,7 @@ namespace kumi
   {
     template<kumi::concepts::product_type T> [[nodiscard]] KUMI_ABI constexpr auto operator()(T&& t) const noexcept
     {
-      if constexpr (kumi::concepts::empty_product_type<T>) return builder<T>::make();
+      if constexpr (kumi::concepts::empty_product_type<T>) return kumi::_::make_as<T>{}();
       else
       {
         constexpr auto pos = select_in_<T, Pred>(kumi::_::adl_tag, kumi::function::indexes_for<T>{});
@@ -4598,7 +4735,7 @@ namespace kumi
   {
     template<kumi::concepts::product_type T> [[nodiscard]] KUMI_ABI constexpr auto operator()(T&& t) const noexcept
     {
-      if constexpr (kumi::concepts::empty_product_type<T>) return builder<T>::make();
+      if constexpr (kumi::concepts::empty_product_type<T>) return kumi::_::make_as<T>{}();
       else
       {
         constexpr auto pos = select_out_<T, Pred>(kumi::_::adl_tag, kumi::function::indexes_for<T>{});
@@ -4612,19 +4749,19 @@ namespace kumi
   namespace result
   {
     template<template<typename> typename Pred, kumi::concepts::product_type T>
-    using partition_t = decltype(kumi::partition<Pred>(std::declval<T>()));
+    using partition_t = decltype(kumi::partition<Pred>(kumi::declval<T>()));
     template<template<typename> typename Pred, kumi::concepts::product_type T> struct partition
     {
       using type = kumi::result::partition_t<Pred, T>;
     };
     template<template<typename> typename Pred, kumi::concepts::product_type T>
-    using filter_t = decltype(kumi::filter<Pred>(std::declval<T>()));
+    using filter_t = decltype(kumi::filter<Pred>(kumi::declval<T>()));
     template<template<typename> typename Pred, kumi::concepts::product_type T> struct filter
     {
       using type = kumi::result::filter_t<Pred, T>;
     };
     template<template<typename> typename Pred, kumi::concepts::product_type T>
-    using filter_not_t = decltype(kumi::filter_not<Pred>(std::declval<T>()));
+    using filter_not_t = decltype(kumi::filter_not<Pred>(kumi::declval<T>()));
     template<template<typename> typename Pred, kumi::concepts::product_type T> struct filter_not
     {
       using type = kumi::result::filter_not_t<Pred, T>;
@@ -4744,7 +4881,7 @@ namespace kumi
         if constexpr (kumi::concepts::projection_map<decltype(P)>) return C<P>{}(KUMI_FWD(t));
         else
         {
-          static_assert(requires { get<P>(std::declval<T>()); }, "[KUMI] - Invalid projection for input type");
+          static_assert(requires { get<P>(kumi::declval<T>()); }, "[KUMI] - Invalid projection for input type");
           return get<P>(KUMI_FWD(t));
         }
       }
@@ -4753,7 +4890,7 @@ namespace kumi
     template<typename T, typename S, auto... E>
     KUMI_HIDDEN_ABI constexpr auto reindex_(kumi::_::adl_tag_t, T&& t, S self, kumi::projection_map<E...>)
     {
-      return kumi::builder<T>::make(kumi::_::reindex_case(KUMI_FWD(t), self, kumi::projection_map<E>{})...);
+      return kumi::_::make_as<T>{}(kumi::_::reindex_case(KUMI_FWD(t), self, kumi::projection_map<E>{})...);
     }
   }
   template<std::size_t... Idx> struct reorder_t
@@ -4761,16 +4898,16 @@ namespace kumi
     template<kumi::concepts::product_type T> [[nodiscard]] KUMI_ABI constexpr auto operator()(T&& t) const
     {
       static_assert(((Idx < kumi::size_v<T>) && ...), "[KUMI] - Index out of bounds");
-      return builder<T>::make(get<Idx>(KUMI_FWD(t))...);
+      return kumi::_::builder(KUMI_FWD(t), std::index_sequence<Idx...>{});
     }
   };
   template<kumi::concepts::identifier auto... Name> struct reorder_fields_t
   {
     template<kumi::concepts::product_type Tuple> [[nodiscard]] KUMI_ABI constexpr auto operator()(Tuple&& t) const
     {
-      static_assert((requires { get<Name>(std::declval<Tuple>()); } && ...),
+      static_assert((requires { get<Name>(kumi::declval<Tuple>()); } && ...),
                     "[KUMI] - Identifier not present in input type");
-      return builder<Tuple>::make(Name = get<Name>(KUMI_FWD(t))...);
+      return kumi::_::make_as<Tuple>{}(Name = get<Name>(KUMI_FWD(t))...);
     }
   };
   template<kumi::concepts::projection_map auto Projections> struct reindex_t
@@ -4778,8 +4915,8 @@ namespace kumi
     template<kumi::concepts::product_type T> [[nodiscard]] KUMI_ABI constexpr auto operator()(T&& t) const
     {
       using proj_t = std::remove_cvref_t<decltype(Projections)>;
-      if constexpr (kumi::concepts::empty_product_type<T>) return builder<T>::make();
-      else if constexpr (proj_t::size() == 0) return builder<T>::make();
+      if constexpr (kumi::concepts::empty_product_type<T>) return kumi::_::make_as<T>{}();
+      else if constexpr (proj_t::size() == 0) return kumi::_::make_as<T>{}();
       else return reindex_(kumi::_::adl_tag, KUMI_FWD(t), (*this), Projections);
     }
   };
@@ -4789,19 +4926,19 @@ namespace kumi
   namespace result
   {
     template<kumi::concepts::product_type T, std::size_t... Idx>
-    using reorder_t = decltype(kumi::reorder<Idx...>(std::declval<T>()));
+    using reorder_t = decltype(kumi::reorder<Idx...>(kumi::declval<T>()));
     template<kumi::concepts::product_type T, std::size_t... Idx> struct reorder
     {
       using type = kumi::result::reorder_t<T, Idx...>;
     };
     template<kumi::concepts::product_type Tuple, kumi::concepts::identifier auto... Name>
-    using reorder_fields_t = decltype(kumi::reorder_fields<Name...>(std::declval<Tuple>()));
+    using reorder_fields_t = decltype(kumi::reorder_fields<Name...>(kumi::declval<Tuple>()));
     template<kumi::concepts::product_type Tuple, kumi::concepts::identifier auto... Name> struct reorder_fields
     {
       using type = kumi::result::reorder_fields_t<Tuple, Name...>;
     };
     template<kumi::concepts::product_type T, kumi::concepts::projection_map auto Indexes>
-    using reindex_t = decltype(kumi::reindex<Indexes>(std::declval<T>()));
+    using reindex_t = decltype(kumi::reindex<Indexes>(kumi::declval<T>()));
     template<kumi::concepts::product_type T, kumi::concepts::projection_map auto Indexes> struct reindex
     {
       using type = kumi::result::reindex_t<T, Indexes>;
@@ -4936,7 +5073,7 @@ namespace kumi
   {
     template<kumi::concepts::monoid M, kumi::concepts::product_type T, typename... Value>
     requires((sizeof...(Value) == 0) || (sizeof...(Value) == 1))
-    using reduce_t = decltype(kumi::reduce(std::declval<M>(), std::declval<T>(), std::declval<Value>()...));
+    using reduce_t = decltype(kumi::reduce(kumi::declval<M>(), kumi::declval<T>(), kumi::declval<Value>()...));
     template<kumi::concepts::monoid M, kumi::concepts::product_type T, typename... Value>
     requires((sizeof...(Value) == 0) || (sizeof...(Value) == 1))
     struct reduce
@@ -4946,7 +5083,7 @@ namespace kumi
     template<typename F, kumi::concepts::monoid M, kumi::concepts::product_type T, typename... Value>
     requires((sizeof...(Value) == 0) || (sizeof...(Value) == 1))
     using map_reduce_t =
-      decltype(kumi::map_reduce(std::declval<F>(), std::declval<M>(), std::declval<T>(), std::declval<Value>()...));
+      decltype(kumi::map_reduce(kumi::declval<F>(), kumi::declval<M>(), kumi::declval<T>(), kumi::declval<Value>()...));
     template<typename F, kumi::concepts::monoid M, kumi::concepts::product_type T, typename... Value>
     requires((sizeof...(Value) == 0) || (sizeof...(Value) == 1))
     struct map_reduce
@@ -4955,7 +5092,7 @@ namespace kumi
     };
     template<kumi::concepts::product_type T, typename... Value>
     requires((sizeof...(Value) == 0) || (sizeof...(Value) == 1))
-    using sum_t = decltype(kumi::sum(std::declval<T>(), std::declval<Value>()...));
+    using sum_t = decltype(kumi::sum(kumi::declval<T>(), kumi::declval<Value>()...));
     template<kumi::concepts::product_type T, typename... Value>
     requires((sizeof...(Value) == 0) || (sizeof...(Value) == 1))
     struct sum
@@ -4964,7 +5101,7 @@ namespace kumi
     };
     template<kumi::concepts::product_type T, typename... Value>
     requires((sizeof...(Value) == 0) || (sizeof...(Value) == 1))
-    using prod_t = decltype(kumi::prod(std::declval<T>(), std::declval<Value>()...));
+    using prod_t = decltype(kumi::prod(kumi::declval<T>(), kumi::declval<Value>()...));
     template<kumi::concepts::product_type T, typename... Value>
     requires((sizeof...(Value) == 0) || (sizeof...(Value) == 1))
     struct prod
@@ -4973,7 +5110,7 @@ namespace kumi
     };
     template<kumi::concepts::product_type T, typename... Value>
     requires((sizeof...(Value) == 0) || (sizeof...(Value) == 1))
-    using bit_and_t = decltype(kumi::bit_and(std::declval<T>(), std::declval<Value>()...));
+    using bit_and_t = decltype(kumi::bit_and(kumi::declval<T>(), kumi::declval<Value>()...));
     template<kumi::concepts::product_type T, typename... Value>
     requires((sizeof...(Value) == 0) || (sizeof...(Value) == 1))
     struct bit_and
@@ -4982,7 +5119,7 @@ namespace kumi
     };
     template<kumi::concepts::product_type T, typename... Value>
     requires((sizeof...(Value) == 0) || (sizeof...(Value) == 1))
-    using bit_or_t = decltype(kumi::bit_or(std::declval<T>(), std::declval<Value>()...));
+    using bit_or_t = decltype(kumi::bit_or(kumi::declval<T>(), kumi::declval<Value>()...));
     template<kumi::concepts::product_type T, typename... Value>
     requires((sizeof...(Value) == 0) || (sizeof...(Value) == 1))
     struct bit_or
@@ -4991,7 +5128,7 @@ namespace kumi
     };
     template<kumi::concepts::product_type T, typename... Value>
     requires((sizeof...(Value) == 0) || (sizeof...(Value) == 1))
-    using bit_xor_t = decltype(kumi::bit_xor(std::declval<T>(), std::declval<Value>()...));
+    using bit_xor_t = decltype(kumi::bit_xor(kumi::declval<T>(), kumi::declval<Value>()...));
     template<kumi::concepts::product_type T, typename... Value>
     requires((sizeof...(Value) == 0) || (sizeof...(Value) == 1))
     struct bit_xor
@@ -5006,14 +5143,14 @@ namespace kumi
   {
     template<kumi::concepts::product_type T> [[nodiscard]] KUMI_ABI constexpr auto operator()(T&& t) const
     {
-      if constexpr (kumi::concepts::empty_product_type<T>) return builder<T>::make();
+      if constexpr (kumi::concepts::empty_product_type<T>) return kumi::_::make_as<T>{}();
       else return kumi::_::builder(KUMI_FWD(t), kumi::function::reverse_index_sequence<kumi::size_v<T>>{});
     }
   };
   KUMI_VARIABLE_ABI constexpr reverse_t reverse{};
   namespace result
   {
-    template<kumi::concepts::product_type T> using reverse_t = decltype(kumi::reverse(std::declval<T>()));
+    template<kumi::concepts::product_type T> using reverse_t = decltype(kumi::reverse(kumi::declval<T>()));
     template<kumi::concepts::product_type T> struct reverse
     {
       using type = kumi::result::reverse_t<T>;
@@ -5050,13 +5187,13 @@ namespace kumi
   namespace result
   {
     template<std::size_t R, kumi::concepts::product_type T>
-    using rotate_left_t = decltype(kumi::rotate_left<R>(std::declval<T>()));
+    using rotate_left_t = decltype(kumi::rotate_left<R>(kumi::declval<T>()));
     template<std::size_t R, kumi::concepts::product_type T> struct rotate_left
     {
       using type = kumi::result::rotate_left_t<R, T>;
     };
     template<std::size_t R, kumi::concepts::product_type T>
-    using rotate_right_t = decltype(kumi::rotate_right<R>(std::declval<T>()));
+    using rotate_right_t = decltype(kumi::rotate_right<R>(kumi::declval<T>()));
     template<std::size_t R, kumi::concepts::product_type T> struct rotate_right
     {
       using type = kumi::result::rotate_right_t<R, T>;
@@ -5100,12 +5237,12 @@ namespace kumi
     [[nodiscard]] KUMI_ABI constexpr auto operator()(Function f, T&& t, Value init) const
     {
       if constexpr (kumi::concepts::record_type<T>) return (*this)(f, kumi::values_of(KUMI_FWD(t)), init);
-      else if constexpr (kumi::concepts::empty_product_type<T>) return kumi::tuple{};
+      else if constexpr (kumi::concepts::empty_product_type<T>) return kumi::_::make_as<T>{}();
       else if constexpr (kumi::concepts::sized_product_type<T, 1>)
-        return kumi::tuple{kumi::invoke(f, init, get<0>(KUMI_FWD(t)))};
+        return kumi::_::make_as<T>{}(kumi::invoke(f, init, get<0>(KUMI_FWD(t))));
       else
       {
-        return inclusive_scan_left_(kumi::_::adl_tag, KUMI_FWD(t), init, f, kumi::make_tuple,
+        return inclusive_scan_left_(kumi::_::adl_tag, KUMI_FWD(t), init, f, kumi::_::make_as<T>{},
                                     std::make_index_sequence<kumi::size_v<T> - 1>{});
       }
     }
@@ -5122,11 +5259,11 @@ namespace kumi
     [[nodiscard]] KUMI_ABI constexpr auto operator()(Function f, T&& t, Value init) const
     {
       if constexpr (kumi::concepts::record_type<T>) return (*this)(f, kumi::values_of(KUMI_FWD(t)), init);
-      else if constexpr (kumi::concepts::empty_product_type<T>) return kumi::tuple{};
-      else if constexpr (kumi::concepts::sized_product_type<T, 1>) return kumi::tuple{init};
+      else if constexpr (kumi::concepts::empty_product_type<T>) return kumi::_::make_as<T>{}();
+      else if constexpr (kumi::concepts::sized_product_type<T, 1>) return kumi::_::make_as<T>{}(init);
       else
       {
-        return exclusive_scan_left_(kumi::_::adl_tag, KUMI_FWD(t), init, f, kumi::make_tuple,
+        return exclusive_scan_left_(kumi::_::adl_tag, KUMI_FWD(t), init, f, kumi::_::make_as<T>{},
                                     std::make_index_sequence<kumi::size_v<T> - 1>{});
       }
     }
@@ -5143,12 +5280,12 @@ namespace kumi
     [[nodiscard]] KUMI_ABI constexpr auto operator()(Function f, T&& t, Value init) const
     {
       if constexpr (kumi::concepts::record_type<T>) return (*this)(KUMI_FWD(f), kumi::values_of(KUMI_FWD(t)), init);
-      else if constexpr (kumi::concepts::empty_product_type<T>) return kumi::tuple{};
+      else if constexpr (kumi::concepts::empty_product_type<T>) return kumi::_::make_as<T>{}();
       else if constexpr (kumi::concepts::sized_product_type<T, 1>)
-        return kumi::tuple{kumi::invoke(f, get<0>(KUMI_FWD(t)), init)};
+        return kumi::_::make_as<T>{}(kumi::invoke(f, get<0>(KUMI_FWD(t)), init));
       else
       {
-        return inclusive_scan_right_(kumi::_::adl_tag, KUMI_FWD(t), init, f, kumi::make_tuple,
+        return inclusive_scan_right_(kumi::_::adl_tag, KUMI_FWD(t), init, f, kumi::_::make_as<T>{},
                                      std::make_index_sequence<kumi::size_v<T> - 1>{});
       }
     }
@@ -5165,11 +5302,11 @@ namespace kumi
     [[nodiscard]] KUMI_ABI constexpr auto operator()(Function f, T&& t, Value init) const
     {
       if constexpr (kumi::concepts::record_type<T>) return (*this)(KUMI_FWD(f), kumi::values_of(KUMI_FWD(t)), init);
-      else if constexpr (kumi::concepts::empty_product_type<T>) return kumi::tuple{};
-      else if constexpr (kumi::concepts::sized_product_type<T, 1>) return kumi::tuple{init};
+      else if constexpr (kumi::concepts::empty_product_type<T>) return kumi::_::make_as<T>{}();
+      else if constexpr (kumi::concepts::sized_product_type<T, 1>) return kumi::_::make_as<T>{}(init);
       else
       {
-        return exclusive_scan_right_(kumi::_::adl_tag, KUMI_FWD(t), init, f, kumi::make_tuple,
+        return exclusive_scan_right_(kumi::_::adl_tag, KUMI_FWD(t), init, f, kumi::_::make_as<T>{},
                                      std::make_index_sequence<kumi::size_v<T> - 1>{});
       }
     }
@@ -5189,7 +5326,7 @@ namespace kumi
     template<typename Function, kumi::concepts::product_type T, typename... Value>
     requires((sizeof...(Value) == 0) || (sizeof...(Value) == 1))
     using inclusive_scan_right_t =
-      decltype(kumi::inclusive_scan_right(std::declval<Function>(), std::declval<T>(), std::declval<Value>()...));
+      decltype(kumi::inclusive_scan_right(kumi::declval<Function>(), kumi::declval<T>(), kumi::declval<Value>()...));
     template<typename Function, kumi::concepts::product_type T, typename... Value>
     requires((sizeof...(Value) == 0) || (sizeof...(Value) == 1))
     struct inclusive_scan_right
@@ -5199,7 +5336,7 @@ namespace kumi
     template<typename Function, kumi::concepts::product_type T, typename... Value>
     requires((sizeof...(Value) == 0) || (sizeof...(Value) == 1))
     using exclusive_scan_right_t =
-      decltype(kumi::exclusive_scan_right(std::declval<Function>(), std::declval<T>(), std::declval<Value>()...));
+      decltype(kumi::exclusive_scan_right(kumi::declval<Function>(), kumi::declval<T>(), kumi::declval<Value>()...));
     template<typename Function, kumi::concepts::product_type T, typename... Value>
     requires((sizeof...(Value) == 0) || (sizeof...(Value) == 1))
     struct exclusive_scan_right
@@ -5209,7 +5346,7 @@ namespace kumi
     template<typename Function, kumi::concepts::product_type T, typename... Value>
     requires((sizeof...(Value) == 0) || (sizeof...(Value) == 1))
     using inclusive_scan_left_t =
-      decltype(kumi::inclusive_scan_left(std::declval<Function>(), std::declval<T>(), std::declval<Value>()...));
+      decltype(kumi::inclusive_scan_left(kumi::declval<Function>(), kumi::declval<T>(), kumi::declval<Value>()...));
     template<typename Function, kumi::concepts::product_type T, typename... Value>
     requires((sizeof...(Value) == 0) || (sizeof...(Value) == 1))
     struct inclusive_scan_left
@@ -5219,7 +5356,7 @@ namespace kumi
     template<typename Function, kumi::concepts::product_type T, typename... Value>
     requires((sizeof...(Value) == 0) || (sizeof...(Value) == 1))
     using exclusive_scan_left_t =
-      decltype(kumi::exclusive_scan_left(std::declval<Function>(), std::declval<T>(), std::declval<Value>()...));
+      decltype(kumi::exclusive_scan_left(kumi::declval<Function>(), kumi::declval<T>(), kumi::declval<Value>()...));
     template<typename Function, kumi::concepts::product_type T, typename... Value>
     requires((sizeof...(Value) == 0) || (sizeof...(Value) == 1))
     struct exclusive_scan_left
@@ -5235,8 +5372,8 @@ namespace kumi
     template<std::size_t N, std::size_t O, std::size_t Sz, typename T, std::size_t... I>
     KUMI_HIDDEN_ABI constexpr auto tiles_(kumi::_::adl_tag_t, T&& t, std::index_sequence<I...>)
     {
-      return kumi::tuple{kumi::_::builder(
-        KUMI_FWD(t), kumi::function::slice_index_sequence<I * O, (I * O + N < Sz) ? (I * O + N) : Sz>{})...};
+      return kumi::_::make_as<T>{}(kumi::_::builder(
+        KUMI_FWD(t), kumi::function::slice_index_sequence<I * O, (I * O + N < Sz) ? (I * O + N) : Sz>{})...);
     }
   }
   template<std::size_t N, std::size_t O> struct tiles_t
@@ -5244,7 +5381,7 @@ namespace kumi
     template<kumi::concepts::product_type T> [[nodiscard]] KUMI_ABI constexpr auto operator()(T&& t) const
     {
       static_assert(N > 0 && N <= kumi::size_v<T>, "[KUMI] - Invalid tile size");
-      if constexpr (N == kumi::size_v<T>) return kumi::make_tuple(t);
+      if constexpr (N == kumi::size_v<T>) return kumi::_::make_as<T>{}(t);
       else
       {
         constexpr auto range = std::make_index_sequence<1 + (kumi::size_v<T> - N + O - 1) / O>{};
@@ -5258,19 +5395,19 @@ namespace kumi
   namespace result
   {
     template<std::size_t N, std::size_t O, kumi::concepts::product_type T>
-    using tiles_t = decltype(kumi::tiles<N, O>(std::declval<T>()));
+    using tiles_t = decltype(kumi::tiles<N, O>(kumi::declval<T>()));
     template<std::size_t N, std::size_t O, kumi::concepts::product_type T> struct tiles
     {
       using type = kumi::result::tiles_t<N, O, T>;
     };
     template<std::size_t N, kumi::concepts::product_type T>
-    using windows_t = decltype(kumi::windows<N>(std::declval<T>()));
+    using windows_t = decltype(kumi::windows<N>(kumi::declval<T>()));
     template<std::size_t N, kumi::concepts::product_type T> struct windows
     {
       using type = kumi::result::windows_t<N, T>;
     };
     template<std::size_t N, kumi::concepts::product_type T>
-    using chunks_t = decltype(kumi::chunks<N>(std::declval<T>()));
+    using chunks_t = decltype(kumi::chunks<N>(kumi::declval<T>()));
     template<std::size_t N, kumi::concepts::product_type T> struct chunks
     {
       using type = kumi::result::chunks_t<N, T>;
@@ -5287,7 +5424,7 @@ namespace kumi
                                                         std::index_sequence<I...>,
                                                         std::index_sequence<J...> is)
     {
-      return kumi::make_tuple(kumi::_::builder(KUMI_FWD(t), std::integral_constant<std::size_t, I>{}, is)...);
+      return kumi::_::make_as<T>{}(kumi::_::builder(KUMI_FWD(t), std::integral_constant<std::size_t, I>{}, is)...);
     }
   }
   struct transpose_t
@@ -5295,8 +5432,8 @@ namespace kumi
     template<kumi::concepts::product_type T> [[nodiscard]] KUMI_ABI constexpr auto operator()(T&& t) const
     {
       static_assert(kumi::_::supports_transpose<T>, "[KUMI] - Cannot transpose given product type");
-      if constexpr (kumi::concepts::empty_product_type<T>) return kumi::tuple{};
-      else if constexpr (kumi::concepts::record_type<T>) return (*this)(kumi::values_of(KUMI_FWD(t)));
+      if constexpr (kumi::concepts::record_type<T>) return (*this)(kumi::values_of(KUMI_FWD(t)));
+      else if constexpr (kumi::concepts::empty_product_type<T>) return kumi::_::make_as<T>{}();
       else
       {
         constexpr std::size_t c = kumi::size_v<T>;
@@ -5310,7 +5447,7 @@ namespace kumi
   KUMI_VARIABLE_ABI constexpr transpose_t transpose{};
   namespace result
   {
-    template<kumi::concepts::product_type T> using transpose_t = decltype(kumi::transpose(std::declval<T>()));
+    template<kumi::concepts::product_type T> using transpose_t = decltype(kumi::transpose(kumi::declval<T>()));
     template<kumi::concepts::product_type T> struct transpose
     {
       using type = kumi::result::transpose_t<T>;
@@ -5364,12 +5501,12 @@ namespace kumi
   KUMI_VARIABLE_ABI constexpr all_unique_t all_unique{};
   namespace result
   {
-    template<kumi::concepts::product_type T> using unique_t = decltype(kumi::unique(std::declval<T>()));
+    template<kumi::concepts::product_type T> using unique_t = decltype(kumi::unique(kumi::declval<T>()));
     template<kumi::concepts::product_type T> struct unique
     {
       using type = kumi::result::unique_t<T>;
     };
-    template<kumi::concepts::product_type T> using all_unique_t = decltype(kumi::all_unique(std::declval<T>()));
+    template<kumi::concepts::product_type T> using all_unique_t = decltype(kumi::all_unique(kumi::declval<T>()));
     template<kumi::concepts::product_type T> struct all_unique
     {
       using type = kumi::result::all_unique_t<T>;
@@ -5392,7 +5529,7 @@ namespace kumi
     KUMI_HIDDEN_ABI constexpr auto zip_intern_(T&& t, kumi::index_t<N>, std::index_sequence<I...>)
     {
       using U = kumi::common_product_type_t<std::remove_cvref_t<kumi::function::element_or_t<I, T, kumi::unit>>...>;
-      return kumi::builder<U>::make(kumi::function::get_or<N>(get<I>(KUMI_FWD(t)), kumi::none)...);
+      return kumi::_::make_as<U>{}(kumi::function::get_or<N>(get<I>(KUMI_FWD(t)), kumi::none)...);
     }
     template<typename T, std::size_t... I, std::size_t... J>
     KUMI_HIDDEN_ABI constexpr auto zip_max_(kumi::_::adl_tag_t,
@@ -5459,19 +5596,19 @@ namespace kumi
   namespace result
   {
     template<kumi::concepts::product_type T0, kumi::concepts::product_type... Ts>
-    using zip_t = decltype(kumi::zip(std::declval<T0>(), std::declval<Ts>()...));
+    using zip_t = decltype(kumi::zip(kumi::declval<T0>(), kumi::declval<Ts>()...));
     template<kumi::concepts::product_type T0, kumi::concepts::sized_product_type<kumi::size_v<T0>>... Ts> struct zip
     {
       using type = kumi::result::zip_t<T0, Ts...>;
     };
     template<kumi::concepts::product_type T0, kumi::concepts::product_type... Ts>
-    using zip_min_t = decltype(kumi::zip_min(std::declval<T0>(), std::declval<Ts>()...));
+    using zip_min_t = decltype(kumi::zip_min(kumi::declval<T0>(), kumi::declval<Ts>()...));
     template<kumi::concepts::product_type T0, kumi::concepts::product_type... Ts> struct zip_min
     {
       using type = kumi::result::zip_min_t<T0, Ts...>;
     };
     template<kumi::concepts::product_type T0, kumi::concepts::product_type... Ts>
-    using zip_max_t = decltype(kumi::zip_max(std::declval<T0>(), std::declval<Ts>()...));
+    using zip_max_t = decltype(kumi::zip_max(kumi::declval<T0>(), kumi::declval<Ts>()...));
     template<kumi::concepts::product_type T0, kumi::concepts::product_type... Ts> struct zip_max
     {
       using type = kumi::result::zip_max_t<T0, Ts...>;
