@@ -18,6 +18,13 @@ TTS_CASE( "Check max_scalar_size on proper types" )
                                        int, kumi::tuple<std::int8_t, std::int8_t>>>));
 };
 
+TTS_CASE( "Check max_scalar_size on logicals" )
+{
+  TTS_CONSTEXPR_EQUAL(sizeof(float),        eve::max_scalar_size_v<eve::logical<float>>);
+  TTS_CONSTEXPR_EQUAL(sizeof(std::int8_t),  eve::max_scalar_size_v<eve::logical<std::int8_t>>);
+  TTS_CONSTEXPR_EQUAL(sizeof(double),       eve::max_scalar_size_v<eve::logical<double>>);
+};
+
 struct not_literal : kumi::tuple<double,int>
 {
   not_literal(int n) : kumi::tuple<double,int>{6.98,n} {}

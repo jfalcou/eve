@@ -12,6 +12,8 @@
 #include <eve/module/core/regular/if_else.hpp>
 #include <eve/module/core/regular/slide_left.hpp>
 
+#include <eve/detail/intrinsic_wrappers/x86/should_use_zmm.hpp>
+#include <eve/traits/max_scalar_size.hpp>
 #include <eve/types/top_bits.hpp>
 
 EVE_NAMESPACE::_
@@ -158,18 +160,9 @@ EVE_NAMESPACE::_
     }
   };
 
-  template<typename T> constexpr std::size_t compress_bmi_max_field_size()
-  {
-    return kumi::max_flat( kumi::as_tuple_t<T> {}, [](auto m) { return sizeof(m); });
-  }
-
-  template<typename T, width_type N>
-  constexpr bool compress_bmi_zmm_ok = current_api >= avx512
-                                    && (expected_width_v<std::uint8_t> == 64 || compress_bmi_max_field_size<T>() * N >= 64);
-
   template<typename T, width_type N, bool ZmmOk> constexpr bool compress_bmi_should_split()
   {
-    constexpr std::size_t max_field_size = compress_bmi_max_field_size<T>();
+    constexpr std::size_t max_field_size = max_scalar_size_v<T>;
 
     if constexpr ( current_api >= avx512 )
     {
@@ -215,6 +208,6 @@ EVE_NAMESPACE::_
                            top_bits<logical<wide<U, N>>> mask) noexcept
     requires (N >= 4)
   {
-    return compress_using_bmi_impl<compress_bmi_zmm_ok<T, N>>(v, mask);
+    return compress_using_bmi_impl<should_use_zmm<wide<T, N>>>(v, mask);
   }
 }
