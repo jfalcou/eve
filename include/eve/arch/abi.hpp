@@ -9,6 +9,7 @@
 
 #include <eve/config.hpp>
 #include <eve/arch/cpu/abi.hpp>
+#include <eve/traits/translation.hpp>
 
 #include <eve/deps/kumi.hpp>
 #include <type_traits>

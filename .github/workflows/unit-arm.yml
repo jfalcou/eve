@@ -44,7 +44,7 @@ jobs:
       fail-fast: false
       matrix:
         cfg:
-        - { comp: gcc  , arch: sve  , opts: -Wno-psabi }
+        - { comp: gcc  , arch: sve  , opts: -Wno-psabi, heavy: cmake/config/heavy/gcc.sve.csv }
         - { comp: gcc  , arch: sve2 , opts: -Wno-psabi }
         - { comp: clang, arch: sve2 , opts: -Wno-psabi }
         ## A hosted runner per chunk, ten per target: under qemu a chunk of a whole module runs over an hour.
@@ -70,6 +70,7 @@ jobs:
           mkdir build
           cd build
           cmake ..  -G Ninja -DEVE_HEAVY_POOL=2 -DEVE_TEST_LOT=family -DEVE_OPTIONS="${{ matrix.cfg.opts }}" \
+                    -DEVE_HEAVY_UNITS="${{ matrix.cfg.heavy }}" \
                     -DCMAKE_TOOLCHAIN_FILE=../cmake/toolchain/${{ matrix.cfg.comp }}.${{ matrix.cfg.arch }}.cmake
       - name: Compile ${{ matrix.chunk.name }}
         if: needs.gate.outputs.run == 'true'

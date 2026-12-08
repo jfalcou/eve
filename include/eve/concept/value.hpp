@@ -26,7 +26,7 @@ EVE_NAMESPACE
   //! either `eve::scalar_value` or `eve::simd_value`.
   //!
   //! @groupheader{Examples}
-  //! - `eve::logical<eve::wide<char>>`
+  //! - `eve::logical<eve::wide<std::uint8_t>>`
   //! - `float`
   //! - `eve::wide<std::uint64_t>`
   //! - `eve::wide<int, 1>`
@@ -44,7 +44,7 @@ EVE_NAMESPACE
   //! `eve::value` and the element type satisfies `std::integral`
   //!
   //! @groupheader{Examples}
-  //! - `eve::wide<char>`
+  //! - `eve::wide<std::uint8_t>`
   //! - `int`
   //! - `eve::wide<int, 1>`
   //================================================================================================
@@ -61,7 +61,7 @@ EVE_NAMESPACE
   //! `eve::value` and the element type satisfies `std::is_signed`
   //!
   //! @groupheader{Examples}
-  //! - `eve::wide<char>`
+  //! - `eve::wide<std::uint8_t>`
   //! - `float`
   //! - `eve::wide<int, 1>`
   //================================================================================================
@@ -128,7 +128,7 @@ EVE_NAMESPACE
   //! `eve::value` and the element type satisfies is_logical_v
   //!
   //! @groupheader{Examples}
-  //! - `eve::logical<eve::wide<char>>`
+  //! - `eve::logical<eve::wide<std::uint8_t>>`
   //! - `eve::logical<double>`
   //================================================================================================
   template<typename T> concept logical_value         = value<T> && is_logical_v<T>;
@@ -145,7 +145,7 @@ EVE_NAMESPACE
   //! `eve::plain_simd_value` or `eve::plain_scalar_value`.
   //!
   //! @groupheader{Examples}
-  //! - `char`
+  //! - `std::uint8_t`
   //! - `eve::wide<double>`
   //================================================================================================
   template<typename T> concept plain_value         = plain_simd_value<T> || plain_scalar_value<T>;
@@ -180,8 +180,8 @@ EVE_NAMESPACE
   //! boolean value or satisfies the `eve::logical_value` concept.
   //!
   //! @groupheader{Examples}
-  //! - `eve::logical<char>`
-  //! - `eve::logical<eve::wide<char>>`
+  //! - `eve::logical<std::uint8_t>`
+  //! - `eve::logical<eve::wide<std::uint8_t>>`
   //! - `bool`
   //================================================================================================
   template <typename T>
