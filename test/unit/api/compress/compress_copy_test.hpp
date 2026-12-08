@@ -221,24 +221,24 @@ compress_copy_tst(eve::as<T> tgt, auto algo)
   }
   else if constexpr( eve::logical_simd_value<T> )
   {
-    compress_copy_tst_l_type(eve::as<T> {}, eve::as<T> {}, eve::compress_copy);
+    compress_copy_tst_l_type(eve::as<T> {}, eve::as<T> {}, algo);
 
     // is just impossibly slow
     if constexpr( eve::current_api != eve::sve512 && eve::current_api != eve::rvv )
     {
       compress_copy_tst_l_type(
-          eve::as<T> {}, eve::as<eve::logical<eve::wide<std::uint8_t, N>>> {}, eve::compress_copy);
+          eve::as<T> {}, eve::as<eve::logical<eve::wide<std::uint8_t, N>>> {}, algo);
     }
   }
   else
   {
     using e_t = eve::element_type_t<T>;
 
-    compress_copy_tst_l_type(eve::as<T> {}, eve::as<eve::logical<T>> {}, eve::compress_copy);
+    compress_copy_tst_l_type(eve::as<T> {}, eve::as<eve::logical<T>> {}, algo);
     if constexpr( !std::same_as<e_t, std::uint8_t> )
     {
       compress_copy_tst_l_type(
-          eve::as<T> {}, eve::as<eve::logical<eve::wide<std::uint8_t, N>>> {}, eve::compress_copy);
+          eve::as<T> {}, eve::as<eve::logical<eve::wide<std::uint8_t, N>>> {}, algo);
     }
 
     // is just impossibly slow
@@ -248,20 +248,20 @@ compress_copy_tst(eve::as<T> tgt, auto algo)
       {
         compress_copy_tst_l_type(eve::as<T> {},
                                  eve::as<eve::logical<eve::wide<std::uint16_t, N>>> {},
-                                 eve::compress_copy);
+                                 algo);
       }
       if constexpr( !std::same_as<e_t, std::uint32_t> )
       {
         compress_copy_tst_l_type(eve::as<T> {},
                                  eve::as<eve::logical<eve::wide<std::uint32_t, N>>> {},
-                                 eve::compress_copy);
+                                 algo);
       }
 
       if constexpr( !std::same_as<e_t, std::uint64_t> )
       {
         compress_copy_tst_l_type(eve::as<T> {},
                                  eve::as<eve::logical<eve::wide<std::uint64_t, N>>> {},
-                                 eve::compress_copy);
+                                 algo);
       }
     }
   }
