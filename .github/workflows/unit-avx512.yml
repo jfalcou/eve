@@ -44,8 +44,9 @@ jobs:
       matrix:
         cfg:
         - { comp: clang, arch: x86, opts: "-march=skylake-avx512 -DEVE_AVX512_ENABLE_ZMM" }
+        - { comp: clang, arch: x86, opts: "-march=skylake-avx512"                         }
         - { comp: gcc  , arch: x86, opts: "-march=skylake-avx512 -DEVE_AVX512_ENABLE_ZMM" }
-        - { comp: gcc  , arch: x86, opts: "-march=skylake-avx512"                               }
+        - { comp: gcc  , arch: x86, opts: "-march=skylake-avx512"                         }
     steps:
       - name: Fetch current branch
         if: needs.gate.outputs.run == 'true'
@@ -80,8 +81,9 @@ jobs:
       matrix:
         cfg:
         - { comp: clang , arch: x86 , opts: "-march=skylake-avx512 -DEVE_AVX512_ENABLE_ZMM" }
+        - { comp: clang , arch: x86 , opts: "-march=skylake-avx512"                         }
         - { comp: gcc   , arch: x86 , opts: "-march=skylake-avx512 -DEVE_AVX512_ENABLE_ZMM" }
-        - { comp: gcc   , arch: x86 , opts: "-march=skylake-avx512"                               }
+        - { comp: gcc   , arch: x86 , opts: "-march=skylake-avx512"                         }
     steps:
       - name: Fetch current branch
         if: needs.gate.outputs.run == 'true'
