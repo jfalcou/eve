@@ -166,7 +166,8 @@ EVE_NAMESPACE::_
 
     if constexpr ( current_api >= avx512 )
     {
-           if ( max_field_size == 8 ) return N > 8;
+           if ( static_cast<std::ptrdiff_t>(max_field_size) * N > expected_width_v<std::uint8_t> ) return true;
+      else if ( max_field_size == 8 ) return N > 8;
       else if ( max_field_size == 4 ) return N > 16;
       else if ( max_field_size == 2 ) return N > (ZmmOk ? 16 : 8);
       else                            return N > 16;

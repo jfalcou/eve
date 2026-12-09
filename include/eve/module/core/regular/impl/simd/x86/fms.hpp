@@ -34,7 +34,7 @@ EVE_NAMESPACE::_
     {
       if(!O::contains(strict))
       {
-        if constexpr(current_api >= avx512)
+        if constexpr(current_api >= avx512 && x86_isa_::avx512_use_zmm)
         {
           auto constexpr dir =(O::contains(lower) ? _MM_FROUND_TO_NEG_INF : _MM_FROUND_TO_POS_INF) |_MM_FROUND_NO_EXC;
           if      constexpr  ( cat == category::float64x8  ) return  _mm512_fmsub_round_pd (a, b, c, dir);
@@ -113,7 +113,7 @@ EVE_NAMESPACE::_
       // UPPER LOWER  ----
       else if constexpr(O::contains(lower) || O::contains(upper))
       {
-        if constexpr(!O::contains(strict))
+        if constexpr(!O::contains(strict) && x86_isa_::avx512_use_zmm)
         {
           auto constexpr dir =(O::contains(lower) ? _MM_FROUND_TO_NEG_INF : _MM_FROUND_TO_POS_INF) |_MM_FROUND_NO_EXC;
           if      constexpr  ( cx == category::float64x8  ) return  _mm512_mask_fmsub_round_pd (v, m, w, x, dir);

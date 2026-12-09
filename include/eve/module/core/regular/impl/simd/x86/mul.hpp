@@ -30,7 +30,7 @@ EVE_NAMESPACE::_
     constexpr auto c = categorize<wide<T, N>>();
     if constexpr(floating_value<T> && (O::contains(lower) || O::contains(upper)))
     {
-      if constexpr (O::contains(strict) || (current_api < avx512))
+      if constexpr (O::contains(strict) || (current_api < avx512) || !x86_isa_::avx512_use_zmm)
       {
         return mul.behavior(cpu_{}, opts, a, b);
       }
@@ -150,7 +150,7 @@ EVE_NAMESPACE::_
 
     if constexpr (floating_value<T> && (O::contains(lower) || O::contains(upper)))
     {
-      if constexpr (O::contains(strict))
+      if constexpr (O::contains(strict) || !x86_isa_::avx512_use_zmm)
       {
         return mul[opts][cx].retarget(cpu_{}, a, b);
       }
