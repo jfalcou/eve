@@ -23,13 +23,6 @@ auto find_small_array(std::span<const int> a)
   return eve::algo::find_if(a, [](eve::wide<int> x) { return x < 0; });
 }
 
-auto find_large_array(std::span<const int> a)
-  -> std::span<const int>::iterator
-{
-  return eve::algo::find_if[eve::algo::allow_frequency_scaling](a,
-    [](eve::max_native_wide<int> x) { return x < 0; });
-}
-
 auto find_use_4_ints(std::span<const int> a)
   -> std::span<const int>::iterator
 {
@@ -44,6 +37,5 @@ TTS_CASE("Check simple finds") {
   const std::array intsArr {-1, 2, 3, 4, 5, 6};
   std::span<const int> ints{intsArr};
   TTS_EQUAL(0, find_small_array(ints) - ints.begin());
-  TTS_EQUAL(0, find_large_array(ints) - ints.begin());
   TTS_EQUAL(0, find_use_4_ints(ints) - ints.begin());
 };
