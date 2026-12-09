@@ -567,8 +567,8 @@ template<integral_scalar_value T, width_type N, arithmetic_scalar_value U>
   else if constexpr ( N <= 4  && sizeof(U) == 1 && a512 ) return _mm_cvtepi32_epi8(v);
   else if constexpr ( N <= 4  && sizeof(U) == 1 )return convert(convert(v, as<upgrade_t<U>> {}), tgt);
   else if constexpr ( N == 8  && sizeof(U) == 1 && a512 ) return _mm256_cvtepi32_epi8(v);
-  else if constexpr ( N == 16 && sizeof(U) == 2 && a512 ) return _mm512_cvtepi32_epi16(v);
-  else if constexpr ( N == 16 && sizeof(U) == 1 && a512 ) return _mm512_cvtepi32_epi8(v);
+  else if constexpr ( match(c_i, category::int32x16, category::uint32x16) && sizeof(U) == 2 ) return _mm512_cvtepi32_epi16(v);
+  else if constexpr ( match(c_i, category::int32x16, category::uint32x16) && sizeof(U) == 1 ) return _mm512_cvtepi32_epi8(v);
   else return convert_slice(v, tgt);
 }
 

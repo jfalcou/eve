@@ -48,11 +48,12 @@ TTS_CASE_TPL( "Check top bits raw type", eve::test::simd::all_types)
   else if constexpr( eve::current_api == eve::rvv ) TTS_TYPE_IS(tb_storage, logical);
   else if constexpr (eve::current_api >= eve::avx512   )
   {
-    constexpr std::ptrdiff_t min_size = sizeof(v_t) == 1 ? 16 : 8;
-    using min_logical = eve::logical<eve::wide<v_t, min_size>>;
+    using bytes_16 = eve::logical<eve::wide<std::uint8_t, 16>>;
+    using words_8  = eve::logical<eve::wide<std::uint16_t, 8>>;
 
-    if constexpr (T::size() < min_size) TTS_TYPE_IS(tb_storage, min_logical);
-    else                                TTS_TYPE_IS(tb_storage, logical);
+         if constexpr (sizeof(v_t) == 1 && T::size() < 16) TTS_TYPE_IS(tb_storage, bytes_16);
+    else if constexpr (sizeof(v_t) != 1 && T::size() <  8) TTS_TYPE_IS(tb_storage, words_8);
+    else                                                   TTS_TYPE_IS(tb_storage, logical);
   }
   else if constexpr (std::same_as<ABI, eve::x86_128_>)      TTS_TYPE_IS(tb_storage, std::uint16_t);
   else if constexpr (std::same_as<ABI, eve::arm_sve_128_>)  TTS_TYPE_IS(tb_storage, std::uint16_t);
