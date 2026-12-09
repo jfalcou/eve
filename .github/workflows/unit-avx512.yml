@@ -43,8 +43,9 @@ jobs:
       fail-fast: false
       matrix:
         cfg:
-        - { comp: clang, arch: x86    , opts: "-march=skylake-avx512"  }
-        - { comp: gcc  , arch: x86    , opts: "-march=skylake-avx512"  }
+        - { comp: clang, arch: x86, opts: "-march=skylake-avx512 -DEVE_AVX512_ENABLE_ZMM" }
+        - { comp: gcc  , arch: x86, opts: "-march=skylake-avx512 -DEVE_AVX512_ENABLE_ZMM" }
+        - { comp: gcc  , arch: x86, opts: "-march=skylake-avx512"                               }
     steps:
       - name: Fetch current branch
         if: needs.gate.outputs.run == 'true'
@@ -78,7 +79,9 @@ jobs:
       fail-fast: false
       matrix:
         cfg:
-        - { comp: clang , arch: x86     , opts: -march=skylake-avx512 }
+        - { comp: clang , arch: x86 , opts: "-march=skylake-avx512 -DEVE_AVX512_ENABLE_ZMM" }
+        - { comp: gcc   , arch: x86 , opts: "-march=skylake-avx512 -DEVE_AVX512_ENABLE_ZMM" }
+        - { comp: gcc   , arch: x86 , opts: "-march=skylake-avx512"                               }
     steps:
       - name: Fetch current branch
         if: needs.gate.outputs.run == 'true'
@@ -96,7 +99,7 @@ jobs:
         run:  cd build && ctest --output-on-failure -j 4 --timeout 3600 -E ^doc.*.exe
 
   ##################################################################################################
-  ## Host 2 - Granite Rapids under SDE, the only build of the AVX512-FP16 branches
+  ## Host 3 - Granite Rapids SIMD ISA, using SDE to emulate it on Skylake
   ##################################################################################################
   gnr:
     needs: [gate, native-avx512]
@@ -107,7 +110,7 @@ jobs:
       fail-fast: false
       matrix:
         cfg:
-        - { comp: gcc   , arch: x86_gnr , opts: -march=graniterapids }
+        - { comp: gcc   , arch: x86_gnr , opts: "-march=graniterapids -DEVE_AVX512_ENABLE_ZMM" }
     steps:
       - name: Fetch current branch
         if: needs.gate.outputs.run == 'true'

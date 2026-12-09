@@ -40,7 +40,7 @@ template<auto api, typename T, std::ptrdiff_t N, std::ptrdiff_t G = 1>
 void
 run(auto pattern)
 {
-  if constexpr( eve::current_api >= api ) { run_any_api<T, N, G>(pattern); }
+  if constexpr( shuffle_test::runs_on<api, T, N> ) { run_any_api<T, N, G>(pattern); }
   else { TTS_PASS(""); }
 }
 
@@ -62,7 +62,7 @@ template<auto api, typename T, std::ptrdiff_t N, std::ptrdiff_t G = 1>
 void
 run2(auto pattern)
 {
-  if constexpr( eve::current_api >= api ) { run2_any_api<T, N, G>(pattern); }
+  if constexpr( shuffle_test::runs_on<api, T, N> ) { run2_any_api<T, N, G>(pattern); }
   else { TTS_PASS(""); }
 }
 
