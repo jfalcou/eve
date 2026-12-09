@@ -25,7 +25,9 @@ requires(current_api >= avx512 && !aggregated_abi<Logical>) struct top_bits<Logi
   private:
   static constexpr std::ptrdiff_t min_size = sizeof(scalar_type) == 1 ? 16 : 8;
 
-  using padded_type = eve::logical<eve::wide<_::make_integer_t<16 / min_size>, min_size>>;
+  using padded_type = std::conditional_t<sizeof(scalar_type) == 1,
+                                         eve::logical<eve::wide<std::uint8_t, 16>>,
+                                         eve::logical<eve::wide<std::uint16_t, 8>>>;
 
   public:
   using storage_type = std::conditional_t<(static_size < min_size), padded_type, logical_type>;

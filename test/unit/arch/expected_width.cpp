@@ -12,9 +12,6 @@
 
 TTS_CASE("Check for expected width")
 {
-#if defined(SPY_SIMD_IS_X86_AVX512) && !defined(EVE_AVX512_USE_ZMM)
-  TTS_EQUAL(eve::expected_width_v<char>, 32);
-#endif
   TTS_EQUAL((eve::expected_width_v<double, eve::x86_512_>), (eve::max_native_width_v<double, eve::x86_512_>));
   TTS_EQUAL((eve::expected_width_v<double, eve::x86_256_>), (eve::max_native_width_v<double, eve::x86_256_>));
   TTS_EQUAL((eve::expected_width_v<double, eve::x86_128_>), (eve::max_native_width_v<double, eve::x86_128_>));

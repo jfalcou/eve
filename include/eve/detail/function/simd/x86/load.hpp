@@ -25,9 +25,9 @@ EVE_NAMESPACE::_
     requires (dereference_as<T, Ptr>::value && x86_abi<abi_t<T, N>>)
   {
     constexpr auto cat = categorize<wide<T, N>>();
-    constexpr bool isfull512 = N*sizeof(T) == 64;
-    constexpr bool isfull256 = N*sizeof(T) == 32;
-    constexpr bool isfull128 = N*sizeof(T) == 16;
+    constexpr bool isfull512 = N*sizeof(T) == x86_512_::bytes;
+    constexpr bool isfull256 = N*sizeof(T) == x86_256_::bytes;
+    constexpr bool isfull128 = N*sizeof(T) == x86_128_::bytes;
     constexpr bool has_fp16 = _::supports_fp16_vector_ops;
 
     if constexpr( !std::is_pointer_v<Ptr> )

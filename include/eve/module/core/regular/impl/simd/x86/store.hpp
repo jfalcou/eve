@@ -41,21 +41,21 @@ template<relative_conditional_expr C, scalar_value T,
   {
     if constexpr( !std::is_pointer_v<Ptr> )
     {
-      if constexpr( N * sizeof(T) == 64)
+      if constexpr( N * sizeof(T) == x86_512_::bytes )
       {
         if constexpr( std::is_same_v<T, double> ) _mm512_store_pd(ptr.get(), v);
         else if constexpr( std::is_same_v<T, float> ) _mm512_store_ps(ptr.get(), v);
         else if constexpr (std::same_as<T, eve::float16_t>) _mm512_store_ph(ptr.get(), v);
         else if constexpr( std::is_integral_v<T> ) _mm512_store_si512((__m512i *)(ptr.get()), v);
       }
-      else if constexpr( N * sizeof(T) == 32 )
+      else if constexpr( N * sizeof(T) == x86_256_::bytes )
       {
         if constexpr( std::is_same_v<T, double> ) _mm256_store_pd(ptr.get(), v);
         else if constexpr( std::is_same_v<T, float> ) _mm256_store_ps(ptr.get(), v);
         else if constexpr (std::same_as<T, eve::float16_t>) _mm256_store_ph(ptr.get(), v);
         else if constexpr( std::is_integral_v<T> ) _mm256_store_si256((__m256i *)(ptr.get()), v);
       }
-      else if constexpr( N * sizeof(T) == 16 )
+      else if constexpr( N * sizeof(T) == x86_128_::bytes )
       {
         if constexpr( std::is_same_v<T, double> ) _mm_store_pd(ptr.get(), v);
         else if constexpr( std::is_same_v<T, float> ) _mm_store_ps(ptr.get(), v);
@@ -64,21 +64,21 @@ template<relative_conditional_expr C, scalar_value T,
       }
       else { memcpy(ptr.get(), (T const *)(&v), N * sizeof(T)); }
     }
-    else if constexpr( N * sizeof(T) == 64 )
+    else if constexpr( N * sizeof(T) == x86_512_::bytes )
     {
       if constexpr( std::is_same_v<T, double> ) _mm512_storeu_pd(ptr, v);
       else if constexpr( std::is_same_v<T, float> ) _mm512_storeu_ps(ptr, v);
       else if constexpr (std::same_as<T, eve::float16_t>) _mm512_storeu_ph(ptr, v);
       else if constexpr( std::is_integral_v<T> ) _mm512_storeu_si512((__m512i *)(ptr), v);
     }
-    else if constexpr( N * sizeof(T) == 32 )
+    else if constexpr( N * sizeof(T) == x86_256_::bytes )
     {
       if constexpr( std::is_same_v<T, double> ) _mm256_storeu_pd(ptr, v);
       else if constexpr( std::is_same_v<T, float> ) _mm256_storeu_ps(ptr, v);
       else if constexpr (std::same_as<T, eve::float16_t>) _mm256_storeu_ph(ptr, v);
       else if constexpr( std::is_integral_v<T> ) _mm256_storeu_si256((__m256i *)(ptr), v);
     }
-    else if constexpr( N * sizeof(T) == 16 )
+    else if constexpr( N * sizeof(T) == x86_128_::bytes )
     {
       if constexpr( std::is_same_v<T, double> ) _mm_storeu_pd(ptr, v);
       else if constexpr( std::is_same_v<T, float> ) _mm_storeu_ps(ptr, v);
