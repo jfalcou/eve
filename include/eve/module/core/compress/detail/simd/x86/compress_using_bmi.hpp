@@ -145,7 +145,7 @@ EVE_NAMESPACE::_
       else if constexpr ( match(c, category::int64x2  , category::uint64x2 ) ) return _mm_maskz_compress_epi64   (m, v);
       else if constexpr ( match(c, category::int64x4  , category::uint64x4 ) ) return _mm256_maskz_compress_epi64(m, v);
       else if constexpr ( match(c, category::int64x8  , category::uint64x8 ) ) return _mm512_maskz_compress_epi64(m, v);
-      else if constexpr ( N == 16 && !x86_isa_::avx512_use_zmm )
+      else if constexpr ( N == 16 && current_abi_type::bits < 512 )
       {
         do_compress_bmi_avx2<U, N> avx2_impl { mask };
         return  avx2_impl(v);
@@ -165,7 +165,7 @@ EVE_NAMESPACE::_
 
     if constexpr ( current_api >= avx512 )
     {
-      constexpr bool zmm = x86_isa_::avx512_use_zmm;
+      constexpr bool zmm = current_abi_type::bits == 512;
 
            if ( max_field_size == 8 ) return N > (zmm ?  8 : 4);
       else if ( max_field_size == 4 ) return N > (zmm ? 16 : 8);

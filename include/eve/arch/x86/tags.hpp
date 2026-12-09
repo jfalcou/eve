@@ -40,11 +40,6 @@ EVE_NAMESPACE
     static constexpr bool supports_bmi_well = false;
   #endif
 
-  #if defined(EVE_AVX512_USE_ZMM)
-    static constexpr bool avx512_use_zmm = true;
-  #else
-    static constexpr bool avx512_use_zmm = false;
-  #endif
   };
   //================================================================================================
   // ABI tags for all X86 bits SIMD registers
