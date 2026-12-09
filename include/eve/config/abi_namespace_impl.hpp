@@ -340,7 +340,7 @@
 #  define EVE_ABI_VP2INTERSECT 0
 #endif
 
-#if defined(EVE_AVX512_DEFAULT_64_BYTES)
+#if defined(EVE_AVX512_USE_ZMM)
 #  define EVE_ABI_W64 1
 #else
 #  define EVE_ABI_W64 0

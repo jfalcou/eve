@@ -1097,7 +1097,6 @@ EVE_NAMESPACE
   inline constexpr width_type width_v<wide<Type, Width>> = Width;
 
   //! @brief The widest eve::wide of `T` that fits in a single native register.
-  //! Can be wider than `eve::wide<T>`, see [Frequency Scaling](@ref freqscale).
   template<scalar_value T>
   using max_native_wide = wide<T, max_native_width_v<T>>;
 }

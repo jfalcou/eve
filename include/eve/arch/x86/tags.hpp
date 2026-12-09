@@ -33,19 +33,18 @@ EVE_NAMESPACE
     static constexpr bool supports_avx512vbmi2_       = spy::supports::avx512::vbmi2_;
     static constexpr bool supports_avx512vnni_        = spy::supports::avx512::vnni_;
     static constexpr bool supports_avx512vpintersect_ = spy::supports::avx512::vpintersect_;
-  
+
   #ifdef EVE_USE_BMI
     static constexpr bool supports_bmi_well = true;
   #else
     static constexpr bool supports_bmi_well = false;
   #endif
-  
-  #if defined(EVE_AVX512_DEFAULT_64_BYTES)
-    static constexpr bool avx512_default_64_bytes = true;
-  #else
-    static constexpr bool avx512_default_64_bytes = false;
-  #endif
 
+  #if defined(EVE_AVX512_USE_ZMM)
+    static constexpr bool avx512_use_zmm = true;
+  #else
+    static constexpr bool avx512_use_zmm = false;
+  #endif
   };
   //================================================================================================
   // ABI tags for all X86 bits SIMD registers

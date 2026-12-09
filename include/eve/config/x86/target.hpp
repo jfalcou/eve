@@ -30,4 +30,12 @@
 #define EVE_USE_BMI
 #endif
 
+#  if defined(SPY_SIMD_IS_X86_AVX512) && defined(EVE_AVX512_ENABLE_ZMM)
+#    define EVE_AVX512_USE_ZMM
+#  endif
+
+#endif
+
+#if defined(EVE_AVX512_ENABLE_ZMM) && defined(EVE_AVX512_DISABLE_ZMM)
+#  error "EVE_AVX512_ENABLE_ZMM and EVE_AVX512_DISABLE_ZMM cannot both be defined"
 #endif

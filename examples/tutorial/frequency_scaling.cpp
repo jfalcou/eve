@@ -13,10 +13,9 @@
 
 #include <span>
 
-#ifndef EVE_AVX512_DEFAULT_64_BYTES
+#ifndef EVE_AVX512_ENABLE_ZMM
 static_assert(eve::current_api != eve::avx512 || eve::expected_width_v<std::int8_t> == 32);
-static_assert(eve::current_api != eve::avx512 || eve::max_native_width_v<std::int8_t> == 64);
-#endif // EVE_AVX512_DEFAULT_64_BYTES
+#endif // EVE_AVX512_ENABLE_ZMM
 
 auto find_small_array(std::span<const int> a)
   -> std::span<const int>::iterator

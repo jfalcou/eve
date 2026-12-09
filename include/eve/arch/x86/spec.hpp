@@ -26,8 +26,11 @@ EVE_NAMESPACE
 // X86 SIMD API/ABI
 #include <immintrin.h>
 
-#if defined(SPY_SIMD_IS_X86_AVX512)
+#if defined(SPY_SIMD_IS_X86_AVX512) && defined(EVE_AVX512_USE_ZMM)
 #  define EVE_CURRENT_ABI ::eve::x86_512_
+#  define EVE_CURRENT_API ::eve::avx512_
+#elif defined(SPY_SIMD_IS_X86_AVX512)
+#  define EVE_CURRENT_ABI ::eve::x86_256_
 #  define EVE_CURRENT_API ::eve::avx512_
 #elif defined(SPY_SIMD_IS_X86_AVX2)
 #  define EVE_CURRENT_ABI ::eve::x86_256_

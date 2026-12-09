@@ -17,8 +17,7 @@ more numbers in one operation, and speed-ups of 15% are not unheard of.
 
 This was a sticking point in the API design, but we decided to go with 32 byte
 registers by default on AVX512. You can override that default with the
-`EVE_AVX512_DEFAULT_64_BYTES` define. The wider registers are always available through
-the `eve::max_native_wide` and `eve::max_native_logical` typedefs.
+`EVE_AVX512_ENABLE_ZMM` define.
 For algorithms, there is the `eve::algo::allow_frequency_scaling` trait.
 
 @note Other than on intel avx512 we always use the maximum register width, since we
