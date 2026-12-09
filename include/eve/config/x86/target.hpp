@@ -43,3 +43,38 @@
 #if defined(EVE_AVX512_ENABLE_ZMM) && defined(EVE_AVX512_DISABLE_ZMM)
 #  error "EVE_AVX512_ENABLE_ZMM and EVE_AVX512_DISABLE_ZMM cannot both be defined"
 #endif
+
+//==================================================================================================
+//! @addtogroup eve_arch
+//! @{
+//!   @def EVE_AVX512_ENABLE_ZMM
+//!   @brief Makes eve::wide use the 64-byte ZMM registers under AVX-512.
+//!
+//!   By default, **EVE** uses 32-byte registers under AVX-512, since some Intel processors lower
+//!   their clock frequency while they execute instructions in ZMM registers. Defining the macro on
+//!   the command line, or before the first **EVE** header, doubles eve::expected_width_v under
+//!   AVX-512. It has no effect under other instruction sets.
+//!
+//!   **Example**
+//!
+//!   @code
+//!   // Compiled with -march=skylake-avx512 -DEVE_AVX512_ENABLE_ZMM
+//!   #include <eve/wide.hpp>
+//!
+//!   static_assert(eve::wide<float>::size() == 16);
+//!   @endcode
+//!
+//!   @see EVE_AVX512_DISABLE_ZMM
+//!
+//!   @def EVE_AVX512_DISABLE_ZMM
+//!   @brief Keeps eve::wide in 32-byte registers under AVX-512, which is the default.
+//!
+//!   Defining it together with EVE_AVX512_ENABLE_ZMM is an error.
+//!
+//!   @see EVE_AVX512_ENABLE_ZMM
+//! @}
+//==================================================================================================
+#if defined(EVE_DOXYGEN_INVOKED)
+#  define EVE_AVX512_ENABLE_ZMM
+#  define EVE_AVX512_DISABLE_ZMM
+#endif

@@ -123,10 +123,11 @@ EVE_NAMESPACE
   //!   **Required header:** `#include <eve/traits/width.hpp>`
   //!
   //!   Default register width for a type.
-  //!   @see [Frequency Scaling](@ref freqscale) for an explanation.
   //!
   //!   @tparam Type  Type of value to assess
   //!   @tparam ABI   SIMD ABI to use as reference. Must models eve::regular_abi.
+  //!
+  //!   @see EVE_AVX512_ENABLE_ZMM
   //!
   //! @}
   //================================================================================================
