@@ -31,7 +31,7 @@ EVE_NAMESPACE::_
     {
       if(!O::contains(strict))
       {
-        if constexpr(current_abi_type::bits == 512)
+        if constexpr(x86_use_zmm)
         {
           auto constexpr dir =(O::contains(lower) ? _MM_FROUND_TO_NEG_INF : _MM_FROUND_TO_POS_INF) |_MM_FROUND_NO_EXC;
           if      constexpr  ( cat == category::float64x8  ) return  _mm512_fmadd_round_pd (a, b, c, dir);
@@ -108,7 +108,7 @@ EVE_NAMESPACE::_
       // UPPER LOWER  ----
       else if constexpr(O::contains(lower) || O::contains(upper))
       {
-        if constexpr(!O::contains(strict) && current_abi_type::bits == 512)
+        if constexpr(!O::contains(strict) && x86_use_zmm)
         {
           auto constexpr dir =(O::contains(lower) ? _MM_FROUND_TO_NEG_INF : _MM_FROUND_TO_POS_INF) |_MM_FROUND_NO_EXC;
           if      constexpr  ( cx == category::float64x8  ) return  _mm512_mask_fmadd_round_pd (a, m, b, c, dir);

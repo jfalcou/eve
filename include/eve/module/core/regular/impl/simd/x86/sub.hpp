@@ -33,7 +33,7 @@ EVE_NAMESPACE::_
     }
     else if constexpr(floating_value<T> && (O::contains(lower) || O::contains(upper)))
     {
-      if constexpr (O::contains(strict) || current_abi_type::bits < 512)
+      if constexpr (O::contains(strict) || !x86_use_zmm)
       {
         return sub.behavior(cpu_{}, opts, a, b);
       }
@@ -143,7 +143,7 @@ EVE_NAMESPACE::_
 
       if constexpr (floating_value<T> && (O::contains(lower) || O::contains(upper)))
       {
-        if constexpr (O::contains(strict) || current_abi_type::bits < 512)
+        if constexpr (O::contains(strict) || !x86_use_zmm)
         {
           return sub[opts][cx].retarget(cpu_{}, v, w);
         }
