@@ -42,7 +42,10 @@ EVE_ALGO_NAMESPACE
           auto xs = eve::load[ignore.else_(eve::as_value(zero, as<Wide> {}))](load_it);
           xs      = eve::scan(xs, op, zero);
           xs      = op(xs, running_sum);
-          running_sum = Wide(xs.back());
+          // One shuffle: MSVC compiles Wide(xs.back()) to an extract and a splat through a
+          // scalar register, on the dependency chain from one step to the next
+          if constexpr( eve::bundle_abi<Wide> ) running_sum = Wide(xs.back());
+          else running_sum = eve::broadcast_lane(xs, eve::index<Wide::size() - 1>);
 
           eve::store[ignore](xs, store_it);
           return false;
