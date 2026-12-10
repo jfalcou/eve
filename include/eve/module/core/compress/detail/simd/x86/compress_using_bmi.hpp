@@ -163,11 +163,11 @@ EVE_NAMESPACE::_
   {
     constexpr std::size_t max_field_size = max_scalar_size_v<T>;
 
-    if constexpr ( current_api >= avx512 )
+    if constexpr ( x86_use_zmm )
     {
-           if ( max_field_size == 8 ) return N > (x86_use_zmm ?  8 : 4);
-      else if ( max_field_size == 4 ) return N > (x86_use_zmm ? 16 : 8);
-      else if ( max_field_size == 2 ) return N > (x86_use_zmm ? 16 : 8);
+           if ( max_field_size == 8 ) return N > 8;
+      else if ( max_field_size == 4 ) return N > 16;
+      else if ( max_field_size == 2 ) return N > 16;
       else                            return N > 16;
     }
     else

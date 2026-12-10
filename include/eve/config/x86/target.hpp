@@ -38,10 +38,12 @@
 
 #if defined(EVE_AVX512_DEFAULT_64_BYTES)
 #  error "EVE_AVX512_DEFAULT_64_BYTES is replaced by EVE_AVX512_ENABLE_ZMM"
+#  include "EVE_AVX512_DEFAULT_64_BYTES is replaced by EVE_AVX512_ENABLE_ZMM"
 #endif
 
 #if defined(EVE_AVX512_ENABLE_ZMM) && defined(EVE_AVX512_DISABLE_ZMM)
 #  error "EVE_AVX512_ENABLE_ZMM and EVE_AVX512_DISABLE_ZMM cannot both be defined"
+#  include "EVE_AVX512_ENABLE_ZMM and EVE_AVX512_DISABLE_ZMM cannot both be defined"
 #endif
 
 //==================================================================================================
