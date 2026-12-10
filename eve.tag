@@ -8685,6 +8685,20 @@
       <anchor>ga6482c9ce6c4934207e333bb33b2daf3f</anchor>
       <arglist></arglist>
     </member>
+    <member kind="define">
+      <type>#define</type>
+      <name>EVE_AVX512_ENABLE_ZMM</name>
+      <anchorfile>group__eve__arch.html</anchorfile>
+      <anchor>ga186fd8b6a4cc79e27b1fa8d3aab5466d</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="define">
+      <type>#define</type>
+      <name>EVE_AVX512_DISABLE_ZMM</name>
+      <anchorfile>group__eve__arch.html</anchorfile>
+      <anchor>ga84ee09d6a779ca115ff99079f5dab493</anchor>
+      <arglist></arglist>
+    </member>
   </compound>
   <compound kind="group">
     <name>eve_core_arithmetic</name>
@@ -11657,7 +11671,6 @@
     <name>eve_algo_options_loop</name>
     <title>Loop</title>
     <filename>group__eve__algo__options__loop.html</filename>
-    <subgroup>eve_algo_allow_frequency_scaling</subgroup>
     <subgroup>eve_algo_expensive_callable</subgroup>
     <subgroup>eve_algo_fuse_operations</subgroup>
     <subgroup>eve_algo_no_aligning</subgroup>
@@ -13026,18 +13039,6 @@
     </member>
   </compound>
   <compound kind="group">
-    <name>eve_algo_allow_frequency_scaling</name>
-    <title>allow_frequency_scaling</title>
-    <filename>group__eve__algo__allow__frequency__scaling.html</filename>
-    <member kind="variable">
-      <type>constexpr auto</type>
-      <name>eve::algo::allow_frequency_scaling</name>
-      <anchorfile>group__eve__algo__allow__frequency__scaling.html</anchorfile>
-      <anchor>ga31ef5302d899fb36aeff5146a7187cef</anchor>
-      <arglist></arglist>
-    </member>
-  </compound>
-  <compound kind="group">
     <name>eve_algo_common_type</name>
     <title>common_type</title>
     <filename>group__eve__algo__common__type.html</filename>
@@ -13349,11 +13350,6 @@
     <name>conditional</name>
     <title>Conditional operations</title>
     <filename>conditional.html</filename>
-  </compound>
-  <compound kind="page">
-    <name>freqscale</name>
-    <title>Frequency Scaling.</title>
-    <filename>freqscale.html</filename>
   </compound>
   <compound kind="page">
     <name>inter-with-native</name>

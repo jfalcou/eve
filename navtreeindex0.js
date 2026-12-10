@@ -15,7 +15,6 @@ var NAVTREEINDEX0 =
 "design_rationale.html":[3,3,0],
 "dev_cmake.html":[3,2,1],
 "dev_environment.html":[3,2,0],
-"freqscale.html":[1,2,1],
 "glossary_semantic.html":[3,0],
 "group__eve__algo__concepts.html":[2,1,6,3],
 "group__eve__algo__traits.html":[2,1,6,2],

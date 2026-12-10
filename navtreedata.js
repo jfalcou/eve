@@ -36,8 +36,7 @@ var NAVTREE =
         [ "Quadratics resolution", "intro-05.html", null ]
       ] ],
       [ "Specific Idioms", "usergroup2.html", [
-        [ "Conditional Operations", "conditional.html", null ],
-        [ "Frequency Scaling", "freqscale.html", null ]
+        [ "Conditional Operations", "conditional.html", null ]
       ] ],
       [ "Advanced Topics", "usergroup3.html", [
         [ "Interaction with native code", "inter-with-native.html", null ],

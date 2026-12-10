@@ -142,6 +142,10 @@ Macros</h2></td></tr>
 <tr class="memdesc:ga7463b3fcb9efe7a3e7dbd651eebfedd1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Expands to an identifier that is unique to the current compilation configuration.  <br /></td></tr>
 <tr class="memitem:ga6482c9ce6c4934207e333bb33b2daf3f" id="r_ga6482c9ce6c4934207e333bb33b2daf3f"><td class="memItemLeft">#define&#160;</td><td class="memItemRight"><a class="el" href="#ga6482c9ce6c4934207e333bb33b2daf3f">EVE_NAMESPACE</a>&#160;&#160;&#160;namespace <a class="el" href="namespaceeve.html">eve</a></td></tr>
 <tr class="memdesc:ga6482c9ce6c4934207e333bb33b2daf3f"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">namespace eve::inline <a class="el" href="#ga7463b3fcb9efe7a3e7dbd651eebfedd1" title="Expands to an identifier that is unique to the current compilation configuration.">EVE_ABI_NAMESPACE</a></span>.  <br /></td></tr>
+<tr class="memitem:ga186fd8b6a4cc79e27b1fa8d3aab5466d" id="r_ga186fd8b6a4cc79e27b1fa8d3aab5466d"><td class="memItemLeft">#define&#160;</td><td class="memItemRight"><a class="el" href="#ga186fd8b6a4cc79e27b1fa8d3aab5466d">EVE_AVX512_ENABLE_ZMM</a></td></tr>
+<tr class="memdesc:ga186fd8b6a4cc79e27b1fa8d3aab5466d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Makes <a class="el" href="structeve_1_1wide.html" title="Wrapper for SIMD registers.">eve::wide</a> use the 64-byte ZMM registers under AVX-512.  <br /></td></tr>
+<tr class="memitem:ga84ee09d6a779ca115ff99079f5dab493" id="r_ga84ee09d6a779ca115ff99079f5dab493"><td class="memItemLeft">#define&#160;</td><td class="memItemRight"><a class="el" href="#ga84ee09d6a779ca115ff99079f5dab493">EVE_AVX512_DISABLE_ZMM</a></td></tr>
+<tr class="memdesc:ga84ee09d6a779ca115ff99079f5dab493"><td class="mdescLeft">&#160;</td><td class="mdescRight">Keeps <a class="el" href="structeve_1_1wide.html" title="Wrapper for SIMD registers.">eve::wide</a> in 32-byte registers under AVX-512, which is the default.  <br /></td></tr>
 </table>
 <a name="doc-define-members" id="doc-define-members"></a><h2 id="header-doc-define-members" class="groupheader">Macro Definition Documentation</h2>
 <a id="ga7463b3fcb9efe7a3e7dbd651eebfedd1" name="ga7463b3fcb9efe7a3e7dbd651eebfedd1"></a>
@@ -169,6 +173,48 @@ Macros</h2></td></tr>
 <div class="line">}</div>
 <div class="ttc" id="agroup__eve__arch_html_ga7463b3fcb9efe7a3e7dbd651eebfedd1"><div class="ttname"><a href="#ga7463b3fcb9efe7a3e7dbd651eebfedd1">EVE_ABI_NAMESPACE</a></div><div class="ttdeci">#define EVE_ABI_NAMESPACE</div><div class="ttdoc">Expands to an identifier that is unique to the current compilation configuration.</div><div class="ttdef"><b>Definition</b> abi_namespace.hpp:50</div></div>
 </div><!-- fragment --> 
+</div>
+</div>
+<a id="ga84ee09d6a779ca115ff99079f5dab493" name="ga84ee09d6a779ca115ff99079f5dab493"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga84ee09d6a779ca115ff99079f5dab493">&#9670;&#160;</a></span>EVE_AVX512_DISABLE_ZMM</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define EVE_AVX512_DISABLE_ZMM</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Keeps <a class="el" href="structeve_1_1wide.html" title="Wrapper for SIMD registers.">eve::wide</a> in 32-byte registers under AVX-512, which is the default. </p>
+<p>Defining it together with EVE_AVX512_ENABLE_ZMM is an error.</p>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="#ga186fd8b6a4cc79e27b1fa8d3aab5466d" title="Makes eve::wide use the 64-byte ZMM registers under AVX-512.">EVE_AVX512_ENABLE_ZMM</a> </dd></dl>
+
+</div>
+</div>
+<a id="ga186fd8b6a4cc79e27b1fa8d3aab5466d" name="ga186fd8b6a4cc79e27b1fa8d3aab5466d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga186fd8b6a4cc79e27b1fa8d3aab5466d">&#9670;&#160;</a></span>EVE_AVX512_ENABLE_ZMM</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define EVE_AVX512_ENABLE_ZMM</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Makes <a class="el" href="structeve_1_1wide.html" title="Wrapper for SIMD registers.">eve::wide</a> use the 64-byte ZMM registers under AVX-512. </p>
+<p>By default, <b>EVE</b> uses 32-byte registers under AVX-512, since some Intel processors lower their clock frequency after an instruction on a ZMM register, for the code that follows it as well. Defining the macro on the command line, or before the first <b>EVE</b> header, doubles eve::expected_width_v under AVX-512. It has no effect under other instruction sets.</p>
+<p><b>Example</b></p>
+<div class="fragment"><div class="line"><span class="comment">// Compiled with -march=skylake-avx512 -DEVE_AVX512_ENABLE_ZMM</span></div>
+<div class="line"><span class="preprocessor">#include &lt;eve/wide.hpp&gt;</span></div>
+<div class="line"> </div>
+<div class="line"><span class="keyword">static_assert</span>(<a class="code hl_function" href="structeve_1_1wide.html#a4c5abb1c30d231b46212e2f7d61855a0">eve::wide&lt;float&gt;::size</a>() == 16);</div>
+<div class="ttc" id="astructeve_1_1wide_html_a4c5abb1c30d231b46212e2f7d61855a0"><div class="ttname"><a href="structeve_1_1wide.html#a4c5abb1c30d231b46212e2f7d61855a0">eve::wide::size</a></div><div class="ttdeci">static constexpr width_type size() noexcept</div><div class="ttdoc">Size of the wide in number of lanes.</div><div class="ttdef"><b>Definition</b> wide.hpp:416</div></div>
+</div><!-- fragment --><dl class="section see"><dt>See also</dt><dd><a class="el" href="#ga84ee09d6a779ca115ff99079f5dab493" title="Keeps eve::wide in 32-byte registers under AVX-512, which is the default.">EVE_AVX512_DISABLE_ZMM</a> </dd></dl>
+
 </div>
 </div>
 <a id="ga6482c9ce6c4934207e333bb33b2daf3f" name="ga6482c9ce6c4934207e333bb33b2daf3f"></a>

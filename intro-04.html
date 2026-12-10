@@ -251,7 +251,7 @@ Storage and Processing</h1>
 <div class="line">    <span class="keywordflow">return</span> outs;</div>
 <div class="line">  }</div>
 <div class="line">}</div>
-</div><!-- fragment --><p>Now, as a final example, let's a do a <span class="tt">cartesian_coords</span> SIMD user-defined type and write <span class="tt">to_cartesian</span>. We will also make <span class="tt">to_cartesian</span> to work for both scalar and wide cases, so you don't have to reimplement it. Since we made it so generic we also don't need to allow frequency scaling.</p>
+</div><!-- fragment --><p>Now, as a final example, let's a do a <span class="tt">cartesian_coords</span> SIMD user-defined type and write <span class="tt">to_cartesian</span>. We will also make <span class="tt">to_cartesian</span> to work for both scalar and wide cases, so you don't have to reimplement it.</p>
 <div class="fragment"><div class="line"><span class="preprocessor">#include &lt;vector&gt;</span></div>
 <div class="line"><span class="preprocessor">#include &lt;eve/module/algo.hpp&gt;</span></div>
 <div class="line"><span class="preprocessor">#include &lt;eve/module/math.hpp&gt;</span></div>
