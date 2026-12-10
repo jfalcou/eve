@@ -11,6 +11,8 @@
 
 EVE_NAMESPACE::_
 {
+  inline constexpr bool x86_use_zmm = (eve::current_abi_type::bits == 512);
+
   template<typename T, std::ptrdiff_t Cardinal>
   requires ( spy::simd_instruction_set == spy::avx512_
             && !std::same_as<eve::current_api_type, eve::avx2_>

@@ -5,7 +5,7 @@
   SPDX-License-Identifier: BSL-1.0
 **/
 //==================================================================================================
-#undef EVE_AVX512_DEFAULT_64_BYTES
+#undef EVE_AVX512_USE_ZMM
 #undef EVE_DISABLE_ASSERTS
 #undef EVE_HAS_HARDWARE_FMA
 #undef EVE_INCOMPLETE_AVX512_SUPPORT

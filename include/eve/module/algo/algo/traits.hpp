@@ -651,46 +651,6 @@ EVE_ALGO_NAMESPACE
   //============================================================================
   template<int N> inline constexpr auto expect_smaller_range = (expect_smaller_range_key = eve::index<N>);
 
-  struct allow_frequency_scaling_tag {};
-  //================================================================================================
-  //! @defgroup eve_algo_allow_frequency_scaling allow_frequency_scaling
-  //! @ingroup eve_algo_options_loop
-  //! @brief Lets an algorithm use the widest registers, despite frequency scaling.
-  //! @{
-  //!   @var allow_frequency_scaling
-  //!
-  //!   @headerfile{eve/module/algo.hpp}
-  //!
-  //!   <div class="synopsis">
-  //!   @code{.cpp}
-  //!   namespace eve::algo
-  //!   {
-  //!     inline constexpr auto allow_frequency_scaling = eve_implementation_defined;
-  //!   }
-  //!   @endcode
-  //!   </div>
-  //!
-  //!   Allows the algorithm to use the widest registers of the target. By default the cardinal
-  //!   stays clear of 512 bit registers, because some Intel cores lower their clock while AVX-512
-  //!   instructions run and for a while after, which slows the scalar code that follows. With
-  //!   this trait the algorithm takes the full width, which is worth it on a long range only. The
-  //!   @ref freqscale tutorial measures the effect.
-  //!
-  //!   @code
-  //!   std::vector<float> data(1 << 20);
-  //!
-  //!   // A range this long amortises the clock drop, so the 512 bit registers win.
-  //!   auto found = find_if[allow_frequency_scaling](data, [](auto x) { return x < 0.f; });
-  //!   @endcode
-  //!
-  //!   @groupheader{External references}
-  //!    *  [Travis Downs: Gathering Intel on Intel AVX-512 Transitions](https://travisdowns.github.io/blog/2020/01/17/avxfreq1.html)
-  //!
-  //!   @see force_cardinal
-  //! @}
-  //================================================================================================
-  inline constexpr auto allow_frequency_scaling = ::rbr::flag( allow_frequency_scaling_tag{} );
-
   struct overflow_key_t : rbr::as_keyword<overflow_key_t>
   {
     template<typename Value> constexpr auto operator=(Value const&) const noexcept
@@ -917,11 +877,7 @@ EVE_ALGO_NAMESPACE
 
   namespace _ {
     template <typename Traits, typename RorI>
-    using default_width_to_use_t = eve::lanes_t<
-      Traits::contains(allow_frequency_scaling) ?
-        max_native_width_v<get_types_to_consider_for<Traits, RorI>> :
-        expected_width_v  <get_types_to_consider_for<Traits, RorI>>
-    >;
+    using default_width_to_use_t = eve::lanes_t<expected_width_v<get_types_to_consider_for<Traits, RorI>>>;
   }
 
   //================================================================================================

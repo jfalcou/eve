@@ -14,6 +14,10 @@ namespace shuffle_test
 
 namespace idxm = eve::_::idxm;
 
+template<auto api, typename T, std::ptrdiff_t N>
+constexpr bool runs_on =
+    eve::current_api >= api && !(api == eve::avx512 && eve::aggregated_abi<eve::as_wide_t<T, N>>);
+
 template<typename T, typename U, std::ptrdiff_t G, std::ptrdiff_t... I>
 void
 verify(T x, eve::lanes_t<G>, eve::pattern_t<I...> p, U shuffled)

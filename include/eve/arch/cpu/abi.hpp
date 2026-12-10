@@ -66,7 +66,7 @@ EVE_NAMESPACE::_
 
   // Specializable trait for architectures supporting native aggregation like riscv
   template<typename T, std::ptrdiff_t width>
-  inline constexpr bool should_aggregate_v = (width_in_bits<T,width> > current_api.value().width );
+  inline constexpr bool should_aggregate_v = (width_in_bits<T,width> > eve::current_abi_type::bits);
 
   template<typename T, std::ptrdiff_t width>
   concept should_aggregate = !eve::product_type<T> && !should_emulate<T> &&

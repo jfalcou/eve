@@ -56,11 +56,6 @@ interested in are:
     By default **EVE** will assume that the passed callables are cheap and it will align loads/stores,
     and unroll the loop body. There are also individual `eve::algo::no_aligning`, `eve::algo::unrolling`
 
-  - eve::algo::allow_frequency_scaling - tells **EVE** to use the maximum avaliable register size even
-    if it can substentially temporary reduce processor's frequency. This only makes sense for really big
-    arrays or if you spend most of your time doing simd operations.
-    (At the moment this is only relevant for avx512). More details in frequency-scaling tutorial.
-
 Algorithms in **EVE** being callable object, you can apply traits using their `[]` operators.
 For example, the following code let's **EVE** know that the loop body is heavy.
 

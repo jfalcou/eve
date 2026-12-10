@@ -522,8 +522,7 @@ EVE_NAMESPACE
   template<arithmetic_scalar_value T, arithmetic_scalar_value U, width_type C1, width_type C2>
   auto operator!=(logical<wide<T,C1>> a, logical<wide<U,C2>> b) = delete;
 
-  //! @brief The widest eve::logical of `T` that fits in a single native register.
-  //! Can be wider than `eve::logical<eve::wide<T>>`, see [Frequency Scaling](@ref freqscale).
+  //! @brief The widest eve::logical of `T` that fits in the largest register **EVE** uses.
   template<plain_scalar_value T>
   using max_native_logical = logical<wide<T, max_native_width_v<T>>>;
 

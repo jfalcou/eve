@@ -86,7 +86,7 @@ EVE_NAMESPACE
   //!
   //!   **Required header:** `#include <eve/traits/width.hpp>`
   //!
-  //!   Returns the width of the largest native register able to store
+  //!   Returns the width of the largest register **EVE** uses to store
   //!   values of type `Type` for a given SIMD `ABI`.
   //!
   //!   @tparam Type  Type of value to assess
@@ -114,7 +114,7 @@ EVE_NAMESPACE
   template<eve::product_type T, regular_abi ABI>
   inline constexpr width_type max_native_width_v<T, ABI> = kumi::apply_traits_t<_::max_native_width_t<ABI>::template type, T>::value;
 #endif
-  
+
   //================================================================================================
   //! @addtogroup eve_traits
   //! @{
@@ -122,11 +122,12 @@ EVE_NAMESPACE
   //!
   //!   **Required header:** `#include <eve/traits/width.hpp>`
   //!
-  //!   Default register width for a type. Sometimes is smaller than max_native_width.
-  //!   @see [Frequency Scaling](@ref freqscale) for an explanation.
+  //!   Default register width for a type.
   //!
   //!   @tparam Type  Type of value to assess
   //!   @tparam ABI   SIMD ABI to use as reference. Must models eve::regular_abi.
+  //!
+  //!   @see EVE_AVX512_ENABLE_ZMM
   //!
   //! @}
   //================================================================================================
@@ -136,9 +137,5 @@ EVE_NAMESPACE
 #else
   template<typename T, regular_abi ABI = eve::current_abi_type>
   inline constexpr width_type expected_width_v = max_native_width_v<T, ABI>;
-
-  template<typename T>
-  inline constexpr width_type expected_width_v<T, x86_512_> =
-    x86_512_::avx512_default_64_bytes ? max_native_width_v<T, x86_512_> : max_native_width_v<T, x86_256_>;
 #endif
 }

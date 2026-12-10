@@ -12,7 +12,6 @@
 #include <eve/module/core/regular/if_else.hpp>
 #include <eve/module/core/regular/slide_left.hpp>
 
-#include <eve/detail/intrinsic_wrappers/x86/should_use_zmm.hpp>
 #include <eve/traits/max_scalar_size.hpp>
 #include <eve/types/top_bits.hpp>
 
@@ -116,7 +115,7 @@ EVE_NAMESPACE::_
     }
   };
 
-  template <typename U, width_type N, bool ZmmOk>
+  template <typename U, width_type N>
   struct do_compress_bmi_avx512
   {
     top_bits<logical<wide<U, N>>> mask;
@@ -146,7 +145,7 @@ EVE_NAMESPACE::_
       else if constexpr ( match(c, category::int64x2  , category::uint64x2 ) ) return _mm_maskz_compress_epi64   (m, v);
       else if constexpr ( match(c, category::int64x4  , category::uint64x4 ) ) return _mm256_maskz_compress_epi64(m, v);
       else if constexpr ( match(c, category::int64x8  , category::uint64x8 ) ) return _mm512_maskz_compress_epi64(m, v);
-      else if constexpr ( N == 16 && !ZmmOk )
+      else if constexpr ( N == 16 && !x86_use_zmm )
       {
         do_compress_bmi_avx2<U, N> avx2_impl { mask };
         return  avx2_impl(v);
@@ -160,15 +159,15 @@ EVE_NAMESPACE::_
     }
   };
 
-  template<typename T, width_type N, bool ZmmOk> constexpr bool compress_bmi_should_split()
+  template<typename T, width_type N> constexpr bool compress_bmi_should_split()
   {
     constexpr std::size_t max_field_size = max_scalar_size_v<T>;
 
-    if constexpr ( current_api >= avx512 )
+    if constexpr ( x86_use_zmm )
     {
            if ( max_field_size == 8 ) return N > 8;
       else if ( max_field_size == 4 ) return N > 16;
-      else if ( max_field_size == 2 ) return N > (ZmmOk ? 16 : 8);
+      else if ( max_field_size == 2 ) return N > 16;
       else                            return N > 16;
     }
     else
@@ -180,22 +179,22 @@ EVE_NAMESPACE::_
     }
   }
 
-  template<bool ZmmOk, typename T, typename U, width_type N>
+  template<typename T, typename U, width_type N>
   auto compress_using_bmi_impl(wide<T, N> v, top_bits<logical<wide<U, N>>> mask) noexcept
   {
-    if constexpr ( compress_bmi_should_split<T, N, ZmmOk>() )
+    if constexpr ( compress_bmi_should_split<T, N>() )
     {
       auto [l, h] = v.slice();
       auto [ml, mh] = mask.slice();
 
-      auto lr = compress_using_bmi_impl<ZmmOk>(l, ml);
-      auto hr = compress_using_bmi_impl<ZmmOk>(h, mh);
+      auto lr = compress_using_bmi_impl(l, ml);
+      auto hr = compress_using_bmi_impl(h, mh);
 
       return kumi::cat(lr, hr);
     }
     else
     {
-      if constexpr ( current_api >= avx512 ) v = do_compress_bmi_avx512<U, N, ZmmOk>{mask}(v);
+      if constexpr ( current_api >= avx512 ) v = do_compress_bmi_avx512<U, N>{mask}(v);
       else                                   v = do_compress_bmi_avx2  <U, N>{mask}(v);
       kumi::tuple cur {v, count_true(mask)};
       return kumi::tuple<decltype(cur)>{ cur };
@@ -208,6 +207,6 @@ EVE_NAMESPACE::_
                            top_bits<logical<wide<U, N>>> mask) noexcept
     requires (N >= 4)
   {
-    return compress_using_bmi_impl<should_use_zmm<wide<T, N>>>(v, mask);
+    return compress_using_bmi_impl(v, mask);
   }
 }

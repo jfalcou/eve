@@ -80,8 +80,7 @@ Let's see how eve::soa_vector can be used as a proper output parameter for out `
 
 Now, as a final example, let's a do a `cartesian_coords` SIMD user-defined type and write
 `to_cartesian`. We will also make `to_cartesian` to work for both scalar and wide cases,
-so you don't have to reimplement it. Since we made it so generic we also don't need to
-allow frequency scaling.
+so you don't have to reimplement it.
 
 @snippet tutorial/intro-04.cpp simd-soa_vector_in
 

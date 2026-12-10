@@ -34,7 +34,7 @@ EVE_NAMESPACE::_
     }
     else if constexpr(floating_value<T> && (O::contains(lower) || O::contains(upper)))
     {
-      if constexpr (O::contains(strict) || (current_api < avx512))
+      if constexpr (O::contains(strict) || !x86_use_zmm)
       {
         return add.behavior(cpu_{}, opts, v, w);
       }
@@ -144,7 +144,7 @@ EVE_NAMESPACE::_
     }
     else if constexpr (floating_value<T> && (O::contains(lower) || O::contains(upper)))
     {
-      if constexpr (O::contains(strict))
+      if constexpr (O::contains(strict) || !x86_use_zmm)
       {
         return add[opts][cx].retarget(cpu_{}, v, w);
       }

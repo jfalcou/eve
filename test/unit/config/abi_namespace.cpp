@@ -24,6 +24,12 @@ namespace
   constexpr bool incomplete_avx512 = false;
 #endif
 
+#if defined(EVE_AVX512_USE_ZMM)
+  constexpr bool w64 = true;
+#else
+  constexpr bool w64 = false;
+#endif
+
 #if defined(EVE_DISABLE_ASSERTS)
   constexpr bool asserts       = false;
 #else
@@ -61,34 +67,36 @@ namespace
   constexpr std::string_view ci_namespace()
   {
     using namespace eve;
-         if constexpr( current_api == neon && has_fma && no_fp16 && !has_denormals              ) return asserts ? "DA" : "CA";
-    else if constexpr( !ieee                                                                    ) return {};
-    else if constexpr( current_api == undefined_simd && !has_fma && !no_fp16 && !fp16_cvt       ) return asserts ? "BA" : "AA";
-    else if constexpr( current_api == sse2     && !has_fma && !no_fp16 && !fp16_cvt             ) return asserts ? "DA" : "CA";
-    else if constexpr( current_api == sse2     && !has_fma &&  no_fp16                          ) return asserts ? "DY" : "CY";
-    else if constexpr( current_api == sse4_2   && !has_fma && !fp16_cvt                         ) return asserts ? "LA" : "KA";
-    else if constexpr( current_api == avx      && !has_fma && !fp16_cvt                         ) return asserts ? "NA" : "MA";
-    else if constexpr( current_api == avx      && !has_fma &&  fp16_cvt                         ) return asserts ? "NE" : "ME";
-    else if constexpr( incomplete_avx512 && has_fma && fp16_cvt && has_bmi                      ) return asserts ? "TA" : "SA";
-    else if constexpr( incomplete_avx512                                                        ) return {};
-    else if constexpr( current_api == avx2     && !has_fma && !fp16_cvt && !has_bmi             ) return asserts ? "PG" : "OG";
-    else if constexpr( current_api == avx2     && !has_fma &&  fp16_cvt && !has_bmi             ) return asserts ? "PC" : "OC";
-    else if constexpr( current_api == avx2     && !has_fma && !fp16_cvt &&  has_bmi             ) return asserts ? "RG" : "QG";
-    else if constexpr( current_api == avx2     &&  has_fma &&  fp16_cvt && !has_bmi             ) return asserts ? "PA" : "OA";
-    else if constexpr( current_api == avx2     &&  has_fma &&  fp16_cvt &&  has_bmi             ) return asserts ? "RA" : "QA";
-    else if constexpr( current_api == avx512   && has_fma && fp16_cvt && !has_vbmi && !fp16_ops ) return asserts ? "VAAA" : "UAAA";
-    else if constexpr( current_api == avx512   && has_fma && fp16_cvt &&  has_vbmi &&  fp16_ops ) return asserts ? "V5LA" : "U5LA";
-    else if constexpr( current_api == asimd    && !fp16_ops                                     ) return asserts ? "FA" : "EA";
-    else if constexpr( current_api == asimd    &&  fp16_ops                                     ) return asserts ? "FU" : "EU";
-    else if constexpr( current_api == sve128   && sve_bits == 128                               ) return asserts ? "HA" : "GA";
-    else if constexpr( current_api == sve128   && sve_bits == 256                               ) return asserts ? "JA" : "IA";
-    else if constexpr( current_api == sve128   && sve_bits == 512                               ) return asserts ? "LA" : "KA";
-    else if constexpr( current_api == sve2_128 && sve_bits == 128                               ) return asserts ? "NA" : "MA";
-    else if constexpr( current_api == vsx_2_07                                                  ) return asserts ? "RA" : "QA";
-    else if constexpr( current_api == rvv      && rvv_bits == 128 && !fp16_cvt                  ) return asserts ? "FA" : "EA";
-    else if constexpr( current_api == rvv      && rvv_bits == 128 &&  fp16_cvt                  ) return asserts ? "FE" : "EE";
-    else if constexpr( current_api == rvv      && rvv_bits == 256 &&  fp16_ops                  ) return asserts ? "HU" : "GU";
-    else                                                                                    return {};
+         if constexpr( current_api == neon && has_fma && no_fp16 && !has_denormals                      ) return asserts ? "DA" : "CA";
+    else if constexpr( !ieee                                                                            ) return {};
+    else if constexpr( current_api == undefined_simd && !has_fma && !no_fp16 && !fp16_cvt               ) return asserts ? "BA" : "AA";
+    else if constexpr( current_api == sse2     && !has_fma && !no_fp16 && !fp16_cvt                     ) return asserts ? "DA" : "CA";
+    else if constexpr( current_api == sse2     && !has_fma &&  no_fp16                                  ) return asserts ? "DY" : "CY";
+    else if constexpr( current_api == sse4_2   && !has_fma && !fp16_cvt                                 ) return asserts ? "LA" : "KA";
+    else if constexpr( current_api == avx      && !has_fma && !fp16_cvt                                 ) return asserts ? "NA" : "MA";
+    else if constexpr( current_api == avx      && !has_fma &&  fp16_cvt                                 ) return asserts ? "NE" : "ME";
+    else if constexpr( incomplete_avx512 && has_fma && fp16_cvt && has_bmi                              ) return asserts ? "TA" : "SA";
+    else if constexpr( incomplete_avx512                                                                ) return {};
+    else if constexpr( current_api == avx2     && !has_fma && !fp16_cvt && !has_bmi                     ) return asserts ? "PG" : "OG";
+    else if constexpr( current_api == avx2     && !has_fma &&  fp16_cvt && !has_bmi                     ) return asserts ? "PC" : "OC";
+    else if constexpr( current_api == avx2     && !has_fma && !fp16_cvt &&  has_bmi                     ) return asserts ? "RG" : "QG";
+    else if constexpr( current_api == avx2     &&  has_fma &&  fp16_cvt && !has_bmi                     ) return asserts ? "PA" : "OA";
+    else if constexpr( current_api == avx2     &&  has_fma &&  fp16_cvt &&  has_bmi                     ) return asserts ? "RA" : "QA";
+    else if constexpr( current_api == avx512   && has_fma && fp16_cvt && !has_vbmi && !fp16_ops && !w64 ) return asserts ? "VAAA" : "UAAA";
+    else if constexpr( current_api == avx512   && has_fma && fp16_cvt && !has_vbmi && !fp16_ops &&  w64 ) return asserts ? "VAAB" : "UAAB";
+    else if constexpr( current_api == avx512   && has_fma && fp16_cvt &&  has_vbmi &&  fp16_ops && !w64 ) return asserts ? "V5LA" : "U5LA";
+    else if constexpr( current_api == avx512   && has_fma && fp16_cvt &&  has_vbmi &&  fp16_ops &&  w64 ) return asserts ? "V5LB" : "U5LB";
+    else if constexpr( current_api == asimd    && !fp16_ops                                             ) return asserts ? "FA" : "EA";
+    else if constexpr( current_api == asimd    &&  fp16_ops                                             ) return asserts ? "FU" : "EU";
+    else if constexpr( current_api == sve128   && sve_bits == 128                                       ) return asserts ? "HA" : "GA";
+    else if constexpr( current_api == sve128   && sve_bits == 256                                       ) return asserts ? "JA" : "IA";
+    else if constexpr( current_api == sve128   && sve_bits == 512                                       ) return asserts ? "LA" : "KA";
+    else if constexpr( current_api == sve2_128 && sve_bits == 128                                       ) return asserts ? "NA" : "MA";
+    else if constexpr( current_api == vsx_2_07                                                          ) return asserts ? "RA" : "QA";
+    else if constexpr( current_api == rvv      && rvv_bits == 128 && !fp16_cvt                          ) return asserts ? "FA" : "EA";
+    else if constexpr( current_api == rvv      && rvv_bits == 128 &&  fp16_cvt                          ) return asserts ? "FE" : "EE";
+    else if constexpr( current_api == rvv      && rvv_bits == 256 &&  fp16_ops                          ) return asserts ? "HU" : "GU";
+    else                                                                                                  return {};
   }
 }
 

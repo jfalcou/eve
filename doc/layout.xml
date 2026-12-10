@@ -14,7 +14,6 @@
       </tab>
       <tab type="usergroup" visible="yes" title="Specific Idioms">
         <tab type="user" url="@ref conditional" title="Conditional Operations"/>
-        <tab type="user" url="@ref freqscale" title="Frequency Scaling"/>
       </tab>
       <tab type="usergroup" visible="yes" title="Advanced Topics">
         <tab type="user" url="@ref inter-with-native" title="Interaction with native code"/>

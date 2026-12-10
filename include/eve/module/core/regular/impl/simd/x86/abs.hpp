@@ -73,7 +73,7 @@ EVE_NAMESPACE::_
 
   template<arithmetic_scalar_value T, width_type N, conditional_expr C, callable_options O>
    wide<T, N>
-  abs_(EVE_REQUIRES(avx512_), C const& mask, O const&,  wide<T, N> const& v) noexcept requires x86_abi<abi_t<T, N>>
+  abs_(EVE_REQUIRES(avx512_), C const& mask, O const& opts,  wide<T, N> const& v) noexcept requires x86_abi<abi_t<T, N>>
   {
     auto const            s = alternative(mask, v, as(v));
     [[maybe_unused]] auto m = expand_mask(mask, as(v)).storage().value;
@@ -81,6 +81,7 @@ EVE_NAMESPACE::_
 
     if      constexpr( C::is_complete )               return s;
     else if constexpr( match(c, category::unsigned_)) return if_else(mask, v, s);
+    else if constexpr( O::contains(saturated) )       return abs[opts][mask].retarget(cpu_{}, v);
     else if constexpr( match(c, category::float_)   ) return bit_andnot[mask].retarget(current_api, v, mzero(as(v)));
     else if constexpr( c == category::int64x8       ) return _mm512_mask_abs_epi64(s, m, v);
     else if constexpr( c == category::int64x4       ) return _mm256_mask_abs_epi64(s, m, v);
