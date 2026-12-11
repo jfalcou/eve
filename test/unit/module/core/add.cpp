@@ -221,6 +221,7 @@ TTS_CASE_WITH("Check behavior of eve::add[mask](eve::wide)",
 {
   TTS_IEEE_EQUAL(eve::add[mask](a0, a1),
             eve::if_else(mask, eve::add(a0, a1), a0));
+  TTS_IEEE_EQUAL(eve::add[eve::if_(mask).else_(100)](a0, a1), eve::if_else(mask, eve::add(a0, a1), T(100)));
   TTS_IEEE_EQUAL(eve::add[mask][eve::lower](a0, a1),
                  eve::if_else(mask, eve::add[eve::lower](a0, a1), a0));
 
