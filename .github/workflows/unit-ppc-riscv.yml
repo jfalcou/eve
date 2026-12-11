@@ -107,10 +107,35 @@ jobs:
           cmake .. -G Ninja -DEVE_TEST_LOT=family -DEVE_RUNNER_SCRIPT=${{ matrix.cfg.runner }} -DEVE_OPTIONS="${{ matrix.cfg.opts }}" -DCMAKE_TOOLCHAIN_FILE=../cmake/toolchain/${{ matrix.cfg.comp }}.${{ matrix.cfg.arch }}.cmake
       - name: Compiling Unit Tests
         if: needs.gate.outputs.run == 'true'
+        shell: bash
+        env:
+          TARGETS: >-
+            unit.meta.exe
+            unit.arch.exe
+            unit.config.exe
+            unit.core.bit_cast.exe
+            unit.core.simd_cast.exe
+            unit.core.count_true.exe
+            unit.api.regular.wide.exe
+            unit.memory.store.exe
+            unit.memory.store_equivalent.exe
+            unit.core.add.exe
+            unit.core.sub.exe
+            unit.core.mul.exe
+            unit.core.div.exe
+            unit.core.minus.exe
+            unit.core.bit_and.exe
+            unit.core.bit_or.exe
+            unit.core.bit_xor.exe
+            unit.api.regular.arithmetic.exe
+            unit.api.regular.bitwise.exe
+            unit.api.regular.shuffle_v2.swap_adjacent.exe
+            unit.api.regular.shuffle_v2.shuffle_l3.exe
         run: |
           cd build
-          ninja unit.meta.exe unit.arch.exe unit.config.exe unit.core.bit_cast.exe unit.api.regular.wide.exe unit.core.simd_cast.exe unit.core.count_true.exe unit.memory.store.exe unit.memory.store_equivalent.exe -j 4
-          ctest --output-on-failure -j 4 --timeout 3600 -R "^unit.meta.*.exe|^unit.arch.*.exe|^unit.config.*.exe|unit.core.bit_cast.exe|unit.api.regular.wide.exe|unit.core.simd_cast.exe|unit.core.count_true.exe|unit.memory.store.*"
+          ninja $TARGETS -j 4
+          tests=$(for t in $TARGETS; do b=${t%.exe}; printf '^%s(\\..+)?\\.exe$|' "${b//./\\.}"; done)
+          ctest --output-on-failure -j 4 --timeout 3600 -R "${tests%|}"
           ninja clean
       - name: Compiling Big Unit Tests
         if: needs.gate.outputs.run == 'true'
