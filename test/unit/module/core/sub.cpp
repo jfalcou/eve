@@ -184,6 +184,7 @@ TTS_CASE_WITH("Check behavior of sub[mask]",
   if constexpr (eve::floating_value<T>)
   {
     TTS_IEEE_EQUAL(sub[m](a0, a1), tts::map([](auto e, auto f, auto me) { return me ? sub(e, f) : e; }, a0, a1, m));
+    TTS_IEEE_EQUAL(sub[eve::if_(m).else_(7)](a0, a1), eve::if_else(m, sub(a0, a1), T(7)));
 
     TTS_EXPECT(eve::all(eve::if_else(m,
                                      sub[eve::upper][m](a0, a1) >= sub(a0, a1),
@@ -213,5 +214,7 @@ TTS_CASE_WITH("Check behavior of sub[mask]",
   {
     TTS_EQUAL(sub[m](a0, a1), tts::map([](auto e, auto f, auto me) { return me ? sub(e, f) : e; }, a0, a1, m));
     TTS_EQUAL(sub[eve::saturated][m](a0, a1), tts::map([](auto e, auto f, auto me) { return me ? sub[eve::saturated](e, f) : e; }, a0, a1, m));
+    TTS_EQUAL(sub[eve::if_(m).else_(7)](a0, a1), eve::if_else(m, sub(a0, a1), T(7)));
+    TTS_EQUAL(sub[eve::saturated][eve::if_(m).else_(7)](a0, a1), eve::if_else(m, sub[eve::saturated](a0, a1), T(7)));
   }
 };
