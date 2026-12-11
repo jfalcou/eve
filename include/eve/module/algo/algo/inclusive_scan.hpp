@@ -40,10 +40,9 @@ EVE_ALGO_NAMESPACE
           auto store_it = LoadStore::store_it(it);
 
           auto xs = eve::load[ignore.else_(eve::as_value(zero, as<Wide> {}))](load_it);
-          xs          = eve::scan(xs, op, zero);
-          auto total  = eve::broadcast_lane(xs, eve::index<Wide::size() - 1>);
-          xs          = op(xs, running_sum);
-          running_sum = op(total, running_sum);
+          xs      = eve::scan(xs, op, zero);
+          xs      = op(xs, running_sum);
+          running_sum = eve::broadcast_lane(xs, eve::index<Wide::size() - 1>);
 
           eve::store[ignore](xs, store_it);
           return false;
