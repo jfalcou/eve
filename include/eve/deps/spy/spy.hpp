@@ -1042,9 +1042,9 @@ namespace spy::supports
 #endif
 #if defined(__AVX512VP2INTERSECT__)
 #define SPY_SIMD_IS_X86_AVX512_VP2INTERSECT
-    constexpr inline auto vpintersect_ = true;
+    constexpr inline auto vp2intersect_ = true;
 #else
-    constexpr inline auto vpintersect_ = false;
+    constexpr inline auto vp2intersect_ = false;
 #endif
   }
 }

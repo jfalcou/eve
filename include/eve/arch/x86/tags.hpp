@@ -32,7 +32,7 @@ EVE_NAMESPACE
     static constexpr bool supports_avx512bitalg_      = spy::supports::avx512::bitalg_;
     static constexpr bool supports_avx512vbmi2_       = spy::supports::avx512::vbmi2_;
     static constexpr bool supports_avx512vnni_        = spy::supports::avx512::vnni_;
-    static constexpr bool supports_avx512vpintersect_ = spy::supports::avx512::vpintersect_;
+    static constexpr bool supports_avx512vpintersect_ = spy::supports::avx512::vp2intersect_;
 
   #ifdef EVE_USE_BMI
     static constexpr bool supports_bmi_well = true;
