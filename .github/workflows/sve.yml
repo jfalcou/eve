@@ -45,13 +45,9 @@ jobs:
         cfg:
         - { comp: gcc, arch: sve2, opts: -Wno-psabi -march=armv8-a+sve2 -msve-vector-bits=128 }
         chunk:
-        - { name: core    , targets: "unit.core.exe", tests: "^unit\\.core\\." }
-        - { name: compress, targets: "unit.api.compress.exe", tests: "^unit\\.api\\.compress\\." }
-        - { name: api-rest, targets: "unit.api.regular.exe unit.api.translation.exe unit.api.tuple.exe unit.api.udt.exe", tests: "^unit\\.api\\.regular\\.|^unit\\.api\\.translation\\.|^unit\\.api\\.tuple\\.|^unit\\.api\\.udt\\." }
-        - { name: math    , targets: "unit.math.exe", tests: "^unit\\.math\\." }
-        - { name: rest-a  , targets: "unit.arch.exe unit.config.exe unit.meta.exe unit.internals.exe unit.polynomial.exe unit.combinatorial.exe", tests: "^unit\\.arch\\.|^unit\\.config\\.|^unit\\.meta\\.|^unit\\.internals\\.|^unit\\.polynomial\\.|^unit\\.combinatorial\\." }
-        - { name: rest-b  , targets: "unit.bessel.exe unit.elliptic.exe unit.memory.exe unit.special.exe", tests: "^unit\\.bessel\\.|^unit\\.elliptic\\.|^unit\\.memory\\.|^unit\\.special\\." }
-        - { name: rest-c  , targets: "unit.algo.exe examples.exe", tests: "^unit\\.algo\\.|^examples\\." }
+        - { name: core, targets: "unit.core.exe", tests: "^unit\\.core\\." }
+        - { name: api , targets: "unit.api.exe unit.math.exe", tests: "^unit\\.api\\.|^unit\\.math\\." }
+        - { name: rest, targets: "unit.arch.exe unit.config.exe unit.meta.exe unit.internals.exe unit.polynomial.exe unit.combinatorial.exe unit.bessel.exe unit.elliptic.exe unit.memory.exe unit.special.exe unit.algo.exe examples.exe", tests: "^unit\\.arch\\.|^unit\\.config\\.|^unit\\.meta\\.|^unit\\.internals\\.|^unit\\.polynomial\\.|^unit\\.combinatorial\\.|^unit\\.bessel\\.|^unit\\.elliptic\\.|^unit\\.memory\\.|^unit\\.special\\.|^unit\\.algo\\.|^examples\\." }
     steps:
       - name: Fetch current branch
         if: needs.gate.outputs.run == 'true'
