@@ -101,11 +101,3 @@ EVE_NAMESPACE
 #if defined(EVE_INCLUDE_X86_HEADER)
 #  include <eve/module/core/compress/simd/x86/compress.hpp>
 #endif
-
-#if defined(EVE_INCLUDE_ARM_SVE_HEADER)
-#  include <eve/module/core/compress/simd/arm/sve/compress.hpp>
-#endif
-
-#if defined(EVE_INCLUDE_RISCV_HEADER)
-#  include <eve/module/core/compress/simd/riscv/compress.hpp>
-#endif
