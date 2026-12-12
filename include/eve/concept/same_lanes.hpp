@@ -15,39 +15,22 @@ EVE_NAMESPACE
 {
   namespace _
   {
-    template<typename T0, typename... Ts>
-    consteval auto lanes_check()
-    {
-      // Find largest lanes as a reference
-      int cards[] = {
-        simd_value<T0> ? static_cast<int>(width_v<T0>) : 0,
-        (simd_value<Ts> ? static_cast<int>(width_v<Ts>) : 0)...
-      };
+    // Largest lane count among all types. Scalar types report a width of 1, so
+    // they never impose on the reference width picked for the comparison.
+    template<typename... Ts>
+    inline constexpr std::size_t max_width_v =
+      kumi::_::max(static_cast<std::size_t>(width_v<Ts>)...);
 
-      auto max_card = cards[0];
-      for(auto c : cards) max_card = max_card < c ? c : max_card;
+    // bool_constant-backed form so the tuple check can fold over it element by
+    // element (a concept-id cannot itself be the operand of a fold expansion).
+    template<typename... Ts>
+    inline constexpr bool same_lanes_or_scalar_v = sizeof...(Ts) == 1
+                                                || ((width_v<Ts> == 1 || width_v<Ts> == _::max_width_v<Ts...>) && ...);
 
-      // Check all lanes is either 1 or equal to max_card
-      for(auto c : cards)
-      {
-        if(c != 0 && c != max_card)
-            return false;
-      }
-      return true;
-    }
-
-    template<eve::product_type T>
-    consteval auto tuple_lanes_check()
-    {
-      if constexpr(eve::sized_product_type<T,0>) return true;
-      else
-      {
-        return [&]<std::size_t... I>(std::index_sequence<I...>)
-        {
-          return lanes_check<kumi::element_t<I,T>...>();
-        }(std::make_index_sequence<kumi::size_v<T>>());
-      }
-    }
+    // Trait form of the above, compatible with kumi::apply_traits_t, so the
+    // element pack of a product type is handed over directly (no index machinery).
+    template<typename... Ts>
+    using same_lanes_or_scalar_t = std::bool_constant<same_lanes_or_scalar_v<Ts...>>;
   }
 
   //================================================================================================
@@ -63,7 +46,7 @@ EVE_NAMESPACE
   //! @}
   //================================================================================================
   template<typename... Ts>
-  concept same_lanes_or_scalar  = _::lanes_check<Ts...>();
+  concept same_lanes_or_scalar = _::same_lanes_or_scalar_v<Ts...>;
 
   //================================================================================================
   //! @addtogroup eve_traits
@@ -78,7 +61,8 @@ EVE_NAMESPACE
   //! @}
   //================================================================================================
   template<typename T>
-  concept same_lanes_or_scalar_tuple  = _::tuple_lanes_check<T>();
+  concept same_lanes_or_scalar_tuple = eve::empty_product_type<T>
+    || kumi::apply_traits_t<_::same_lanes_or_scalar_t, T>::value;
 
   //================================================================================================
   //! @addtogroup eve_traits

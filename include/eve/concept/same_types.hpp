@@ -11,24 +11,19 @@
 #include <eve/traits/width.hpp>
 #include <eve/concept/vectorized.hpp>
 #include <eve/concept/same_lanes.hpp>
+#include <eve/detail/concepts.hpp>
 
 EVE_NAMESPACE
 {
   namespace _
   {
+    template<typename... Ts> constexpr bool same_elements = false;
     template<typename T0, typename... Ts>
-    consteval auto type_check()
-    {
-      if constexpr (sizeof...(Ts) == 0) return true;
-      else                              return (std::same_as<element_type_t<T0>, element_type_t<Ts>> && ...);
-    }
+    constexpr bool same_elements<T0, Ts...> = all_the_same<element_type_t<T0>, element_type_t<Ts>...>;
 
     template<eve::product_type T>
-    consteval auto tuple_type_check()
-    {
-      if constexpr(eve::sized_product_type<T, 0>) return true;
-      else                                         return eve::homogeneous_product_type<kumi::map_traits_t<element_type, T>>;
-    }
+    constexpr bool same_tuple_elements =
+      eve::sized_product_type<T, 0> || eve::homogeneous_product_type<kumi::map_traits_t<element_type, T>>;
   }
 
   //================================================================================================
@@ -45,7 +40,7 @@ EVE_NAMESPACE
   //! @}
   //================================================================================================
   template<typename... Ts>
-  concept same_types = same_lanes_or_scalar<Ts...> && _::type_check<Ts...>();
+  concept same_types = same_lanes_or_scalar<Ts...> && _::same_elements<Ts...>;
 
   //================================================================================================
   //! @addtogroup eve_traits
@@ -61,5 +56,5 @@ EVE_NAMESPACE
   //! @}
   //================================================================================================
   template<typename T>
-  concept same_types_tuple = same_lanes_or_scalar_tuple<T> && _::tuple_type_check<T>();
+  concept same_types_tuple = same_lanes_or_scalar_tuple<T> && _::same_tuple_elements<T>;
 }

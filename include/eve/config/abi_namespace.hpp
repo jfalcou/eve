@@ -98,6 +98,16 @@ EVE_NAMESPACE
   inline constexpr std::string_view current_abi_namespace = EVE_ABI_STRING(EVE_ABI_NAMESPACE);
 }
 
+// The private `_` namespace, anchored in the ABI namespace *from config on*. Everywhere else it
+// is spelled ABI-independently (`namespace eve::_ {}`), and because EVE_ABI_NAMESPACE is injected
+// inline into `eve`, that qualified spelling reuses this very namespace whenever it already
+// exists. Opening it here guarantees that include order can never split `_` into two namespaces,
+// `eve::_` and `eve::abi_D::_`, which would make cross-header references such as
+// `eve::_::expected_abi_t` or the `undefined` fallback type order-dependent.
+EVE_NAMESPACE::_
+{
+}
+
 #undef EVE_ABI_STRING
 #undef EVE_ABI_STRING_
 

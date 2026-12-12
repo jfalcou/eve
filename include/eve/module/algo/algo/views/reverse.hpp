@@ -7,6 +7,7 @@
 //==================================================================================================
 #pragma once
 
+#include <eve/detail/concepts.hpp>
 #include <eve/module/core.hpp>
 #include <eve/module/algo/algo/concepts/relaxed.hpp>
 #include <eve/module/algo/algo/concepts/types_to_consider.hpp>

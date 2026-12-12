@@ -8,6 +8,7 @@
 #pragma once
 
 #include <eve/deps/kumi.hpp>
+#include <eve/detail/concepts.hpp>
 #include <eve/detail/meta.hpp>
 #include <eve/traits/translation.hpp>
 #include <eve/concept/translation.hpp>
@@ -17,18 +18,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <type_traits>
-
-EVE_NAMESPACE::_
-{
-// This is not directly a concept to prevent some compiler bugs about concepts depending
-// on themselves. This should go away at one point in the future.
-template<typename T>
-constexpr bool is_plain() noexcept
-{
-  return    !(std::same_as<T, bool> || std::same_as<T, long double>)
-        &&  (std::is_floating_point_v<T> || std::is_integral_v<T> || std::same_as<T, eve::float16_t>);
-}
-}
 
 EVE_NAMESPACE
 {
@@ -47,7 +36,9 @@ template<typename Type> struct logical;
 //! - `int`
 //==================================================================================================
 template<typename T>
-concept plain_scalar_value = _::is_plain<translate_t<T>>();
+concept plain_scalar_value = !(std::same_as<translate_t<T>, bool> || std::same_as<translate_t<T>, long double>)
+                          &&  (std::is_floating_point_v<translate_t<T>> || std::is_integral_v<translate_t<T>>
+                              || std::same_as<translate_t<T>, eve::float16_t>);
 //================================================================================================
 //! @}
 //================================================================================================
@@ -72,27 +63,17 @@ concept logical_scalar_value = _::instance_of<T, logical>
 //================================================================================================
 }
 
-EVE_NAMESPACE::_
-{
-template<typename T>
-constexpr bool
-scalar_tuple() noexcept
-{
-  if constexpr( !eve::product_type<T> ) return false;
-  else if constexpr( range<T> )          return false;
-  else
-  {
-    constexpr auto f = []<typename M>(M)
-    { return std::bool_constant<is_plain<M>() || logical_scalar_value<M>> {}; };
-
-    using flt_t = kumi::result::flatten_all_t<kumi::as_tuple_t<T>, decltype(f)>;
-    return kumi::all_of(flt_t {}, [](bool b) { return b; });
-  }
-}
-}
-
 EVE_NAMESPACE
 {
+  namespace _
+  {
+    // Trait over an arbitrary pack of element types: true when every element is a
+    // scalar (plain or logical). Used through kumi::apply_traits_t to check every
+    // element of a (flattened) product type without materializing a value.
+    template<typename... Ts>
+    using scalar_or_logical_elements = std::bool_constant<
+      ((plain_scalar_value<Ts> || logical_scalar_value<Ts>) && ...)>;
+  }
 //==================================================================================================
 //! @ingroup eve_simd_concepts
 //! @concept product_scalar_value
@@ -105,7 +86,8 @@ EVE_NAMESPACE
 //! - `kumi::tuple<logical<double>, std::uint8_t>`
 //==================================================================================================
 template<typename T>
-concept product_scalar_value = _::scalar_tuple<T>();
+concept product_scalar_value = eve::product_type<T> && !_::range<T>
+  && kumi::apply_traits_t<_::scalar_or_logical_elements, kumi::result::flatten_all_t<T>>::value;
 
 //==================================================================================================
 //! @ingroup eve_simd_concepts

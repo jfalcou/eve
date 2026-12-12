@@ -9,6 +9,7 @@
 
 #include <eve/concept/value.hpp>
 #include <eve/concept/simd.hpp>
+#include <eve/detail/concepts.hpp>
 #include <eve/traits/as_wide.hpp>
 #include <eve/traits/as_logical.hpp>
 #include <eve/traits/as_arithmetic.hpp>
@@ -56,7 +57,7 @@ EVE_NAMESPACE::_
   auto find_common_value() -> find_common_value_wide<Ts... >;
 
   template<typename T0, typename... Ts>
-  requires((scalar_value<T0> && ... && scalar_value<Ts>) && (std::same_as<T0,Ts> && ...))
+  requires((scalar_value<T0> && ... && scalar_value<Ts>) && all_the_same<T0, Ts...>)
   T0 find_common_value();
 
   template<typename, typename... Ts>

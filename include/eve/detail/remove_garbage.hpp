@@ -24,7 +24,7 @@ EVE_NAMESPACE::_
     if constexpr(c < ec)
     {
       auto const exact_mask = keep_first(c).mask(as<as_wide_t<v_t, ec>>{});
-      if constexpr(is_logical_v<W>)
+      if constexpr(logical_value<W>)
       {
         v = bit_cast(bit_cast(v,as<as_wide_t<v_t, ec>>()) && exact_mask, as(v));
       }

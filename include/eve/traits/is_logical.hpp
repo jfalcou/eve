@@ -14,14 +14,9 @@ EVE_NAMESPACE
   namespace _
   {
     template<typename T>
-    inline constexpr bool is_logical = false;
+    inline constexpr bool is_logical_v = false;
 
     template<typename T>
-    inline constexpr bool is_logical<logical<T>> = true;
+    inline constexpr bool is_logical_v<logical<T>> = true;
   }
-
-  // B1 compatibility shim: keep the public name alive until the concept layer
-  // (PR2) is migrated off is_logical_v, then this shim is dropped.
-  template<typename T>
-  inline constexpr bool is_logical_v = _::is_logical<T>;
 }
