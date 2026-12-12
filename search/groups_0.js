@@ -11,8 +11,7 @@ var searchData=
   ['and_20helpers_8',['Architecture related Types and Helpers',['../group__eve__arch.html',1,'']]],
   ['and_20types_9',['Lanes and types',['../group__eve__algo__options__types.html',1,'']]],
   ['and_20views_10',['Algorithms and Views',['../group__eve__algorithms.html',1,'']]],
-  ['api_11',['Main API',['../group__eve__api.html',1,'']]],
-  ['architecture_20related_20types_20and_20helpers_12',['Architecture related Types and Helpers',['../group__eve__arch.html',1,'']]],
-  ['arithmetic_20operations_13',['Arithmetic operations',['../group__eve__core__arithmetic.html',1,'']]],
-  ['associated_20functions_14',['associated Functions',['https://jfalcou.github.io/kumi/group__kumi__array__related.html',1,'Power Types and associated Functions'],['https://jfalcou.github.io/kumi/group__kumi__record__related.html',1,'Record Types and associated Functions'],['https://jfalcou.github.io/kumi/group__kumi__tuple__related.html',1,'Tuple Types and associated Functions']]]
+  ['architecture_20related_20types_20and_20helpers_11',['Architecture related Types and Helpers',['../group__eve__arch.html',1,'']]],
+  ['arithmetic_20operations_12',['Arithmetic operations',['../group__eve__core__arithmetic.html',1,'']]],
+  ['associated_20functions_13',['associated Functions',['https://jfalcou.github.io/kumi/group__kumi__array__related.html',1,'Power Types and associated Functions'],['https://jfalcou.github.io/kumi/group__kumi__record__related.html',1,'Record Types and associated Functions'],['https://jfalcou.github.io/kumi/group__kumi__tuple__related.html',1,'Tuple Types and associated Functions']]]
 ];

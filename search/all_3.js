@@ -62,7 +62,7 @@ var searchData=
   ['and_20views_59',['Algorithms and Views',['../group__eve__algorithms.html',1,'']]],
   ['any_60',['any',['../group__eve__core__reduction.html#ga668c3edce7062da8ba1f66504d149f88',1,'eve::any'],['../group__eve__core__reduction.html#autotoc_md11',1,'Should you check for any?'],['../group__eve__core__reduction.html#autotoc_md13',1,'Should you check for any?']]],
   ['any_5fof_61',['any_of',['https://jfalcou.github.io/kumi/group__kumi__any__of.html#ga79566892f932a2308e23b5f21b95086f',1,'kumi::any_of'],['https://jfalcou.github.io/kumi/group__kumi__any__of.html#ga79566892f932a2308e23b5f21b95086f',1,'kumi::any_of'],['../group__eve__algos.html#ga3cfc49607571a397add051036af9e605',1,'eve::algo::any_of']]],
-  ['api_62',['API',['../design_rationale.html#rationale-callable',1,'Callable Function Objects as main API'],['../group__eve__api.html',1,'Main API']]],
+  ['api_62',['Callable Function Objects as main API',['../design_rationale.html#rationale-callable',1,'']]],
   ['apply_63',['apply',['https://jfalcou.github.io/kumi/group__kumi__apply.html#ga4c69a49971100b7bc9c7effd7c43f191',1,'kumi::apply'],['https://jfalcou.github.io/kumi/group__kumi__apply.html#ga4c69a49971100b7bc9c7effd7c43f191',1,'kumi::apply']]],
   ['apply_5ffield_64',['apply_field',['https://jfalcou.github.io/kumi/group__kumi__apply__field.html#ga992364930a4a5a5b64b26730773536ab',1,'kumi::apply_field'],['https://jfalcou.github.io/kumi/group__kumi__apply__field.html#ga992364930a4a5a5b64b26730773536ab',1,'kumi::apply_field']]],
   ['apply_5ftraits_65',['apply_traits',['https://jfalcou.github.io/kumi/structkumi_1_1apply__traits.html',1,'kumi']]],

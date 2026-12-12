@@ -8144,16 +8144,8 @@
     </member>
   </compound>
   <compound kind="namespace">
-    <name>literal</name>
-    <filename>namespaceliteral.html</filename>
-  </compound>
-  <compound kind="namespace">
     <name>platform</name>
     <filename>namespaceplatform.html</filename>
-  </compound>
-  <compound kind="namespace">
-    <name>supports</name>
-    <filename>namespacesupports.html</filename>
   </compound>
   <compound kind="group">
     <name>eve_core_accuracy</name>
@@ -11677,11 +11669,6 @@
     <subgroup>eve_algo_no_unrolling</subgroup>
     <subgroup>eve_algo_single_pass</subgroup>
     <subgroup>eve_algo_unroll</subgroup>
-  </compound>
-  <compound kind="group">
-    <name>eve_api</name>
-    <title>Main API</title>
-    <filename>group__eve__api.html</filename>
   </compound>
   <compound kind="group">
     <name>eve_math</name>
