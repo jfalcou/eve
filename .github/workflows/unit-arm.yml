@@ -45,7 +45,6 @@ jobs:
       matrix:
         cfg:
         - { comp: gcc  , arch: sve  , opts: -Wno-psabi, heavy: cmake/config/heavy/gcc.sve.csv }
-        - { comp: gcc  , arch: sve2 , opts: -Wno-psabi }
         - { comp: clang, arch: sve2 , opts: -Wno-psabi }
         ## A hosted runner per chunk, ten per target: under qemu a chunk of a whole module runs over an hour.
         ## unit.algo.algorithm is built for every qemu target but runs on the native targets only: the algorithms have no code per architecture.

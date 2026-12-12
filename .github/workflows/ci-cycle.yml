@@ -11,6 +11,7 @@ on:
     workflows:
       - EVE - Unit Tests x86
       - EVE - Unit Tests ARM
+      - EVE - Unit Tests SVE
       - EVE - Unit Tests PowerPC and RISC-V
       - EVE - Unit Tests Build Modes
       - EVE - Unit Tests AVX512
