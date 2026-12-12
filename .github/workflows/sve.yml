@@ -1,0 +1,53 @@
+####################################################################################################
+##  EVE - Expressive Vector Engine
+##  Copyright : EVE Project Contributors
+##  SPDX-License-Identifier: BSL-1.0
+####################################################################################################
+name: EVE - Unit Tests SVE
+on:
+  push:
+    branches:
+      - ci/arm-sve2-trial
+
+concurrency:
+  group: sve-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  native-sve2:
+    name: native-sve2 (gcc, ${{ matrix.chunk.name }})
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk:
+        - { name: core-b, targets: "unit.core.exe", tests: "^unit\\.core\\.[j-z]" }
+        - { name: compress-simd, targets: "unit.api.compress.exe", tests: "^unit\\.api\\.compress\\.compress_copy_simd_" }
+    steps:
+      - name: Fetch current branch
+        uses: actions/checkout@v6
+      - name: Check SVE2 and the vector length
+        run:  |
+          lscpu
+          free -h
+          cat /proc/sys/abi/sve_default_vector_length
+          grep -m1 -ow sve2 /proc/cpuinfo
+      - name: Install the compiler
+        run:  |
+          sudo apt-get update
+          sudo apt-get install -y g++-14 ninja-build
+          g++-14 --version
+      - name: Prepare EVE
+        run:  |
+          cmake -S . -B build -G Ninja -DEVE_HEAVY_POOL=2 -DEVE_TEST_LOT=family -DEVE_USE_PCH=OFF \
+                -DCMAKE_CXX_COMPILER=g++-14 \
+                -DCMAKE_CXX_FLAGS="-Wno-psabi -march=armv8-a+sve2 -msve-vector-bits=128"
+      - name: Compile ${{ matrix.chunk.name }}
+        run:  |
+          cd build
+          ninja ${{ matrix.chunk.targets }} -j 4
+      - name: Run ${{ matrix.chunk.name }}
+        run:  |
+          cd build
+          ctest --output-on-failure --no-tests=error -j 4 --timeout 3600 -R "${{ matrix.chunk.tests }}"
