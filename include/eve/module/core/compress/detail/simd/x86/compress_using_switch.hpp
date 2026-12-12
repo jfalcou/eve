@@ -19,6 +19,7 @@ EVE_NAMESPACE::_
                                  logical<wide<U, N>> mask) noexcept
     requires (sizeof(U) == 2)
   {
+    static_assert(!eve::product_type<T>, "compress_using_switch does not support product types");
     // make 1 bit top bits
     return compress_using_switch(c, v, convert(mask, as<logical<std::uint8_t>>{}));
   }

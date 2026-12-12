@@ -7,8 +7,6 @@
 //==================================================================================================
 #pragma once
 
-#include <eve/traits/max_scalar_size.hpp>
-
 #include <eve/module/core/compress/detail/compress_mask_num.hpp>
 #include <eve/detail/function/byte_16_runtime_shuffle.hpp>
 
@@ -112,72 +110,51 @@ EVE_NAMESPACE::_
   constexpr auto pattern_8_elements_bytes_v alignas(sizeof(T) * 8) =
     pattern_8_elements(idxs_bytes<T>);
 
-  struct compress_using_masks_shuffle_recurse
-  {
-    std::ptrdiff_t num;
-
-    auto operator()(auto v) const
-    {
-      return compress_using_masks_shuffle(v, num);
-    }
-  };
-
   template <typename T, width_type N>
   auto compress_using_masks_shuffle_(EVE_SUPPORTS(cpu_), wide<T, N> v, std::ptrdiff_t num) noexcept
   {
-    if constexpr ( eve::product_type<T> )
+    using u_t   = eve::as_integer_t<T, unsigned>;
+    using bytes = typename wide<T, N>::template rebind<std::uint8_t, sizeof(T) * N>;
+
+    if constexpr ( N == 4 )
     {
-      return wide<T, N>{ kumi::map(compress_using_masks_shuffle_recurse{num}, v) };
+      u_t const* pattern_p = pattern_4_elements_bytes_v<u_t>[num].data();
+      auto     * bytes_p   = (std::uint8_t const*) (pattern_p);
+      auto       bytes_ap  = eve::as_aligned(bytes_p, lanes_t<bytes::size()>{});
+      bytes pattern{bytes_ap};
+
+      bytes bytes_v = bit_cast(v, eve::as<bytes>{});
+      bytes_v       = byte_16_runtime_shuffle(bytes_v, pattern);
+      v             = bit_cast(bytes_v, as(v));
+
+      return v;
     }
-    else
+    else if constexpr ( N == 8 )
     {
-      using u_t   = eve::as_integer_t<T, unsigned>;
-      using bytes = typename wide<T, N>::template rebind<std::uint8_t, sizeof(T) * N>;
+      u_t const* pattern_p = pattern_8_elements_bytes_v<u_t>[num].data();
+      auto     * bytes_p   = (std::uint8_t const*) (pattern_p);
+      auto       bytes_ap  = eve::as_aligned(bytes_p, lanes_t<bytes::size()>{});
+      bytes pattern{bytes_ap};
 
-      if constexpr ( N == 4 )
-      {
-        u_t const* pattern_p = pattern_4_elements_bytes_v<u_t>[num].data();
-        auto     * bytes_p   = (std::uint8_t const*) (pattern_p);
-        auto       bytes_ap  = eve::as_aligned(bytes_p, lanes_t<bytes::size()>{});
-        bytes pattern{bytes_ap};
+      // Shuffle
+      bytes bytes_v = bit_cast(v, eve::as<bytes>{});
+      bytes_v       = byte_16_runtime_shuffle(bytes_v, pattern);
+      v             = bit_cast(bytes_v, as(v));
 
-        bytes bytes_v = bit_cast(v, eve::as<bytes>{});
-        bytes_v       = byte_16_runtime_shuffle(bytes_v, pattern);
-        v             = bit_cast(bytes_v, as(v));
-
-        return v;
-      }
-      else if constexpr ( N == 8 )
-      {
-        u_t const* pattern_p = pattern_8_elements_bytes_v<u_t>[num].data();
-        auto     * bytes_p   = (std::uint8_t const*) (pattern_p);
-        auto       bytes_ap  = eve::as_aligned(bytes_p, lanes_t<bytes::size()>{});
-        bytes pattern{bytes_ap};
-
-        // Shuffle
-        bytes bytes_v = bit_cast(v, eve::as<bytes>{});
-        bytes_v       = byte_16_runtime_shuffle(bytes_v, pattern);
-        v             = bit_cast(bytes_v, as(v));
-
-        return v;
-      }
+      return v;
     }
   }
 
   template <typename T, width_type N>
   auto compress_using_masks_to_left_(EVE_SUPPORTS(cpu_), wide<T, N> v)
   {
-    if constexpr ( !eve::product_type<T> ) return eve::slide_left(v, eve::index<1>);
-    else
-    {
-      return wide<T, N>{ kumi::map(compress_using_masks_to_left, v) };
-    }
+    return eve::slide_left(v, eve::index<1>);
   }
 
   template <typename T, width_type N, typename U>
   constexpr bool compress_using_masks_should_aggregate()
   {
-    constexpr std::size_t reg_size = max_scalar_size_v<T> * N;
+    constexpr std::size_t reg_size = sizeof(T) * N;
 
          if constexpr ( N > 8                                 ) return true;
     else if constexpr ( reg_size <= 16                        ) return false;
@@ -191,6 +168,7 @@ EVE_NAMESPACE::_
                              wide<T, N> v,
                              logical<wide<U, N>> mask) noexcept
   {
+    static_assert(!eve::product_type<T>, "compress_using_masks does not support product types");
     constexpr bool treat_like_aggregate = compress_using_masks_should_aggregate<T, N, U>();
 
     if constexpr ( C::is_complete && !C::is_inverted )

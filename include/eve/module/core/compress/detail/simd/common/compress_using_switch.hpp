@@ -23,6 +23,7 @@ EVE_NAMESPACE::_
                               wide<T, N> v,
                               logical<wide<U, N>> mask) noexcept
   {
+    static_assert(!eve::product_type<T>, "compress_using_switch does not support product types");
     constexpr bool like_aggregate = aggregated_abi<wide<T, N>> || aggregated_abi<wide<U, N>> || N > 8;
 
     if constexpr ( C::is_complete && !C::is_inverted )

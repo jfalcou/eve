@@ -118,42 +118,32 @@ EVE_NAMESPACE::_
     {
       using half_wide = wide<T, N / 2>;
 
-      if constexpr ( eve::product_type<T> )
+      using u_t = eve::as_integer_t<T, unsigned>;
+      using pattern8 = wide<u_t, 8>;
+
+      auto lo_shuffle_ptr = eve::as_aligned(pattern_8_elements_bytes_v<u_t>[lo_idx].data(), eve::lanes<8>);
+      auto hi_shuffle_ptr = eve::as_aligned(pattern_8_elements_bytes_v<u_t>[hi_idx].data(), eve::lanes<8>);
+
+      pattern8 lo_shuffle{lo_shuffle_ptr};
+      pattern8 hi_shuffle{hi_shuffle_ptr};
+
+      if constexpr (sizeof(T) == 1)
       {
-        auto mapped = kumi::map(*this, v);
-        auto first  = kumi::map([](auto pair) { return get<0>(pair); }, mapped);
-        auto second = kumi::map([](auto pair) { return get<1>(pair); }, mapped);
-        return kumi::tuple{half_wide{first}, half_wide{second}};
+        hi_shuffle |= pattern8{0x08};  // adjust higher idxs +8
+
+        half_wide l = _mm_shuffle_epi8(v, lo_shuffle);
+        half_wide h = _mm_shuffle_epi8(v, hi_shuffle);
+
+        return kumi::tuple{l, h};
       }
       else
       {
-        using u_t = eve::as_integer_t<T, unsigned>;
-        using pattern8 = wide<u_t, 8>;
+        auto [l, h] = v.slice();
 
-        auto lo_shuffle_ptr = eve::as_aligned(pattern_8_elements_bytes_v<u_t>[lo_idx].data(), eve::lanes<8>);
-        auto hi_shuffle_ptr = eve::as_aligned(pattern_8_elements_bytes_v<u_t>[hi_idx].data(), eve::lanes<8>);
+        l = _mm_shuffle_epi8(l, lo_shuffle);
+        h = _mm_shuffle_epi8(h, hi_shuffle);
 
-        pattern8 lo_shuffle{lo_shuffle_ptr};
-        pattern8 hi_shuffle{hi_shuffle_ptr};
-
-        if constexpr (sizeof(T) == 1)
-        {
-          hi_shuffle |= pattern8{0x08};  // adjust higher idxs +8
-
-          half_wide l = _mm_shuffle_epi8(v, lo_shuffle);
-          half_wide h = _mm_shuffle_epi8(v, hi_shuffle);
-
-          return kumi::tuple{l, h};
-        }
-        else
-        {
-          auto [l, h] = v.slice();
-
-          l = _mm_shuffle_epi8(l, lo_shuffle);
-          h = _mm_shuffle_epi8(h, hi_shuffle);
-
-          return kumi::tuple{l, h};
-        }
+        return kumi::tuple{l, h};
       }
     }
   };
@@ -161,9 +151,11 @@ EVE_NAMESPACE::_
 
   template <typename T, width_type N, typename U>
   auto compress_using_masks_(EVE_SUPPORTS(ssse3_), ignore_none_ c, wide<T, N> v, logical<wide<U, N>> mask)
-    requires ( N == 16 ) && (max_scalar_size_v<T> <= 2)
+    requires ( N == 16 ) && (sizeof(T) <= 2)
   {
-    if constexpr ( max_scalar_size_v<T> == 2 && current_api < avx ) return compress_using_masks_(EVE_RETARGET(cpu_), c, v, mask);
+    static_assert(!eve::product_type<T>, "compress_using_masks does not support product types");
+
+    if constexpr ( sizeof(T) == 2 && current_api < avx ) return compress_using_masks_(EVE_RETARGET(cpu_), c, v, mask);
     else
     {
       v = eve::if_else(mask, v, compress_using_masks_to_left( v ) );

@@ -46,6 +46,10 @@ EVE_NAMESPACE
   //!         TODO: there is a bug where sometimes it's an `int` and not `std::ptrdiff_t`.
   //!      5) Those chunks are combined together in another tuple.
   //!
+  //!    NOTE: compress doesn't support bundles (wides of not scalar type). 
+  //!          The reason is that for different types splits into chunks is different,
+  //!          and it is quite inefficent to use smaller chunks than necessary.
+  //!
   //!   List of people who's work was instrumental for building this:
   //!    - `@aqrit` user on Stack Overflow
   //!    - Peter Cordes

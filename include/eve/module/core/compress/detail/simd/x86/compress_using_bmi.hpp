@@ -12,7 +12,6 @@
 #include <eve/module/core/regular/if_else.hpp>
 #include <eve/module/core/regular/slide_left.hpp>
 
-#include <eve/traits/max_scalar_size.hpp>
 #include <eve/types/top_bits.hpp>
 
 EVE_NAMESPACE::_
@@ -25,12 +24,6 @@ EVE_NAMESPACE::_
 
     static constexpr bool is_1_bits = top_bits<logical<wide<U, N>>>::bits_per_element == 1;
     static constexpr bool is_2_bits = top_bits<logical<wide<U, N>>>::bits_per_element == 2;
-
-    template <eve::product_type T>
-    wide<T, N> operator()(wide<T, N> v) const
-    {
-      return { kumi::map (*this, v) };
-    }
 
     // Using auto as return type moves the 'not covered case error` into compile time.
 
@@ -120,12 +113,6 @@ EVE_NAMESPACE::_
   {
     top_bits<logical<wide<U, N>>> mask;
 
-    template <eve::product_type T>
-    wide<T, N> operator()(wide<T, N> v) const
-    {
-      return { kumi::map (*this, v) };
-    }
-
     template <typename T>
     wide<T, N> operator()(wide<T, N> v) const
     {
@@ -161,21 +148,19 @@ EVE_NAMESPACE::_
 
   template<typename T, width_type N> constexpr bool compress_bmi_should_split()
   {
-    constexpr std::size_t max_field_size = max_scalar_size_v<T>;
-
     if constexpr ( x86_use_zmm )
     {
-           if ( max_field_size == 8 ) return N > 8;
-      else if ( max_field_size == 4 ) return N > 16;
-      else if ( max_field_size == 2 ) return N > 16;
-      else                            return N > 16;
+           if ( sizeof(T) == 8 ) return N > 8;
+      else if ( sizeof(T) == 4 ) return N > 16;
+      else if ( sizeof(T) == 2 ) return N > 16;
+      else                       return N > 16;
     }
     else
     {
-           if ( max_field_size == 8 ) return N > 4;
-      else if ( max_field_size == 4 ) return N > 8;
-      else if ( max_field_size == 2 ) return N > 8;
-      else                            return N > 16;
+           if ( sizeof(T) == 8 ) return N > 4;
+      else if ( sizeof(T) == 4 ) return N > 8;
+      else if ( sizeof(T) == 2 ) return N > 8;
+      else                       return N > 16;
     }
   }
 
@@ -207,6 +192,7 @@ EVE_NAMESPACE::_
                            top_bits<logical<wide<U, N>>> mask) noexcept
     requires (N >= 4)
   {
+    static_assert(!eve::product_type<T>, "compress_using_bmi does not support product types");
     return compress_using_bmi_impl(v, mask);
   }
 }

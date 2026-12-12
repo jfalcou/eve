@@ -16,6 +16,7 @@ template<relative_conditional_expr C, typename T, typename U, width_type N>
 auto
 compress_(EVE_SUPPORTS(cpu_), C c, wide<T, N> v, logical<wide<U, N>> mask) noexcept
 {
+  static_assert(!eve::product_type<T>, "eve::compress does not support product types, compress each field separately");
   if constexpr( C::is_complete && !C::is_inverted )
   {
     kumi::tuple cur {v, (std::ptrdiff_t)0};
@@ -48,14 +49,6 @@ requires(T::size() == L::size())
 {
   auto compressed = compress[c](v.bits(), mask);
   return kumi::map(compress_bits_to_logical<T> {}, compressed);
-}
-
-template<relative_conditional_expr C, simd_value T, logical_simd_value L>
-auto
-compress_(EVE_SUPPORTS(cpu_), C, T, L) noexcept
-requires(T::size() == L::size()) && (bundle_abi<T>)
-{
-  static_assert(!bundle_abi<T>, "FIX: 1647, eve::compress does not support bundle at the moment.");
 }
 
 template<simd_value T, logical_simd_value L>
