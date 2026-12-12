@@ -151,7 +151,7 @@
 //! [swap_if](@ref eve::swap_if), [logical_and](@ref eve::logical_and), [logical_andnot](@ref eve::logical_andnot),
 //! [logical_not](@ref eve::logical_not), [logical_notand](@ref eve::logical_notand), [logical_notor](@ref eve::logical_notor),
 //! [logical_or](@ref eve::logical_or), [logical_ornot](@ref eve::logical_ornot),
-//! [replace_ignored](@ref eve::replace_ignored).
+//! [clear_ignore](@ref eve::clear_ignore), [replace_ignored](@ref eve::replace_ignored).
 //!
 //! @defgroup eve_core_predicates  Predicates
 //! @ingroup eve_core

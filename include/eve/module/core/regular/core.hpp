@@ -46,6 +46,7 @@
 #include <eve/module/core/regular/ceil.hpp>
 #include <eve/module/core/regular/chi.hpp>
 #include <eve/module/core/regular/clamp.hpp>
+#include <eve/module/core/regular/clear_ignore.hpp>
 #include <eve/module/core/regular/combine.hpp>
 #include <eve/module/core/regular/compare_absolute.hpp>
 #include <eve/module/core/regular/convert.hpp>
