@@ -186,6 +186,7 @@
 #include <eve/module/core/regular/nextint.hpp>
 #include <eve/module/core/regular/none.hpp>
 #include <eve/module/core/regular/of_class.hpp>
+#include <eve/module/core/regular/one_of.hpp>
 #include <eve/module/core/regular/oneminus.hpp>
 #include <eve/module/core/regular/popcount.hpp>
 #include <eve/module/core/regular/prev.hpp>
