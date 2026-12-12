@@ -40,59 +40,84 @@ jobs:
   doc-macos:
     needs: gate
     runs-on: ${{ needs.gate.outputs.run == 'true' && 'macos-15' || 'ubuntu-latest' }}
-    strategy:
-      fail-fast: false
-      matrix:
-        cfg:
-        - { comp: 'clang' }
-        - { comp: 'gcc'   }
     steps:
       - name: Fetch current branch
         if: needs.gate.outputs.run == 'true'
         uses: actions/checkout@v6
-      - name: Running CMake for ${{ matrix.cfg.comp }}
+      - name: Compile and run with clang
         if: needs.gate.outputs.run == 'true'
-        run: |
-          mkdir build && cd build
-          cmake .. -G Ninja -DCMAKE_TOOLCHAIN_FILE="../cmake/toolchain/${{ matrix.cfg.comp }}.osx.cmake"
-      - name: Compile Documentation Tests
-        if: needs.gate.outputs.run == 'true'
-        run:  cd build && ninja doc.exe -j 2
-      - name: Run Documentation Tests
-        if: needs.gate.outputs.run == 'true'
-        run: cd build && ctest --output-on-failure -j 3 -R ^doc.*.exe
+        run:  |
+          cmake -S . -B build-clang -G Ninja -DCMAKE_TOOLCHAIN_FILE="$PWD/cmake/toolchain/clang.osx.cmake"
+          ninja -C build-clang doc.exe -j 2
+          ctest --test-dir build-clang --output-on-failure --no-tests=error -j 3 -R ^doc.*.exe
+      - name: Compile and run with gcc
+        if: ${{ !cancelled() && needs.gate.outputs.run == 'true' }}
+        run:  |
+          cmake -S . -B build-gcc -G Ninja -DCMAKE_TOOLCHAIN_FILE="$PWD/cmake/toolchain/gcc.osx.cmake"
+          ninja -C build-gcc doc.exe -j 2
+          ctest --test-dir build-gcc --output-on-failure --no-tests=error -j 3 -R ^doc.*.exe
 
-  doc-linux:
+  doc-x86:
     needs: gate
     runs-on: ubuntu-latest
     container: ${{ needs.gate.outputs.run == 'true' && 'ghcr.io/jfalcou/compilers:v10' || '' }}
-    strategy:
-      fail-fast: false
-      matrix:
-        cfg:
-        - { comp: clang, arch: x86    , opts: -mavx2     }
-        - { comp: clang, arch: arm    , opts: -Wno-psabi }
-        - { comp: gcc  , arch: x86    , opts: -msse2     }
-        - { comp: gcc  , arch: sve128 , opts: -Wno-psabi }
-        - { comp: gcc  , arch: ppc64  , opts: -Wno-psabi }
     steps:
       - name: Fetch current branch
         if: needs.gate.outputs.run == 'true'
         uses: actions/checkout@v6
-      - name: Prepare EVE with ${{ matrix.cfg.comp }} @ ${{ matrix.cfg.arch }} with ${{ matrix.cfg.opts }}
+      - name: Compile and run with clang for AVX2
         if: needs.gate.outputs.run == 'true'
         run:  |
-          mkdir build && cd build
-          cmake ..  -G Ninja -DEVE_OPTIONS="${{ matrix.cfg.opts }}" \
-                    -DCMAKE_TOOLCHAIN_FILE="../cmake/toolchain/${{ matrix.cfg.comp }}.${{ matrix.cfg.arch }}.cmake"
-      - name: Compile Documentation Tests
+          cmake -S . -B build-avx2 -G Ninja -DEVE_OPTIONS="-mavx2" -DCMAKE_TOOLCHAIN_FILE="$PWD/cmake/toolchain/clang.x86.cmake"
+          ninja -C build-avx2 doc.exe
+          ctest --test-dir build-avx2 --output-on-failure --no-tests=error -j 4 -R ^doc.*.exe
+      - name: Compile and run with gcc for SSE2
+        if: ${{ !cancelled() && needs.gate.outputs.run == 'true' }}
+        run:  |
+          cmake -S . -B build-sse2 -G Ninja -DEVE_OPTIONS="-msse2" -DCMAKE_TOOLCHAIN_FILE="$PWD/cmake/toolchain/gcc.x86.cmake"
+          ninja -C build-sse2 doc.exe
+          ctest --test-dir build-sse2 --output-on-failure --no-tests=error -j 4 -R ^doc.*.exe
+
+  doc-qemu:
+    needs: gate
+    runs-on: ubuntu-latest
+    container: ${{ needs.gate.outputs.run == 'true' && 'ghcr.io/jfalcou/compilers:v10' || '' }}
+    steps:
+      - name: Fetch current branch
+        if: needs.gate.outputs.run == 'true'
+        uses: actions/checkout@v6
+      - name: Compile and run with clang for ARMv7
         if: needs.gate.outputs.run == 'true'
         run:  |
-          cd build && ninja doc.exe
-      - name: Run Documentation Tests
+          cmake -S . -B build-arm -G Ninja -DEVE_OPTIONS="-Wno-psabi" -DCMAKE_TOOLCHAIN_FILE="$PWD/cmake/toolchain/clang.arm.cmake"
+          ninja -C build-arm doc.exe
+          ctest --test-dir build-arm --output-on-failure --no-tests=error -j 4 -R ^doc.*.exe
+      - name: Compile and run with gcc for PowerPC
+        if: ${{ !cancelled() && needs.gate.outputs.run == 'true' }}
+        run:  |
+          cmake -S . -B build-ppc64 -G Ninja -DEVE_OPTIONS="-Wno-psabi" -DCMAKE_TOOLCHAIN_FILE="$PWD/cmake/toolchain/gcc.ppc64.cmake"
+          ninja -C build-ppc64 doc.exe
+          ctest --test-dir build-ppc64 --output-on-failure --no-tests=error -j 4 -R ^doc.*.exe
+
+  doc-sve2:
+    needs: gate
+    runs-on: ${{ needs.gate.outputs.run == 'true' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    steps:
+      - name: Fetch current branch
+        if: needs.gate.outputs.run == 'true'
+        uses: actions/checkout@v6
+      - name: Install the compiler
         if: needs.gate.outputs.run == 'true'
         run:  |
-          cd build && ctest --output-on-failure -j 4 -R ^doc.*.exe
+          sudo apt-get update
+          sudo apt-get install -y g++-14 ninja-build
+      - name: Compile and run with gcc for SVE2
+        if: needs.gate.outputs.run == 'true'
+        run:  |
+          cmake -S . -B build-sve2 -G Ninja -DCMAKE_CXX_COMPILER=g++-14 \
+                -DCMAKE_CXX_FLAGS="-Wno-psabi -march=armv8-a+sve2 -msve-vector-bits=128"
+          ninja -C build-sve2 doc.exe
+          ctest --test-dir build-sve2 --output-on-failure --no-tests=error -j 4 -R ^doc.*.exe
 
   #################################################################################################
   # DOXYGEN WARNINGS
