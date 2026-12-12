@@ -201,7 +201,7 @@ EVE_ALGO_VIEWS_NAMESPACE
     EVE_ABI auto end()   const { return map_convert(base.end(),   load_op, store_op); }
 
     template<typename Traits>
-    EVE_ABI friend auto preprocess_range_(eve::_::adl_helper_t const&, eve::cpu_ const&, eve::callable_options auto const&,
+    EVE_ABI friend auto preprocess_range_(EVE_REQUIRES(eve::cpu_), eve::callable_options auto const&,
                                           Traits tr, map_range self)
     {
       auto tr2       = default_to(tr, traits {consider_types_key = types_to_consider{}});
@@ -288,7 +288,7 @@ EVE_ALGO_VIEWS_NAMESPACE
 
     template <typename Traits>
     EVE_ABI
-    friend auto preprocess_range_(eve::_::adl_helper_t const&, eve::cpu_ const&, eve::callable_options auto const&,
+    friend auto preprocess_range_(EVE_REQUIRES(eve::cpu_), eve::callable_options auto const&,
                                   Traits tr, map_iterator f, map_iterator l)
       requires (!iterator<I>)
     {
@@ -297,7 +297,7 @@ EVE_ALGO_VIEWS_NAMESPACE
 
     template <typename Traits>
     EVE_ABI
-    friend auto preprocess_range_(eve::_::adl_helper_t const&, eve::cpu_ const&, eve::callable_options auto const&,
+    friend auto preprocess_range_(EVE_REQUIRES(eve::cpu_), eve::callable_options auto const&,
                                   Traits tr, map_iterator f, unaligned_me l)
       requires (!iterator<I>) && (!std::same_as<I, unaligned_t<I>>)
     {
@@ -346,7 +346,7 @@ EVE_ALGO_VIEWS_NAMESPACE
       return loaded;
     }
 
-    EVE_ABI friend auto store_equivalent_(eve::_::adl_helper_t const&, eve::cpu_ const&, eve::callable_options auto const&,
+    EVE_ABI friend auto store_equivalent_(EVE_REQUIRES(eve::cpu_), eve::callable_options auto const&,
                                                 relative_conditional_expr auto c,
                                                 auto v,
                                                 map_iterator self)

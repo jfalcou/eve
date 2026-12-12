@@ -18,11 +18,10 @@ EVE_NAMESPACE
     // Result type of store_equivalent for a (condition, value, pointer) triplet: the
     // store_equivalent_ overload's return type resolved for the triplet, i.e. the
     // customization if one is available for the triplet, else the unchanged
-    // (condition, value, pointer) tuple.
+    // (condition, value, pointer) tuple. Defined after store_equivalent_t so that it
+    // can resolve through the callable's `deferred_call`.
     template<typename Options, typename C, typename T, typename Ptr>
-    using store_equivalent_result_t = decltype(store_equivalent_(
-        eve::_::adl_helper, eve::current_api, Options{},
-        std::declval<C>(), std::declval<T>(), std::declval<Ptr>()));
+    struct store_equivalent_result;
   }
 // DOC TODO
 //================================================================================================
@@ -47,7 +46,7 @@ template<typename Options>
 struct store_equivalent_t : callable<store_equivalent_t, Options>
 {
   template<relative_conditional_expr C, typename T, simd_compatible_ptr<T> Ptr>
-  EVE_ABI constexpr _::store_equivalent_result_t<Options, C, T, Ptr>
+  EVE_ABI constexpr _::store_equivalent_result<Options, C, T, Ptr>::type
   operator()(C c, T v, Ptr ptr) const
   {
     return EVE_DISPATCH_CALL(c, v, ptr);
@@ -75,6 +74,13 @@ concept has_store_equivalent = simd_compatible_ptr<Ptr, T> &&(
 
 EVE_NAMESPACE::_
 {
+template<typename Options, typename C, typename T, typename Ptr>
+struct store_equivalent_result
+{
+  using type = decltype(store_equivalent_t<Options>::deferred_call(
+      eve::current_api, Options{}, std::declval<C>(), std::declval<T>(), std::declval<Ptr>()));
+};
+
 template<relative_conditional_expr C, typename T, simd_compatible_ptr<T> Ptr, callable_options O>
  auto
 store_equivalent_(EVE_REQUIRES(cpu_), O const&, C c, T v, Ptr ptr)

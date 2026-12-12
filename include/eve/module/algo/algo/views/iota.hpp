@@ -95,7 +95,7 @@ EVE_ALGO_VIEWS_NAMESPACE
     EVE_ABI T read() const noexcept { return base + T(i) * step; }
 
     template <typename U>
-    EVE_ABI friend auto convert_(eve::_::adl_helper_t const&, eve::cpu_ const&, eve::callable_options auto const&,
+    EVE_ABI friend auto convert_(EVE_REQUIRES(eve::cpu_), eve::callable_options auto const&,
                                  iota_with_step_iterator self, eve::as<U> tgt)
     {
       return iota_with_step_iterator<U, N>{

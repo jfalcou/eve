@@ -63,8 +63,7 @@ EVE_ALGO_VIEWS_NAMESPACE
   //!
   //!  @code{.cpp}
   //!  template <typename T>
-  //!  EVE_FORCEINLINE friend auto convert_(eve::_::adl_helper_t const&, eve::cpu_ const&,
-  //!                                       eve::callable_options auto const&,
+  //!  EVE_FORCEINLINE friend auto convert_(EVE_REQUIRES(eve::cpu_), eve::callable_options auto const&,
   //!                                       my_rng self, eve::as<T> tgt);
   //!  @endcode
   //!
@@ -79,39 +78,30 @@ EVE_ALGO_VIEWS_NAMESPACE
   // adapter, or return it as is when it already has the target value type.
   // (Defined below the `convert` object so that it can dispatch recursively through it.)
   template<typename Wrapped, typename T>
-  EVE_ABI auto convert_(eve::_::adl_helper_t const&, eve::cpu_ const&, eve::callable_options auto const&,
+  EVE_ABI auto convert_(EVE_REQUIRES(eve::cpu_), eve::callable_options auto const&,
                         Wrapped &&wrapped, eve::as<T> tgt);
-
-  // True if an implementation exists for a (wrapped value, target value type) pair:
-  // the default implementation below, or a user-provided customization found via
-  // ADL on the wrapped value.
-  template <typename Options, typename Wrapped, typename T>
-  concept convert_applicable =
-    requires { convert_(eve::_::adl_helper, eve::current_api,
-                        std::declval<Options>(),
-                        std::declval<Wrapped>(), std::declval<eve::as<T>>()); };
 
   template<typename Options>
   struct convert_t : callable<convert_t, Options>
   {
+    EVE_CALLABLE_OBJECT(convert_t, convert_);
+
     // A single forwarding entry point. The actual overload set is the set of
     // `convert_(adl, arch, options, ...)` implementations (found by ADL on the wrapped
-    // value); `convert_applicable` is the type-level statement that such an
+    // value); the constraint below is the type-level statement that such an
     // implementation exists.
     template <typename Wrapped, typename T>
     EVE_ABI auto operator()(Wrapped &&wrapped, eve::as<T> tgt) const
-      requires convert_applicable<Options, Wrapped, T>
+      requires requires { deferred_call(eve::current_api, this->options(), EVE_FWD(wrapped), tgt); }
     {
       return EVE_DISPATCH_CALL_NT(EVE_FWD(wrapped), tgt);
     }
-
-    EVE_CALLABLE_OBJECT(convert_t, convert_);
   };
 
   inline constexpr auto convert = functor<convert_t>;
 
   template<typename Wrapped, typename T>
-  EVE_ABI auto convert_(eve::_::adl_helper_t const&, eve::cpu_ const&, eve::callable_options auto const&,
+  EVE_ABI auto convert_(EVE_REQUIRES(eve::cpu_), eve::callable_options auto const&,
                         Wrapped &&wrapped, eve::as<T> tgt)
   {
     if constexpr( relaxed_range<Wrapped> )
@@ -146,7 +136,7 @@ EVE_ALGO_VIEWS_NAMESPACE
     EVE_ABI auto end()   const { return convert(base.end(),   eve::as<T>{}); }
 
     template<typename Traits>
-    EVE_ABI friend auto preprocess_range_(eve::_::adl_helper_t const&, eve::cpu_ const&, eve::callable_options auto const&,
+    EVE_ABI friend auto preprocess_range_(EVE_REQUIRES(eve::cpu_), eve::callable_options auto const&,
                                           Traits tr, converting_range self)
     {
       auto tr_with_width = default_to(tr, traits {consider_types<T>});
@@ -216,7 +206,7 @@ EVE_ALGO_VIEWS_NAMESPACE
 
     template <typename Traits>
     EVE_ABI
-    friend auto preprocess_range_(eve::_::adl_helper_t const&, eve::cpu_ const&, eve::callable_options auto const&,
+    friend auto preprocess_range_(EVE_REQUIRES(eve::cpu_), eve::callable_options auto const&,
                                   Traits tr,
                                   converting_iterator f, converting_iterator l)
       requires (!iterator<I>)
@@ -226,7 +216,7 @@ EVE_ALGO_VIEWS_NAMESPACE
 
     template <typename Traits>
     EVE_ABI
-    friend auto preprocess_range_(eve::_::adl_helper_t const&, eve::cpu_ const&, eve::callable_options auto const&,
+    friend auto preprocess_range_(EVE_REQUIRES(eve::cpu_), eve::callable_options auto const&,
                                   Traits tr,
                                   converting_iterator f, unaligned_me l)
       requires (!iterator<I>) && (!std::same_as<I, unaligned_t<I>>)
@@ -274,7 +264,7 @@ EVE_ALGO_VIEWS_NAMESPACE
     // pins it to the one type the friend takes.
     template<typename V>
       requires ( iterator<I> && std::same_as<V, as_wide_t<T, iterator_width_v<I>>> )
-    EVE_ABI friend auto store_equivalent_(eve::_::adl_helper_t const&, eve::cpu_ const&, eve::callable_options auto const&,
+    EVE_ABI friend auto store_equivalent_(EVE_REQUIRES(eve::cpu_), eve::callable_options auto const&,
                                                 relative_conditional_expr auto c,
                                                 V v,
                                                 converting_iterator self)

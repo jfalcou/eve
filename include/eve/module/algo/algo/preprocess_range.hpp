@@ -54,7 +54,7 @@ EVE_ALGO_NAMESPACE
   // Pointer/aligned pointer sentinel pair
   template <typename Traits, typename I_, typename S_>
     requires _::pointer_iterator_sentinel<I_, S_>
-  EVE_ABI auto preprocess_range_(eve::_::adl_helper_t const&, eve::cpu_ const&, eve::callable_options auto const&,
+  EVE_ABI auto preprocess_range_(EVE_REQUIRES(eve::cpu_), eve::callable_options auto const&,
                                  Traits traits_, I_ f_, S_ l_)
   {
     // We have to force width here, because iterators
@@ -67,7 +67,7 @@ EVE_ALGO_NAMESPACE
 
   template<typename Traits, std::contiguous_iterator I, typename S>
     requires ( !std::is_pointer_v<I> )
-  EVE_ABI auto preprocess_range_(eve::_::adl_helper_t const&, eve::cpu_ const&, eve::callable_options auto const&,
+  EVE_ABI auto preprocess_range_(EVE_REQUIRES(eve::cpu_), eve::callable_options auto const&,
                                  Traits traits_, I f, S l)
   {
     auto* raw_f = std::to_address(f);
@@ -78,7 +78,7 @@ EVE_ALGO_NAMESPACE
 
   // Base case. Should validate that I, S are a valid iterator pair
   template<typename Traits, iterator I_, sentinel_for<I_> S_>
-  EVE_ABI auto preprocess_range_(eve::_::adl_helper_t const&, eve::cpu_ const&, eve::callable_options auto const&,
+  EVE_ABI auto preprocess_range_(EVE_REQUIRES(eve::cpu_), eve::callable_options auto const&,
                                  Traits with_equivalents_, I_ f_, S_ l_)
   {
     auto traits_ = process_equivalents(with_equivalents_);
@@ -103,7 +103,7 @@ EVE_ALGO_NAMESPACE
 
   // Range: forward to the begin/end pair
   template <typename Traits, typename Rng>
-  EVE_ABI auto preprocess_range_(eve::_::adl_helper_t const&, eve::cpu_ const&, eve::callable_options auto const&,
+  EVE_ABI auto preprocess_range_(EVE_REQUIRES(eve::cpu_), eve::callable_options auto const&,
                                  Traits traits_, Rng&& rng)
   {
     return preprocess_range(traits_, rng.begin(), rng.end());

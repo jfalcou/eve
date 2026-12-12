@@ -142,6 +142,6 @@ EVE_NAMESPACE::_
   template<callable_options O, simd_value T, logical_simd_value L>
   struct compress_result
   {
-    using type = decltype(compress_(adl_helper, eve::current_api, O{}, std::declval<T>(), std::declval<L>()));
+    using type = decltype(compress_t<O>::deferred_call(eve::current_api, O{}, std::declval<T>(), std::declval<L>()));
   };
 }

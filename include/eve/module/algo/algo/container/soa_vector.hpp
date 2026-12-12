@@ -381,7 +381,7 @@ EVE_ALGO_NAMESPACE
 
     template <typename Traits, typename Self>
     requires std::same_as<std::remove_reference_t<Self>, soa_vector>
-    EVE_ABI friend auto preprocess_range_(eve::_::adl_helper_t const&, eve::cpu_ const&, eve::callable_options auto const&,
+    EVE_ABI friend auto preprocess_range_(EVE_REQUIRES(eve::cpu_), eve::callable_options auto const&,
                                           Traits tr, Self& self)
     {
       return algo::preprocess_range(tr, algo::as_range(self.begin_aligned(), self.end()));
