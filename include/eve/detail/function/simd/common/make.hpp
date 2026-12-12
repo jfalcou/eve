@@ -7,11 +7,12 @@
 //==================================================================================================
 #pragma once
 
-#include <eve/as.hpp>
+#include <eve/utility/as.hpp>
 #include <eve/detail/abi.hpp>
 #include <eve/forward.hpp>
 
 #include <cstddef>
+#include <type_traits>
 
 EVE_NAMESPACE::_
 {
@@ -77,10 +78,9 @@ EVE_NAMESPACE::_
     }
     else if constexpr (eve::product_type<Target>)
     {
-      using kumi::get;
       type that;
 
-      kumi::for_each_index( [&]<typename I, typename M>(I, M& m) { m = M{ get<I::value>(v), get<I::value>(vs)... }; }
+      kumi::for_each_index( [&](auto I, auto& m) { m = std::remove_cvref_t<decltype(m)>{ get<I>(v), get<I>(vs)... }; }
                           , that
                           );
 

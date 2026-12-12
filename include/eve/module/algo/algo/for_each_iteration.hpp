@@ -11,8 +11,8 @@
 #include <eve/module/algo/algo/traits.hpp>
 #include <eve/module/algo/algo/concepts.hpp>
 
-#include <eve/assert.hpp>
-#include <eve/conditional.hpp>
+#include <eve/utility/assert.hpp>
+#include <eve/utility/conditional.hpp>
 #include <eve/detail/meta.hpp>
 
 #include <array>

@@ -14,9 +14,9 @@
 #include <eve/module/algo/algo/views/convert.hpp>
 #include <eve/module/algo/algo/container/detail/soa_storage.hpp>
 #include <eve/memory/aligned_allocator.hpp>
-#include <eve/traits/product_type.hpp>
+#include <eve/utility/product_type.hpp>
 #include <eve/traits.hpp>
-#include <eve/assert.hpp>
+#include <eve/utility/assert.hpp>
 
 #include <cstddef>
 #include <memory>

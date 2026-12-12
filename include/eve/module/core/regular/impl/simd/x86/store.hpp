@@ -10,6 +10,7 @@
 #include <eve/concept/memory.hpp>
 #include <eve/concept/vectorizable.hpp>
 #include <eve/detail/category.hpp>
+#include <eve/traits/as_floating_point.hpp>
 #include <eve/detail/implementation.hpp>
 #include <eve/forward.hpp>
 #include <eve/module/core/constant/allbits.hpp>
@@ -93,7 +94,7 @@ template<relative_conditional_expr C, scalar_value T,
     if constexpr( !std::is_pointer_v<Ptr> ) store[cond](v, ptr.get());
     else if constexpr( current_api == eve::avx && std::is_integral_v<T> )
     {
-      using float_t      = _::make_floating_point_t<sizeof(T)>;
+      using float_t      = eve::make_floating_point_t<sizeof(T)>;
       using wide_float_t = as_wide_t<float_t, N>;
       store[cond](eve::bit_cast(v, as<wide_float_t> {}), (float_t *)ptr);
     }

@@ -9,10 +9,11 @@
 
 #include <eve/concept/value.hpp>
 #include <eve/deps/kumi.hpp>
+#include <eve/detail/traits.hpp>
 #include <eve/traits/element_type.hpp>
 #include <eve/traits/as_wide.hpp>
 #include <eve/traits/width.hpp>
-#include <eve/traits/apply_fp16.hpp>
+#include <eve/utility/apply_fp16.hpp>
 #include <eve/arch/cpu/as_register.hpp>
 #include <type_traits>
 #include <algorithm>
@@ -53,13 +54,12 @@ EVE_NAMESPACE::_
     using value_t                       = decltype(std::declval<F>()(eve::_::get_at(std::declval<Ts>(), 0)...));
     using fixed_t                       = lanes_t<card_v>;
 
-    template<typename S> struct widen : as_wide<S, card_v> {};
+    template<typename S> using widen = std::type_identity<eve::as_wide_t<S, card_v>>;
 
-    using base  = _::conditional_t< eve::product_type<value_t>
-                                    , kumi::as_tuple<value_t,widen>
-                                    , as_wide<value_t, card_v>
-                                    >;
-    using type = typename base::type;
+    using type = _::conditional_t< eve::product_type<value_t>
+                                   , typename kumi::as_tuple<value_t,widen>::type
+                                   , eve::as_wide_t<value_t, card_v>
+                                   >;
   };
 
   template<typename Out, typename... Bs>
@@ -130,30 +130,6 @@ EVE_NAMESPACE::_
     using wide_t = half_result_t::template rescale<(width_v<half_result_t> * 2)>;
 
     return kumi::apply([&f](auto... m) { return wide_t { f(get<0>(m)...), f(get<1>(m)...)}; }, parts);
-  }
-
-  // Aggregate replication count for a given type
-  template<typename T>
-  constexpr std::ptrdiff_t replication()
-  {
-    if constexpr (requires { T::storage_type::replication; }) return T::storage_type::replication;
-    else if constexpr (scalar_value<T>)                       return 0;
-    else                                                      return 1;
-  }
-
-  template<typename... Ts>
-  constexpr std::ptrdiff_t max_replication()
-  {
-    return std::max({ replication<Ts>()... });
-  }
-
-  // Returns true if all Ts have the same replication count or 0.
-  // That is, if all Ts are either scalars or aggregates with the same internal replication count.
-  template<typename... Ts>
-  constexpr bool has_same_replication()
-  {
-    constexpr auto max_repl = max_replication<Ts...>();
-    return ((( replication<Ts>() == max_repl) || (replication<Ts>() == 0) ) && ...);
   }
 
   template<typename Func, typename... Ts>

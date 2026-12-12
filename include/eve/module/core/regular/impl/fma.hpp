@@ -21,7 +21,7 @@
 #include <eve/module/core/regular/three_fma.hpp>
 #include <eve/traits/as_integer.hpp>
 #include <eve/traits/common_value.hpp>
-#include <eve/traits/apply_fp16.hpp>
+#include <eve/utility/apply_fp16.hpp>
 #include <cmath>
 
 EVE_NAMESPACE::_

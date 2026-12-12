@@ -9,6 +9,7 @@
 
 #include <eve/module/core/regular/any.hpp>
 #include <eve/module/core/regular/convert.hpp>
+#include <eve/traits/as_integer.hpp>
 #include <eve/types/top_bits.hpp>
 
 EVE_NAMESPACE::_
@@ -24,7 +25,7 @@ EVE_NAMESPACE::_
     // we still have to convert down here, so we can do it before ignore.
     else if constexpr ((current_api < asimd) && (sizeof(T) >= 2))
     {
-      using half_e_t = make_integer_t<sizeof(T) / 2, unsigned>;
+      using half_e_t = eve::make_integer_t<sizeof(T) / 2, unsigned>;
       auto halved    = convert(v, as<logical<half_e_t>>{});
 
       if constexpr(relative_conditional_expr<C>) return first_true[cx](halved);

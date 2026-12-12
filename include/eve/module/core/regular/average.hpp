@@ -8,7 +8,7 @@
 #pragma once
 
 #include <eve/arch.hpp>
-#include <eve/traits/overload.hpp>
+#include <eve/utility/overload.hpp>
 #include <eve/module/core/decorator/core.hpp>
 #include <eve/traits/updown.hpp>
 
@@ -87,7 +87,7 @@ EVE_NAMESPACE
 //!
 //!     * `x`, `y`: [integral value](@ref eve::integral_value) arguments.
 //!     * `xs...`: [floating value](@ref eve::floating_value) arguments.
-//!     * `tup`: [non empty tuple](@ref kumi::concepts::non_empty_product_type) of arguments.
+//!     * `tup`: [non empty tuple](@ref eve::non_empty_product_type) of arguments.
 //!     * `c`: [Conditional expression](@ref eve::conditional_expr) masking the operation.
 //!     * `m`: [Logical value](@ref eve::logical_value) masking the operation.
 //!

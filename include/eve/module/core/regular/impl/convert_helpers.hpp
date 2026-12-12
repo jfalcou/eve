@@ -7,7 +7,7 @@
 //==================================================================================================
 #pragma once
 
-#include <eve/as.hpp>
+#include <eve/utility/as.hpp>
 #include <eve/concept/value.hpp>
 #include <eve/arch/abi.hpp>
 #include <eve/detail/implementation.hpp>
@@ -18,9 +18,10 @@
 #include <eve/module/core/regular/shuffle.hpp>
 #include <eve/module/core/regular/saturate.hpp>
 
-#include <eve/traits/product_type.hpp>
+#include <eve/utility/product_type.hpp>
+#include <eve/traits/as_integer.hpp>
 #include <eve/traits/as_wide.hpp>
-#include <eve/as_element.hpp>
+#include <eve/utility/as_element.hpp>
 
 #include <bit>
 
@@ -149,14 +150,14 @@ template<integral_simd_value In, integral_scalar_value Out>
   if constexpr( sizeof(in_t) / sizeof(out_t) > 2 )
   {
     using s_t    = _::conditional_t<std::is_signed_v<in_t>, signed, unsigned>;
-    using next_t = make_integer_t<sizeof(in_t) / 2, s_t>;
+    using next_t = eve::make_integer_t<sizeof(in_t) / 2, s_t>;
     return convert(convert(v0, as<next_t> {}), tgt);
   }
   // Convert from small to very large is a chain of upward convert
   else if constexpr( sizeof(out_t) / sizeof(in_t) > 2 )
   {
     using s_t    = _::conditional_t<std::is_signed_v<in_t>, signed, unsigned>;
-    using next_t = make_integer_t<sizeof(in_t) * 2, s_t>;
+    using next_t = eve::make_integer_t<sizeof(in_t) * 2, s_t>;
     return convert(convert(v0, as<next_t> {}), tgt);
   }
   else { return bit_cast(v0, as<wide<Out, In::size()>> {}); }

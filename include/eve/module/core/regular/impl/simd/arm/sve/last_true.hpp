@@ -8,6 +8,7 @@
 #pragma once
 
 #include <eve/module/core/constant/iota.hpp>
+#include <eve/traits/as_integer.hpp>
 
 EVE_NAMESPACE::_
 {
@@ -56,7 +57,7 @@ EVE_NAMESPACE::_
       // no-op in the has_inactive_lanes case.
       m = m && c_m;
 
-      using it = make_integer_t<sizeof(T), unsigned>;
+      using it = eve::make_integer_t<sizeof(T), unsigned>;
       return svmaxv(m, eve::iota(as<wide<it, N>>{}));
     }
   }

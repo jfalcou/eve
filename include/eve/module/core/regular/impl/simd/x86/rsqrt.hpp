@@ -25,7 +25,7 @@
 #include <eve/module/core/regular/max.hpp>
 #include <eve/module/core/regular/mul.hpp>
 #include <eve/module/core/regular/sqr.hpp>
-#include <eve/traits/apply_fp16.hpp>
+#include <eve/utility/apply_fp16.hpp>
 
 EVE_NAMESPACE::_
 {

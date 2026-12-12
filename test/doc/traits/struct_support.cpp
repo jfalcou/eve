@@ -1,4 +1,4 @@
-#include <eve/traits/product_type.hpp>
+#include <eve/utility/product_type.hpp>
 #include <eve/wide.hpp>
 #include <iostream>
 

@@ -9,7 +9,7 @@
 
 #include <eve/arch.hpp>
 #include <eve/detail/implementation.hpp>
-#include <eve/traits/overload/supports.hpp>
+#include <eve/utility/overload/supports.hpp>
 #include <eve/module/core/decorator/core.hpp>
 
 EVE_NAMESPACE

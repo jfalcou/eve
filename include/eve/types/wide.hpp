@@ -17,7 +17,7 @@
 #include <eve/concept/memory.hpp>
 #include <eve/concept/range.hpp>
 #include <eve/concept/scalar.hpp>
-#include <eve/conditional.hpp>
+#include <eve/utility/conditional.hpp>
 #include <eve/detail/abi.hpp>
 #include <eve/detail/function/fill.hpp>
 #include <eve/detail/function/load.hpp>
@@ -39,8 +39,8 @@
 #include <eve/module/core/regular/is_less.hpp>
 #include <eve/module/core/regular/is_less_equal.hpp>
 #include <eve/memory/soa_ptr.hpp>
-#include <eve/traits/product_type.hpp>
-#include <eve/traits/as_translation.hpp>
+#include <eve/utility/product_type.hpp>
+#include <eve/utility/as_translation.hpp>
 
 #include <concepts>
 #include <iosfwd>

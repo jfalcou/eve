@@ -56,7 +56,7 @@ TTS_CASE("Check for 512 bits ABI max native width")
   TTS_EQUAL((eve::max_native_width_v<char, eve::x86_512_>), 64);
 };
 
-#include <eve/traits/product_type.hpp>
+#include <eve/utility/product_type.hpp>
 
 struct polar_coords : eve::struct_support<polar_coords,float,float>
 {};

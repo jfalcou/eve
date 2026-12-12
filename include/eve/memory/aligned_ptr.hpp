@@ -7,7 +7,7 @@
 //==================================================================================================
 #pragma once
 
-#include <eve/assert.hpp>
+#include <eve/utility/assert.hpp>
 #include <eve/memory/align.hpp>
 #include <eve/memory/is_aligned.hpp>
 #include <eve/traits/alignment.hpp>
@@ -506,7 +506,6 @@ EVE_NAMESPACE
   //  Specialisation for pointer_alignment
   //================================================================================================
   template<typename Type, width_type Lanes>
-  struct  pointer_alignment<aligned_ptr<Type, Lanes>>
-        : std::integral_constant<std::size_t,aligned_ptr<Type, Lanes>::alignment()>
-  {};
+  inline constexpr std::size_t pointer_alignment_v<aligned_ptr<Type, Lanes>>
+        = aligned_ptr<Type, Lanes>::alignment();
 }

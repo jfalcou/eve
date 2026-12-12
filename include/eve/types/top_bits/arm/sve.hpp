@@ -8,7 +8,7 @@
 #pragma once
 
 #include <eve/detail/intrinsic_wrappers/arm/sve/sve_true.hpp>
-#include <eve/detail/meta.hpp>
+#include <eve/traits/as_integer.hpp>
 
 EVE_NAMESPACE
 {
@@ -90,7 +90,7 @@ requires(current_api >= sve && !aggregated_abi<Logical>) struct top_bits<Logical
 
   EVE_ABI constexpr auto as_int() const requires(static_bits_size <= 64)
   {
-    using uint_type = _::make_integer_t < (static_bits_size<8) ? 1 : static_bits_size / 8>;
+    using uint_type = eve::make_integer_t < (static_bits_size<8) ? 1 : static_bits_size / 8>;
     uint_type rraw;
 
     std::memcpy(&rraw, &storage, sizeof(uint_type));

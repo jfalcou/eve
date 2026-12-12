@@ -8,7 +8,7 @@
 #pragma once
 
 #include <eve/arch.hpp>
-#include <eve/traits/overload.hpp>
+#include <eve/utility/overload.hpp>
 #include <eve/module/core/decorator/core.hpp>
 #include <eve/traits/updown.hpp>
 #include <eve/module/core/regular/unfold.hpp>
@@ -34,10 +34,10 @@ EVE_NAMESPACE
     EVE_ABI typename result<1, Tup>::type constexpr operator()(Tup const& t) const noexcept
     { return EVE_DISPATCH_CALL(t); }
 
-    template<std::size_t N, eve::same_lanes_or_scalar_tuple Tup>
+    template<std::ptrdiff_t N, eve::same_lanes_or_scalar_tuple Tup>
     EVE_ABI typename result<N, Tup>::type constexpr
-    operator()(kumi::index_t<N>, Tup const& t) const noexcept
-    { return EVE_DISPATCH_CALL(kumi::index_t<N>{}, t); }
+    operator()(eve::index_t<N>, Tup const& t) const noexcept
+    { return EVE_DISPATCH_CALL(eve::index_t<N>{}, t); }
 
     template<floating_value... Ts>
     requires(eve::same_lanes_or_scalar<Ts...>)
@@ -45,11 +45,11 @@ EVE_NAMESPACE
     operator()(Ts const& ...ts) const noexcept
     { return EVE_DISPATCH_CALL(kumi::make_tuple(ts...)); }
 
-    template<size_t N, floating_value... Ts>
+    template<std::ptrdiff_t N, floating_value... Ts>
     requires(eve::same_lanes_or_scalar<Ts...>)
     EVE_ABI typename result<N, Ts...>::type constexpr
-    operator()(kumi::index_t<N>, Ts const&...ts) const
-    { return EVE_DISPATCH_CALL(kumi::index_t<N>{}, kumi::make_tuple(ts...)); }
+    operator()(eve::index_t<N>, Ts const&...ts) const
+    { return EVE_DISPATCH_CALL(eve::index_t<N>{}, kumi::make_tuple(ts...)); }
 
     EVE_CALLABLE_OBJECT(diff_t, diff_);
   };
@@ -74,8 +74,8 @@ EVE_NAMESPACE
 //!      // Regular overloads
 //!      constexpr auto diff(eve::floating_value auto const& xs...)                                        noexcept; // 1
 //!      constexpr auto diff(eve::non_empty_product_type auto const& x)                                    noexcept; // 1
-//!      typename<auto N> constexpr auto diff(kumi::index_t<N>, eve::floating_value auto const& xs...)     noexcept; // 2
-//!      typename<auto N> constexpr auto diff(kumi::index_t<N>,eve::non_empty_product_type auto const& x)  noexcept; // 2
+//!      typename<auto N> constexpr auto diff(eve::index_t<N>, eve::floating_value auto const& xs...)     noexcept; // 2
+//!      typename<auto N> constexpr auto diff(eve::index_t<N>,eve::non_empty_product_type auto const& x)  noexcept; // 2
 //!   }
 //!   @endcode
 //!
@@ -179,9 +179,9 @@ EVE_NAMESPACE
       return kumi::map(eve::sub, kumi::pop_back(xx), kumi::pop_front(xx));
     }
 
-    template<std::size_t N, eve::non_empty_product_type PT , callable_options O>
+    template<std::ptrdiff_t N, eve::non_empty_product_type PT , callable_options O>
     EVE_NOINLINE constexpr auto
-    diff_(EVE_REQUIRES(cpu_), O const &, kumi::index_t<N>, PT const & x) noexcept
+    diff_(EVE_REQUIRES(cpu_), O const &, eve::index_t<N>, PT const & x) noexcept
     requires(!O::contains(widen))
     {
       using r_t = kumi::apply_traits_t<common_value, PT>;
@@ -193,13 +193,13 @@ EVE_NAMESPACE
       else
       {
         if constexpr(N == 1)             return diff(xx);
-        else                             return diff(kumi::index_t<N-1>{}, diff(xx));
+        else                             return diff(eve::index_t<N-1>{}, diff(xx));
       }
     }
 
-    template<std::size_t N, eve::non_empty_product_type PT , callable_options O>
+    template<std::ptrdiff_t N, eve::non_empty_product_type PT , callable_options O>
     EVE_NOINLINE constexpr auto
-    diff_(EVE_REQUIRES(cpu_), O const & o, kumi::index_t<N> n, PT const& x) noexcept
+    diff_(EVE_REQUIRES(cpu_), O const & o, eve::index_t<N> n, PT const& x) noexcept
     requires(O::contains(widen))
     {
       using r_t = kumi::apply_traits_t<common_value, PT>;

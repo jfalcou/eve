@@ -5,7 +5,7 @@
   SPDX-License-Identifier: BSL-1.0
 */
 //==================================================================================================
-#include <eve/traits/product_type.hpp>
+#include <eve/utility/product_type.hpp>
 #include <eve/module/core.hpp>
 #include <type_traits>
 
