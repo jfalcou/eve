@@ -17,6 +17,7 @@ EVE_NAMESPACE::_
   extern ppc_ hardware_abi_of<T,Cardinal>;
 
   template<typename T>
-  requires( spy::simd_instruction_set >= spy::vmx_ && spy::simd_instruction_set < spy::vsx_ && std::same_as<T, double>)
+  requires( spy::simd_instruction_set >= spy::vmx_ && !(spy::simd_instruction_set >= spy::vsx_)
+            && std::same_as<T, double>)
   inline constexpr bool should_emulate_v<T> = true;
 }
