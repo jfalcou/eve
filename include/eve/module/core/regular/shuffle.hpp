@@ -8,7 +8,8 @@
 
 #include <eve/detail/overload.hpp>
 #include <eve/config.hpp>
-#if defined(SPY_COMPILER_IS_GCC) || defined(SPY_COMPILER_IS_CLANG)
+#if defined(SPY_COMPILER_IS_GCC) || defined(SPY_COMPILER_IS_CLANG)                                 \
+    || defined(SPY_COMPILER_IS_EMSCRIPTEN)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wshadow"
 #endif
@@ -43,6 +44,7 @@ shuffle_(EVE_SUPPORTS(cpu_), T v, as_pattern<F> p) noexcept
 }
 }
 
-#if defined(SPY_COMPILER_IS_GCC) || defined(SPY_COMPILER_IS_CLANG)
+#if defined(SPY_COMPILER_IS_GCC) || defined(SPY_COMPILER_IS_CLANG)                                 \
+    || defined(SPY_COMPILER_IS_EMSCRIPTEN)
 #pragma GCC diagnostic pop
 #endif

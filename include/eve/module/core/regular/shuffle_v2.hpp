@@ -8,7 +8,8 @@
 #pragma once
 
 #include <eve/config.hpp>
-#if defined(SPY_COMPILER_IS_GCC) || defined(SPY_COMPILER_IS_CLANG)
+#if defined(SPY_COMPILER_IS_GCC) || defined(SPY_COMPILER_IS_CLANG)                                 \
+    || defined(SPY_COMPILER_IS_EMSCRIPTEN)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wshadow"
 #endif
@@ -18,6 +19,7 @@
 #include <eve/detail/shuffle_v2/native_shuffle_lookup.hpp>
 #include <eve/detail/shuffle_v2/shuffle_v2_driver.hpp>
 
-#if defined(SPY_COMPILER_IS_GCC) || defined(SPY_COMPILER_IS_CLANG)
+#if defined(SPY_COMPILER_IS_GCC) || defined(SPY_COMPILER_IS_CLANG)                                 \
+    || defined(SPY_COMPILER_IS_EMSCRIPTEN)
 #pragma GCC diagnostic pop
 #endif
