@@ -7,12 +7,14 @@
 //==================================================================================================
 #pragma once
 #include <eve/conditional.hpp>
+#include <eve/module/core/regular/count_true.hpp>
+#include <eve/module/core/regular/simd_cast.hpp>
 EVE_NAMESPACE::_
 {
 
 template<relative_conditional_expr C, typename T, width_type N, typename U>
 auto
-compress_(EVE_SUPPORTS(rvv_), C c, wide<T, N> v, logical<wide<U, N>> mask) noexcept
+compress_using_native_(EVE_SUPPORTS(rvv_), C c, wide<T, N> v, logical<wide<U, N>> mask) noexcept
 requires rvv_abi<abi_t<T, N>>
 {
   auto                c_mask        = expand_mask(c, as<wide<T, N>> {});

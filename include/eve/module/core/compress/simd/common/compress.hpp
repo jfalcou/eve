@@ -7,6 +7,7 @@
 //==================================================================================================
 #pragma once
 
+#include <eve/module/core/compress/detail/compress_using_native.hpp>
 #include <eve/module/core/compress/detail/compress_using_masks.hpp>
 
 EVE_NAMESPACE::_
@@ -22,6 +23,7 @@ compress_(EVE_SUPPORTS(cpu_), C c, wide<T, N> v, logical<wide<U, N>> mask) noexc
     kumi::tuple cur {v, (std::ptrdiff_t)0};
     return kumi::tuple<decltype(cur)> {cur};
   }
+  else if constexpr( compress_has_native<T, N>() ) return compress_using_native(c, v, mask);
   else return compress_using_masks[c](v, mask);
 }
 

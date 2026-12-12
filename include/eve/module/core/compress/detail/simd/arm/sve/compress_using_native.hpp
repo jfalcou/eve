@@ -41,19 +41,18 @@ EVE_NAMESPACE::_
   }
 
   template<relative_conditional_expr C, typename T, typename U, width_type N>
-  auto compress_(EVE_SUPPORTS(sve_), C c, wide<T, N> v, logical<wide<U, N>> mask) noexcept
+  auto compress_using_native_(EVE_SUPPORTS(sve_), C c, wide<T, N> v, logical<wide<U, N>> mask) noexcept
   {
-    static_assert(!eve::product_type<T>, "eve::compress does not support product types, compress each field separately");
-    if constexpr( C::is_complete && !C::is_inverted ) return compress_(EVE_RETARGET(cpu_), c, v, mask);
-    else if constexpr ( !C::is_complete )
+    static_assert(!eve::product_type<T>, "compress_using_native does not support product types");
+    if constexpr ( !C::is_complete )
     {
-      return compress(ignore_none, v, mask && c.mask(as(mask)));
+      return compress_using_native(ignore_none, v, mask && c.mask(as(mask)));
     }
     else if constexpr ( compress_sve_should_split<T, N>() )
     {
       auto [lo, hi]   = v.slice();
       auto [mlo, mhi] = mask.slice();
-      return kumi::cat(compress(ignore_none, lo, mlo), compress(ignore_none, hi, mhi));
+      return kumi::cat(compress_using_native(ignore_none, lo, mlo), compress_using_native(ignore_none, hi, mhi));
     }
     else
     {
