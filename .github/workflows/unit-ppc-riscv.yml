@@ -107,15 +107,69 @@ jobs:
           cmake .. -G Ninja -DEVE_TEST_LOT=family -DEVE_RUNNER_SCRIPT=${{ matrix.cfg.runner }} -DEVE_OPTIONS="${{ matrix.cfg.opts }}" -DCMAKE_TOOLCHAIN_FILE=../cmake/toolchain/${{ matrix.cfg.comp }}.${{ matrix.cfg.arch }}.cmake
       - name: Compiling Unit Tests
         if: needs.gate.outputs.run == 'true'
+        shell: bash
+        env:
+          TARGETS: >-
+            unit.meta.exe
+            unit.arch.exe
+            unit.config.exe
+            unit.core.bit_cast.exe
+            unit.core.simd_cast.exe
+            unit.core.count_true.exe
+            unit.api.regular.wide.exe
+            unit.memory.store.exe
+            unit.memory.store_equivalent.exe
+            unit.core.add.exe
+            unit.core.sub.exe
+            unit.core.mul.exe
+            unit.core.div.exe
+            unit.core.minus.exe
+            unit.core.bit_and.exe
+            unit.core.bit_or.exe
+            unit.core.bit_xor.exe
+            unit.api.regular.arithmetic.exe
+            unit.api.regular.bitwise.exe
+            unit.api.regular.shuffle_v2.swap_adjacent.exe
+            unit.api.regular.shuffle_v2.shuffle_l3.exe
+            unit.api.regular.shuffle.exe
+            unit.api.tuple.exe
+            unit.api.udt.exe
+            unit.algo.container.exe
+            unit.core.constant.exe
+            unit.core.convert.exe
+            unit.core.saturate.exe
+            unit.math.exe
+            unit.special.exe
+            unit.bessel.exe
+            unit.elliptic.exe
+            unit.combinatorial.exe
+            examples.tutorial.exe
+            examples.oop.exe
+            examples.bilateral.exe
+          EXCLUDE: >-
+            unit.math.asech.exe
+            unit.math.csch.exe
+            unit.math.sind.exe
+            unit.math.sinh.exe
+            unit.math.constant.log_2.exe
+            unit.math.constant.log_10.exe
+            unit.special.digamma.exe
+            unit.special.exp_int.exe
+            unit.special.lambert.exe
+            unit.special.lbeta.exe
+            unit.bessel.bessel_in.exe
+            unit.bessel.bessel_yn.exe
         run: |
           cd build
-          ninja unit.meta.exe unit.arch.exe unit.config.exe unit.core.bit_cast.exe unit.api.regular.wide.exe unit.core.simd_cast.exe unit.core.count_true.exe unit.memory.store.exe unit.memory.store_equivalent.exe -j 4
-          ctest --output-on-failure -j 4 --timeout 3600 -R "^unit.meta.*.exe|^unit.arch.*.exe|^unit.config.*.exe|unit.core.bit_cast.exe|unit.api.regular.wide.exe|unit.core.simd_cast.exe|unit.core.count_true.exe|unit.memory.store.*"
+          ninja $TARGETS -j 4
+          tests=$(for t in $TARGETS; do b=${t%.exe}; printf '^%s\\.|' "${b//./\\.}"; done)
+          skip=$(for t in $EXCLUDE; do printf '^%s$|' "${t//./\\.}"; done)
+          ctest --output-on-failure --no-tests=error -j 4 --timeout 3600 -R "${tests%|}" -E "${skip%|}"
           ninja clean
       - name: Compiling Big Unit Tests
         if: needs.gate.outputs.run == 'true'
         run: |
           cd build
-          ninja unit.api.compress.exe -j 2
-          ctest --output-on-failure -R "^unit.api.compress.*"
+          ninja unit.api.compress.exe unit.api.translation.exe -j 2
+          ctest --output-on-failure -R "^unit.api.compress.*|^unit.api.translation.*"
           ninja clean

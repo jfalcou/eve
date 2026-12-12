@@ -71,7 +71,7 @@ struct swap_adjacent_t
     const std::size_t    reg_size = sizeof(element_type_t<T>) * T::size();
     const std::size_t fund_size = eve::fundamental_width_v<std::uint8_t>;
 
-    if( current_api >= sve )
+    if constexpr( current_api >= sve )
     {
       if( arithmetic_simd_value<T> )
       {
@@ -84,10 +84,15 @@ struct swap_adjacent_t
         return level(_::mask_type(tgt), g) + 4;
       }
     }
-    if( current_api >= vmx ) return 3;
-    if( current_api >= neon ) return 2;
+    if constexpr( current_api >= rvv )
+    {
+      if( arithmetic_simd_value<T> ) return 3;
+      return level(_::mask_type(tgt), g) + 4;
+    }
+    if constexpr( current_api >= vmx ) return 3;
+    if constexpr( current_api >= neon ) return 2;
 
-    if( eve::current_api == avx512 && logical_simd_value<T> )
+    if constexpr( eve::current_api == avx512 && logical_simd_value<T> )
     {
       return level(_::mask_type(tgt), g) + 4;
     }
@@ -101,11 +106,11 @@ struct swap_adjacent_t
       return _::idxm::add_shuffle_levels(half_l, half_l, 4);
     }
 
-    if( current_api >= sse2 )
+    if constexpr( current_api >= sse2 )
     {
       if( g_size >= 4 ) return 2;
       if( g_size == 2 && reg_size <= 8 ) return 2;
-      if( current_api >= ssse3 ) return 3;
+      if constexpr( current_api >= ssse3 ) return 3;
       if( g_size == 2 ) return 4;
       return 6;
     }
