@@ -14,8 +14,8 @@
 
 EVE_NAMESPACE::_
 {
-  template<typename T, width_type N, std::ptrdiff_t M>
-   wide<T, N> rotate_(EVE_SUPPORTS(sve_), wide<T, N> x, index_t<M>)
+  template<typename T, width_type N, std::ptrdiff_t M, callable_options O>
+   wide<T, N> rotate_(EVE_REQUIRES(sve_), O const&, wide<T, N> x, index_t<M>)
     requires (sve_abi<abi_t<T, N>> && (M <= N))
   {
     if constexpr (N == fundamental_width_v<T>)

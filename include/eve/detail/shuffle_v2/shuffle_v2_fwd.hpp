@@ -8,27 +8,32 @@
 #pragma once
 
 #include <eve/detail/shuffle_v2/shuffle_v2_driver_fwd.hpp>
+#include <eve/utility/overload.hpp>
 
 // Forward declaring native_shuffle_lookup
 
 EVE_NAMESPACE
 {
 
-EVE_REGISTER_CALLABLE(native_shuffle_lookup_)
-EVE_DECLARE_CALLABLE(native_shuffle_lookup_, native_shuffle_lookup)
-
-namespace _
+//==============================================================
+//! native_shuffle_lookup is the component of shuffle_v2
+//! that does linear search through all native shuffles.
+//! It is called after all generic simpliifications.
+//==============================================================
+template<typename Options>
+struct native_shuffle_lookup_t : callable<native_shuffle_lookup_t, Options>
 {
-  //==============================================================
-  //! native_shuffle_lookup is the component of shuffle_v2
-  //! that does linear search through all native shuffles.
-  //! It is called after all generic simpliifications.
-  //==============================================================
-  EVE_ALIAS_CALLABLE(native_shuffle_lookup_, native_shuffle_lookup);
-} // namespace _
+  EVE_CALLABLE_OBJECT(native_shuffle_lookup_t, native_shuffle_lookup_);
 
-EVE_CALLABLE_API(native_shuffle_lookup_, native_shuffle_lookup)
+  template<typename... Args>
+  EVE_ABI auto operator()(Args... args) const noexcept
+    requires requires { deferred_call(eve::current_api, this->options(), args...); }
+  {
+    return EVE_DISPATCH_CALL_NT(args...);
+  }
+};
 
+inline constexpr auto native_shuffle_lookup = functor<native_shuffle_lookup_t>;
 }
 
 EVE_NAMESPACE
@@ -98,7 +103,7 @@ EVE_NAMESPACE
 //!    We also rely on the compiler to merge the masking into an adjucent insrtuction.
 //! @}
 //================================================================================================
-constexpr auto shuffle_v2_core = _::make_shuffle_v2(_::native_shuffle_lookup);
+constexpr auto shuffle_v2_core = _::make_shuffle_v2(native_shuffle_lookup);
 
 //================================================================================================
 //! @addtogroup eve_core

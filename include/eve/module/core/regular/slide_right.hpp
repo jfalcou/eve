@@ -11,14 +11,35 @@
 
 #include <eve/arch.hpp>
 #include <eve/detail/meta.hpp>
-#include <eve/detail/overload.hpp>
+#include <eve/concept/vectorized.hpp>
+#include <eve/utility/overload.hpp>
 #include <eve/utility/pattern.hpp>
 
 #include <array>
 
 EVE_NAMESPACE
 {
-EVE_MAKE_CALLABLE(slide_right_, slide_right);
+template<typename Options>
+struct slide_right_t : callable<slide_right_t, Options>
+{
+  template<simd_value Wide, std::ptrdiff_t Shift>
+  EVE_ABI constexpr Wide operator()(Wide v, index_t<Shift>) const noexcept
+  requires(Shift <= Wide::size())
+  {
+    return EVE_DISPATCH_CALL(v, index<Shift>);
+  }
+
+  template<simd_value Wide, std::ptrdiff_t Shift>
+  EVE_ABI constexpr Wide operator()(Wide x, Wide y, index_t<Shift>) const noexcept
+  requires(Shift <= Wide::size())
+  {
+    return EVE_DISPATCH_CALL(x, y, index<Shift>);
+  }
+
+  EVE_CALLABLE_OBJECT(slide_right_t, slide_right_);
+};
+
+inline constexpr auto slide_right = functor<slide_right_t>;
 
 template<std::ptrdiff_t Shift, std::ptrdiff_t N>
 inline constexpr auto slide_right_pattern = fix_pattern<N>([](auto i, auto)

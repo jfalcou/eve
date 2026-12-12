@@ -61,9 +61,9 @@ deinterleave_groups_shuffle_as_doubles(wide<float, N> v0, wide<float, N> v1, lan
   return bit_cast(res, as<wide<float, N * 2>> {});
 }
 
-template<typename T, width_type N, std::ptrdiff_t G>
+template<typename T, width_type N, std::ptrdiff_t G, callable_options O>
  auto
-deinterleave_groups_shuffle_(EVE_SUPPORTS(cpu_), wide<T, N> v, lanes_t<G>) requires(G <= N)
+deinterleave_groups_shuffle_(EVE_REQUIRES(cpu_), O const&, wide<T, N> v, lanes_t<G>) requires(G <= N)
 {
   if constexpr( G >= N / 2 ) return v;
   else if constexpr( aggregated_abi<wide<T, N>> )
@@ -79,9 +79,9 @@ deinterleave_groups_shuffle_(EVE_SUPPORTS(cpu_), wide<T, N> v, lanes_t<G>) requi
   else { return basic_shuffle(v, deinterleave_groups_shuffle_pattern<G, N>); }
 }
 
-template<typename T, width_type N, std::ptrdiff_t G>
+template<typename T, width_type N, std::ptrdiff_t G, callable_options O>
  auto
-deinterleave_groups_shuffle_(EVE_SUPPORTS(cpu_),
+deinterleave_groups_shuffle_(EVE_REQUIRES(cpu_), O const&,
                              wide<T, N> v0,
                              wide<T, N> v1,
                              lanes_t<G>) requires(G <= N * 2)

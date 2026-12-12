@@ -14,6 +14,7 @@
 #include <cstddef>
 #include <type_traits>
 #include <concepts>
+#include <utility>
 
 // `_` is anchored in the ABI namespace (see <eve/config/abi_namespace.hpp>), and the whole tree
 // refers to it as both `_` and `eve::_` interchangeably. Opening it as `EVE_NAMESPACE::_` here —
@@ -110,6 +111,10 @@ EVE_NAMESPACE::_
 
   template <bool test, typename T, typename U>
   using conditional_t = conditional_<test>::template type<T, U>;
+
+  // Evaluates to `true` if the callable `Func` supports all the specified options.
+  template<typename Func, auto... Opt>
+  inline constexpr bool supports_options = requires{ (std::declval<Func>()[Opt], ...); };
 }
 
 // `scalar_value` is pulled in late on purpose: including it up front would make this header

@@ -9,9 +9,19 @@
 
 #include <eve/arch.hpp>
 #include <eve/detail/implementation.hpp>
+#include <eve/utility/overload.hpp>
+
+#include <utility>
 
 EVE_NAMESPACE
 {
+namespace _
+{
+  // Return type of compress with a given options state, forward-declared for use in compress_t
+  // and defined once the implementations are available.
+  template<callable_options O, simd_value T, logical_simd_value L> struct compress_result;
+}
+
   //================================================================================================
   //! @addtogroup eve_core_compress
   //! @{
@@ -86,7 +96,28 @@ EVE_NAMESPACE
   //!  @godbolt{doc/core/compress/compress.cpp}
   //!
   //================================================================================================
-  EVE_MAKE_CALLABLE(compress_, compress);
+  template<typename Options>
+  struct compress_t : relative_conditional_callable<compress_t, Options>
+  {
+    using opts_t = decltype(std::declval<compress_t const&>().options());
+
+    template<simd_value T, logical_simd_value L>
+    EVE_ABI constexpr _::compress_result<opts_t, T, L>::type operator()(T v, L mask) const noexcept
+    {
+      return EVE_DISPATCH_CALL(v, mask);
+    }
+
+    template<relative_conditional_expr C, simd_value T, logical_simd_value L>
+    EVE_ABI constexpr auto operator()(C c, T v, L mask) const noexcept
+      -> decltype(std::declval<compress_t const&>()[c](std::declval<T>(), std::declval<L>()))
+    {
+      return (*this)[c](v, mask);
+    }
+
+    EVE_CALLABLE_OBJECT(compress_t, compress_);
+  };
+
+  inline constexpr auto compress = functor<compress_t>;
   //================================================================================================
   //!  @}
   //================================================================================================
@@ -105,3 +136,12 @@ EVE_NAMESPACE
 #if defined(EVE_INCLUDE_RISCV_HEADER)
 #  include <eve/module/core/compress/simd/riscv/compress.hpp>
 #endif
+
+EVE_NAMESPACE::_
+{
+  template<callable_options O, simd_value T, logical_simd_value L>
+  struct compress_result
+  {
+    using type = decltype(compress_(adl_helper, eve::current_api, O{}, std::declval<T>(), std::declval<L>()));
+  };
+}

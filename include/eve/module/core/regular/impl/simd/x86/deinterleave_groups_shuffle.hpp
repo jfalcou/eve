@@ -13,9 +13,9 @@
 
 EVE_NAMESPACE::_
 {
-template<typename T, width_type N, std::ptrdiff_t G>
+template<typename T, width_type N, std::ptrdiff_t G, callable_options O>
      wide<T, N>
-    deinterleave_groups_shuffle_(EVE_SUPPORTS(sse2_), wide<T, N> v, lanes_t<G>) requires(N / G > 2)
+    deinterleave_groups_shuffle_(EVE_REQUIRES(sse2_), O const& o, wide<T, N> v, lanes_t<G>) requires(N / G > 2)
     && x86_abi<abi_t<T, N>>
 {
   constexpr auto g_sz = sizeof(T) * G;
@@ -50,7 +50,7 @@ template<typename T, width_type N, std::ptrdiff_t G>
       auto duplicate = _mm_shufflelo_epi16(v, _MM_SHUFFLE(3, 2, 1, 1));
       return _mm_unpacklo_epi8(v, duplicate);
     }
-    else return deinterleave_groups_shuffle_(EVE_RETARGET(cpu_), v, eve::lanes<G>);
+    else return deinterleave_groups_shuffle.behavior(cpu_{}, o, v, eve::lanes<G>);
   }
   else if constexpr( n == 8 )
   {
@@ -80,7 +80,7 @@ template<typename T, width_type N, std::ptrdiff_t G>
       shorts      = deinterleave_groups_shuffle(shorts, lanes<G>);
       return eve::convert(shorts, as<T> {});
     }
-    else return deinterleave_groups_shuffle_(EVE_RETARGET(cpu_), v, eve::lanes<G>);
+    else return deinterleave_groups_shuffle.behavior(cpu_{}, o, v, eve::lanes<G>);
   }
   else if constexpr( n == 16 )
   {
@@ -103,12 +103,12 @@ template<typename T, width_type N, std::ptrdiff_t G>
       return deinterleave_groups_shuffle(lo, hi, lanes<N / 4>);
     }
     // pshuvb
-    else return deinterleave_groups_shuffle_(EVE_RETARGET(cpu_), v, eve::lanes<G>);
+    else return deinterleave_groups_shuffle.behavior(cpu_{}, o, v, eve::lanes<G>);
   }
   else if constexpr( g_sz == 2 && current_api == avx512 )
   {
     // has a permute
-    return deinterleave_groups_shuffle_(EVE_RETARGET(cpu_), v, eve::lanes<G>);
+    return deinterleave_groups_shuffle.behavior(cpu_{}, o, v, eve::lanes<G>);
   }
   else if constexpr( (n == 32 || n == 64) && g_sz == 1 )
   {
@@ -136,9 +136,9 @@ template<typename T, width_type N, std::ptrdiff_t G>
   }
 }
 
-template<typename T, width_type N, std::ptrdiff_t G>
+template<typename T, width_type N, std::ptrdiff_t G, callable_options O>
      wide<T, N * 2>
-                    deinterleave_groups_shuffle_(EVE_SUPPORTS(sse2_),
+                    deinterleave_groups_shuffle_(EVE_REQUIRES(sse2_), O const& o,
                                                  wide<T, N> v0,
                                                  wide<T, N> v1,
                                                  lanes_t<G>) requires(G < N)
@@ -266,6 +266,6 @@ template<typename T, width_type N, std::ptrdiff_t G>
               w_t {_mm512_permutex2var_epi64(v0, hi_idx, v1)}};
   }
   // Will aggregate for less than native or deinterleave each and then come back here
-  else return deinterleave_groups_shuffle_(EVE_RETARGET(cpu_), v0, v1, eve::lanes<G>);
+  else return deinterleave_groups_shuffle.behavior(cpu_{}, o, v0, v1, eve::lanes<G>);
 }
 }

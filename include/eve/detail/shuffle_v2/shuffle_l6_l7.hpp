@@ -9,21 +9,27 @@
 
 #include <eve/detail/shuffle_v2/native_shuffle_helpers.hpp>
 
+#include <eve/utility/overload.hpp>
+
 EVE_NAMESPACE
 {
 
 // level6 and level7 combine up to 3 instructions
 
-EVE_REGISTER_CALLABLE(shuffle_l6_l7_)
-EVE_DECLARE_CALLABLE(shuffle_l6_l7_, shuffle_l6_l7)
-
-namespace _
+template<typename Options>
+struct shuffle_l6_l7_t : callable<shuffle_l6_l7_t, Options>
 {
-  EVE_ALIAS_CALLABLE(shuffle_l6_l7_, shuffle_l6_l7);
-} // namespace _
+  EVE_CALLABLE_OBJECT(shuffle_l6_l7_t, shuffle_l6_l7_);
 
-// level 2 is allowed one instruction with no mask
-EVE_CALLABLE_API(shuffle_l6_l7_, shuffle_l6_l7)
+  template<typename... Args>
+  EVE_ABI auto operator()(Args... args) const noexcept
+    requires requires { deferred_call(eve::current_api, this->options(), args...); }
+  {
+    return EVE_DISPATCH_CALL_NT(args...);
+  }
+};
+
+inline constexpr auto shuffle_l6_l7 = functor<shuffle_l6_l7_t>;
 }
 
 #include <eve/detail/shuffle_v2/simd/common/shuffle_l6_l7.hpp>

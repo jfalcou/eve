@@ -33,7 +33,7 @@ EVE_NAMESPACE
     };
 
     template<typename F, typename...Args>
-    using call_result_t = decltype(EVE_FWD(std::declval<F>())(EVE_FWD(std::declval<Args>())...));
+    using callable_result_t = decltype(EVE_FWD(std::declval<F>())(EVE_FWD(std::declval<Args>())...));
 
     //================================================================================================
     // Detects std::reference_wrapper, which the member-pointer dispatch calls through `.get()`.
@@ -131,7 +131,7 @@ EVE_NAMESPACE
       template<typename F, typename... Args>
         requires callable<F, Args...>
       EVE_ABI constexpr auto operator()(F&& f, Args&&... args) const
-        noexcept(nothrow_callable<F, Args...>) -> call_result_t<F, Args...>
+        noexcept(nothrow_callable<F, Args...>) -> callable_result_t<F, Args...>
       {
         return EVE_FWD(f)(EVE_FWD(args)...);
       }
@@ -142,7 +142,7 @@ EVE_NAMESPACE
         requires callable<invoke_fn_t<Mbr, Class, T>, Mbr Class::*, T, Args...>
       EVE_ABI constexpr auto operator()(Mbr Class::* p, T&& t, Args&&... args) const
         noexcept(nothrow_callable<invoke_fn_t<Mbr, Class, T>, Mbr Class::*, T, Args...>)
-          -> call_result_t<invoke_fn_t<Mbr, Class, T>, Mbr Class::*, T, Args...>
+          -> callable_result_t<invoke_fn_t<Mbr, Class, T>, Mbr Class::*, T, Args...>
       {
         return invoke_fn_t<Mbr, Class, T>()(p, EVE_FWD(t), EVE_FWD(args)...);
       }

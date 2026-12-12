@@ -12,9 +12,9 @@
 
 EVE_NAMESPACE::_
 {
-template<arithmetic_scalar_value T, width_type N, std::ptrdiff_t Shift>
+template<arithmetic_scalar_value T, width_type N, std::ptrdiff_t Shift, callable_options O>
      wide<T, N>
-                    slide_right_(EVE_SUPPORTS(vmx_), wide<T, N> v, index_t<Shift>) noexcept
+                    slide_right_(EVE_REQUIRES(vmx_), O const&, wide<T, N> v, index_t<Shift>) noexcept
     requires(Shift <= N)
     && ppc_abi<abi_t<T, N>>
 {

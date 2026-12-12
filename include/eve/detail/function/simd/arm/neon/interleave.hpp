@@ -18,7 +18,7 @@ EVE_NAMESPACE::_
   // Interleave pairs of wides
   //================================================================================================
   template<callable_options O, scalar_value T, width_type N>
-   auto interleave_(EVE_SUPPORTS(neon128_),
+   auto interleave_(EVE_REQUIRES(neon128_),
                                    O const& o,
                                    wide<T,N> v0,
                                    wide<T,N> v1) noexcept

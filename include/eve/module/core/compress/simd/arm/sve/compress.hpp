@@ -49,19 +49,22 @@ EVE_NAMESPACE::_
     return N > eve::max_native_width_v<std::int32_t>;
   }
 
-  template<relative_conditional_expr C, typename T, typename U, width_type N>
-  auto compress_(EVE_SUPPORTS(sve_), C c, wide<T, N> v, logical<wide<U, N>> mask) noexcept
+  template<callable_options O, typename T, typename U, width_type N>
+  auto compress_(EVE_REQUIRES(sve_), O const& o, wide<T, N> v, logical<wide<U, N>> mask) noexcept
   {
-    if constexpr( C::is_complete && !C::is_inverted ) return compress_(EVE_RETARGET(cpu_), c, v, mask);
+    using C = rbr::result::fetch_t<condition_key, O>;
+    auto c  = o[condition_key];
+
+    if constexpr( C::is_complete && !C::is_inverted ) return compress.behavior(cpu_{}, o, v, mask);
     else if constexpr ( !C::is_complete )
     {
-      return compress(ignore_none, v, mask && c.mask(as(mask)));
+      return compress[ignore_none](v, mask && c.mask(as(mask)));
     }
     else if constexpr ( compress_sve_should_split<T, N>() )
     {
       auto [lo, hi]   = v.slice();
       auto [mlo, mhi] = mask.slice();
-      return kumi::cat(compress(ignore_none, lo, mlo), compress(ignore_none, hi, mhi));
+      return kumi::cat(compress[ignore_none](lo, mlo), compress[ignore_none](hi, mhi));
     }
     else
     {
