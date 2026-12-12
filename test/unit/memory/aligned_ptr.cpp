@@ -12,7 +12,8 @@
 #include <array>
 #include <memory>
 
-#if defined(SPY_COMPILER_IS_GCC) || defined(SPY_COMPILER_IS_CLANG)
+#if defined(SPY_COMPILER_IS_GCC) || defined(SPY_COMPILER_IS_CLANG)                                 \
+    || defined(SPY_COMPILER_IS_EMSCRIPTEN)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wshadow"
 #endif
@@ -286,6 +287,7 @@ TTS_CASE("previous/next aligned address")
   }
 };
 
-#if defined(SPY_COMPILER_IS_GCC) || defined(SPY_COMPILER_IS_CLANG)
+#if defined(SPY_COMPILER_IS_GCC) || defined(SPY_COMPILER_IS_CLANG)                                 \
+    || defined(SPY_COMPILER_IS_EMSCRIPTEN)
 #pragma GCC diagnostic pop
 #endif
