@@ -8,14 +8,13 @@
 #pragma once
 
 #include <eve/arch.hpp>
-#include <eve/detail/overload.hpp>
 #include <eve/module/core/regular/if_else.hpp>
 #include <eve/module/core/regular/is_unordered.hpp>
 #include <eve/module/core/regular/fam.hpp>
 #include <eve/module/core/regular/prev.hpp>
 #include <eve/module/core/regular/max.hpp>
 #include <eve/traits/as_logical.hpp>
-#include <eve/module/core/detail/tolerance.hpp>
+#include <eve/module/core/decorator/tolerance.hpp>
 
 EVE_NAMESPACE
 {

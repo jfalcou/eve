@@ -7,7 +7,6 @@
 //==================================================================================================
 #pragma once
 
-#include <eve/detail/overload.hpp>
 #include <eve/detail/function/reduce.hpp>
 #include <eve/detail/function/sum.hpp>
 #include <eve/module/core/regular/add.hpp>

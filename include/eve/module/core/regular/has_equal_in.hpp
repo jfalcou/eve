@@ -9,7 +9,6 @@
 
 #include <eve/arch.hpp>
 #include <eve/detail/meta.hpp>
-#include <eve/detail/overload.hpp>
 #include <eve/traits/common_value.hpp>
 #include <eve/module/core/regular/is_equal.hpp>
 #include <eve/module/core/regular/try_each_group_position.hpp>

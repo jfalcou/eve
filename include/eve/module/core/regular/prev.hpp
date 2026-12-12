@@ -9,7 +9,6 @@
 
 #include <eve/utility/assert.hpp>
 #include <eve/concept/value.hpp>
-#include <eve/detail/overload.hpp>
 #include <eve/module/core/constant/nan.hpp>
 #include <eve/module/core/constant/minf.hpp>
 #include <eve/module/core/constant/mone.hpp>
@@ -23,7 +22,7 @@
 #include <eve/module/core/regular/is_negative.hpp>
 #include <eve/module/core/regular/is_normal.hpp>
 #include <eve/module/core/detail/next_kernel.hpp>
-#include <eve/module/core/detail/tolerance.hpp>
+#include <eve/module/core/decorator/tolerance.hpp>
 
 EVE_NAMESPACE
 {

@@ -202,7 +202,8 @@ EVE_ALGO_VIEWS_NAMESPACE
 
       template<typename Traits, std::derived_from<zip_iterator_common> Self,
                std::equality_comparable_with<std::tuple_element_t<0, tuple_type>> S>
-       friend auto tagged_dispatch(preprocess_range_, Traits traits, Self self, S l)
+       friend auto preprocess_range_(eve::_::adl_helper_t const&, eve::cpu_ const&, eve::callable_options auto const&,
+                                     Traits traits, Self self, S l)
       {
         // Here we use 0, zip can be distanced only with first range interface.
         // Main index is for our internal stuff.
@@ -222,7 +223,8 @@ EVE_ALGO_VIEWS_NAMESPACE
       }
 
       template <typename T>
-       friend auto tagged_dispatch(convert_, zip_iterator<Is...> self, eve::as<T> tgt)
+       friend auto convert_(eve::_::adl_helper_t const&, eve::cpu_ const&, eve::callable_options auto const&,
+                            zip_iterator<Is...> self, eve::as<T> tgt)
       {
         return _::convert_zipped(self, tgt);
       }
@@ -252,7 +254,7 @@ EVE_ALGO_VIEWS_NAMESPACE
       }
 
       template <relative_conditional_expr C, width_type N>
-       friend auto tagged_dispatch( eve::tag::store_equivalent_,
+       friend auto store_equivalent_( eve::_::adl_helper_t const&, eve::cpu_ const&, eve::callable_options auto const&,
                                                    C c,
                                                    wide<value_type, N> v,
                                                    zip_iterator<Is...> self )
@@ -287,7 +289,8 @@ EVE_ALGO_VIEWS_NAMESPACE
     using base::base;
 
     template<typename Traits, compatible_zip_iterators<zip_iterator<Is...>> Other>
-    EVE_ABI friend auto tagged_dispatch(preprocess_range_, Traits traits, zip_iterator<Is...> self, Other other)
+    EVE_ABI friend auto preprocess_range_(eve::_::adl_helper_t const&, eve::cpu_ const&, eve::callable_options auto const&,
+                                          Traits traits, zip_iterator<Is...> self, Other other)
     {
       auto ranges = kumi::map([](auto f_, auto l_) {
         return as_range(f_, l_);

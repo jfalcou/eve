@@ -8,7 +8,6 @@
 #pragma once
 
 #include <eve/detail/implementation.hpp>
-#include <eve/detail/overload.hpp>
 #include <eve/concept/value.hpp>
 #include <eve/traits/comparisons.hpp>
 #include <eve/traits/as_logical.hpp>
@@ -19,7 +18,7 @@
 #include <eve/module/core/regular/is_not_nan.hpp>
 #include <eve/module/core/regular/max.hpp>
 #include <eve/module/core/regular/nb_values.hpp>
-#include <eve/module/core/detail/tolerance.hpp>
+#include <eve/module/core/decorator/tolerance.hpp>
 
 EVE_NAMESPACE::_
 {

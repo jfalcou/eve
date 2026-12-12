@@ -9,7 +9,6 @@
 
 #include <eve/concept/value.hpp>
 #include <eve/detail/implementation.hpp>
-#include <eve/detail/overload.hpp>
 #include <eve/module/core/regular/logical_andnot.hpp>
 
 EVE_NAMESPACE::_

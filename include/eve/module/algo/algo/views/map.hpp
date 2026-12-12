@@ -201,7 +201,8 @@ EVE_ALGO_VIEWS_NAMESPACE
     EVE_ABI auto end()   const { return map_convert(base.end(),   load_op, store_op); }
 
     template<typename Traits>
-    EVE_ABI friend auto tagged_dispatch(preprocess_range_, Traits tr, map_range self)
+    EVE_ABI friend auto preprocess_range_(eve::_::adl_helper_t const&, eve::cpu_ const&, eve::callable_options auto const&,
+                                          Traits tr, map_range self)
     {
       auto tr2       = default_to(tr, traits {consider_types_key = types_to_consider{}});
       auto processed = preprocess_range(tr2, self.base);
@@ -287,7 +288,8 @@ EVE_ALGO_VIEWS_NAMESPACE
 
     template <typename Traits>
     EVE_ABI
-    friend auto tagged_dispatch(preprocess_range_, Traits tr, map_iterator f, map_iterator l)
+    friend auto preprocess_range_(eve::_::adl_helper_t const&, eve::cpu_ const&, eve::callable_options auto const&,
+                                  Traits tr, map_iterator f, map_iterator l)
       requires (!iterator<I>)
     {
       return preprocess_range(tr, map_convert(as_range(f.base, l.base), f.load_op, f.store_op));
@@ -295,7 +297,8 @@ EVE_ALGO_VIEWS_NAMESPACE
 
     template <typename Traits>
     EVE_ABI
-    friend auto tagged_dispatch(preprocess_range_, Traits tr, map_iterator f, unaligned_me l)
+    friend auto preprocess_range_(eve::_::adl_helper_t const&, eve::cpu_ const&, eve::callable_options auto const&,
+                                  Traits tr, map_iterator f, unaligned_me l)
       requires (!iterator<I>) && (!std::same_as<I, unaligned_t<I>>)
     {
       return preprocess_range(tr, map_convert(as_range(f.base, l.base), f.load_op, f.store_op));
@@ -343,7 +346,7 @@ EVE_ALGO_VIEWS_NAMESPACE
       return loaded;
     }
 
-    EVE_ABI friend auto tagged_dispatch(eve::tag::store_equivalent_,
+    EVE_ABI friend auto store_equivalent_(eve::_::adl_helper_t const&, eve::cpu_ const&, eve::callable_options auto const&,
                                                 relative_conditional_expr auto c,
                                                 auto v,
                                                 map_iterator self)

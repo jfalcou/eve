@@ -9,38 +9,20 @@
 
 #include <eve/arch.hpp>
 #include <eve/concept/memory.hpp>
-#include <eve/detail/overload.hpp>
 #include <eve/utility/overload.hpp>
 
 EVE_NAMESPACE
 {
-  // Tag for the tag-dispatch customisation point (see the tagged_dispatch overloads).
-  namespace tag
-  {
-    struct store_equivalent_ {};
-  }
-
   namespace _
   {
     // Result type of store_equivalent for a (condition, value, pointer) triplet: the
-    // tagged_dispatch overload's return type if one is available for the triplet, else the
-    // unchanged (condition, value, pointer) tuple.
-    template<bool, typename C, typename T, typename Ptr>
-    struct store_equivalent_result_impl
-    {
-      using type = kumi::tuple<C, T, Ptr>;
-    };
-
-    template<typename C, typename T, typename Ptr>
-    struct store_equivalent_result_impl<true, C, T, Ptr>
-    {
-      using type = decltype(tagged_dispatch(tag::store_equivalent_ {},
-                                             std::declval<C>(), std::declval<T>(), std::declval<Ptr>()));
-    };
-
-    template<typename C, typename T, typename Ptr>
-    using store_equivalent_result_t = typename store_equivalent_result_impl<
-        tag_dispatchable<tag::store_equivalent_, C, T, Ptr>, C, T, Ptr>::type;
+    // store_equivalent_ overload's return type resolved for the triplet, i.e. the
+    // customization if one is available for the triplet, else the unchanged
+    // (condition, value, pointer) tuple.
+    template<typename Options, typename C, typename T, typename Ptr>
+    using store_equivalent_result_t = decltype(store_equivalent_(
+        eve::_::adl_helper, eve::current_api, Options{},
+        std::declval<C>(), std::declval<T>(), std::declval<Ptr>()));
   }
 // DOC TODO
 //================================================================================================
@@ -56,13 +38,16 @@ EVE_NAMESPACE
 //!
 //!   By default returns ignore/value/pointer tuple, unchanged.
 //!
+//!   Customization is done by providing a `store_equivalent_` overload for the pointer
+//!   type (see the new-model callable protocol).
+//!
 //! @}
 //================================================================================================
 template<typename Options>
 struct store_equivalent_t : callable<store_equivalent_t, Options>
 {
   template<relative_conditional_expr C, typename T, simd_compatible_ptr<T> Ptr>
-  EVE_ABI constexpr _::store_equivalent_result_t<C, T, Ptr>
+  EVE_ABI constexpr _::store_equivalent_result_t<Options, C, T, Ptr>
   operator()(C c, T v, Ptr ptr) const
   {
     return EVE_DISPATCH_CALL(c, v, ptr);
@@ -94,13 +79,6 @@ template<relative_conditional_expr C, typename T, simd_compatible_ptr<T> Ptr, ca
  auto
 store_equivalent_(EVE_REQUIRES(cpu_), O const&, C c, T v, Ptr ptr)
 {
-  if constexpr( tag_dispatchable<tag::store_equivalent_, C, T, Ptr> )
-  {
-    return tagged_dispatch(tag::store_equivalent_ {}, c, v, ptr);
-  }
-  else
-  {
-    return kumi::tuple<C, T, Ptr> {c, v, ptr};
-  }
+  return kumi::tuple<C, T, Ptr> {c, v, ptr};
 }
 }

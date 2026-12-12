@@ -21,7 +21,8 @@ struct my_ptr
   using value_type = std::uint32_t;
 
   EVE_ABI friend
-  auto tagged_dispatch(eve::tag::store_equivalent_, auto ignore, u32s, my_ptr self)
+  auto store_equivalent_(eve::_::adl_helper_t const&, eve::cpu_ const&, eve::callable_options auto const&,
+                         auto ignore, u32s, my_ptr self)
   {
     return kumi::make_tuple(ignore, u8s{3}, self.equivalent);
   }

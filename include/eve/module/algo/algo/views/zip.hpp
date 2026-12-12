@@ -204,13 +204,15 @@ EVE_ALGO_VIEWS_NAMESPACE
     }
 
     template <typename Traits>
-    EVE_ABI friend auto tagged_dispatch(preprocess_range_, Traits tr, zip_range self)
+    EVE_ABI friend auto preprocess_range_(eve::_::adl_helper_t const&, eve::cpu_ const&, eve::callable_options auto const&,
+                                          Traits tr, zip_range self)
     {
       return _::preprocess_zip_range(tr, self);
     }
 
     template <typename T>
-    EVE_ABI friend auto tagged_dispatch(convert_, zip_range self, eve::as<T> tgt)
+    EVE_ABI friend auto convert_(eve::_::adl_helper_t const&, eve::cpu_ const&, eve::callable_options auto const&,
+                                 zip_range self, eve::as<T> tgt)
     {
       return _::convert_zipped(self, tgt);
     }
@@ -248,7 +250,9 @@ EVE_ALGO_VIEWS_NAMESPACE::_
       auto self_flat = kumi::flatten_all(self);
 
       auto flat_cvt = kumi::apply(zip, kumi::map(convert, self_flat, t_flat {}));
-      return convert.no_tagged_dispatch(flat_cvt, tgt);
+      // The components are already converted; call the default convert implementation directly
+      // instead of dispatching, which would go back through zip_range's convert_ overload.
+      return eve::algo::views::convert_(eve::_::adl_helper, eve::current_api, eve::options<>{}, flat_cvt, tgt);
     }
   }
 }

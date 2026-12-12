@@ -155,8 +155,9 @@ EVE_ALGO_VIEWS_NAMESPACE
     // not eve::iterator--------------------
     template <typename Traits>
     EVE_ABI
-    friend auto tagged_dispatch(preprocess_range_, Traits tr,
-                                backward_iterator f, backward_iterator l)
+    friend auto preprocess_range_(eve::_::adl_helper_t const&, eve::cpu_ const&, eve::callable_options auto const&,
+                                  Traits tr,
+                                  backward_iterator f, backward_iterator l)
       requires (!iterator<I>)
     {
       return preprocess_range(tr, backward(as_range(l.base, f.base)));
@@ -164,8 +165,9 @@ EVE_ALGO_VIEWS_NAMESPACE
 
     template <typename Traits>
     EVE_ABI
-    friend auto tagged_dispatch(preprocess_range_, Traits tr,
-                                backward_iterator f, unaligned_me l)
+    friend auto preprocess_range_(eve::_::adl_helper_t const&, eve::cpu_ const&, eve::callable_options auto const&,
+                                  Traits tr,
+                                  backward_iterator f, unaligned_me l)
       requires (!iterator<I>) && (!std::same_as<I, unaligned_t<I>>)
     {
       return preprocess_range(tr, backward(as_range(l.base, f.base)));
@@ -232,7 +234,8 @@ EVE_ALGO_VIEWS_NAMESPACE
     EVE_ABI auto end()   const { return backward(base.begin()); }
 
     template<typename Traits>
-    EVE_ABI friend auto tagged_dispatch(preprocess_range_, Traits tr, backward_range self)
+    EVE_ABI friend auto preprocess_range_(eve::_::adl_helper_t const&, eve::cpu_ const&, eve::callable_options auto const&,
+                                          Traits tr, backward_range self)
     {
       auto processed        = preprocess_range(tr, self.base);
 

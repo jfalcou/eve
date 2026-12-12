@@ -116,7 +116,8 @@ EVE_ALGO_NAMESPACE
       return eve::load[opts](ptr, tgt);
     }
 
-    EVE_ABI friend auto tagged_dispatch(eve::tag::store_equivalent_, relative_conditional_expr auto c, wv_type v, ptr_iterator self)
+    EVE_ABI friend auto store_equivalent_(eve::_::adl_helper_t const&, eve::cpu_ const&, eve::callable_options auto const&,
+                                          relative_conditional_expr auto c, wv_type v, ptr_iterator self)
     {
       return kumi::make_tuple(c, v, self.ptr);
     }

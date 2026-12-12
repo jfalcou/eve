@@ -28,8 +28,8 @@ This enables for SIMD code to be written in a complete architecture-agnostic way
 The majority of **EVE** features is accessible as [Function Objects](https://en.cppreference.com/w/cpp/named_req/FunctionObject).
 Internally, **EVE**'s implementation uses a [Customization Point Object](http://eel.is/c++draft/customization.point.object#1)
 design to achieve such goals. A simplified version of this design is also available for the end-user
-that may wish to specialize a given function over a user-defined type via the `eve::tagged_dispatch`
-customizable function.
+that may wish to specialize a given function over a user-defined type by providing a dedicated
+overload that is found by argument-dependent lookup.
 
 This choice is driven by multiple reasons:
 
