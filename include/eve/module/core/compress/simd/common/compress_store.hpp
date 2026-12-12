@@ -38,6 +38,13 @@ struct compress_store_core
           o1);
       return unalign(o) + (res1 - o1);
     }
+    else if constexpr( product_type<T> )
+    {
+      auto ends = kumi::map([&](auto field, auto field_o) { return operator()(settings, field, m, field_o); },
+                            x.storage(),
+                            o);
+      return unaligned_t<O>{ends};
+    }
     else if constexpr( !COut::is_complete && !std::same_as<COut, keep_first> )
     {
       auto   offset = settings.c_out.offset(as(x));
