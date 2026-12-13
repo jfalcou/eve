@@ -38,7 +38,7 @@ jobs:
   native-x86:
     needs: gate
     runs-on: ${{ needs.gate.outputs.run == 'true' && fromJSON('["self-hosted","generic-x86"]') || 'ubuntu-latest' }}
-    container: ${{ needs.gate.outputs.run == 'true' && fromJSON('{"image":"ghcr.io/jfalcou/compilers:v10","options":"-u root"}') || '' }}
+    container: ${{ needs.gate.outputs.run == 'true' && fromJSON('{"image":"ghcr.io/jfalcou/compilers:v11","options":"-u root"}') || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -76,7 +76,7 @@ jobs:
     needs: [gate, native-x86]
     name: x86-clang (${{ matrix.cfg.comp }}, ${{ matrix.cfg.arch }}, ${{ matrix.cfg.opts }})
     runs-on: ${{ needs.gate.outputs.run == 'true' && fromJSON('["self-hosted","generic-x86"]') || 'ubuntu-latest' }}
-    container: ${{ needs.gate.outputs.run == 'true' && fromJSON('{"image":"ghcr.io/jfalcou/compilers:v10","options":"-u root"}') || '' }}
+    container: ${{ needs.gate.outputs.run == 'true' && fromJSON('{"image":"ghcr.io/jfalcou/compilers:v11","options":"-u root"}') || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -108,7 +108,7 @@ jobs:
     needs: [gate, native-x86]
     name: x86-gcc (${{ matrix.cfg.comp }}, ${{ matrix.cfg.arch }}, ${{ matrix.cfg.opts }})
     runs-on: ${{ needs.gate.outputs.run == 'true' && fromJSON('["self-hosted","generic-x86"]') || 'ubuntu-latest' }}
-    container: ${{ needs.gate.outputs.run == 'true' && fromJSON('{"image":"ghcr.io/jfalcou/compilers:v10","options":"-u root"}') || '' }}
+    container: ${{ needs.gate.outputs.run == 'true' && fromJSON('{"image":"ghcr.io/jfalcou/compilers:v11","options":"-u root"}') || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -139,7 +139,7 @@ jobs:
   other-cases:
     needs: [gate, native-x86]
     runs-on: ${{ needs.gate.outputs.run == 'true' && fromJSON('["self-hosted","generic-x86"]') || 'ubuntu-latest' }}
-    container: ${{ needs.gate.outputs.run == 'true' && fromJSON('{"image":"ghcr.io/jfalcou/compilers:v10","options":"-u root"}') || '' }}
+    container: ${{ needs.gate.outputs.run == 'true' && fromJSON('{"image":"ghcr.io/jfalcou/compilers:v11","options":"-u root"}') || '' }}
     strategy:
       fail-fast: false
       matrix:

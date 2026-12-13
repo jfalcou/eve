@@ -38,7 +38,7 @@ jobs:
   native-avx512:
     needs: gate
     runs-on: ${{ needs.gate.outputs.run == 'true' && fromJSON('["self-hosted","avx512"]') || 'ubuntu-latest' }}
-    container: ${{ needs.gate.outputs.run == 'true' && fromJSON('{"image":"ghcr.io/jfalcou/compilers:v10","options":"-u root -v /home/falcou/sde:/opt/sde:ro"}') || '' }}
+    container: ${{ needs.gate.outputs.run == 'true' && fromJSON('{"image":"ghcr.io/jfalcou/compilers:v11","options":"-u root -v /home/falcou/sde:/opt/sde:ro"}') || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -77,7 +77,7 @@ jobs:
   avx512:
     needs: [gate, native-avx512]
     runs-on: ${{ needs.gate.outputs.run == 'true' && fromJSON('["self-hosted","avx512"]') || 'ubuntu-latest' }}
-    container: ${{ needs.gate.outputs.run == 'true' && fromJSON('{"image":"ghcr.io/jfalcou/compilers:v10","options":"-u root -v /home/falcou/sde:/opt/sde:ro"}') || '' }}
+    container: ${{ needs.gate.outputs.run == 'true' && fromJSON('{"image":"ghcr.io/jfalcou/compilers:v11","options":"-u root -v /home/falcou/sde:/opt/sde:ro"}') || '' }}
     strategy:
       fail-fast: false
       matrix:

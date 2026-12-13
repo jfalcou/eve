@@ -33,6 +33,6 @@ jobs:
     with:
       project: eve
       build-targets: unit.exe
-      image: ghcr.io/jfalcou/compilers:v10
+      image: ghcr.io/jfalcou/compilers:v11
       runs-on: '["self-hosted", "generic-x86"]'
       parallel: 8

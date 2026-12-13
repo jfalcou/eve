@@ -60,7 +60,7 @@ jobs:
   doc-x86:
     needs: gate
     runs-on: ubuntu-latest
-    container: ${{ needs.gate.outputs.run == 'true' && 'ghcr.io/jfalcou/compilers:v10' || '' }}
+    container: ${{ needs.gate.outputs.run == 'true' && 'ghcr.io/jfalcou/compilers:minimal-v1' || '' }}
     steps:
       - name: Fetch current branch
         if: needs.gate.outputs.run == 'true'
@@ -81,7 +81,7 @@ jobs:
   doc-qemu:
     needs: gate
     runs-on: ubuntu-latest
-    container: ${{ needs.gate.outputs.run == 'true' && 'ghcr.io/jfalcou/compilers:v10' || '' }}
+    container: ${{ needs.gate.outputs.run == 'true' && 'ghcr.io/jfalcou/compilers:cross-v1' || '' }}
     steps:
       - name: Fetch current branch
         if: needs.gate.outputs.run == 'true'
@@ -130,7 +130,7 @@ jobs:
     if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/jfalcou/compilers:v10
+      image: ghcr.io/jfalcou/compilers:doc-v1
     steps:
       - name: Fetch current branch
         uses: actions/checkout@v6

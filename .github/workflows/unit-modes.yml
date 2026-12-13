@@ -38,7 +38,7 @@ jobs:
   special:
     needs: gate
     runs-on: ubuntu-latest
-    container: ${{ needs.gate.outputs.run == 'true' && fromJSON('{"image":"ghcr.io/jfalcou/compilers:v10","options":"-u root"}') || '' }}
+    container: ${{ needs.gate.outputs.run == 'true' && fromJSON('{"image":"ghcr.io/jfalcou/compilers:minimal-v1","options":"-u root"}') || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -78,7 +78,7 @@ jobs:
   no_pch:
     needs: gate
     runs-on: ubuntu-latest
-    container: ${{ needs.gate.outputs.run == 'true' && fromJSON('{"image":"ghcr.io/jfalcou/compilers:v10","options":"-u root"}') || '' }}
+    container: ${{ needs.gate.outputs.run == 'true' && fromJSON('{"image":"ghcr.io/jfalcou/compilers:v11","options":"-u root"}') || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -151,7 +151,7 @@ jobs:
   externals:
     needs: gate
     runs-on: ubuntu-latest
-    container: ${{ needs.gate.outputs.run == 'true' && fromJSON('{"image":"ghcr.io/jfalcou/compilers:v10","options":"-u root"}') || '' }}
+    container: ${{ needs.gate.outputs.run == 'true' && fromJSON('{"image":"ghcr.io/jfalcou/compilers:v11","options":"-u root"}') || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -250,7 +250,7 @@ jobs:
   nosimd:
     needs: gate
     runs-on: ubuntu-latest
-    container: ${{ needs.gate.outputs.run == 'true' && fromJSON('{"image":"ghcr.io/jfalcou/compilers:v10","options":"-u root"}') || '' }}
+    container: ${{ needs.gate.outputs.run == 'true' && fromJSON('{"image":"ghcr.io/jfalcou/compilers:v11","options":"-u root"}') || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -322,12 +322,12 @@ jobs:
   preemptive:
     needs: gate
     runs-on: ubuntu-latest
-    container: ${{ needs.gate.outputs.run == 'true' && fromJSON('{"image":"ghcr.io/jfalcou/compilers:v10","options":"-u root"}') || '' }}
+    container: ${{ needs.gate.outputs.run == 'true' && fromJSON('{"image":"ghcr.io/jfalcou/compilers:v11","options":"-u root"}') || '' }}
     strategy:
       fail-fast: false
       matrix:
         cfg:
-        - { comp: clang20, arch: x86    , opts: "-std=c++26"  }
+        - { comp: clang  , arch: x86    , opts: "-std=c++26"  }
         - { comp: gcc15  , arch: x86    , opts: "-std=c++26"  }
         - { comp: gcc    , arch: x86    , opts: "-std=c++26"  }
     steps:

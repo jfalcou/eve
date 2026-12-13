@@ -45,7 +45,7 @@ jobs:
       || contains(github.event.pull_request.labels.*.name, 'ci:full')
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/jfalcou/compilers:v10
+      image: ghcr.io/jfalcou/compilers:v11
       options: -u root
     ## Reading the reference off another run asks more than the contents scope the token defaults to.
     permissions:
