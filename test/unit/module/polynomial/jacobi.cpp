@@ -5,7 +5,7 @@
   SPDX-License-Identifier: BSL-1.0
 **/
 //==================================================================================================
-#include "test.hpp"
+#include "lanes.hpp"
 
 #include <eve/module/polynomial.hpp>
 
@@ -32,10 +32,10 @@ TTS_CASE_TPL("Check return types of eve::jacobi", eve::test::simd::ieee_reals)
 //==================================================================================================
 TTS_CASE_WITH( "Check behavior of diff jacobi on wide"
              , eve::test::simd::ieee_reals
-             , tts::between(-1.0, 1.0)
-                            , tts::between(-1.0, 1.0)
-                            , tts::between(-1.0, 1.0)
-                            , tts::as_integer(tts::ramp(0))
+             , eve::test::repeat_lanes(tts::between(-1.0, 1.0))
+                            , eve::test::repeat_lanes(tts::between(-1.0, 1.0))
+                            , eve::test::repeat_lanes(tts::between(-1.0, 1.0))
+                            , tts::as_integer(eve::test::repeat_lanes(tts::ramp(0)))
                             
              )
   <typename T, typename I>(T const& a0, T const& a1, T const& a2, I const & i0)
