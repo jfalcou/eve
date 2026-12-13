@@ -179,6 +179,21 @@ TTS_CASE_WITH("Check behavior of lambert on wide",
     }
   }
 };
+
+TTS_CASE_WITH("Check behavior of lambert next to 1 and to the limit of the series at -1/e",
+              eve::test::simd::ieee_reals,
+              tts::randoms(1.0, 1.001),
+              tts::randoms(-0.36692, -0.36688))
+<typename T>(T a0, T a1)
+{
+  using elt_t = eve::element_type_t<T>;
+  auto std_w0 = [](auto v) -> elt_t { return boost::math::lambert_w0(v); };
+  elt_t tol   = 10000 * eve::eps(eve::as<elt_t>());
+
+  TTS_ABSOLUTE_EQUAL(get<0>(eve::lambert(T(1))), T(0.56714329040978387), tol);
+  TTS_ABSOLUTE_EQUAL(get<0>(eve::lambert(a0)), tts::map(std_w0, a0), tol);
+  TTS_ABSOLUTE_EQUAL(get<0>(eve::lambert(a1)), tts::map(std_w0, a1), tol);
+};
 #else
 TTS_CASE("Check return types of lambert")
 {

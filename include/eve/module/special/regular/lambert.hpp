@@ -83,12 +83,19 @@ EVE_NAMESPACE
     EVE_ABI constexpr auto lambert_serie_utility(T r)
     {
       using elt_t = element_type_t<T>;
-      using A3    = kumi::result::fill_t<3, elt_t>;
       if constexpr( sizeof(elt_t) == 8 )
       {
-        constexpr A3 P = { 0.000000000000000000000e+00, 2.331643981597117584689e+00, 1.931973535237478945863e+00 };
-        constexpr A3 Q = { 1.000000000000000000000e+00, 1.605803223118019582808e+00, 4.174677763382451962312e-01 };
-        return dec(reverse_horner(r, coefficients(P)) / reverse_horner(r, coefficients(Q)));
+        using A12 = kumi::result::fill_t<12, elt_t>;
+        // clang-format off
+        constexpr A12 P =
+        {
+          -1.0, 2.331643981597124203364, -1.812187885639363490240, 1.936631114492359755363
+        , -2.353551201881614516822, 3.066858901050631912893, -4.175335600258177138855
+        , 5.858023729874774148815, -8.401032217523977370984, 12.250753501314460424
+        , -18.100697012472442755, 27.029044799010561650
+        };
+        // clang-format on
+        return reverse_horner(r, coefficients(P));
       }
       else
       {
@@ -124,7 +131,7 @@ EVE_NAMESPACE
         auto p  = eve::sqrt(T(5.436563656918090) * pq);
         auto w1 = dec(p * (inc(p * fam(T(-1.0 / 3), p, T(1.0 / 72)))));
         auto w2 = log(px);
-        w2 -= if_else(px > 3, zero, log(w2));
+        w2 -= if_else(px > 3, log(w2), zero);
         auto init = if_else(px < one(as(px)), w1, w2);
         return halley(px, init, 10);
       };
