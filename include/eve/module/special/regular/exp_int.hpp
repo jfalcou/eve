@@ -199,7 +199,7 @@ EVE_NAMESPACE
               auto    exp_intbig = (sizeof(elt_t) == 8) ? T(1ull << 57) : T(1ull << 24);
               auto    rr          = exp_intbig;
               int32_t sk         = 1;
-              T       t;
+              T       t          = one(as(px));
               auto    pkm2 = one(as(px));
               auto    qkm2 = px;
               auto    pkm1 = one(as(px));
@@ -214,7 +214,7 @@ EVE_NAMESPACE
                 auto qk    = qkm1 * yk + qkm2 * xk;
                 rr          = pk / qk;
                 auto test  = is_nez(qk);
-                t          = if_else(test, abs((ans - rr) / rr), one);
+                t          = if_else(test, min(t, abs((ans - rr) / rr)), t);
                 ans        = if_else(test, rr, ans);
                 pkm2       = pkm1;
                 pkm1       = pk;
