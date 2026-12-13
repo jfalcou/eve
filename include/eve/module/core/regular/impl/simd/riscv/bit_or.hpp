@@ -28,8 +28,8 @@ EVE_NAMESPACE::_
     using i_t = wide<as_integer_t<T, unsigned>, N>;
     constexpr auto tgt = as<i_t>();
 
-    if constexpr (C::is_complete && !C::is_inverted) return alternative(cx, a, as(a));
-    else if constexpr (C::is_complete || !std::constructible_from<as_logical_t<i_t>, decltype(cx.mask(tgt))>)
+    if constexpr (C::is_complete) return alternative(cx, a, as(a));
+    else if constexpr (!std::constructible_from<as_logical_t<i_t>, decltype(cx.mask(tgt))>)
     {
       return bit_or[o][cx].retarget(cpu_{}, a, b);
     }

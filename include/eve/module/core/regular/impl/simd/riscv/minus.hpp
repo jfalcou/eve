@@ -26,8 +26,8 @@ EVE_NAMESPACE::_
   wide<T, N> minus_(EVE_REQUIRES(rvv_), C const& cx, O const& o, wide<T, N> v) noexcept
   requires (rvv_abi<abi_t<T, N>> && !O::contains(mod))
   {
-    if constexpr (C::is_complete && !C::is_inverted) return alternative(cx, v, as(v));
-    else if constexpr (  C::is_complete || !std::constructible_from<as_logical_t<wide<T, N>>, decltype(cx.mask(as(v)))>
+    if constexpr (C::is_complete) return alternative(cx, v, as(v));
+    else if constexpr (  !std::constructible_from<as_logical_t<wide<T, N>>, decltype(cx.mask(as(v)))>
                       || (std::same_as<T, eve::float16_t> && !_::supports_fp16_vector_ops))
     {
       return minus[o][cx].retarget(cpu_{}, v);

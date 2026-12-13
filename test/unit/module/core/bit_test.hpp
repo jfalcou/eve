@@ -278,6 +278,12 @@ void bit_test_simd(F fn, TruthFn truthFn, T a, T b, T c)
 
   constexpr auto width = eve::width_v<T>;
 
+  if constexpr (eve::current_api >= eve::rvv)
+  {
+    eve::logical<eve::wide<double, width>> md { [](auto i, auto) { return i % 2 == 0; } };
+    bit_test_simd_inner_cx(fn, a, b, c, if_(md).else_(24));
+  }
+
   if constexpr (width >= 2)
   {
     bit_test_simd_inner_cx(fn, a, b, c, eve::ignore_extrema(1, 1));
