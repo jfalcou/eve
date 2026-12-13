@@ -101,6 +101,7 @@ EVE_NAMESPACE
         T       k         = nearest(Invlog_2 * xx);
         auto    xlelogeps = xx <= logeps(eve::as(xx));
         auto    xgemaxlog = xx >= maxlog(eve::as(xx));
+        if constexpr( simd_value<T> ) k = if_else(xlelogeps || xgemaxlog, zero, k);
 
         if constexpr( scalar_value<T> )
         {
