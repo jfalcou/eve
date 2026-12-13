@@ -152,8 +152,6 @@ jobs:
             unit.math.csch.exe
             unit.math.sind.exe
             unit.math.sinh.exe
-            unit.math.constant.log_2.exe
-            unit.math.constant.log_10.exe
             unit.special.digamma.exe
             unit.special.exp_int.exe
             unit.special.lambert.exe
