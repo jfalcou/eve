@@ -150,12 +150,10 @@ jobs:
           EXCLUDE: >-
             unit.math.asech.exe
             unit.math.csch.exe
-            unit.math.sind.exe
             unit.math.sinh.exe
             unit.special.digamma.exe
             unit.special.exp_int.exe
             unit.special.lambert.exe
-            unit.special.lbeta.exe
             unit.bessel.bessel_in.exe
             unit.bessel.bessel_yn.exe
         run: |
