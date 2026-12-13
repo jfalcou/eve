@@ -40,8 +40,8 @@ EVE_NAMESPACE::_
     constexpr auto c = categorize<wide<T, N>>();
 
     if constexpr (O::contains(widen)) return mul[opts][cx].retarget(cpu_{}, a, b);
-    else if constexpr (C::is_complete && !C::is_inverted) return alternative(cx, a, as(a));
-    else if constexpr (  C::is_complete || !std::constructible_from<as_logical_t<wide<T, N>>, decltype(cx.mask(as(a)))>
+    else if constexpr (C::is_complete) return alternative(cx, a, as(a));
+    else if constexpr (  !std::constructible_from<as_logical_t<wide<T, N>>, decltype(cx.mask(as(a)))>
                       || (O::contains_any(lower, upper) && floating_value<T>)
                       || (O::contains(saturated) && std::integral<T>)
                       || (match(c, category::float16) && !_::supports_fp16_vector_ops))
