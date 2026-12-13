@@ -6,7 +6,6 @@
 **/
 //==================================================================================================
 #include "test.hpp"
-#include "std_proxy.hpp"
 #include <eve/module/core.hpp>
 #include <eve/module/math.hpp>
 
@@ -29,12 +28,21 @@ TTS_CASE_TPL("Check return types of asech", eve::test::simd::ieee_reals_wf16)
 //==================================================================================================
 TTS_CASE_WITH("Check behavior of asech on wide",
               eve::test::simd::ieee_reals_wf16,
-              tts::randoms(0.01, 1.0))
-<typename T>(T const& a0)
+              tts::randoms(0.01, 1.0),
+              tts::randoms(0.99, 1.0))
+<typename T>(T const& a0, T const& a1)
 {
   using v_t = eve::element_type_t<T>;
   //TODO: check if ULP can be reduced when using fp16
-  TTS_ULP_EQUAL(eve::asech(a0), tts::map([](auto e) -> v_t { return static_cast<v_t>(std_acosh(1 / e)); }, a0), 5.5);
+  auto ref = [](auto e) -> v_t
+  {
+    auto x = static_cast<double>(e);
+    auto t = (1.0 - x) / x;
+    return static_cast<v_t>(std::log1p(t + std::sqrt(t * (t + 2.0))));
+  };
+
+  TTS_ULP_EQUAL(eve::asech(a0), tts::map(ref, a0), 5.5);
+  TTS_ULP_EQUAL(eve::asech(a1), tts::map(ref, a1), 5.5);
 };
 
 

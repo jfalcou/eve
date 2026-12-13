@@ -88,15 +88,14 @@ EVE_NAMESPACE
 
   namespace _
   {
-    template<typename T, callable_options O>
-    constexpr T acosh_(EVE_REQUIRES(cpu_), O const&, T const& x)
+    template<typename T>
+    EVE_ABI constexpr T acosh_inc(T const& t) noexcept
     {
-      const T    t    = dec(x);
       auto const test = is_greater(t, inv_2eps(eve::as<T>()));
 
       if constexpr( simd_value<T> )
       {
-        const T z = if_else(test, x, t + sqrt(fma(t, t, t + t)));
+        const T z = if_else(test, t, t + sqrt(fma(t, t, t + t)));
         return add[test](log1p(z), log_2(eve::as<T>()));
       }
       else if constexpr( scalar_value<T> )
@@ -104,6 +103,12 @@ EVE_NAMESPACE
         if( test ) { return eve::log(t) + log_2(eve::as<T>()); }
         else { return eve::log1p(t + eve::sqrt(fma(t, t, t + t))); }
       }
+    }
+
+    template<typename T, callable_options O>
+    constexpr T acosh_(EVE_REQUIRES(cpu_), O const&, T const& x)
+    {
+      return acosh_inc(dec(x));
     }
   }
 }
