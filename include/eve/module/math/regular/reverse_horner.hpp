@@ -12,7 +12,6 @@
 #include <eve/concept/range.hpp>
 #include <eve/module/core/decorator/core.hpp>
 #include <eve/module/math/regular/horner.hpp>
-#include <eve/module/math/detail/generic/chunked_reverse_horner.hpp>
 #include <eve/traits/helpers.hpp>
 
 EVE_NAMESPACE
@@ -155,17 +154,9 @@ EVE_NAMESPACE
         return r_t(c0);
       else if constexpr((scalar_value<C> && ... && scalar_value<Cs>))
       {
-        if constexpr(simd_value<X>)
-        {
-          using e_t = element_type_t<X>;
-          using t_t = kumi::result::fill_t<sizeof...(cs)+1, e_t>;
-          t_t c{e_t(c0), e_t(cs)...};
-          return reverse_horner[o](xx, coefficients<t_t>(c));
-        }
-        else
-        {
-          return chunked_reverse_horner(o, xx, c0, cs...);
-        }
+        using t_t = kumi::result::fill_t<sizeof...(cs)+1, elt_t>;
+        t_t c{elt_t(c0), elt_t(cs)...};
+        return reverse_horner[o](xx, coefficients<t_t>(c));
       }
       else
       {
