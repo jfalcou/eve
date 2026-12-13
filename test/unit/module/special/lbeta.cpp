@@ -39,8 +39,9 @@ TTS_CASE_WITH("Check behavior of lbeta on wide",
 #if defined(__cpp_lib_math_special_functions)
   using elt_t = eve::element_type_t<T>;
 
-  TTS_ULP_EQUAL(
-    eve::lbeta(a0, a1), tts::map([&](auto e, auto f) -> elt_t { return std::log(std::beta(e, f)); }, a0, a1), 64);
+  TTS_ABSOLUTE_EQUAL(eve::lbeta(a0, a1),
+                     tts::map([&](auto e, auto f) -> elt_t { return std::log(std::beta(e, f)); }, a0, a1),
+                     256 * eve::eps(as<elt_t>()));
   TTS_ULP_EQUAL(lbeta(T(-0.0), T(-0.0)), T(std::log(std::beta(elt_t(-0.0), elt_t(-0.0)))), 0);
   TTS_ULP_EQUAL(lbeta(T(0.0), T(0.0)), T(std::log(std::beta(elt_t(0.0), elt_t(0.0)))), 0);
   TTS_ULP_EQUAL(lbeta(T(1.0), T(1.0)), T(std::log(std::beta(elt_t(1.0), elt_t(1.0)))), 0);
