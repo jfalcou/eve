@@ -85,7 +85,7 @@ EVE_NAMESPACE
     template<typename T, callable_options O>
     constexpr T asech_(EVE_REQUIRES(cpu_), O const&, T const& x)
     {
-      return acosh(rec[pedantic](x));
+      return acosh_inc(oneminus(x) / x);
     }
   }
 }
