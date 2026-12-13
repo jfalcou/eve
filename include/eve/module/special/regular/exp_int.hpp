@@ -199,7 +199,7 @@ EVE_NAMESPACE
               auto    exp_intbig = (sizeof(elt_t) == 8) ? T(1ull << 57) : T(1ull << 24);
               auto    rr          = exp_intbig;
               int32_t sk         = 1;
-              T       t          = one(as(px));
+              auto    notconv    = true_(as(px));
               auto    pkm2 = one(as(px));
               auto    qkm2 = px;
               auto    pkm1 = one(as(px));
@@ -214,7 +214,7 @@ EVE_NAMESPACE
                 auto qk    = qkm1 * yk + qkm2 * xk;
                 rr          = pk / qk;
                 auto test  = is_nez(qk);
-                t          = if_else(test, min(t, abs((ans - rr) / rr)), t);
+                notconv    = notconv && (!test || abs((ans - rr) / rr) > eps(as(px)));
                 ans        = if_else(test, rr, ans);
                 pkm2       = pkm1;
                 pkm1       = pk;
@@ -227,7 +227,7 @@ EVE_NAMESPACE
                 qkm2 *= fac;
                 qkm1 *= fac;
               }
-              while( eve::any(t > eps(as(px))) );
+              while( eve::any(notconv) );
               return add[px < maxlog(as(px))](zero(as(px)), ans * exp[o](-px));
             };
             notdone = last_interval(br_xge1, notdone, r, n, if_else(xlt1, T(2), x));
