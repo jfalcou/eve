@@ -134,3 +134,13 @@ TTS_CASE_WITH("Check behavior of reverse_horner on wide",
     TTS_EQUAL(reverse_horner[pedantic](a0, std::span(arr3)), fma[pedantic](a0, fma[pedantic](a0, 1, 2), 3));
   }
  };
+
+TTS_CASE_TPL("Check reverse_horner on scalars whose powers above the degree overflow", eve::test::scalar::ieee_reals)
+<typename T>(tts::type<T>)
+{
+  T x   = eve::sqrtvalmax(eve::as<T>()) / 4;
+  T ref = eve::fma(x, eve::fma(x, T(1), T(2)), T(3));
+
+  TTS_EQUAL(eve::reverse_horner(x, T(3), T(2), T(1)), ref);
+  TTS_EQUAL(eve::reverse_horner(x, eve::coefficients{T(3), T(2), T(1)}), ref);
+};

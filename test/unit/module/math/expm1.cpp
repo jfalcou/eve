@@ -47,7 +47,9 @@ TTS_CASE_TPL("Check return types of expm1", eve::test::simd::ieee_reals_wf16)
     TTS_IEEE_EQUAL(eve::expm1(eve::nan(eve::as<T>())), eve::nan(eve::as<T>()));
     TTS_IEEE_EQUAL(eve::expm1(eve::inf(eve::as<T>())), eve::inf(eve::as<T>()));
     TTS_IEEE_EQUAL(eve::expm1(eve::minf(eve::as<T>())), T(-1));
+    TTS_IEEE_EQUAL(eve::expm1(eve::valmax(eve::as<T>())), eve::inf(eve::as<T>()));
   }
+  TTS_IEEE_EQUAL(eve::expm1(eve::valmin(eve::as<T>())), T(-1));
 
   TTS_EXPECT(eve::all(eve::is_negative(eve::expm1(T(-0.)))));
   TTS_EXPECT(eve::all(eve::is_positive(eve::expm1(T(0.)))));

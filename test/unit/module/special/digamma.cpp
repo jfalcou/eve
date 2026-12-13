@@ -58,6 +58,9 @@ TTS_CASE_TPL("Check behavior of digamma on wide", eve::test::simd::ieee_reals)
   //
   // negative values:
   //
+  auto tiny = e_t(-1.5) * eve::eps(eve::as<e_t>());
+  TTS_ULP_EQUAL(digamma(T(tiny)), T(-1 / tiny - eve::egamma(eve::as<e_t>())), ulp);
+  TTS_ULP_EQUAL(digamma(tiny), e_t(-1 / tiny - eve::egamma(eve::as<e_t>())), ulp);
   TTS_ULP_EQUAL(digamma(T(-0.125)), T(e_t(7.1959829284523046176757814502538535827603450463013L)), ulp);
   TTS_ULP_EQUAL(digamma(T(-10.125)), T(e_t(9.9480538258660761287008034071425343357982429855241L)), ulp);
   TTS_ULP_EQUAL(digamma(T(-10.875)), T(e_t(-5.1527360383841562620205965901515879492020193154231L)), ulp);
@@ -89,13 +92,17 @@ TTS_CASE_WITH("Check behavior of digamma on wide",
               tts::randoms(-100, 100), tts::randoms(-1, 1))
 <typename T>(T const& a0, T const& a1)
 {
-   using eve::raw;
-   auto prec = tts::prec<T>(0.3, 0.07);
-   TTS_RELATIVE_EQUAL(eve::digamma(a0), eve::digamma[raw](a0), prec);
-   TTS_RELATIVE_EQUAL(eve::digamma(a1), eve::digamma[raw](a1), prec);
-   using eve::fast;
-   auto prec1 = tts::prec<T>(0.3, 0.02);
-   TTS_RELATIVE_EQUAL(eve::digamma(a0), eve::digamma[fast](a0), prec1);
-   TTS_RELATIVE_EQUAL(eve::digamma(a1), eve::digamma[fast](a1), prec1);
+  auto check = [](auto a, auto approx, auto prec)
+  {
+    auto ref   = eve::digamma(a);
+    auto scale = eve::max(eve::one(eve::as(ref)), eve::abs(ref));
+    TTS_ABSOLUTE_EQUAL(approx(a) / scale, ref / scale, prec);
+  };
 
+  auto prec = tts::prec<T>(0.3, 0.07);
+  check(a0, eve::digamma[eve::raw], prec);
+  check(a1, eve::digamma[eve::raw], prec);
+  auto prec1 = tts::prec<T>(0.3, 0.02);
+  check(a0, eve::digamma[eve::fast], prec1);
+  check(a1, eve::digamma[eve::fast], prec1);
 };

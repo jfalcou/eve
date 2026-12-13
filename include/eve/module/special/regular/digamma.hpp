@@ -180,8 +180,8 @@ struct digamma_t : elementwise_callable<digamma_t, Options, pedantic_option, raw
             if( 0 && (a > -1) ) result = -a; // ?? to see
             else
             {
+              result = -a - floor(-a);
               a      = oneminus(a);
-              result = a - floor(a);
             }
             if( result > 0.5 ) result -= 1;
             if( result == 0.5 ) result = zero(as(a));
@@ -222,7 +222,7 @@ struct digamma_t : elementwise_callable<digamma_t, Options, pedantic_option, raw
           {
             auto va        = a;
             a              = oneminus[test](a);
-            auto remainder = frac[raw](a);
+            auto remainder = frac[raw](-va);
             remainder      = dec[remainder > 0.5](remainder);
             remainder      = if_else(is_eqz(remainder), nan(as(a)), remainder);
             remainder      = if_else(remainder == T(0.5), zero, pi(as(a)) * cotpi(remainder));

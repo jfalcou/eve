@@ -141,3 +141,13 @@ TTS_CASE_WITH("Check behavior of horner on wide",
   }
 
 };
+
+TTS_CASE_TPL("Check horner on scalars whose powers above the degree overflow", eve::test::scalar::ieee_reals)
+<typename T>(tts::type<T>)
+{
+  T x   = eve::sqrtvalmax(eve::as<T>()) / 4;
+  T ref = eve::fma(x, eve::fma(x, T(1), T(2)), T(3));
+
+  TTS_EQUAL(eve::horner(x, T(1), T(2), T(3)), ref);
+  TTS_EQUAL(eve::horner(x, eve::coefficients{T(1), T(2), T(3)}), ref);
+};
