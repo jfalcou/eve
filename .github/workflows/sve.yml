@@ -38,12 +38,13 @@ jobs:
   sve:
     needs: gate
     name: sve (${{ matrix.cfg.comp }}, ${{ matrix.cfg.arch }}, ${{ matrix.chunk.name }})
-    runs-on: ${{ needs.gate.outputs.run == 'true' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    runs-on: ${{ needs.gate.outputs.run == 'true' && 'ubuntu-26.04-arm' || 'ubuntu-latest' }}
     strategy:
       fail-fast: false
       matrix:
         cfg:
-        - { comp: gcc, arch: sve2, opts: -Wno-psabi -march=armv8-a+sve2 -msve-vector-bits=128 }
+        - { comp: gcc  , arch: sve2, cxx: g++-16    , opts: -Wno-psabi -march=armv8-a+sve2 -msve-vector-bits=128 }
+        - { comp: clang, arch: sve2, cxx: clang++-22, opts: -Wno-psabi -march=armv8-a+sve2 -msve-vector-bits=128 }
         chunk:
         - { name: core, targets: "unit.core.exe", tests: "^unit\\.core\\." }
         - { name: api , targets: "unit.api.exe unit.math.exe", tests: "^unit\\.api\\.|^unit\\.math\\." }
@@ -52,18 +53,18 @@ jobs:
       - name: Fetch current branch
         if: needs.gate.outputs.run == 'true'
         uses: actions/checkout@v6
-      - name: Install the compiler
+      - name: Install the compilers
         if: needs.gate.outputs.run == 'true'
         run:  |
           sudo apt-get update
-          sudo apt-get install -y g++-14 ninja-build
+          sudo apt-get install -y g++-16 clang-22 ninja-build
       - name: Prepare EVE with ${{ matrix.cfg.comp }} @ ${{ matrix.cfg.arch }} with ${{ matrix.cfg.opts }}
         if: needs.gate.outputs.run == 'true'
         run:  |
           mkdir build
           cd build
           cmake ..  -G Ninja -DEVE_HEAVY_POOL=2 -DEVE_TEST_LOT=family \
-                    -DCMAKE_CXX_COMPILER=g++-14 -DCMAKE_CXX_FLAGS="${{ matrix.cfg.opts }}"
+                    -DCMAKE_CXX_COMPILER=${{ matrix.cfg.cxx }} -DCMAKE_CXX_FLAGS="${{ matrix.cfg.opts }}"
       - name: Compile ${{ matrix.chunk.name }}
         if: needs.gate.outputs.run == 'true'
         run:  |

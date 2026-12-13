@@ -101,7 +101,7 @@ jobs:
 
   doc-sve2:
     needs: gate
-    runs-on: ${{ needs.gate.outputs.run == 'true' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    runs-on: ${{ needs.gate.outputs.run == 'true' && 'ubuntu-26.04-arm' || 'ubuntu-latest' }}
     steps:
       - name: Fetch current branch
         if: needs.gate.outputs.run == 'true'
@@ -110,11 +110,11 @@ jobs:
         if: needs.gate.outputs.run == 'true'
         run:  |
           sudo apt-get update
-          sudo apt-get install -y g++-14 ninja-build
+          sudo apt-get install -y g++-16 ninja-build
       - name: Compile and run with gcc for SVE2
         if: needs.gate.outputs.run == 'true'
         run:  |
-          cmake -S . -B build-sve2 -G Ninja -DCMAKE_CXX_COMPILER=g++-14 \
+          cmake -S . -B build-sve2 -G Ninja -DCMAKE_CXX_COMPILER=g++-16 \
                 -DCMAKE_CXX_FLAGS="-Wno-psabi -march=armv8-a+sve2 -msve-vector-bits=128"
           ninja -C build-sve2 doc.exe
           ctest --test-dir build-sve2 --output-on-failure --no-tests=error -j 4 -R ^doc.*.exe

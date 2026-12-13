@@ -37,8 +37,8 @@ jobs:
   ##################################################################################################
   random:
     needs: gate
-    runs-on: ubuntu-latest
-    container: ${{ needs.gate.outputs.run == 'true' && 'ghcr.io/jfalcou/compilers:v10' || '' }}
+    runs-on: ${{ needs.gate.outputs.run == 'true' && matrix.cfg.arch == 'aarch64' && 'ubuntu-26.04-arm' || 'ubuntu-latest' }}
+    container: ${{ needs.gate.outputs.run == 'true' && matrix.cfg.arch == 'x86' && 'ghcr.io/jfalcou/compilers:minimal-v1' || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -51,13 +51,27 @@ jobs:
         if: needs.gate.outputs.run == 'true'
         uses: actions/checkout@v6
 
+      - name: Install the compiler
+        if: needs.gate.outputs.run == 'true' && matrix.cfg.arch == 'aarch64'
+        run:  |
+          sudo apt-get update
+          sudo apt-get install -y g++-16 clang-22 ninja-build
+
       - name: Prepare EVE with ${{ matrix.cfg.comp }} @ ${{ matrix.cfg.arch }} with ${{ matrix.cfg.opts }}
-        if: needs.gate.outputs.run == 'true'
+        if: needs.gate.outputs.run == 'true' && matrix.cfg.arch == 'x86'
         run:  |
           mkdir build
           cd build
           cmake ..  -G Ninja -DEVE_OPTIONS="${{ matrix.cfg.opts }}" \
                     -DCMAKE_TOOLCHAIN_FILE="../cmake/toolchain/${{ matrix.cfg.comp }}.${{ matrix.cfg.arch }}.cmake" \
+                    -DEVE_BUILD_RANDOM=ON
+
+      - name: Prepare EVE natively with ${{ matrix.cfg.comp }} @ ${{ matrix.cfg.arch }} with ${{ matrix.cfg.opts }}
+        if: needs.gate.outputs.run == 'true' && matrix.cfg.arch == 'aarch64'
+        run:  |
+          mkdir build
+          cd build
+          cmake ..  -G Ninja -DCMAKE_CXX_COMPILER=clang++-22 -DCMAKE_CXX_FLAGS="-march=armv8-a ${{ matrix.cfg.opts }}" \
                     -DEVE_BUILD_RANDOM=ON
 
       - name: Compile Random Sampling Tests
