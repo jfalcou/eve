@@ -7,7 +7,7 @@ hardware - or to have every compiler installed - two Docker images are published
 
 | Image                            | What it is                                                                     |
 |----------------------------------|--------------------------------------------------------------------------------|
-| `ghcr.io/jfalcou/compilers:v10`  | The image our CI runs in: g++ and clang for x86, ARM, AArch64, PowerPC64 and RISC-V, QEMU to execute what you cross-compile, and the Emscripten SDK for WebAssembly. Use it to reproduce a CI job exactly. |
+| `ghcr.io/jfalcou/compilers:v11`  | The image with every tool of our CI: g++ and clang for x86, ARM, AArch64, PowerPC64 and RISC-V, QEMU to execute what you cross-compile, and the Emscripten SDK for WebAssembly. Use it to reproduce a CI job. |
 | `ghcr.io/jfalcou/eve:latest`     | The above, plus **EVE** already installed, its examples in place, and Intel SDE. Rebuilt on every push to `main`. Use it to try **EVE** out without building anything. |
 
 Both are built from [their own repository](https://github.com/jfalcou/compilers) and from
@@ -46,7 +46,7 @@ Running the CI image over your own **EVE** checkout is done by moving to the **E
 then running:
 
 @verbatim
-docker run -i -t -v${PWD}:${PWD} ghcr.io/jfalcou/compilers:v10
+docker run -i -t -v${PWD}:${PWD} ghcr.io/jfalcou/compilers:v11
 @endverbatim
 
 This will give you access to an interactive shell running inside the Docker Image. We strongly
@@ -57,7 +57,7 @@ an instance of Docker.
 # .bashrc
 dockhere()
 {
-  docker run -i -t -v${PWD}:${PWD} ghcr.io/jfalcou/compilers:v10
+  docker run -i -t -v${PWD}:${PWD} ghcr.io/jfalcou/compilers:v11
 }
 @endverbatim
 
@@ -90,7 +90,7 @@ path, so an AVX-512 build runs on any x86:
 
 @verbatim
 cd examples/bilateral
-g++-14 -std=c++23 -O3 -march=skylake-avx512 main.cpp -o bilateral
+g++-16 -std=c++23 -O3 -march=skylake-avx512 main.cpp -o bilateral
 sde64 -skx -- ./bilateral
 @endverbatim
 

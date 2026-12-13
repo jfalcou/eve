@@ -7,7 +7,7 @@ EVE is installed. The examples are in `examples/`, the runner scripts our CI use
 
 ```
 cd examples/bilateral
-g++-14 -std=c++23 -O3 -march=native main.cpp -o bilateral
+g++-16 -std=c++23 -O3 -march=native main.cpp -o bilateral
 ./bilateral --size 50000 --iterations 2000
 ```
 
@@ -18,7 +18,7 @@ computes - not how fast it is: emulated AVX-512 is far slower than native scalar
 this benchmark prints under SDE mean nothing.
 
 ```
-g++-14 -std=c++23 -O3 -march=skylake-avx512 main.cpp -o bilateral
+g++-16 -std=c++23 -O3 -march=skylake-avx512 main.cpp -o bilateral
 sde64 -skx -- ./bilateral --size 50000 --iterations 200
 ```
 
@@ -28,7 +28,7 @@ Cross-compile, then run the result under QEMU. Note the `-I/usr/local/include`: 
 there, and a cross-compiler does not look in it on its own.
 
 ```
-aarch64-linux-gnu-g++-14 -std=c++23 -O3 --static -I/usr/local/include main.cpp -o bilateral
+aarch64-linux-gnu-g++-16 -std=c++23 -O3 --static -I/usr/local/include main.cpp -o bilateral
 qemu-aarch64 ./bilateral
 ```
 
@@ -44,5 +44,5 @@ sh ../../toolchain/run_sve128.sh ./bilateral
 Some examples end in a `TTS_CASE` and need the test harness on the include path:
 
 ```
-g++-14 -std=c++23 -O2 -march=native -I ~/test test.cpp -o test && ./test
+g++-16 -std=c++23 -O2 -march=native -I ~/test test.cpp -o test && ./test
 ```

@@ -6,7 +6,7 @@
 ##  A ready-to-use EVE: the compilers, cross-toolchains and emulators our CI runs on, plus EVE
 ##  itself installed and its examples in place. Built from the commit it ships.
 ##==================================================================================================
-FROM ghcr.io/jfalcou/compilers:v10
+FROM ghcr.io/jfalcou/compilers:v11
 
 ## LINKS THE GHCR PACKAGE BACK TO THIS REPOSITORY, WHICH IS WHAT LETS GITHUB_TOKEN PUSH IT
 LABEL org.opencontainers.image.source="https://github.com/jfalcou/eve"
@@ -45,11 +45,11 @@ RUN   cmake -S /src -B /tmp/build -G Ninja                                      
 ## Fails the build rather than shipping an image where the interesting part does not run. Each of
 ## the three ways to reach another architecture is exercised once: natively, under SDE, under QEMU.
 RUN   cd /home/eve/examples/bilateral                                                                               &&  \
-      g++-14 -std=c++23 -O2 -march=native main.cpp -o /tmp/native                                                   &&  \
+      g++-16 -std=c++23 -O2 -march=native main.cpp -o /tmp/native                                                   &&  \
       /tmp/native --size 512 --iterations 2 > /dev/null                                                             &&  \
-      g++-14 -std=c++23 -O2 -march=skylake-avx512 main.cpp -o /tmp/avx512                                           &&  \
+      g++-16 -std=c++23 -O2 -march=skylake-avx512 main.cpp -o /tmp/avx512                                           &&  \
       sde64 -skx -- /tmp/avx512 --size 512 --iterations 2 > /dev/null                                               &&  \
-      aarch64-linux-gnu-g++-14 -std=c++23 -O2 --static -I/usr/local/include main.cpp -o /tmp/a64                    &&  \
+      aarch64-linux-gnu-g++-16 -std=c++23 -O2 --static -I/usr/local/include main.cpp -o /tmp/a64                    &&  \
       qemu-aarch64 /tmp/a64 --size 512 --iterations 2 > /dev/null                                                   &&  \
       rm -f /tmp/native /tmp/avx512 /tmp/a64
 
