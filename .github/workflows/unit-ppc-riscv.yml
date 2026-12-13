@@ -39,21 +39,21 @@ jobs:
     needs: gate
     name: other-arch (${{ matrix.cfg.comp }}, ${{ matrix.cfg.arch }}, ${{ matrix.chunk.name }})
     runs-on: ubuntu-latest
-    container: ${{ needs.gate.outputs.run == 'true' && fromJSON('{"image":"ghcr.io/jfalcou/compilers:cross-v1","options":"-u root"}') || '' }}
+    container: ${{ needs.gate.outputs.run == 'true' && fromJSON(format('{{"image":"ghcr.io/jfalcou/compilers:{0}","options":"-u root"}}', matrix.chunk.image)) || '' }}
     strategy:
       fail-fast: false
       matrix:
         ## A hosted runner per chunk, eight per target: under qemu a chunk of a whole module runs over an hour.
         ## unit.algo.algorithm is built for every qemu target but runs on the native targets only: the algorithms have no code per architecture.
         include:
-        - { cfg: { comp: gcc, arch: ppc64, opts: -Wno-psabi }, chunk: { name: core-a, targets: "unit.core.exe", tests: "^unit\\.core\\.[a-i]" } }
-        - { cfg: { comp: gcc, arch: ppc64, opts: -Wno-psabi }, chunk: { name: core-b, targets: "unit.core.exe", tests: "^unit\\.core\\.[j-z]" } }
-        - { cfg: { comp: gcc, arch: ppc64, opts: -Wno-psabi }, chunk: { name: api-compress, targets: "unit.api.compress.exe", tests: "^unit\\.api\\.compress\\." } }
-        - { cfg: { comp: gcc, arch: ppc64, opts: -Wno-psabi }, chunk: { name: api-rest, targets: "unit.api.regular.exe unit.api.translation.exe unit.api.tuple.exe unit.api.udt.exe", tests: "^unit\\.api\\.regular\\.|^unit\\.api\\.translation\\.|^unit\\.api\\.tuple\\.|^unit\\.api\\.udt\\." } }
-        - { cfg: { comp: gcc, arch: ppc64, opts: -Wno-psabi }, chunk: { name: math  , targets: "unit.math.exe", tests: "^unit\\.math\\." } }
-        - { cfg: { comp: gcc, arch: ppc64, opts: -Wno-psabi }, chunk: { name: rest-a, targets: "unit.arch.exe unit.config.exe unit.meta.exe unit.internals.exe unit.polynomial.exe unit.combinatorial.exe", tests: "^unit\\.arch\\.|^unit\\.config\\.|^unit\\.meta\\.|^unit\\.internals\\.|^unit\\.polynomial\\.|^unit\\.combinatorial\\." } }
-        - { cfg: { comp: gcc, arch: ppc64, opts: -Wno-psabi }, chunk: { name: rest-b, targets: "unit.bessel.exe unit.elliptic.exe unit.memory.exe unit.special.exe", tests: "^unit\\.bessel\\.|^unit\\.elliptic\\.|^unit\\.memory\\.|^unit\\.special\\." } }
-        - { cfg: { comp: gcc, arch: ppc64, opts: -Wno-psabi }, chunk: { name: rest-c, targets: "unit.algo.exe examples.exe", tests: "^unit\\.algo\\.[b-z]|^unit\\.algo\\.array|^examples\\." } }
+        - { cfg: { comp: gcc, arch: ppc64, opts: -Wno-psabi }, chunk: { name: core-a, image: cross-v1, targets: "unit.core.exe", tests: "^unit\\.core\\.[a-i]" } }
+        - { cfg: { comp: gcc, arch: ppc64, opts: -Wno-psabi }, chunk: { name: core-b, image: cross-v1, targets: "unit.core.exe", tests: "^unit\\.core\\.[j-z]" } }
+        - { cfg: { comp: gcc, arch: ppc64, opts: -Wno-psabi }, chunk: { name: api-compress, image: cross-v1, targets: "unit.api.compress.exe", tests: "^unit\\.api\\.compress\\." } }
+        - { cfg: { comp: gcc, arch: ppc64, opts: -Wno-psabi }, chunk: { name: api-rest, image: cross-v1, targets: "unit.api.regular.exe unit.api.translation.exe unit.api.tuple.exe unit.api.udt.exe", tests: "^unit\\.api\\.regular\\.|^unit\\.api\\.translation\\.|^unit\\.api\\.tuple\\.|^unit\\.api\\.udt\\." } }
+        - { cfg: { comp: gcc, arch: ppc64, opts: -Wno-psabi }, chunk: { name: math  , image: cross-v1, targets: "unit.math.exe", tests: "^unit\\.math\\." } }
+        - { cfg: { comp: gcc, arch: ppc64, opts: -Wno-psabi }, chunk: { name: rest-a, image: v11, targets: "unit.arch.exe unit.config.exe unit.meta.exe unit.internals.exe unit.polynomial.exe unit.combinatorial.exe", tests: "^unit\\.arch\\.|^unit\\.config\\.|^unit\\.meta\\.|^unit\\.internals\\.|^unit\\.polynomial\\.|^unit\\.combinatorial\\." } }
+        - { cfg: { comp: gcc, arch: ppc64, opts: -Wno-psabi }, chunk: { name: rest-b, image: v11, targets: "unit.bessel.exe unit.elliptic.exe unit.memory.exe unit.special.exe", tests: "^unit\\.bessel\\.|^unit\\.elliptic\\.|^unit\\.memory\\.|^unit\\.special\\." } }
+        - { cfg: { comp: gcc, arch: ppc64, opts: -Wno-psabi }, chunk: { name: rest-c, image: cross-v1, targets: "unit.algo.exe examples.exe", tests: "^unit\\.algo\\.[b-z]|^unit\\.algo\\.array|^examples\\." } }
     steps:
       - name: Fetch current branch
         if: needs.gate.outputs.run == 'true'
@@ -82,7 +82,7 @@ jobs:
   riscv:
     needs: gate
     runs-on: ubuntu-latest
-    container: ${{ needs.gate.outputs.run == 'true' && fromJSON('{"image":"ghcr.io/jfalcou/compilers:cross-v1","options":"-u root"}') || '' }}
+    container: ${{ needs.gate.outputs.run == 'true' && fromJSON('{"image":"ghcr.io/jfalcou/compilers:v11","options":"-u root"}') || '' }}
     strategy:
       fail-fast: false
       matrix:

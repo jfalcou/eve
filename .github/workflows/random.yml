@@ -38,7 +38,7 @@ jobs:
   random:
     needs: gate
     runs-on: ${{ needs.gate.outputs.run == 'true' && matrix.cfg.arch == 'aarch64' && 'ubuntu-26.04-arm' || 'ubuntu-latest' }}
-    container: ${{ needs.gate.outputs.run == 'true' && matrix.cfg.arch == 'x86' && 'ghcr.io/jfalcou/compilers:minimal-v1' || '' }}
+    container: ${{ needs.gate.outputs.run == 'true' && matrix.cfg.arch == 'x86' && 'ghcr.io/jfalcou/compilers:v11' || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -55,7 +55,7 @@ jobs:
         if: needs.gate.outputs.run == 'true' && matrix.cfg.arch == 'aarch64'
         run:  |
           sudo apt-get update
-          sudo apt-get install -y g++-16 clang-22 ninja-build
+          sudo apt-get install -y g++-16 clang-22 libboost-dev ninja-build
 
       - name: Prepare EVE with ${{ matrix.cfg.comp }} @ ${{ matrix.cfg.arch }} with ${{ matrix.cfg.opts }}
         if: needs.gate.outputs.run == 'true' && matrix.cfg.arch == 'x86'

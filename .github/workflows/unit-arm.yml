@@ -39,7 +39,7 @@ jobs:
     needs: gate
     name: other-arch (${{ matrix.cfg.comp }}, ${{ matrix.cfg.arch }}, ${{ matrix.chunk.name }})
     runs-on: ubuntu-latest
-    container: ${{ needs.gate.outputs.run == 'true' && fromJSON('{"image":"ghcr.io/jfalcou/compilers:cross-v1","options":"-u root"}') || '' }}
+    container: ${{ needs.gate.outputs.run == 'true' && fromJSON(format('{{"image":"ghcr.io/jfalcou/compilers:{0}","options":"-u root"}}', matrix.chunk.image)) || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -48,16 +48,16 @@ jobs:
         ## A hosted runner per chunk, ten per target: under qemu a chunk of a whole module runs over an hour.
         ## unit.algo.algorithm is built for every qemu target but runs on the native targets only: the algorithms have no code per architecture.
         chunk:
-        - { name: core-a, targets: "unit.core.exe", tests: "^unit\\.core\\.[a-i]" }
-        - { name: core-b, targets: "unit.core.exe", tests: "^unit\\.core\\.[j-z]" }
-        - { name: compress-scalar, targets: "unit.api.compress.exe", tests: "^unit\\.api\\.compress\\.compress_copy_scalar_" }
-        - { name: compress-simd, targets: "unit.api.compress.exe", tests: "^unit\\.api\\.compress\\.compress_copy_simd_" }
-        - { name: compress-rest, targets: "unit.api.compress.exe", tests: "^unit\\.api\\.compress\\.compress_copy_[ltw]|^unit\\.api\\.compress\\.compress_[lw]" }
-        - { name: api-rest, targets: "unit.api.regular.exe unit.api.translation.exe unit.api.tuple.exe unit.api.udt.exe", tests: "^unit\\.api\\.regular\\.|^unit\\.api\\.translation\\.|^unit\\.api\\.tuple\\.|^unit\\.api\\.udt\\." }
-        - { name: math  , targets: "unit.math.exe", tests: "^unit\\.math\\." }
-        - { name: rest-a, targets: "unit.arch.exe unit.config.exe unit.meta.exe unit.internals.exe unit.polynomial.exe unit.combinatorial.exe", tests: "^unit\\.arch\\.|^unit\\.config\\.|^unit\\.meta\\.|^unit\\.internals\\.|^unit\\.polynomial\\.|^unit\\.combinatorial\\." }
-        - { name: rest-b, targets: "unit.bessel.exe unit.elliptic.exe unit.memory.exe unit.special.exe", tests: "^unit\\.bessel\\.|^unit\\.elliptic\\.|^unit\\.memory\\.|^unit\\.special\\." }
-        - { name: rest-c, targets: "unit.algo.exe examples.exe", tests: "^unit\\.algo\\.[b-z]|^unit\\.algo\\.array|^examples\\." }
+        - { name: core-a, image: cross-v1, targets: "unit.core.exe", tests: "^unit\\.core\\.[a-i]" }
+        - { name: core-b, image: cross-v1, targets: "unit.core.exe", tests: "^unit\\.core\\.[j-z]" }
+        - { name: compress-scalar, image: cross-v1, targets: "unit.api.compress.exe", tests: "^unit\\.api\\.compress\\.compress_copy_scalar_" }
+        - { name: compress-simd, image: cross-v1, targets: "unit.api.compress.exe", tests: "^unit\\.api\\.compress\\.compress_copy_simd_" }
+        - { name: compress-rest, image: cross-v1, targets: "unit.api.compress.exe", tests: "^unit\\.api\\.compress\\.compress_copy_[ltw]|^unit\\.api\\.compress\\.compress_[lw]" }
+        - { name: api-rest, image: cross-v1, targets: "unit.api.regular.exe unit.api.translation.exe unit.api.tuple.exe unit.api.udt.exe", tests: "^unit\\.api\\.regular\\.|^unit\\.api\\.translation\\.|^unit\\.api\\.tuple\\.|^unit\\.api\\.udt\\." }
+        - { name: math  , image: cross-v1, targets: "unit.math.exe", tests: "^unit\\.math\\." }
+        - { name: rest-a, image: v11, targets: "unit.arch.exe unit.config.exe unit.meta.exe unit.internals.exe unit.polynomial.exe unit.combinatorial.exe", tests: "^unit\\.arch\\.|^unit\\.config\\.|^unit\\.meta\\.|^unit\\.internals\\.|^unit\\.polynomial\\.|^unit\\.combinatorial\\." }
+        - { name: rest-b, image: v11, targets: "unit.bessel.exe unit.elliptic.exe unit.memory.exe unit.special.exe", tests: "^unit\\.bessel\\.|^unit\\.elliptic\\.|^unit\\.memory\\.|^unit\\.special\\." }
+        - { name: rest-c, image: cross-v1, targets: "unit.algo.exe examples.exe", tests: "^unit\\.algo\\.[b-z]|^unit\\.algo\\.array|^examples\\." }
     steps:
       - name: Fetch current branch
         if: needs.gate.outputs.run == 'true'
@@ -88,7 +88,7 @@ jobs:
     needs: gate
     name: armv7 (${{ matrix.cfg.comp }}, ${{ matrix.cfg.arch }}, ${{ matrix.chunk.name }})
     runs-on: ubuntu-latest
-    container: ${{ needs.gate.outputs.run == 'true' && fromJSON('{"image":"ghcr.io/jfalcou/compilers:cross-v1","options":"-u root"}') || '' }}
+    container: ${{ needs.gate.outputs.run == 'true' && fromJSON(format('{{"image":"ghcr.io/jfalcou/compilers:{0}","options":"-u root"}}', matrix.chunk.image)) || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -96,9 +96,9 @@ jobs:
         - { comp: clang, arch: arm  , opts: -Wno-psabi }
         ## One hosted runner per chunk: a qemu run of the whole family would hold one for hours.
         chunk:
-        - { name: core, targets: "unit.core.exe", tests: "^unit\\.core\\." }
-        - { name: api , targets: "unit.api.exe unit.math.exe", tests: "^unit\\.api\\.|^unit\\.math\\." }
-        - { name: rest, targets: "unit.arch.exe unit.config.exe unit.meta.exe unit.internals.exe unit.polynomial.exe unit.combinatorial.exe unit.bessel.exe unit.elliptic.exe unit.memory.exe unit.special.exe unit.algo.exe examples.exe", tests: "^unit\\.arch\\.|^unit\\.config\\.|^unit\\.meta\\.|^unit\\.internals\\.|^unit\\.polynomial\\.|^unit\\.combinatorial\\.|^unit\\.bessel\\.|^unit\\.elliptic\\.|^unit\\.memory\\.|^unit\\.special\\.|^unit\\.algo\\.[b-z]|^unit\\.algo\\.array|^examples\\." }
+        - { name: core, image: cross-v1, targets: "unit.core.exe", tests: "^unit\\.core\\." }
+        - { name: api , image: cross-v1, targets: "unit.api.exe unit.math.exe", tests: "^unit\\.api\\.|^unit\\.math\\." }
+        - { name: rest, image: v11, targets: "unit.arch.exe unit.config.exe unit.meta.exe unit.internals.exe unit.polynomial.exe unit.combinatorial.exe unit.bessel.exe unit.elliptic.exe unit.memory.exe unit.special.exe unit.algo.exe examples.exe", tests: "^unit\\.arch\\.|^unit\\.config\\.|^unit\\.meta\\.|^unit\\.internals\\.|^unit\\.polynomial\\.|^unit\\.combinatorial\\.|^unit\\.bessel\\.|^unit\\.elliptic\\.|^unit\\.memory\\.|^unit\\.special\\.|^unit\\.algo\\.[b-z]|^unit\\.algo\\.array|^examples\\." }
     steps:
       - name: Fetch current branch
         if: needs.gate.outputs.run == 'true'
@@ -145,7 +145,7 @@ jobs:
         if: needs.gate.outputs.run == 'true'
         run:  |
           sudo apt-get update
-          sudo apt-get install -y g++-16 ninja-build
+          sudo apt-get install -y g++-16 libboost-dev ninja-build
       - name: Prepare EVE with ${{ matrix.cfg.comp }} @ ${{ matrix.cfg.arch }} with ${{ matrix.cfg.opts }}
         if: needs.gate.outputs.run == 'true'
         run:  |

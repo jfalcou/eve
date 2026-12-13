@@ -57,7 +57,7 @@ jobs:
         if: needs.gate.outputs.run == 'true'
         run:  |
           sudo apt-get update
-          sudo apt-get install -y g++-16 clang-22 ninja-build
+          sudo apt-get install -y g++-16 clang-22 libboost-dev ninja-build
       - name: Prepare EVE with ${{ matrix.cfg.comp }} @ ${{ matrix.cfg.arch }} with ${{ matrix.cfg.opts }}
         if: needs.gate.outputs.run == 'true'
         run:  |
