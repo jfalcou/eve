@@ -21,14 +21,14 @@ EVE_NAMESPACE::_
 
     if constexpr (match(c, category::float16) && !_::supports_fp16_vector_ops && !O::contains(widen))
     {
-      if constexpr (O::contains_any(lower, upper)) return _::map(div[opts], a, b);
-      else                                         return apply_fp16_as_fp32(div[opts], a, b);
+      if constexpr (O::contains_any(lower, upper, upward, downward, to_nearest)) return _::map(div[opts], a, b);
+      else                                                                       return apply_fp16_as_fp32(div[opts], a, b);
     }
     else if constexpr (O::contains(left))
     {
       return div[opts.drop(left)](b, a);
     }
-    else if constexpr (O::contains(saturated) || (O::contains_any(upper, lower) && floating_value<T>))
+    else if constexpr ((O::contains(saturated) && std::integral<T>) || (O::contains_any(upper, lower) && floating_value<T>))
     {
       return div.behavior(cpu_{}, opts, a, b);
     }
@@ -50,7 +50,8 @@ EVE_NAMESPACE::_
 
     if constexpr (C::is_complete) return alternative(cx, a, as(a));
     else if constexpr (  !std::constructible_from<as_logical_t<wide<T, N>>, decltype(cx.mask(as(a)))>
-                      || O::contains_any(left, saturated, toward_zero, upward, downward, to_nearest)
+                      || O::contains_any(left, toward_zero, upward, downward, to_nearest)
+                      || (O::contains(saturated) && std::integral<T>)
                       || (O::contains_any(upper, lower) && floating_value<T>)
                       || (match(c, category::float16) && !_::supports_fp16_vector_ops))
     {

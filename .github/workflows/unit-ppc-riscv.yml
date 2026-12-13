@@ -123,6 +123,7 @@ jobs:
             unit.core.sub.exe
             unit.core.mul.exe
             unit.core.div.exe
+            unit.core.decorated.div.exe
             unit.core.minus.exe
             unit.core.bit_and.exe
             unit.core.bit_or.exe
