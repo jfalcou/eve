@@ -9,10 +9,20 @@
 
 #include <eve/arch.hpp>
 #include <eve/concept/memory.hpp>
-#include <eve/detail/overload.hpp>
+#include <eve/utility/overload.hpp>
 
 EVE_NAMESPACE
 {
+  namespace _
+  {
+    // Result type of store_equivalent for a (condition, value, pointer) triplet: the
+    // store_equivalent_ overload's return type resolved for the triplet, i.e. the
+    // customization if one is available for the triplet, else the unchanged
+    // (condition, value, pointer) tuple. Defined after store_equivalent_t so that it
+    // can resolve through the callable's `deferred_call`.
+    template<typename Options, typename C, typename T, typename Ptr>
+    struct store_equivalent_result;
+  }
 // DOC TODO
 //================================================================================================
 //! @addtogroup eve_memory
@@ -27,9 +37,25 @@ EVE_NAMESPACE
 //!
 //!   By default returns ignore/value/pointer tuple, unchanged.
 //!
+//!   Customization is done by providing a `store_equivalent_` overload for the pointer
+//!   type (see the new-model callable protocol).
+//!
 //! @}
 //================================================================================================
-EVE_MAKE_CALLABLE(store_equivalent_, store_equivalent);
+template<typename Options>
+struct store_equivalent_t : callable<store_equivalent_t, Options>
+{
+  template<relative_conditional_expr C, typename T, simd_compatible_ptr<T> Ptr>
+  EVE_ABI constexpr _::store_equivalent_result<Options, C, T, Ptr>::type
+  operator()(C c, T v, Ptr ptr) const
+  {
+    return EVE_DISPATCH_CALL(c, v, ptr);
+  }
+
+  EVE_CALLABLE_OBJECT(store_equivalent_t, store_equivalent_);
+};
+
+inline constexpr auto store_equivalent = functor<store_equivalent_t>;
 
 //================================================================================================
 //! @addtogroup eve_memory
@@ -48,10 +74,17 @@ concept has_store_equivalent = simd_compatible_ptr<Ptr, T> &&(
 
 EVE_NAMESPACE::_
 {
-template<relative_conditional_expr C, typename T, simd_compatible_ptr<T> Ptr>
-kumi::tuple<C, T, Ptr>
-                store_equivalent_(EVE_SUPPORTS(cpu_), C c, T v, Ptr ptr)
+template<typename Options, typename C, typename T, typename Ptr>
+struct store_equivalent_result
 {
-  return {c, v, ptr};
+  using type = decltype(store_equivalent_t<Options>::deferred_call(
+      eve::current_api, Options{}, std::declval<C>(), std::declval<T>(), std::declval<Ptr>()));
+};
+
+template<relative_conditional_expr C, typename T, simd_compatible_ptr<T> Ptr, callable_options O>
+ auto
+store_equivalent_(EVE_REQUIRES(cpu_), O const&, C c, T v, Ptr ptr)
+{
+  return kumi::tuple<C, T, Ptr> {c, v, ptr};
 }
 }
