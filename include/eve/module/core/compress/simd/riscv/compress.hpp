@@ -10,11 +10,12 @@
 EVE_NAMESPACE::_
 {
 
-template<relative_conditional_expr C, typename T, width_type N, typename U>
+template<callable_options O, typename T, width_type N, typename U>
 auto
-compress_(EVE_SUPPORTS(rvv_), C c, wide<T, N> v, logical<wide<U, N>> mask) noexcept
+compress_(EVE_REQUIRES(rvv_), O const& o, wide<T, N> v, logical<wide<U, N>> mask) noexcept
 requires rvv_abi<abi_t<T, N>>
 {
+  auto                c             = o[condition_key];
   auto                c_mask        = expand_mask(c, as<wide<T, N>> {});
   auto                formated_mask = simd_cast(mask, as<logical<wide<T, N>>> {});
   logical<wide<T, N>> real_mask     = __riscv_vmand(c_mask, formated_mask, N);
