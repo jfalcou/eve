@@ -65,7 +65,7 @@ struct cmplx : eve::struct_support<cmplx, float, float>
   // For scalar we have it because of inheriting from kumi::tuple.
 
   // Opt out of the </<=/>/>= generation.
-  // You can also specialize eve::supports_ordering<cmplx>
+  // You can also specialize eve::supports_ordering_v<cmplx>
   //
   // The operator+/operator- will be generated from operator+=/operator-=,
   // however -= will not be generated from += and unary -, we want to tap into a special instruction optimization
