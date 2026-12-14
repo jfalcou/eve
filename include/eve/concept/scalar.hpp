@@ -18,17 +18,13 @@
 #include <cstddef>
 #include <cstdint>
 #include <type_traits>
+#include <utility>
 
 EVE_NAMESPACE::_
 {
-// This is not directly a concept to prevent some compiler bugs about concepts depending
-// on themselves. This should go away at one point in the future.
-template<typename T>
-constexpr bool is_plain() noexcept
-{
-  return    !(std::same_as<T, bool> || std::same_as<T, long double>)
-        &&  (std::is_floating_point_v<T> || std::is_integral_v<T> || std::same_as<T, eve::float16_t>);
-}
+  template<typename T>
+  inline constexpr bool is_plain_v = !(std::same_as<T, bool> || std::same_as<T, long double>)
+                                  &&  (std::is_floating_point_v<T> || std::is_integral_v<T> || std::same_as<T, eve::float16_t>);
 }
 
 EVE_NAMESPACE
@@ -48,7 +44,7 @@ template<typename Type> struct logical;
 //! - `int`
 //==================================================================================================
 template<typename T>
-concept plain_scalar_value = _::is_plain<translate_t<T>>();
+concept plain_scalar_value = !_::is_wide_type_v<T> && _::is_plain_v<translate_t<T>>;
 //================================================================================================
 //! @}
 //================================================================================================
@@ -73,27 +69,23 @@ concept logical_scalar_value = _::instance_of<T, logical>
 //================================================================================================
 }
 
-EVE_NAMESPACE::_
-{
-template<typename T>
-constexpr bool
-scalar_tuple() noexcept
-{
-  if constexpr( !eve::product_type<T> ) return false;
-  else if constexpr( range<T> )          return false;
-  else
-  {
-    constexpr auto f = []<typename M>(M)
-    { return std::bool_constant<is_plain<M>() || logical_scalar_value<M>> {}; };
-
-    using flt_t = kumi::result::flatten_all_t<kumi::as_tuple_t<T>, decltype(f)>;
-    return kumi::all_of(flt_t {}, [](bool b) { return b; });
-  }
-}
-}
-
 EVE_NAMESPACE
 {
+  namespace _
+  {
+    template<typename T>
+    inline constexpr bool scalar_element_v = is_plain_v<T> || logical_scalar_value<T>;
+
+    template<typename T, typename Indexes>
+    inline constexpr bool scalar_members_v = false;
+
+    template<typename T, std::size_t... I>
+    inline constexpr bool scalar_members_v<T, std::index_sequence<I...>> =
+      (scalar_element_v<std::remove_cvref_t<kumi::element_t<I, T>>> && ...);
+
+    template<eve::product_type T>
+    inline constexpr bool scalar_element_v<T> = scalar_members_v<T, std::make_index_sequence<kumi::size_v<T>>>;
+  }
 //==================================================================================================
 //! @ingroup eve_simd_concepts
 //! @concept product_scalar_value
@@ -106,7 +98,8 @@ EVE_NAMESPACE
 //! - `kumi::tuple<logical<double>, std::uint8_t>`
 //==================================================================================================
 template<typename T>
-concept product_scalar_value = _::scalar_tuple<T>();
+concept product_scalar_value = !_::is_wide_type_v<T> && eve::product_type<T> && !_::range<T>
+  && _::scalar_element_v<T>;
 
 //==================================================================================================
 //! @ingroup eve_simd_concepts
