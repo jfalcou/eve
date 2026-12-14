@@ -32,6 +32,7 @@ TTS_CASE_TPL("Check behavior of minlog2 on scalar", eve::test::scalar::ieee_real
 <typename T>(tts::type<T>)
 {
   using eve::as;
+  TTS_IEEE_EQUAL(eve::minlog2(as<T>()), T(eve::minexponent(as<T>())));
   TTS_IEEE_EQUAL(eve::exp2(eve::minlog2(as<T>())), eve::zero(as<T>()));
 };
 

@@ -24,7 +24,7 @@ EVE_NAMESPACE
         return T(-0x1.ap+4);
       }
       else if constexpr(std::same_as<T, float>)
-        return T(-0x1.fcp+6);
+        return T(-0x1.f8p+6);
       else
         return T(-0x1.ffp+9);
     }

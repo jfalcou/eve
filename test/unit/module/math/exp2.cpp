@@ -168,5 +168,6 @@ TTS_CASE_WITH("Check behavior of exp2 raw and fast on wide",
   auto prec1 = tts::prec<T>(0.00009, 0.001);
   TTS_RELATIVE_EQUAL(eve::exp2(a0), eve::exp2[fast](a0), prec1);
   TTS_RELATIVE_EQUAL(eve::exp2(a1), eve::exp2[fast](a1), prec1);
-
+  if constexpr( spy::supports::fma_ && std::same_as<eve::element_type_t<T>, float> )
+    TTS_IEEE_EQUAL(eve::exp2[fast](a0), eve::exp2(a0));
 };

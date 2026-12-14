@@ -117,7 +117,11 @@ EVE_NAMESPACE
                 auto a = eve::convert(saturate(v, as<ui_t>{}), eve::as<ui_t>());
                 return  eve::bit_cast(a, eve::as<T>());
               }
-              else if constexpr(O::contains(fast))
+              else if constexpr(spy::supports::fma_)
+              {
+                return exp2[o.drop(fast)](x);
+              }
+              else
               {
                 auto z = inc[is_ltz(x)](frac(xc));
                 auto v = fac*(xc + 121.2740575f + 27.7280233f / (4.84252568f - z) - 1.49012907f * z) ;
@@ -168,11 +172,22 @@ EVE_NAMESPACE
               T    c = fnma(t, h, x); // x-h*t
               x      = oneminus(((-(x * c) / (T(2) - c)) - x));
             }
-            auto z = ldexp[pedantic](x, k);
+            T z;
+            if constexpr( simd_value<T> && current_api >= avx512 )
+              z = ldexp[if_(!xltminlog2).else_(T(0))](x, k);
+            else if constexpr( O::contains(pedantic) ) z = ldexp[pedantic](x, k);
+            else
+            {
+              k = if_else(xltminlog2 || xgemaxlog2 || is_nan(k), zero, k);
+              z = ldexp[raw](x, k);
+            }
             if constexpr( simd_value<T> )
             {
-              z = if_else(is_nan(x),  x, z);
-              z = if_else(xltminlog2, eve::zero, z);
+              if constexpr( !(current_api >= avx512) )
+              {
+                z = if_else(is_nan(x),  x, z);
+                z = if_else(xltminlog2, eve::zero, z);
+              }
               z = if_else(xgemaxlog2, inf(eve::as(x)), z);
             }
             return z;

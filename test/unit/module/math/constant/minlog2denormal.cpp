@@ -33,6 +33,8 @@ TTS_CASE_TPL("Check behavior of minlog2denormal on scalar", eve::test::scalar::i
 {
   using eve::as;
   TTS_IEEE_EQUAL(eve::exp2(eve::minlog2denormal(as<T>())), eve::zero(as<T>()));
+  if constexpr( eve::platform::supports_denormals )
+    TTS_EXPECT(eve::is_gtz(eve::exp2[eve::pedantic](eve::next(eve::minlog2denormal(as<T>())))));
 };
 
 //==================================================================================================
