@@ -8,6 +8,7 @@
 #pragma once
 
 #include <eve/concept/vectorized.hpp>
+#include <eve/detail/concepts.hpp>
 
 #include <type_traits>
 #include <concepts>

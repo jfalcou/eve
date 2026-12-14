@@ -9,6 +9,7 @@
 
 #include <eve/utility/as_element.hpp>
 #include <eve/arch/abi.hpp>
+#include <eve/detail/concepts.hpp>
 #include <eve/utility/overload/impl/strict_elementwise.hpp>
 
 EVE_NAMESPACE::_
