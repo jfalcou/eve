@@ -117,7 +117,11 @@ EVE_NAMESPACE
                 auto a = eve::convert(saturate(v, as<ui_t>{}), eve::as<ui_t>());
                 return  eve::bit_cast(a, eve::as<T>());
               }
-              else if constexpr(O::contains(fast))
+              else if constexpr(spy::supports::fma_)
+              {
+                return exp2[o.drop(fast)](x);
+              }
+              else
               {
                 auto z = inc[is_ltz(x)](frac(xc));
                 auto v = fac*(xc + 121.2740575f + 27.7280233f / (4.84252568f - z) - 1.49012907f * z) ;

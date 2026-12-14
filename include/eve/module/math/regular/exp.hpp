@@ -71,9 +71,10 @@ EVE_NAMESPACE
 //!       * If the element is \f$\infty\f$, \f$\infty\f$ is returned
 //!       * If the element is a `NaN`, `NaN` is returned
 //!   2. [The operation is performed conditionally](@ref conditional).
-//!   3. The `raw` and `fast` options use the very fast and quite inaccurate Schraudolph's algorithm.
+//!   3. The `raw` and `fast` options use the very fast and quite inaccurate Schraudolph's algorithm,
 //!      and the implementation is largely inspired by pmineiro library. `raw` generally provides around 5%
-//       relative accuracy and `fast` 0.005%.
+//!      relative accuracy and `fast` 0.005%. On x86 with FMA, `fast` computes the regular
+//!      overload in `float`, which is faster there.
 //!
 //!  @groupheader{External references}
 //!   *  [C++ standard reference](https://en.cppreference.com/w/cpp/numeric/math/exp)
@@ -100,6 +101,11 @@ EVE_NAMESPACE
       using e_t = eve::element_type_t<T>;
       if constexpr(std::same_as<e_t, eve::float16_t>)
         return eve::_::apply_fp16_as_fp32(eve::exp[o], x);
+      else if constexpr(O::contains(fast) && !O::contains(raw)
+                        && spy::supports::fma_ && std::same_as<e_t, float>)
+      {
+        return exp[o.drop(fast)](x);
+      }
       else if constexpr(O::contains(raw) || O::contains(fast))
       {
         return eve::exp2[o](invlog_2(eve::as<e_t>())*x);
