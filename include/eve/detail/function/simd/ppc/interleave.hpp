@@ -22,27 +22,26 @@ EVE_NAMESPACE::_
   {
     using type = wide<T,N>;
 
-    auto ptn = []<typename O, std::size_t... I>( O, std::index_sequence<I...> )
+    auto ptn = [](auto o)
     {
-      __vector unsigned char v =  { ( I<(N*sizeof(T))
-                                    ? O::value
-                                      + ( ((I/sizeof(T)) % 2 == 0) ? 0 : 16)
-                                      + I%sizeof(T)
-                                      + sizeof(T)*(I/(sizeof(T)*2))
-                                    : 255
-                                    )...
-                                  };
-      return v;
+      return eve::_::apply<16>([o]<std::size_t... I>(std::integral_constant<std::size_t, I>...)
+      {
+        __vector unsigned char v =  { ( I<(N*sizeof(T))
+                                      ? o
+                                        + ( ((I/sizeof(T)) % 2 == 0) ? 0 : 16)
+                                        + I%sizeof(T)
+                                        + sizeof(T)*(I/(sizeof(T)*2))
+                                      : 255
+                                      )...
+                                    };
+        return v;
+      });
     };
 
     if constexpr( current_api >= vsx || sizeof(T) < 8)
     {
-      __vector unsigned char const sl = ptn ( std::integral_constant<int,0>{}
-                                            , std::make_index_sequence<16>{}
-                                            );
-      __vector unsigned char const sh = ptn ( std::integral_constant<int,(N*sizeof(T))/2>{}
-                                            , std::make_index_sequence<16>{}
-                                            );
+      __vector unsigned char const sl = ptn( 0 );
+      __vector unsigned char const sh = ptn( (N*sizeof(T))/2 );
       return kumi::make_tuple ( type(vec_perm(v0.storage(),v1.storage(),sl))
                               , type(vec_perm(v0.storage(),v1.storage(),sh))
                               );
