@@ -8,64 +8,69 @@
 #include "test.hpp"
 #include <eve/detail/meta.hpp>
 
-constexpr int for_loop_count(int start, int step, int end)
+TTS_CASE("eve::_::unroll")
 {
-  int count = 0;
-  for (int i = start; i < end; i += step) ++count;
-  return count;
-}
-
-TTS_CASE("eve::_::for_")
-{
+  // A void lambda is called once per index, in index order, indices are 0..N-1
   {
     int i = 0;
-    eve::_::for_<0, 1, 4>([&](auto j) mutable {
-      TTS_EXPECT(i == j());
+    eve::_::unroll<4>([&](auto j)
+    {
+      TTS_EXPECT(i == static_cast<int>(j()));
       ++i;
     });
 
-    TTS_EQUAL(i, for_loop_count(0, 1, 4));
+    TTS_EQUAL(i, 4);
   }
 
   {
     int i = 0;
-    eve::_::for_<2, 1, 4>([&](auto j) mutable {
-      TTS_EXPECT(i + 2 == j());
+    eve::_::unroll<17>([&](auto j)
+    {
+      TTS_EQUAL(i, static_cast<int>(j()));
       ++i;
     });
 
-    TTS_EQUAL(i, for_loop_count(2, 1, 4));
+    TTS_EQUAL(i, 17);
+  }
+
+  // A bool lambda is folded with &&, which short-circuits on the first false
+  {
+    int i = 0;
+    bool res = eve::_::unroll<4>([&](auto)
+    {
+      ++i;
+      return true;
+    });
+
+    TTS_EXPECT(res);
+    TTS_EQUAL(i, 4);
   }
 
   {
     int i = 0;
-    eve::_::for_<20, 10, 40>([&](auto j) mutable {
-      TTS_EXPECT(i * 10 + 20 == j());
+    bool res = eve::_::unroll<8>([&](auto j)
+    {
+      TTS_EQUAL(i, static_cast<int>(j()));
       ++i;
+      return i < 3;
     });
 
-    TTS_EQUAL(i, for_loop_count(20, 10, 40));
-  }
-
-  {
-    int i = 0;
-    eve::_::for_<0, 2, 5>([&](auto j) mutable {
-      TTS_EQUAL(i * 2, j());
-      ++i;
-    });
-
-    TTS_EQUAL(i, for_loop_count(0, 2, 5));
+    TTS_EXPECT_NOT(res);
+    TTS_EQUAL(i, 3);
   }
 };
 
-TTS_CASE("eve::_::for_until_")
+TTS_CASE("eve::_::unroll continuation")
 {
+  // !unroll<N>(negated predicate) stops at the first call returning true,
+  // i.e. the same control flow as the former for_until_
   {
     int i = 0;
-    bool res = eve::_::for_until_<0, 1, 4>([&](auto j) mutable {
-      TTS_EQUAL(i, j());
+    bool res = !eve::_::unroll<4>([&](auto j)
+    {
+      TTS_EQUAL(i, static_cast<int>(j()));
       ++i;
-      return false;
+      return true;
     });
 
     TTS_EXPECT_NOT(res);
@@ -74,49 +79,38 @@ TTS_CASE("eve::_::for_until_")
 
   {
     int i = 0;
-    bool res = eve::_::for_until_<0, 2, 8>([&](auto j) mutable {
-      TTS_EQUAL(i, j());
-      i += 2;
-      return i == 4;
+    bool res = !eve::_::unroll<8>([&](auto j)
+    {
+      TTS_EQUAL(i, static_cast<int>(j()));
+      ++i;
+      return !(i == 4);
     });
 
     TTS_EXPECT(res);
     TTS_EQUAL(i, 4);
   }
+};
 
+TTS_CASE("eve::_::apply")
+{
+  // Indices are passed as std::integral_constant<std::size_t, i> values
+  // usable both as constant expressions and through implicit conversion
   {
-    int i = 0;
-    bool res = eve::_::for_until_<0, 2, 8>([&](auto j) mutable {
-      TTS_EQUAL(i, j());
-      i += 2;
-      return false;
+    std::size_t res = eve::_::apply<4>([](auto... j)
+    {
+      return (j() + ...);
     });
 
-    TTS_EXPECT_NOT(res);
-    TTS_EQUAL(i, 8);
+    TTS_EQUAL(res, static_cast<std::size_t>(0 + 1 + 2 + 3));
   }
 
   {
-    int i = 0;
-    bool res = eve::_::for_until_<20, 10, 40>([&](auto j) mutable {
-      TTS_EQUAL(i * 10 + 20, j());
-      ++i;
-      return false;
+    // The pack can be deduced as a non-type pack
+    std::size_t res = eve::_::apply<3>([]<std::size_t... I>(std::integral_constant<std::size_t, I>...)
+    {
+      return ((10 * I) + ...);
     });
 
-    TTS_EXPECT_NOT(res);
-    TTS_EQUAL(i, 2);
-  }
-
-  {
-    int i = 0;
-    bool res = eve::_::for_until_<0, 2, 11>([&](auto j) mutable {
-      TTS_EQUAL(i * 2, j());
-      ++i;
-      return i == 4;
-    });
-
-    TTS_EXPECT(res);
-    TTS_EQUAL(i, 4);
+    TTS_EQUAL(res, static_cast<std::size_t>(0 + 10 + 20));
   }
 };
