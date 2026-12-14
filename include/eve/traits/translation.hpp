@@ -7,15 +7,13 @@
 //==================================================================================================
 #pragma once
 
-#include <eve/utility/as.hpp>
 #include <eve/detail/traits.hpp>
-#include <eve/detail/meta.hpp>
+#include <eve/detail/concepts.hpp>
 
 #include <type_traits>
 #include <concepts>
 #include <array>
 #include <cstdint>
-#include <eve/detail/concepts.hpp>
 
 EVE_NAMESPACE
 {
@@ -81,25 +79,28 @@ EVE_NAMESPACE
   namespace _
   {
     template <typename T>
-    consteval auto as_translated_type(as<T>)
-    {
-      if constexpr (requires { typename T::translated_type; })
-      {
-        return as<typename T::translated_type>{};
-      }
-      else if constexpr (std::is_same_v<typename translation_of<T>::type, T>)
-      {
-        return as<T>{};
-      }
-      else if constexpr (std::is_enum_v<T>)
-      {
-        return as<typename translation_of<T>::type>{};
-      }
-      else
-      {
-        return as_translated_type(as<typename translation_of<T>::type>{});
-      }
-    }
+    inline constexpr bool has_translated_type = requires { typename T::translated_type; };
+
+    // The facts are computed once per type and select the specialisation, so no constraint is
+    // checked on the specialisations themselves.
+    template< typename T
+            , bool Nested = has_translated_type<T>
+            , bool Self   = std::is_same_v<typename translation_of<T>::type, T>
+            , bool Enum   = std::is_enum_v<T>
+            >
+    extern std::type_identity<undefined> as_translated;
+
+    template<typename T, bool Self, bool Enum>
+    extern std::type_identity<typename T::translated_type> as_translated<T, true, Self, Enum>;
+
+    template<typename T, bool Enum>
+    extern std::type_identity<T> as_translated<T, false, true, Enum>;
+
+    template<typename T>
+    extern std::type_identity<typename translation_of<T>::type> as_translated<T, false, false, true>;
+
+    template<typename T>
+    extern decltype(as_translated<typename translation_of<T>::type>) as_translated<T, false, false, false>;
   }
 
   //================================================================================================
@@ -108,7 +109,7 @@ EVE_NAMESPACE
   //! Recursively resolves the translation chain until reaching a fundamental type.
   //================================================================================================
   template <translatable T>
-  using translate_t = typename decltype(_::as_translated_type(as<T>{}))::type;
+  using translate_t = typename decltype(_::as_translated<T>)::type;
 
   // All enums are translatable into their underlying type by default.
   template <typename T>
