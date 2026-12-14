@@ -49,7 +49,7 @@ EVE_NAMESPACE
   //! - `int`
   //! - `eve::wide<int, 1>`
   //================================================================================================
-  template<typename T> concept integral_value        = value<T> && std::integral<translated_element_type_t<T>>;
+  template<typename T> concept integral_value        = value<T> && _::integral_translated<T>;
   //================================================================================================
   //! @}
   //================================================================================================
@@ -66,7 +66,7 @@ EVE_NAMESPACE
   //! - `float`
   //! - `eve::wide<int, 1>`
   //================================================================================================
-  template<typename T> concept signed_value          = value<T> && (std::is_signed_v<translated_element_type_t<T>> || std::same_as<translated_element_type_t<T>, eve::float16_t>);
+  template<typename T> concept signed_value          = value<T> && _::signed_translated<T>;
   //================================================================================================
   //! @}
   //================================================================================================
@@ -82,7 +82,7 @@ EVE_NAMESPACE
   //! - `unsigned int`
   //! - `eve::wide<std::uint8_t, 1>`
   //================================================================================================
-  template<typename T> concept unsigned_value        = value<T> && std::unsigned_integral<translated_element_type_t<T>>;
+  template<typename T> concept unsigned_value        = value<T> && _::unsigned_translated<T>;
   //================================================================================================
   //! @}
   //================================================================================================
@@ -98,7 +98,7 @@ EVE_NAMESPACE
   //! - `short int`
   //! - `eve::wide<int, 1>`
   //================================================================================================
-  template<typename T> concept signed_integral_value = value<T> && std::signed_integral<translated_element_type_t<T>>;
+  template<typename T> concept signed_integral_value = value<T> && _::signed_integral_translated<T>;
   //================================================================================================
   //! @}
   //================================================================================================
@@ -114,9 +114,7 @@ EVE_NAMESPACE
   //! - `double`
   //! - `eve::wide<float, 1>`
   //================================================================================================
-  template<typename T> concept floating_value = value<T>
-                                                && (std::floating_point<translated_element_type_t<T>>
-                                                    || std::same_as<translated_element_type_t<T>, eve::float16_t>);
+  template<typename T> concept floating_value = value<T> && _::floating_translated<T>;
   //================================================================================================
   //! @}
   //================================================================================================
