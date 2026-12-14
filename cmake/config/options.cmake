@@ -7,8 +7,14 @@
 ## =================================================================================================
 ## Handle options
 ## =================================================================================================
+if( CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR )
+  set(EVE_IS_TOP_LEVEL ON)
+else()
+  set(EVE_IS_TOP_LEVEL OFF)
+endif()
+
 option( EVE_USE_PCH             "Build unit tests with precompield headers"     ON  )
-option( EVE_BUILD_TEST          "Build unit tests for eve"                      ON  )
+option( EVE_BUILD_TEST          "Build unit tests for eve"                      ${EVE_IS_TOP_LEVEL} )
 option( EVE_BUILD_RANDOM        "Build random precision tests for eve"          OFF )
 option( EVE_BUILD_BENCHMARKS    "Build benchmarks for eve"                      OFF )
 option( EVE_BUILD_DOCUMENTATION "Compile Doxygen documentation"                 ON  )

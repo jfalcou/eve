@@ -186,7 +186,7 @@ activate additional features.
 
 |Option                     |Effect                                                       |Target        |
 |---------------------------|:------------------------------------------------------------|:-------------|
-| `EVE_BUILD_TEST`          |Enable unit tests for **EVE** (`ON` by default).             | `unit`       |
+| `EVE_BUILD_TEST`          |Enable unit tests for **EVE** (`ON` by default, `OFF` when another project includes **EVE**).| `unit`       |
 | `EVE_BUILD_BENCHMARKS`    |Enable benchmark tests for **EVE** (`OFF` by default).       | `benchmarks` |
 | `EVE_BUILD_RANDOM`        |Enable random tests for **EVE** (`OFF` by default).          | `random`     |
 | `EVE_BUILD_DOCUMENTATION` |Enable the generation of the documentation (`ON` by default).| `doxygen`|

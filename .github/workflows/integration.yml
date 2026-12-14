@@ -57,7 +57,7 @@ jobs:
         run: |
           git config --global --add safe.directory $PWD
           mkdir install && cd install
-          cmake ../test/integration/cpm-test -G Ninja -DGIT_BRANCH=${BRANCH_NAME} -DCMAKE_CXX_COMPILER=clang++ -DEVE_BUILD_TEST=OFF
+          cmake ../test/integration/cpm-test -G Ninja -DGIT_BRANCH=${BRANCH_NAME} -DCMAKE_CXX_COMPILER=clang++
           ninja && ctest --verbose
 
   ##################################################################################################
@@ -78,7 +78,7 @@ jobs:
         run: |
           git config --global --add safe.directory  $PWD
           mkdir install && cd install
-          cmake ../test/integration/fetch-test -G Ninja -DGIT_BRANCH=${BRANCH_NAME} -DEVE_BUILD_TEST=OFF -DCMAKE_CXX_COMPILER=clang++
+          cmake ../test/integration/fetch-test -G Ninja -DGIT_BRANCH=${BRANCH_NAME} -DCMAKE_CXX_COMPILER=clang++
           ninja && ctest --verbose
 
   ##################################################################################################

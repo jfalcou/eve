@@ -1,6 +1,12 @@
 Change Log {#changelog}
 ==========
 
+## Upcoming version
+
+### Fixes
+
+  * Disable unit tests by default when **EVE** is built from another project.
+
 ## Version 2023.02.15
 
 Codename: [Perdita Quiescent](https://en.wikipedia.org/wiki/Perdita_(The_Winter%27s_Tale))
