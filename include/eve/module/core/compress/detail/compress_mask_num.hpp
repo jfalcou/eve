@@ -62,15 +62,19 @@
 
 EVE_NAMESPACE
 {
-  EVE_REGISTER_CALLABLE(compress_store_swizzle_mask_num_)
-  EVE_DECLARE_CALLABLE(compress_store_swizzle_mask_num_, compress_store_swizzle_mask_num)
-
-  namespace _
+  template<typename Options>
+  struct compress_store_swizzle_mask_num_t : callable<compress_store_swizzle_mask_num_t, Options>
   {
-    EVE_ALIAS_CALLABLE(compress_store_swizzle_mask_num_, compress_store_swizzle_mask_num);
-  }
+    template<typename C, simd_value L>
+    EVE_ABI auto operator()(C c, L mask) const noexcept { return EVE_DISPATCH_CALL_NT(c, mask); }
 
-  EVE_CALLABLE_API(compress_store_swizzle_mask_num_, compress_store_swizzle_mask_num)
+    template<simd_value L>
+    EVE_ABI auto operator()(L mask) const noexcept { return EVE_DISPATCH_CALL_NT(mask); }
+
+    EVE_CALLABLE_OBJECT(compress_store_swizzle_mask_num_t, compress_store_swizzle_mask_num_);
+  };
+
+  inline constexpr auto compress_store_swizzle_mask_num = functor<compress_store_swizzle_mask_num_t>;
 }
 
 #include <eve/module/core/compress/detail/simd/common/compress_mask_num.hpp>

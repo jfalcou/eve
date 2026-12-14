@@ -16,9 +16,9 @@
 
 EVE_NAMESPACE::_
 {
-  template<eve::relative_conditional_expr C, typename T>
+  template<eve::relative_conditional_expr C, typename T, callable_options O>
   std::pair<int, int>
-  compress_store_swizzle_mask_num_(EVE_SUPPORTS(cpu_), C c, logical<wide<T, 4>> mask)
+  compress_store_swizzle_mask_num_(EVE_REQUIRES(cpu_), O const&, C c, logical<wide<T, 4>> mask)
   {
     using w_t = wide<T, 4>;
     using l_t = logical<wide<T>>;
@@ -36,9 +36,9 @@ EVE_NAMESPACE::_
     }
   }
 
-  template<typename T>
+  template<typename T, callable_options O>
   std::pair<int, int>
-  compress_store_swizzle_mask_num_(EVE_SUPPORTS(cpu_), logical<wide<T, 8>> mask)
+  compress_store_swizzle_mask_num_(EVE_REQUIRES(cpu_), O const&, logical<wide<T, 8>> mask)
   {
     int su = 0;
     su += mask.get(0);
@@ -50,8 +50,8 @@ EVE_NAMESPACE::_
     return std::pair{su, eve::count_true(mask)};
   }
 
-  template<typename T>
-  auto compress_store_swizzle_mask_num_(EVE_SUPPORTS(cpu_), logical<wide<T, 16>> mask)
+  template<typename T, callable_options O>
+  auto compress_store_swizzle_mask_num_(EVE_REQUIRES(cpu_), O const&, logical<wide<T, 16>> mask)
   {
     auto [l, h] = mask.slice();
     auto [l_num, l_count] = compress_store_swizzle_mask_num(l);
