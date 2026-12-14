@@ -14,6 +14,7 @@
 #include <concepts>
 #include <array>
 #include <cstdint>
+#include <eve/detail/concepts.hpp>
 
 EVE_NAMESPACE
 {

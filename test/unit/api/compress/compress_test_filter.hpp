@@ -8,6 +8,7 @@
 //==================================================================================================
 #pragma once
 #include "test.hpp"
+#include <eve/detail/concepts.hpp>
 template<typename Type> struct rvv_compress_filter
 {
   static constexpr bool value = eve::_::one_of<eve::element_type_t<Type>, std::int8_t, std::uint16_t, float, double>;

@@ -9,6 +9,7 @@
 
 #include <eve/concept/value.hpp>
 #include <eve/concept/simd.hpp>
+#include <eve/detail/concepts.hpp>
 #include <eve/traits/as_wide.hpp>
 #include <eve/traits/as_logical.hpp>
 #include <eve/traits/as_arithmetic.hpp>
