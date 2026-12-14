@@ -200,10 +200,16 @@ EVE_ALGO_VIEWS_NAMESPACE
         return get<main_iterator_idx>(x) - get<main_iterator_idx>(y);
       }
 
-      template<typename Traits, std::derived_from<zip_iterator_common> Self,
+      // Sentinel/end pair customization. `Self` is not deducible from `*this`, so the
+      // concrete self is rebuilt from the common storage; `zip_iterator` sentinels are
+      // excluded by the `equality_comparable_with` clause and fall to the inherited
+      // `zip_iterator` pair member below instead (no re-entry).
+      template<typename Traits,
                std::equality_comparable_with<std::tuple_element_t<0, tuple_type>> S>
-       friend auto tagged_dispatch(preprocess_range_, Traits traits, Self self, S l)
+       auto preprocess_range(Traits traits, S l) const
       {
+        auto self = zip_iterator { this->storage };
+
         // Here we use 0, zip can be distanced only with first range interface.
         // Main index is for our internal stuff.
         std::ptrdiff_t distance = l - get<0>(self);
@@ -218,13 +224,32 @@ EVE_ALGO_VIEWS_NAMESPACE
           return zip_iterator{ map_one_it(get<idxs>(self), std::integral_constant<std::size_t, idxs>{}) ... };
         }(std::index_sequence_for<Is...>{});
 
-        return preprocess_range(traits, self, real_l);
+        return eve::algo::preprocess_range(traits, self, real_l);
+      }
+
+      // Zip-iterator pair (both ends zip_iterators). Must live in the common base
+      // alongside the sentinel member: declaring `preprocess_range` in the derived
+      // `zip_iterator` would hide the base members via member-name hiding. Only used
+      // for zips that do not model `iterator` (the old primary-template friend); zips
+      // of eve iterators go through the default preprocessing so that
+      // `_::preprocess_zip_range` does not re-enter this member (infinite recursion).
+      template<typename Traits, compatible_zip_iterators<zip_iterator<Is...>> Other>
+        requires (!iterator<zip_iterator<Is...>>)
+       auto preprocess_range(Traits traits, Other other) const
+      {
+        auto self = zip_iterator { this->storage };
+
+        auto ranges = kumi::map([](auto f_, auto l_) {
+          return as_range(f_, l_);
+        }, self, other);
+
+        return _::preprocess_zip_range(traits, ranges);
       }
 
       template <typename T>
-       friend auto tagged_dispatch(convert_, zip_iterator<Is...> self, eve::as<T> tgt)
+       auto convert(eve::as<T> tgt) const
       {
-        return _::convert_zipped(self, tgt);
+        return _::convert_zipped(zip_iterator {this->storage}, tgt);
       }
 
       // store_ has to be in common and not in iterator, because
@@ -252,15 +277,14 @@ EVE_ALGO_VIEWS_NAMESPACE
       }
 
       template <relative_conditional_expr C, width_type N>
-       friend auto tagged_dispatch( eve::tag::store_equivalent_,
-                                                   C c,
-                                                   wide<value_type, N> v,
-                                                   zip_iterator<Is...> self )
+       auto store_equivalent(C c, wide<value_type, N> v) const
       {
         static_assert(!C::has_alternative, "not supported, unclear semantics");
 
+        auto self = zip_iterator { this->storage };
+
         auto recursed = kumi::map([c]( auto v_, auto self_ ) {
-          auto [_, v1_, self1_] = store_equivalent(c, v_, self_);
+          auto [_, v1_, self1_] = eve::store_equivalent(c, v_, self_);
           return kumi::make_tuple(v1_, self1_);
         }, v, self);
 
@@ -285,16 +309,6 @@ EVE_ALGO_VIEWS_NAMESPACE
   {
     using base = _::zip_iterator_common<Is...>;
     using base::base;
-
-    template<typename Traits, compatible_zip_iterators<zip_iterator<Is...>> Other>
-    EVE_ABI friend auto tagged_dispatch(preprocess_range_, Traits traits, zip_iterator<Is...> self, Other other)
-    {
-      auto ranges = kumi::map([](auto f_, auto l_) {
-        return as_range(f_, l_);
-      }, self, other);
-
-      return _::preprocess_zip_range(traits, ranges);
-    }
   };
 
   template <iterator I, iterator ... Is>
