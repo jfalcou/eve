@@ -29,14 +29,10 @@ EVE_NAMESPACE::_
       // The scalar approach should be faster for <=2 lanes on Neoverse at least up to V3.
       if constexpr (match_option<condition_key, O, ignore_none_> && (N <= 2))
       {
-        T r = v.get(0);
-
-        for_<1, 1, N>([&](auto i)
+        return eve::_::apply<N>([&](auto... I)
         {
-          r = eve::max(r, v.get(i));
+          return eve::max(v.get(I)...);
         });
-
-        return r;
       }
       else
       {

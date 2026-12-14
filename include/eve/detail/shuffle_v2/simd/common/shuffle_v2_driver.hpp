@@ -9,6 +9,7 @@
 
 #include <eve/detail/shuffle_v2/simplify_plain_shuffle.hpp>
 #include <eve/module/core/regular/if_else.hpp>
+#include <eve/detail/meta.hpp>
 
 EVE_NAMESPACE::_
 {
@@ -28,8 +29,8 @@ template<typename T, typename... Ts>
  auto
 shuffle_emulated_no_group(auto p, kumi::tuple<T, Ts...> xs_)
 {
-  std::array xs = [&]<std::size_t... i>(std::index_sequence<i...>)
-  { return std::array {&get<i>(xs_)...}; }(std::make_index_sequence<sizeof...(Ts) + 1> {});
+  std::array xs = apply<sizeof...(Ts) + 1>([&]<std::size_t... i>(std::integral_constant<std::size_t, i>...)
+  { return std::array {&get<i>(xs_)...}; });
 
   auto shuffled = kumi::map(
       [&]<std::ptrdiff_t... I>(pattern_t<I...>)
@@ -75,7 +76,7 @@ template<typename Tuple>
 constexpr auto
 shuffle_v2_combined_l()
 {
-  constexpr std::ptrdiff_t r = []<std::size_t... i>(std::index_sequence<i...>)
+  constexpr std::ptrdiff_t r = apply<std::tuple_size_v<Tuple>>([]<std::size_t... i>(std::integral_constant<std::size_t, i>...)
   {
     int res = 0;
     for( std::ptrdiff_t l : {std::tuple_element_t<1, std::tuple_element_t<i, Tuple>>::value...} )
@@ -85,7 +86,7 @@ shuffle_v2_combined_l()
       res = l > res ? l : res;
     }
     return res;
-  }(std::make_index_sequence<std::tuple_size_v<Tuple>> {});
+  });
   return index<r>;
 }
 
@@ -277,10 +278,10 @@ struct shuffle_v2_driver_drop_unsued
     constexpr auto p2                = get<0>(p2_selected_wides);
     constexpr auto selected_wides    = get<1>(p2_selected_wides);
 
-    kumi::tuple xs_ = [&]<std::size_t... i>(std::index_sequence<i...>)
+    kumi::tuple xs_ = apply<selected_wides.size()>([&]<std::size_t... i>(std::integral_constant<std::size_t, i>...)
     {
       return kumi::tuple {get<selected_wides[i]>(xs)...};
-    }(std::make_index_sequence<selected_wides.size()> {});
+    });
 
     return shuffle_v2_driver_wide_logicals(selector, p2, g, xs_);
   }
@@ -360,10 +361,10 @@ struct shuffle_v2_driver_aggregation
   static  auto aggregate_componets(kumi::tuple<Ts...> components)
   {
     // No callback - can probably use lambda without inlining problems
-    return [&]<std::size_t... i>(std::index_sequence<i...>)
+    return apply<std::tuple_size_v<decltype(components)> / 2>([&]<std::size_t... i>(std::integral_constant<std::size_t, i>...)
     {
       return kumi::tuple {T {get<2 * i>(components), get<2 * i + 1>(components)}...};
-    }(std::make_index_sequence<std::tuple_size_v<decltype(components)> / 2> {});
+    });
   }
 
   template<typename NativeSelector,
@@ -416,10 +417,10 @@ struct shuffle_v2_driver_bundle
     auto get_one_field = [&]<std::ptrdiff_t i>(index_t<i>)
     { return kumi::map([](auto x) { return get<i>(x); }, xs); };
 
-    return [&]<std::size_t... field_i>(std::index_sequence<field_i...>)
+    return apply<std::tuple_size_v<T>>([&]<std::size_t... field_i>(std::integral_constant<std::size_t, field_i>...)
     {
       return kumi::tuple {get_one_field(index<(std::ptrdiff_t)field_i>)...};
-    }(std::make_index_sequence<std::tuple_size_v<T>> {});
+    });
   }
 
   template<typename Bundle, typename... Ts>

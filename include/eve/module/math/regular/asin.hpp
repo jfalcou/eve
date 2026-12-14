@@ -9,7 +9,6 @@
 
 #include <eve/arch.hpp>
 #include <eve/utility/overload.hpp>
-#include <eve/detail/branch.hpp>
 #include <eve/module/core.hpp>
 #include <eve/module/core/decorator/core.hpp>
 #include <eve/module/math/constant/pio_2.hpp>
@@ -185,7 +184,7 @@ EVE_NAMESPACE
           };
           auto ct1    = T(0x1.4000000000000p-1); // 0.625;
           auto xgtct1 = x > ct1;
-          auto res    = branch<scalar_value<T>>(xgtct1, case_1, case_2)(x);
+          auto res    = if_else(xgtct1, case_1(x), case_2(x));
           if constexpr( simd_value<T> ) { res = if_else(small, x, res); }
           return bit_xor(res, sgn);
         }

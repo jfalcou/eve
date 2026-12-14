@@ -21,19 +21,6 @@
 
 EVE_NAMESPACE::_
 {
-  // Index-based transform: evaluates f once per index and hands all the results to build.
-  template<typename Func, typename Build, std::size_t... I>
-  constexpr decltype(auto) transform(Func &&f, Build &&build, std::index_sequence<I...>)
-  {
-    return EVE_FWD(build)(EVE_FWD(f)(std::integral_constant<std::size_t, I>{})...);
-  }
-
-  template<std::size_t N, typename Func, typename Build>
-  constexpr decltype(auto) transform(Func &&f, Build &&build)
-  {
-    return transform(EVE_FWD(f), EVE_FWD(build), std::make_index_sequence<N>{});
-  }
-
   template<typename Type>
   inline constexpr std::size_t replication = 1;
 

@@ -34,9 +34,10 @@ EVE_ALGO_NAMESPACE
   template <typename T, std::size_t N, typename F>
   EVE_ABI constexpr auto array_map(std::array<T, N> const& x, F f)
   {
-    return [&]<std::size_t ...i>(std::index_sequence<i...>){
-      return std::array{ f(x[i]) ... };
-    }(std::make_index_sequence<N>{});
+    return eve::_::apply<N>([&](auto... I)
+    {
+      return std::array{ f(x[I]) ... };
+    });
   }
 
   template <typename T, typename U, std::size_t N, typename F>
@@ -45,9 +46,10 @@ EVE_ALGO_NAMESPACE
     std::array<U, N> const& y,
     F f)
   {
-    return [&]<std::size_t ...i>(std::index_sequence<i...>){
-      return std::array{ f(x[i], y[i]) ... };
-    }(std::make_index_sequence<N>{});
+    return eve::_::apply<N>([&](auto... I)
+    {
+      return std::array{ f(x[I], y[I]) ... };
+    });
   }
 
   template <typename T, std::size_t N, typename Op>
@@ -72,19 +74,13 @@ EVE_ALGO_NAMESPACE
       }
     };
 
-
-    template <typename T, std::size_t N, typename Op, std::size_t...i>
-    EVE_ABI constexpr std::size_t impl(std::array<T, N> x, Op op, std::index_sequence<i...>) const {
-      std::size_t res = N;
-      cmov_if_lambda<T, N, Op> update_res_if {&x, &op, &res };
-      (update_res_if(N - i - 1), ...);
-      return res;
-    }
-
-    template <typename T, std::size_t N, typename Op, std::size_t...idxs>
+    template <typename T, std::size_t N, typename Op>
     EVE_ABI constexpr std::size_t operator()(std::array<T, N> x, Op op) const
     {
-      return impl(x, op, std::make_index_sequence<N>{});
+      std::size_t res = N;
+      cmov_if_lambda<T, N, Op> update_res_if {&x, &op, &res };
+      eve::_::unroll<N>([&](auto i) { update_res_if(N - i - 1); });
+      return res;
     }
   } inline constexpr find_branchless;
 }
