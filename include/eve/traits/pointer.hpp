@@ -7,6 +7,8 @@
 //==================================================================================================
 #pragma once
 
+#include <eve/detail/traits.hpp>
+
 #include <type_traits>
 
 EVE_NAMESPACE::_

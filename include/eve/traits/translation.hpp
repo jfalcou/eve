@@ -8,6 +8,7 @@
 #pragma once
 
 #include <eve/utility/as.hpp>
+#include <eve/detail/traits.hpp>
 #include <eve/detail/meta.hpp>
 
 #include <type_traits>
