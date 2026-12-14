@@ -173,7 +173,8 @@ EVE_NAMESPACE
               x      = oneminus(((-(x * c) / (T(2) - c)) - x));
             }
             T z;
-            if constexpr( current_api >= avx512 ) z = ldexp[if_(!xltminlog2).else_(T(0))](x, k);
+            if constexpr( simd_value<T> && current_api >= avx512 )
+              z = ldexp[if_(!xltminlog2).else_(T(0))](x, k);
             else if constexpr( O::contains(pedantic) ) z = ldexp[pedantic](x, k);
             else
             {

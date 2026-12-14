@@ -161,7 +161,8 @@ EVE_NAMESPACE
         }
 
         T z;
-        if constexpr( current_api >= avx512 ) z = ldexp[if_(!xltminlog10).else_(T(0))](c, k);
+        if constexpr( simd_value<T> && current_api >= avx512 )
+          z = ldexp[if_(!xltminlog10).else_(T(0))](c, k);
         else if constexpr( O::contains(pedantic) ) z = ldexp[pedantic](c, k);
         else
         {
