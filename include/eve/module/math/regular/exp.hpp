@@ -128,7 +128,7 @@ EVE_NAMESPACE
           else
           {
             wide<T> xx(x);
-            return exp(xx).get(0);
+            return exp[o](xx).get(0);
           }
         }
         else
