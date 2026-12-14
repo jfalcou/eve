@@ -576,10 +576,10 @@ namespace tts
 
 
   template<typename Fn, typename Wm, typename... Args>
-  auto map(Fn&& f, Wm&& wm, Args&&... args) -> eve::as_wide_t<decltype(f(eve::_::get_at(wm, 0), eve::_::get_at(args, 0)...)), eve::width_v<Wm>>
+  auto map(Fn&& f, Wm&& wm, Args&&... args) -> eve::as_wide_t<decltype(f(eve::_::get_at<0>(wm), eve::_::get_at<0>(args)...)), eve::width_v<Wm>>
   {
-    using r_t = eve::as_wide_t<decltype(f(eve::_::get_at(wm, 0), eve::_::get_at(args, 0)...)), eve::width_v<Wm>>;
-    auto call_f = [&](auto idx) { return f(eve::_::get_at(wm, idx), eve::_::get_at(args, idx)...); };
+    using r_t = eve::as_wide_t<decltype(f(eve::_::get_at<0>(wm), eve::_::get_at<0>(args)...)), eve::width_v<Wm>>;
+    auto call_f = [&]<std::size_t I>(std::integral_constant<std::size_t, I>) { return f(eve::_::get_at<I>(wm), eve::_::get_at<I>(args)...); };
     return eve::_::apply<eve::width_v<Wm>>([&](auto... I) { return r_t{call_f(I)...}; });
   }
 
