@@ -8,6 +8,7 @@
 #pragma once
 
 #include <eve/detail/abi.hpp>
+#include <eve/detail/traits.hpp>
 #include <eve/detail/concepts.hpp>
 #include <eve/deps/kumi.hpp>
 #include <eve/types/float16.hpp>
@@ -250,18 +251,4 @@ EVE_NAMESPACE::_
     return for_until_impl_<Begin, Step>(std::make_integer_sequence<decltype(Begin), (End - Begin + Step - 1) / Step>{}, f);
   }
 
-  template <bool>
-  struct conditional_impl_ {
-      template <typename T, typename U>
-      using type = U;
-  };
-
-  template <>
-  struct conditional_impl_<true> {
-      template <typename T, typename U>
-      using type = T;
-  };
-
-  template <bool test, typename T, typename U>
-  using conditional_t = conditional_impl_<test>:: template type<T, U>;
 }

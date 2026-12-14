@@ -8,6 +8,7 @@
 #pragma once
 
 #include <eve/concept/value.hpp>
+#include <eve/detail/traits.hpp>
 #include <eve/traits/as_floating_point.hpp>
 
 EVE_NAMESPACE::_

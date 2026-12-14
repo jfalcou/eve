@@ -10,6 +10,7 @@
 #include <eve/concept/value.hpp>
 #include <eve/deps/kumi.hpp>
 #include <eve/detail/wide_forward.hpp>
+#include <eve/detail/traits.hpp>
 
 EVE_NAMESPACE
 {
