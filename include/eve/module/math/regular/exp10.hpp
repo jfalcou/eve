@@ -160,13 +160,23 @@ EVE_NAMESPACE
           c = inc(x2 + x2);
         }
 
-        auto z = ldexp[pedantic](c, k);
+        T z;
+        if constexpr( current_api >= avx512 ) z = ldexp[if_(!xltminlog10).else_(T(0))](c, k);
+        else if constexpr( O::contains(pedantic) ) z = ldexp[pedantic](c, k);
+        else
+        {
+          k = if_else(xltminlog10 || xgemaxlog10 || is_nan(k), zero, k);
+          z = ldexp[raw](c, k);
+        }
 
         // SIMD value fixes
         if constexpr( simd_value<T> )
         {
-          z = if_else(is_nan(x), x, z);
-          z = if_else(xltminlog10, zero, z);
+          if constexpr( !(current_api >= avx512) )
+          {
+            z = if_else(is_nan(x), x, z);
+            z = if_else(xltminlog10, zero, z);
+          }
           z = if_else(xgemaxlog10, inf(as(x)), z);
         }
         return z;

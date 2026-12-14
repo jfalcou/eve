@@ -168,11 +168,21 @@ EVE_NAMESPACE
               T    c = fnma(t, h, x); // x-h*t
               x      = oneminus(((-(x * c) / (T(2) - c)) - x));
             }
-            auto z = ldexp[pedantic](x, k);
+            T z;
+            if constexpr( current_api >= avx512 ) z = ldexp[if_(!xltminlog2).else_(T(0))](x, k);
+            else if constexpr( O::contains(pedantic) ) z = ldexp[pedantic](x, k);
+            else
+            {
+              k = if_else(xltminlog2 || xgemaxlog2 || is_nan(k), zero, k);
+              z = ldexp[raw](x, k);
+            }
             if constexpr( simd_value<T> )
             {
-              z = if_else(is_nan(x),  x, z);
-              z = if_else(xltminlog2, eve::zero, z);
+              if constexpr( !(current_api >= avx512) )
+              {
+                z = if_else(is_nan(x),  x, z);
+                z = if_else(xltminlog2, eve::zero, z);
+              }
               z = if_else(xgemaxlog2, inf(eve::as(x)), z);
             }
             return z;
