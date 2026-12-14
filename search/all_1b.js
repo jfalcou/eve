@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['you_20check_20for_20any_0',['you check for any',['../group__eve__core__reduction.html#autotoc_md11',1,'Should you check for any?'],['../group__eve__core__reduction.html#autotoc_md13',1,'Should you check for any?']]]
+  ['x_20width_0',['SIMD registers as Type x Width',['../design_rationale.html#rationale-simd',1,'']]]
 ];

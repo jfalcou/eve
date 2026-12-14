@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['to_5fstr_0',['to_str',['https://jfalcou.github.io/kumi/group__kumi__utility.html#gaf4584fa9d1d39f32081265df16e00364',1,]]],
+  ['to_5fstr_0',['to_str',['https://jfalcou.github.io/kumi/group__kumi__to__str.html#gab7040f7a822d687b726a2293e76d912f',1,]]],
   ['traits_1',['traits',['../structeve_1_1algo_1_1traits.html#a6a9c4c71cf91ec7fcb85865532c3c99b',1,'eve::algo::traits::traits(Options &amp;&amp;... options)'],['../structeve_1_1algo_1_1traits.html#a48d3a9454b62e338621b595f7b59a385',1,'eve::algo::traits::traits(rbr::settings&lt; Options... &gt; const &amp;options)']]],
   ['translate_2',['translate',['../namespaceeve.html#a2ca18720b2c0736de236fbbd8b003ab8',1,'eve::translate(V const &amp;val)'],['../namespaceeve.html#ae1475d9cc84bb8240682ba568181e438',1,'eve::translate(std::array&lt; T, N &gt; val)'],['../namespaceeve.html#ada1ba8e1e37fd686504f999733346ce9',1,'eve::translate(as&lt; V &gt;)']]],
   ['translate_5finto_3',['translate_into',['../namespaceeve.html#a7aace9b576e8124d3d1130b5e181caf9',1,'eve']]],

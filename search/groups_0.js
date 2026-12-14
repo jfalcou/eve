@@ -1,17 +1,5 @@
 var searchData=
 [
-  ['accuracy_20helpers_0',['Accuracy helpers',['../group__eve__core__accuracy.html',1,'']]],
-  ['add_20family_1',['Fused multiply add family',['../group__eve__core__fma__family.html',1,'']]],
-  ['algorithm_20traits_2',['Algorithm Traits',['../group__eve__algo__traits__dev.html',1,'']]],
-  ['algorithms_3',['Algorithms',['../group__eve__algos.html',1,'Algorithms'],['https://jfalcou.github.io/kumi/group__kumi__algorithm.html',1,'Algorithms']]],
-  ['algorithms_20and_20views_4',['Algorithms and Views',['../group__eve__algorithms.html',1,'']]],
-  ['algorithms_20concepts_5',['Algorithms Concepts',['../group__eve__algo__concepts.html',1,'']]],
-  ['and_20associated_20functions_6',['and associated Functions',['https://jfalcou.github.io/kumi/group__kumi__array__related.html',1,'Power Types and associated Functions'],['https://jfalcou.github.io/kumi/group__kumi__record__related.html',1,'Record Types and associated Functions'],['https://jfalcou.github.io/kumi/group__kumi__tuple__related.html',1,'Tuple Types and associated Functions']]],
-  ['and_20functions_7',['Utility Types and Functions',['https://jfalcou.github.io/kumi/group__kumi__utility.html',1,'']]],
-  ['and_20helpers_8',['Architecture related Types and Helpers',['../group__eve__arch.html',1,'']]],
-  ['and_20types_9',['Lanes and types',['../group__eve__algo__options__types.html',1,'']]],
-  ['and_20views_10',['Algorithms and Views',['../group__eve__algorithms.html',1,'']]],
-  ['architecture_20related_20types_20and_20helpers_11',['Architecture related Types and Helpers',['../group__eve__arch.html',1,'']]],
-  ['arithmetic_20operations_12',['Arithmetic operations',['../group__eve__core__arithmetic.html',1,'']]],
-  ['associated_20functions_13',['associated Functions',['https://jfalcou.github.io/kumi/group__kumi__array__related.html',1,'Power Types and associated Functions'],['https://jfalcou.github.io/kumi/group__kumi__record__related.html',1,'Record Types and associated Functions'],['https://jfalcou.github.io/kumi/group__kumi__tuple__related.html',1,'Tuple Types and associated Functions']]]
+  ['_5fc_0',['kumi::literals::operator&quot;&quot;_c',['https://jfalcou.github.io/kumi/group__kumi__literals__c.html',1,'']]],
+  ['_5fid_1',['kumi::literals::operator&quot;&quot;_id',['https://jfalcou.github.io/kumi/group__kumi__literals__id.html',1,'']]]
 ];

@@ -31,7 +31,7 @@ var searchData=
   ['sinhcosh_28',['sinhcosh',['../group__eve__math__hyper.html#ga780fd5136b6d43175ecd6fde88dc0f70',1,'eve']]],
   ['sixth_29',['sixth',['../group__eve__math__constants.html#ga34d09c7266d9a9f15cd63151b15778e2',1,'eve']]],
   ['size_5for_5fv_30',['size_or_v',['https://jfalcou.github.io/kumi/group__kumi__function__size__or__v.html#ga1aeb494d781c6a1d8f48168f4f093afe',1,'kumi::function']]],
-  ['size_5fv_31',['size_v',['https://jfalcou.github.io/kumi/group__kumi__generic__traits.html#ga4dd894f30adf7e5f7ae95124f66d8adb',1,'kumi::size_v'],['https://jfalcou.github.io/kumi/group__kumi__generic__traits.html#ga4dd894f30adf7e5f7ae95124f66d8adb',1,'kumi::size_v']]],
+  ['size_5fv_31',['size_v',['https://jfalcou.github.io/kumi/group__kumi__size__v.html#ga4dd894f30adf7e5f7ae95124f66d8adb',1,'kumi::size_v'],['https://jfalcou.github.io/kumi/group__kumi__size__v.html#ga4dd894f30adf7e5f7ae95124f66d8adb',1,'kumi::size_v']]],
   ['slide_5fleft_32',['slide_left',['../group__eve__core__named__shuffles.html#ga06f45fd6acf2d0720f511c613fc24ad0',1,'eve']]],
   ['smallestposval_33',['smallestposval',['../group__eve__core__constants.html#gadf2de69a7c166758ea2c4643e0fae62e',1,'eve']]],
   ['sort_34',['sort',['../group__eve__core__simd.html#gafd1cf1dd690536fde5d1a726d437a976',1,'eve']]],

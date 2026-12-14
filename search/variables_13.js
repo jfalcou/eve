@@ -10,7 +10,7 @@ var searchData=
   ['three_5fo_5f4_7',['three_o_4',['../group__eve__math__constants.html#ga62fbd8d516967e29ea1999be485539ec',1,'eve']]],
   ['three_5fpio_5f4_8',['three_pio_4',['../group__eve__math__constants.html#gaeaac995add2aac154468e039c9e5d441',1,'eve']]],
   ['tie_9',['tie',['https://jfalcou.github.io/kumi/group__kumi__tie.html#ga79c564af50f6eb1c4aa6dac7f08337cf',1,'kumi::tie'],['https://jfalcou.github.io/kumi/group__kumi__tie.html#ga79c564af50f6eb1c4aa6dac7f08337cf',1,'kumi::tie']]],
-  ['tie_5fas_5frecord_10',['tie_as_record',['https://jfalcou.github.io/kumi/group__kumi__record__related.html#ga45b4db8f009ab12f62d938338d29d536',1,'kumi::tie_as_record'],['https://jfalcou.github.io/kumi/group__kumi__record__related.html#ga45b4db8f009ab12f62d938338d29d536',1,'kumi::tie_as_record']]],
+  ['tie_5fas_5frecord_10',['tie_as_record',['https://jfalcou.github.io/kumi/group__kumi__tie__as__record.html#ga45b4db8f009ab12f62d938338d29d536',1,'kumi::tie_as_record'],['https://jfalcou.github.io/kumi/group__kumi__tie__as__record.html#ga45b4db8f009ab12f62d938338d29d536',1,'kumi::tie_as_record']]],
   ['tiles_11',['tiles',['https://jfalcou.github.io/kumi/group__kumi__tiles.html#ga3d1b4a8309328d854d7b6234fde3aeb0',1,'kumi::tiles'],['https://jfalcou.github.io/kumi/group__kumi__tiles.html#ga3d1b4a8309328d854d7b6234fde3aeb0',1,'kumi::tiles']]],
   ['to_5farray_12',['to_array',['https://jfalcou.github.io/kumi/group__kumi__to__array.html#ga915a6c331bad66be764b814af9f2260f',1,'kumi::to_array'],['https://jfalcou.github.io/kumi/group__kumi__to__array.html#ga915a6c331bad66be764b814af9f2260f',1,'kumi::to_array']]],
   ['to_5fnearest_13',['to_nearest',['../group__eve__core__decorators.html#gaab43d9045804a4363af05363852344ff',1,'eve']]],

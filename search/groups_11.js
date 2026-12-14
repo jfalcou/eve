@@ -1,12 +1,11 @@
 var searchData=
 [
-  ['shuffles_0',['Named Shuffles',['../group__eve__core__named__shuffles.html',1,'']]],
-  ['simd_20concepts_1',['SIMD Concepts',['../group__eve__simd__concepts.html',1,'']]],
-  ['simd_20related_20types_2',['SIMD related types',['../group__eve__simd__types.html',1,'']]],
-  ['simd_20specific_20operations_3',['SIMD Specific Operations',['../group__eve__core__simd.html',1,'']]],
-  ['single_5fpass_4',['single_pass',['../group__eve__algo__single__pass.html',1,'']]],
-  ['sparse_5foutput_5',['sparse_output',['../group__eve__algo__sparse__output.html',1,'']]],
-  ['special_20functions_6',['Special functions',['../group__eve__special.html',1,'']]],
-  ['specific_20operations_7',['SIMD Specific Operations',['../group__eve__core__simd.html',1,'']]],
-  ['structured_20types_20management_8',['Structured Types Management',['../group__eve__struct.html',1,'']]]
+  ['range_20preconditions_0',['Range preconditions',['../group__eve__algo__options__data.html',1,'']]],
+  ['record_20related_20traits_1',['Record Related Traits',['https://jfalcou.github.io/kumi/group__kumi__record__traits.html',1,'']]],
+  ['record_20types_20and_20associated_20functions_2',['Record Types and associated Functions',['https://jfalcou.github.io/kumi/group__kumi__record__related.html',1,'']]],
+  ['reductions_3',['Reductions',['https://jfalcou.github.io/kumi/group__kumi__reductions.html',1,'Generalized Reductions'],['../group__eve__core__reduction.html',1,'Reductions']]],
+  ['related_20traits_4',['Related Traits',['https://jfalcou.github.io/kumi/group__kumi__record__traits.html',1,'Record Related Traits'],['https://jfalcou.github.io/kumi/group__kumi__tuple__traits.html',1,'Tuple Related Traits']]],
+  ['related_20types_5',['SIMD related types',['../group__eve__simd__types.html',1,'']]],
+  ['related_20types_20and_20helpers_6',['Architecture related Types and Helpers',['../group__eve__arch.html',1,'']]],
+  ['restructurings_7',['Restructurings',['https://jfalcou.github.io/kumi/group__kumi__restructurings.html',1,'']]]
 ];

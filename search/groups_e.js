@@ -1,9 +1,8 @@
 var searchData=
 [
-  ['points_0',['Extensions points',['../group__eve__extensions.html',1,'']]],
-  ['polynomial_20functions_1',['Polynomial functions',['../group__eve__polynomial.html',1,'']]],
-  ['power_20types_20and_20associated_20functions_2',['Power Types and associated Functions',['https://jfalcou.github.io/kumi/group__kumi__array__related.html',1,'']]],
-  ['preconditions_3',['Range preconditions',['../group__eve__algo__options__data.html',1,'']]],
-  ['predicates_4',['Predicates',['../group__eve__core__predicates.html',1,'']]],
-  ['projections_5',['Projections',['https://jfalcou.github.io/kumi/group__kumi__index__projections.html',1,'Index-wise Projections'],['https://jfalcou.github.io/kumi/group__kumi__projections.html',1,'Projections'],['https://jfalcou.github.io/kumi/group__kumi__type__projections.html',1,'Type-wise Projections']]]
+  ['operations_0',['SIMD Specific Operations',['../group__eve__core__simd.html',1,'']]],
+  ['operations_1',['operations',['../group__eve__core__arithmetic.html',1,'Arithmetic operations'],['../group__eve__core__internal.html',1,'IEEE operations'],['../group__eve__core__logical.html',1,'Logical operations']]],
+  ['operators_2',['Element-wise operators',['https://jfalcou.github.io/kumi/group__kumi__elementwise.html',1,'']]],
+  ['options_3',['Options',['../group__eve__algo__traits.html',1,'']]],
+  ['overflow_4',['overflow',['../group__eve__algo__overflow.html',1,'']]]
 ];
