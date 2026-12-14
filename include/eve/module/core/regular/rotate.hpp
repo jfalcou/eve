@@ -10,16 +10,14 @@
 
 #include <eve/arch.hpp>
 #include <eve/detail/meta.hpp>
-#include <eve/detail/overload.hpp>
+#include <eve/concept/vectorized.hpp>
+#include <eve/utility/overload.hpp>
 #include <eve/utility/pattern.hpp>
 
 #include <array>
 
 EVE_NAMESPACE
 {
-// TODO DOC is it to be in user interface ?
-// Why is the implementation split ?
-// Why is this function still old-style ?
 //================================================================================================
 //! @addtogroup eve_core
 //! @{
@@ -56,7 +54,20 @@ EVE_NAMESPACE
 //!
 //!  @}
 //================================================================================================
-  EVE_MAKE_CALLABLE(rotate_, rotate);
+  template<typename Options>
+  struct rotate_t : callable<rotate_t, Options>
+  {
+    template<simd_value T, std::ptrdiff_t M>
+    EVE_ABI constexpr T operator()(T x, index_t<M>) const noexcept
+    requires(M <= T::size())
+    {
+      return EVE_DISPATCH_CALL(x, index<M>);
+    }
+
+    EVE_CALLABLE_OBJECT(rotate_t, rotate_);
+  };
+
+  inline constexpr auto rotate = functor<rotate_t>;
 
   template<std::ptrdiff_t M, width_type N>
   inline constexpr auto rotate_pattern = fix_pattern<N>(
