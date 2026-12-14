@@ -54,11 +54,10 @@ requires sve_abi<abi_t<T, N>>
 
     if constexpr( wide<T, N>::size() < eve::fundamental_width_v<T> )
     {
-      return [&]<std::size_t... i>(std::index_sequence<i...>)
+      return eve::_::apply<eve::fundamental_width_v<T> - N>([&](auto... i)
       {
         return make(as<wide<T, fundamental_width_v<T>>> {}, v, vs..., ((void)i, 0)...);
-      }
-      (std::make_index_sequence<fundamental_width_v<T> - N> {});
+      });
     }
     else
     {

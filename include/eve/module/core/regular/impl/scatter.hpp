@@ -55,9 +55,9 @@ EVE_NAMESPACE::_
       auto base = unalign(get<2>(se));
 
       // Scatter all (clang doesn't like capturing structured bindings)
-      eve::_::for_<0, 1, T::size()>([&](auto... I) {
-                                      ( scatter_helper_t::sc<T, O>(base, idx, I,get<0>(se),get<1>(se)), ...); }
-                                   );
+      eve::_::apply<T::size()>([&](auto... I) {
+        ( scatter_helper_t::sc<T, O>(base, idx, I,get<0>(se),get<1>(se)), ...);
+      });
     }
   }
 }
