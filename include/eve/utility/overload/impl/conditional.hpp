@@ -18,7 +18,7 @@ EVE_NAMESPACE
     , typename OptionsValues
     , typename... Options
     >
-    struct conditional_callable_impl : callable<Func, OptionsValues, Options...>
+    struct conditional_callable_impl : eve::callable<Func, OptionsValues, Options...>
     {
       using func_t =  Func<OptionsValues>;
 

@@ -12,7 +12,7 @@
 EVE_NAMESPACE::_
 {
   template<typename Options>
-  struct insert_t : callable<insert_t, Options>
+  struct insert_t : eve::callable<insert_t, Options>
   {
     template<typename Wide, typename Val>
      constexpr void operator()(Wide& w, std::size_t idx, Val v) const noexcept
@@ -26,7 +26,7 @@ EVE_NAMESPACE::_
   inline constexpr auto insert = functor<insert_t>;
 
   template<typename Options>
-  struct extract_t : callable<extract_t, Options>
+  struct extract_t : eve::callable<extract_t, Options>
   {
     template<typename Wide>
      constexpr element_type_t<Wide> operator()(Wide w, std::size_t idx) const noexcept

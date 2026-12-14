@@ -9,7 +9,6 @@
 
 #include <eve/detail/implementation.hpp>
 #include <eve/forward.hpp>
-#include <eve/detail/overload.hpp>
 #include <eve/utility/as.hpp>
 #include <eve/concept/value.hpp>
 #include <eve/module/core/constant/false.hpp>

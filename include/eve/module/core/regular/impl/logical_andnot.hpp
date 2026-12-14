@@ -9,7 +9,6 @@
 
 #include <eve/concept/value.hpp>
 #include <eve/detail/implementation.hpp>
-#include <eve/detail/overload.hpp>
 
 EVE_NAMESPACE::_
 {
