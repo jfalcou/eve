@@ -96,13 +96,15 @@ template<typename Internal> struct shuffle_reverse_arguments
   }
 
    auto operator()(auto... args) const noexcept
-  requires(matched_shuffle<decltype(get<0>(impl(args...)))>)
+  requires(matched_shuffle<
+           decltype(get<0>(std::declval<shuffle_reverse_arguments const&>().impl(args...)))>)
   {
     return impl(args...);
   }
 
    auto operator()(auto... args) const noexcept
-  requires(shuffle_user_error<decltype(impl(args...))>)
+  requires(shuffle_user_error<
+           decltype(std::declval<shuffle_reverse_arguments const&>().impl(args...))>)
   {
     auto error = impl(args...);
     static_assert(!shuffle_user_error<decltype(error)>);
