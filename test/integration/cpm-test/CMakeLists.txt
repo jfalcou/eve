@@ -16,7 +16,6 @@ include(cpm.cmake)
 CPMAddPackage ( NAME eve
                 GIT_REPOSITORY "https://github.com/jfalcou/eve.git"
                 GIT_TAG "${GIT_BRANCH}"
-                OPTIONS "EVE_BUILD_TEST OFF"
               )
 
 # Use eve
