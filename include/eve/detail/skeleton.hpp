@@ -35,6 +35,12 @@ EVE_NAMESPACE::_
     { func(eve::_::get_at(ts, 0)...) };
   };
 
+  template<typename V, std::ptrdiff_t N>
+  extern as_wide_t<V, N> wide_result_type;
+
+  template<product_type V, std::ptrdiff_t N>
+  extern kumi::as_tuple_t<V, apply_as_wide<N>::template type> wide_result_type<V, N>;
+
   // Compute a transformed wide type
   template<typename F, typename... Ts>
   struct wide_result;
@@ -53,13 +59,7 @@ EVE_NAMESPACE::_
     using value_t                       = decltype(std::declval<F>()(eve::_::get_at(std::declval<Ts>(), 0)...));
     using fixed_t                       = lanes_t<card_v>;
 
-    template<typename S> struct widen : as_wide<S, card_v> {};
-
-    using base  = _::conditional_t< eve::product_type<value_t>
-                                    , kumi::as_tuple<value_t,widen>
-                                    , as_wide<value_t, card_v>
-                                    >;
-    using type = typename base::type;
+    using type = decltype(_::wide_result_type<value_t, card_v>);
   };
 
   template<typename Out, typename... Bs>
