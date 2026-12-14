@@ -201,15 +201,15 @@ EVE_ALGO_VIEWS_NAMESPACE
     EVE_ABI auto end()   const { return map_convert(base.end(),   load_op, store_op); }
 
     template<typename Traits>
-    EVE_ABI friend auto tagged_dispatch(preprocess_range_, Traits tr, map_range self)
+    EVE_ABI auto preprocess_range(Traits tr) const
     {
       auto tr2       = default_to(tr, traits {consider_types_key = types_to_consider{}});
-      auto processed = preprocess_range(tr2, self.base);
+      auto processed = eve::algo::preprocess_range(tr2, base);
 
       return preprocess_range_result {
           processed.traits(),
-          map_convert(processed.begin(), self.load_op, self.store_op),
-          map_convert(processed.end(),   self.load_op, self.store_op)
+          map_convert(processed.begin(), load_op, store_op),
+          map_convert(processed.end(),   load_op, store_op)
       };
     }
   };
@@ -287,18 +287,18 @@ EVE_ALGO_VIEWS_NAMESPACE
 
     template <typename Traits>
     EVE_ABI
-    friend auto tagged_dispatch(preprocess_range_, Traits tr, map_iterator f, map_iterator l)
+    auto preprocess_range(Traits tr, map_iterator l) const
       requires (!iterator<I>)
     {
-      return preprocess_range(tr, map_convert(as_range(f.base, l.base), f.load_op, f.store_op));
+      return eve::algo::preprocess_range(tr, map_convert(as_range(base, l.base), load_op, store_op));
     }
 
     template <typename Traits>
     EVE_ABI
-    friend auto tagged_dispatch(preprocess_range_, Traits tr, map_iterator f, unaligned_me l)
+    auto preprocess_range(Traits tr, unaligned_me l) const
       requires (!iterator<I>) && (!std::same_as<I, unaligned_t<I>>)
     {
-      return preprocess_range(tr, map_convert(as_range(f.base, l.base), f.load_op, f.store_op));
+      return eve::algo::preprocess_range(tr, map_convert(as_range(base, l.base), load_op, store_op));
     }
 
     // eve::iterator -------------
@@ -343,16 +343,13 @@ EVE_ALGO_VIEWS_NAMESPACE
       return loaded;
     }
 
-    EVE_ABI friend auto tagged_dispatch(eve::tag::store_equivalent_,
-                                                relative_conditional_expr auto c,
-                                                auto v,
-                                                map_iterator self)
+    EVE_ABI auto store_equivalent(relative_conditional_expr auto c, auto v) const
       requires iterator<I> && (!std::same_as<StoreOp, nothing_t>)
     {
-      auto bound_store = _::bind_store_op<I>(self.store_op);
+      auto bound_store = _::bind_store_op<I>(store_op);
       auto c1 = map_alternative( c, bound_store );
       auto v1 = bound_store(v);
-      return kumi::make_tuple(c1, v1, self.base);
+      return kumi::make_tuple(c1, v1, base);
     }
   };
 }

@@ -20,11 +20,9 @@ struct my_ptr
 
   using value_type = std::uint32_t;
 
-  EVE_ABI friend
-  auto store_equivalent_(eve::_::adl_helper_t const&, eve::cpu_ const&, eve::callable_options auto const&,
-                         auto ignore, u32s, my_ptr self)
+  EVE_ABI auto store_equivalent(auto ignore, u32s) const
   {
-    return kumi::make_tuple(ignore, u8s{3}, self.equivalent);
+    return kumi::make_tuple(ignore, u8s{3}, equivalent);
   }
 
   EVE_ABI auto unalign() const noexcept { return equivalent; }
