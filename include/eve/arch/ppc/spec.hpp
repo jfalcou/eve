@@ -25,10 +25,6 @@ EVE_NAMESPACE
 //==================================================================================================
 // PPC SIMD ABI
 
-// #  ifndef EVE_NO_DENORMALS
-// #    define EVE_NO_DENORMALS
-// #  endif
-
 #if !defined(__APPLE_CC__) || __APPLE_CC__ <= 1 || __GNUC__ >= 4
 #  include <altivec.h>
 #endif
