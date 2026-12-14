@@ -9,7 +9,6 @@
 
 #include <eve/utility/assert.hpp>
 #include <eve/concept/value.hpp>
-#include <eve/detail/overload.hpp>
 #include <eve/module/core/regular/floor.hpp>
 #include <eve/module/core/regular/if_else.hpp>
 #include <eve/module/core/regular/is_nan.hpp>
