@@ -24,7 +24,7 @@ EVE_NAMESPACE::_
     }
     else
     {
-      wide<eve::make_integer_t<sizeof(T), unsigned>, fundamental_width_v<T>> indices{
+      wide<_::make_integer_t<sizeof(T), unsigned>, fundamental_width_v<T>> indices{
         [](auto i) { return (i + M) % N; }
       };
       return svtbl(x, indices);

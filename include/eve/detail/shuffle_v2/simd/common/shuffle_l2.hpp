@@ -23,7 +23,7 @@ template<arithmetic_scalar_value T, width_type N>
  auto
 up_element_size(wide<T, N> x)
 {
-  using T1 = eve::make_integer_t<sizeof(T) * 2, unsigned>;
+  using T1 = _::make_integer_t<sizeof(T) * 2, unsigned>;
   return eve::bit_cast(x, eve::as<wide<T1, N / 2>> {});
 }
 

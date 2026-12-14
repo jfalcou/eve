@@ -150,14 +150,14 @@ template<integral_simd_value In, integral_scalar_value Out>
   if constexpr( sizeof(in_t) / sizeof(out_t) > 2 )
   {
     using s_t    = _::conditional_t<std::is_signed_v<in_t>, signed, unsigned>;
-    using next_t = eve::make_integer_t<sizeof(in_t) / 2, s_t>;
+    using next_t = _::make_integer_t<sizeof(in_t) / 2, s_t>;
     return convert(convert(v0, as<next_t> {}), tgt);
   }
   // Convert from small to very large is a chain of upward convert
   else if constexpr( sizeof(out_t) / sizeof(in_t) > 2 )
   {
     using s_t    = _::conditional_t<std::is_signed_v<in_t>, signed, unsigned>;
-    using next_t = eve::make_integer_t<sizeof(in_t) * 2, s_t>;
+    using next_t = _::make_integer_t<sizeof(in_t) * 2, s_t>;
     return convert(convert(v0, as<next_t> {}), tgt);
   }
   else { return bit_cast(v0, as<wide<Out, In::size()>> {}); }

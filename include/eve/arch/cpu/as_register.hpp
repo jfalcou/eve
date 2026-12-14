@@ -16,6 +16,7 @@
 #include <eve/traits/as_wide.hpp>
 #include <cstring>
 #include <array>
+#include <utility>
 
 EVE_NAMESPACE::_
 {
@@ -44,13 +45,33 @@ EVE_NAMESPACE::_
   //================================================================================================
   // Special case : product_type
   //================================================================================================
-  template<width_type N>
-  struct apply_as_wide
+  // Turn every element of a product type into a wide of the given width: the result is the
+  // kumi::tuple of the widened elements directly (no indirection through a Meta wrapper).
+  // Non-product types degrade to a single widened element, mirroring kumi::as_tuple's
+  // fallback, so the trait is total and safe to reference in both arms of a conditional.
+  template<typename T, width_type N, typename Seq>
+  struct apply_as_wide_impl;
+
+  template<typename T, width_type N, std::size_t... I>
+  struct apply_as_wide_impl<T, N, std::index_sequence<I...>>
   {
-    template<typename T>
-    using type = std::type_identity<eve::as_wide_t<T, N>>;
+    using type = kumi::tuple<eve::as_wide_t<kumi::element_t<I, T>, N>...>;
+  };
+
+  template<typename T, width_type N, bool = eve::product_type<T>>
+  struct apply_as_wide;
+
+  template<typename T, width_type N>
+  struct apply_as_wide<T, N, true> : apply_as_wide_impl<T, N, std::make_index_sequence<kumi::size_v<T>>>
+  {
+  };
+
+  template<typename T, width_type N>
+  struct apply_as_wide<T, N, false>
+  {
+    using type = kumi::tuple<eve::as_wide_t<T, N>>;
   };
 
   template<eve::product_type T, width_type N>
-  extern kumi::as_tuple_t<T, _::apply_as_wide<N>::template type> as_register<T, N, eve::bundle_>;
+  extern typename _::apply_as_wide<T, N>::type as_register<T, N, eve::bundle_>;
 }

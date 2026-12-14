@@ -16,6 +16,7 @@
 #include <type_traits>
 #include <utility>
 #include <cstddef>
+#include <cstdint>
 
 EVE_NAMESPACE::_
 {
@@ -65,4 +66,52 @@ EVE_NAMESPACE::_
   {
     return for_until_impl_<Begin, Step>(std::make_integer_sequence<decltype(Begin), (End - Begin + Step - 1) / Step>{}, f);
   }
+
+  // Generate integral types from sign + size
+  template<std::size_t Size, typename Sign = unsigned>
+  struct make_integer;
+
+  template<>
+  struct make_integer<1, signed>
+  {
+    using type = std::int8_t;
+  };
+  template<>
+  struct make_integer<2, signed>
+  {
+    using type = std::int16_t;
+  };
+  template<>
+  struct make_integer<4, signed>
+  {
+    using type = std::int32_t;
+  };
+  template<>
+  struct make_integer<8, signed>
+  {
+    using type = std::int64_t;
+  };
+  template<>
+  struct make_integer<1, unsigned>
+  {
+    using type = std::uint8_t;
+  };
+  template<>
+  struct make_integer<2, unsigned>
+  {
+    using type = std::uint16_t;
+  };
+  template<>
+  struct make_integer<4, unsigned>
+  {
+    using type = std::uint32_t;
+  };
+  template<>
+  struct make_integer<8, unsigned>
+  {
+    using type = std::uint64_t;
+  };
+
+  template<std::size_t Size, typename Sign = unsigned>
+  using make_integer_t = typename make_integer<Size, Sign>::type;
 }

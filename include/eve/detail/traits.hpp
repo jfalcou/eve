@@ -8,6 +8,7 @@
 #pragma once
 
 #include <eve/config.hpp>
+#include <eve/deps/kumi.hpp>
 
 #include <algorithm>
 #include <cstddef>
@@ -156,19 +157,16 @@ EVE_NAMESPACE::_
   inline constexpr std::size_t replication_v<Type> = replication<std::remove_cvref_t<Type>>;
 
   // Largest replication count amongst a pack of types. Scalars (replication 0) never win it,
-  // they are replicated into every register slot by the skeleton's `to_register`.
+  // they are replicated into every register slot by the skeleton's `aggregate`. `kumi::_::max`
+  // is consteval; on an empty pack nothing is maximized over, so the result is 0.
   template<typename... Ts>
-  constexpr std::size_t max_replication()
-  {
-    return std::max({ replication_v<Ts>... });
-  }
+  inline constexpr std::size_t max_replication_v = kumi::_::max(replication_v<Ts>...);
 
-  // Returns true if all Ts share a single replication count, scalars (replication 0) excluded
-  // as they are replicated into every register.
+  template<>
+  inline constexpr std::size_t max_replication_v<> = 0;
+
+  // True if all Ts share a single replication count, scalars (replication 0) excluded as they
+  // are replicated into every register.
   template<typename... Ts>
-  constexpr bool has_same_replication()
-  {
-    constexpr auto max_repl = max_replication<Ts...>();
-    return ((replication_v<Ts> == max_repl || replication_v<Ts> == 0) && ...);
-  }
+  concept has_same_replication = ((replication_v<Ts> == max_replication_v<Ts...> || replication_v<Ts> == 0) && ...);
 }

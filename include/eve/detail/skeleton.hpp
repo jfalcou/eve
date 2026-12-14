@@ -54,10 +54,8 @@ EVE_NAMESPACE::_
     using value_t                       = decltype(std::declval<F>()(eve::_::get_at(std::declval<Ts>(), 0)...));
     using fixed_t                       = lanes_t<card_v>;
 
-    template<typename S> using widen = std::type_identity<eve::as_wide_t<S, card_v>>;
-
     using type = _::conditional_t< eve::product_type<value_t>
-                                   , typename kumi::as_tuple<value_t,widen>::type
+                                   , typename _::apply_as_wide<value_t, card_v>::type
                                    , eve::as_wide_t<value_t, card_v>
                                    >;
   };
@@ -135,9 +133,9 @@ EVE_NAMESPACE::_
   template<typename Func, typename... Ts>
   auto aggregate(Func f, Ts... ts)
   {
-    if constexpr (has_same_replication<Ts...>())
+    if constexpr (has_same_replication<Ts...>)
     {
-      constexpr auto max_repl = max_replication<Ts...>();
+      constexpr auto max_repl = max_replication_v<Ts...>;
 
       // Convert all values to tuples of wides of the expected width
       auto slicer = []<typename T>(T t)
