@@ -11,6 +11,7 @@
 #include <eve/traits/width.hpp>
 #include <eve/concept/vectorized.hpp>
 #include <eve/concept/same_lanes.hpp>
+#include <eve/detail/concepts.hpp>
 
 EVE_NAMESPACE
 {

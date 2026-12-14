@@ -8,6 +8,7 @@
 #pragma once
 
 #include <eve/detail/abi.hpp>
+#include <eve/detail/concepts.hpp>
 #include <eve/deps/kumi.hpp>
 #include <eve/types/float16.hpp>
 #include <eve/utility/as.hpp>
@@ -143,7 +144,6 @@ EVE_NAMESPACE::_
   template<std::size_t Size, typename Sign = unsigned>
   using make_integer_t = typename make_integer<Size, Sign>::type;
 
-
   ///////////////////////////////////////////////////////////////////
 
   // Generate floating point types from sign + size
@@ -249,20 +249,6 @@ EVE_NAMESPACE::_
   {
     return for_until_impl_<Begin, Step>(std::make_integer_sequence<decltype(Begin), (End - Begin + Step - 1) / Step>{}, f);
   }
-
-  // instance concept
-  template <typename T, template <typename ...> class Templ>
-  struct instance_of_impl : std::false_type {};
-
-  template <typename ...Args, template <typename ...> class Templ>
-  struct instance_of_impl<Templ<Args...>, Templ> : std::true_type {};
-
-  template <typename T, template <typename ...> class Templ>
-  concept instance_of = instance_of_impl<std::remove_cvref_t<T>, Templ>::value;
-
-  // one_of concept
-  template<typename T, typename... Ts>
-  concept one_of = (std::same_as<T,Ts> || ... || false);
 
   template <bool>
   struct conditional_impl_ {
