@@ -18,153 +18,200 @@
 
 EVE_NAMESPACE::_
 {
+  //================================================================================================
+  //================================================================================================
+  template<typename T, typename U>
+  extern undefined common_value_step;
+
+  template<plain_scalar_value T, plain_scalar_value U>
+  extern decltype(std::declval<T>() + std::declval<U>()) common_value_step<T, U>;
+
+  template<scalar_value T, arithmetic_simd_value U>
+  extern U common_value_step<T, U>;
+
+  template<arithmetic_simd_value T, scalar_value U>
+  extern T common_value_step<T, U>;
+
+  template<arithmetic_simd_value T>
+  extern T common_value_step<T, T>;
+
+  template<typename T, typename U>
+  using common_value_step_t = decltype(common_value_step<T, U>);
+
+  template<bool Long, typename... Ts>
+  extern undefined common_value_fold;
+
   template<typename T>
-  struct find_common_value_reducer;
-
-  template<>
-  struct find_common_value_reducer<void> {};
-
-  template<typename T>
-  struct find_common_value_reducer
-  {
-    using type = T;
-
-    template <typename U>
-    friend auto operator%(
-      find_common_value_reducer x,
-      find_common_value_reducer<U> y
-    ) {
-      if constexpr (plain_scalar_value<T> && plain_scalar_value<U>)
-      {
-        return find_common_value_reducer<decltype(std::declval<T>() + std::declval<U>())>{};
-      } else if constexpr (scalar_value<T> && arithmetic_simd_value<U>) {
-        return y;
-      } else if constexpr (arithmetic_simd_value<T> && (scalar_value<U> || std::same_as<T, U>)) {
-        return x;
-      }
-      else
-      {
-        return find_common_value_reducer<void>{};
-      }
-    }
-  };
+  extern T common_value_fold<false, T>;
 
   template<typename... Ts>
-  using find_common_value_wide = typename decltype((find_common_value_reducer<Ts>{} % ...))::type;
+  requires( sizeof...(Ts) == 0 )
+  extern undefined common_value_fold<false, void, Ts...>;
+
+  template<typename R, typename... Args>
+  extern undefined common_value_fold<false, R(Args...)>;
 
   template<typename... Ts>
-  requires (!scalar_value<Ts> || ...)
-  auto find_common_value() -> find_common_value_wide<Ts... >;
+  using common_value_fold_t = decltype(common_value_fold<(sizeof...(Ts) > 8), Ts...>);
+
+  template<typename T, typename U, typename... Ts>
+  extern common_value_step_t<T, common_value_fold_t<U, Ts...>> common_value_fold<false, T, U, Ts...>;
+
+  template< typename T0, typename T1, typename T2, typename T3
+          , typename T4, typename T5, typename T6, typename T7
+          , typename U, typename... Ts
+          >
+  extern common_value_step_t<T0, common_value_step_t<T1, common_value_step_t<T2, common_value_step_t<T3,
+         common_value_step_t<T4, common_value_step_t<T5, common_value_step_t<T6, common_value_step_t<T7,
+         common_value_fold_t<U, Ts...>>>>>>>>>
+  common_value_fold<true, T0, T1, T2, T3, T4, T5, T6, T7, U, Ts...>;
+
+  template<typename... Ts>
+  extern undefined common_value_type;
 
   template<typename T0, typename... Ts>
-  requires((scalar_value<T0> && ... && scalar_value<Ts>) && (std::same_as<T0,Ts> && ...))
-  T0 find_common_value();
+  requires( !scalar_value<T0> || ... || !scalar_value<Ts> )
+  extern common_value_fold_t<T0, Ts...> common_value_type<T0, Ts...>;
 
-  template<typename, typename... Ts>
-  struct common_value_impl {};
+  template<scalar_value T0, scalar_value... Ts>
+  requires( all_the_same<T0, Ts...> )
+  extern T0 common_value_type<T0, Ts...>;
 
   template<typename... Ts>
-  struct common_value_impl<std::void_t<decltype(_::find_common_value<Ts...>())>, Ts...>
-  {
-    using type = std::remove_cvref_t<decltype(_::find_common_value<Ts...>())>;
-  };
+  concept has_common_value = !std::same_as<decltype(common_value_type<Ts...>), undefined>;
 }
 
 EVE_NAMESPACE
 {
   /// Computes the SIMD-compatible common type between all `Ts`.
   template<typename... Ts>
-  using common_value_t = typename eve::_::common_value_impl<void, Ts...>::type;
+  requires( _::has_common_value<Ts...> )
+  using common_value_t = std::remove_cvref_t<decltype(_::common_value_type<Ts...>)>;
 
   template<typename... Ts>
-  struct common_value : eve::_::common_value_impl<void, Ts...>
-  {};
+  struct common_value {};
+
+  template<typename... Ts>
+  requires( _::has_common_value<Ts...> )
+  struct common_value<Ts...> { using type = common_value_t<Ts...>; };
 }
 
 EVE_NAMESPACE::_
 {
+  //================================================================================================
+  //================================================================================================
+  template<typename EA, typename EB>
+  inline constexpr bool common_logical_prefers_first =
+      (sizeof(EA) < sizeof(EB))
+  ||  (   sizeof(EA) == sizeof(EB)
+      && (   (!signed_value<EA> && signed_value<EB>)
+          || (   signed_value<EA> == signed_value<EB>
+              && (   (integral_value<EA> && !integral_value<EB>)
+                  || (integral_value<EA> == integral_value<EB> && std::same_as<decltype(EA{} + EB{}), EA>)
+                 )
+             )
+         )
+      );
+
+  template< typename A, typename B
+          , bool First = common_logical_prefers_first< as_arithmetic_t<element_type_t<A>>
+                                                     , as_arithmetic_t<element_type_t<B>>
+                                                     >
+          >
+  extern B common_logical_tie;
+
+  template<typename A, typename B>
+  extern A common_logical_tie<A, B, true>;
+
+  // Same rules, in the same order, as main's reducer: a SIMD left operand wins over anything.
+  template<typename T, typename U, bool Scalars = scalar_value<T> && scalar_value<U>>
+  extern undefined common_logical_scalars;
+
+  template<typename T, typename U>
+  extern decltype(common_logical_tie<T, U>) common_logical_scalars<T, U, true>;
+
+  template<typename T, typename U, bool SimdT = simd_value<T>, bool SimdU = simd_value<U>>
+  extern decltype(common_logical_scalars<T, U>) common_logical_simd;
+
+  template<typename T, typename U>
+  extern decltype(common_logical_tie<T, U>) common_logical_simd<T, U, true, true>;
+
+  template<typename T, typename U>
+  extern T common_logical_simd<T, U, true, false>;
+
+  template<typename T, typename U>
+  extern U common_logical_simd<T, U, false, true>;
+
+  template< typename T, typename U
+          , bool Same = std::is_same_v<T, U>
+          , bool BoolT = std::is_same_v<T, bool>
+          , bool BoolU = std::is_same_v<U, bool>
+          >
+  extern decltype(common_logical_simd<T, U>) common_logical_step;
+
+  template<typename T, typename U, bool BoolT, bool BoolU>
+  extern T common_logical_step<T, U, true, BoolT, BoolU>;
+
+  template<typename T, typename U>
+  extern U common_logical_step<T, U, false, true, false>;
+
+  template<typename T, typename U>
+  extern T common_logical_step<T, U, false, false, true>;
+
+  template<typename T, typename U>
+  using common_logical_step_t = decltype(common_logical_step<T, U>);
+
+  template<bool Long, typename... Ts>
+  extern undefined common_logical_fold;
+
   template<typename T>
-  struct find_common_logical_reducer;
-
-  template<>
-  struct find_common_logical_reducer<void> {};
-
-  template<typename T>
-  struct find_common_logical_reducer
-  {
-    using type = T;
-
-    template <typename A, typename B>
-    static constexpr auto tie_breaker()
-    {
-      using ea_t = as_arithmetic_t<element_type_t<A>>;
-      using eb_t = as_arithmetic_t<element_type_t<B>>;
-
-      // smallest type
-      if constexpr (sizeof(ea_t) != sizeof(eb_t))
-      {
-        if constexpr (sizeof(ea_t) < sizeof(eb_t))  return find_common_logical_reducer<A>{};
-        else                                        return find_common_logical_reducer<B>{};
-      }
-      // unsigned first
-      else if constexpr (signed_value<ea_t> != signed_value<eb_t>)
-      {
-        if constexpr (signed_value<ea_t>)           return find_common_logical_reducer<B>{};
-        else                                        return find_common_logical_reducer<A>{};
-      }
-      // integral first
-      else if constexpr (integral_value<ea_t> != integral_value<eb_t>)
-      {
-        if constexpr (integral_value<ea_t>)         return find_common_logical_reducer<A>{};
-        else                                        return find_common_logical_reducer<B>{};
-      }
-      // both types have the same size, signedness and integral-ness, they are functionally the same.
-      else
-      {
-        // handles the (long, long) and (unsigned long, unsigned long) cases
-        if constexpr (std::same_as<decltype(ea_t{} + eb_t{}), ea_t>) return find_common_logical_reducer<A>{};
-        else                                                         return find_common_logical_reducer<B>{};
-      }
-    }
-
-    template <typename U>
-    friend auto operator%(
-      find_common_logical_reducer,
-      find_common_logical_reducer<U>
-    ) {
-      if      constexpr (std::same_as<T, U>)                 return find_common_logical_reducer<T>{};
-      else if constexpr (std::same_as<T, bool>)              return find_common_logical_reducer<U>{};
-      else if constexpr (std::same_as<U, bool>)              return find_common_logical_reducer<T>{};
-      else if constexpr (simd_value<T>)
-      {
-        if constexpr (simd_value<U>)                         return tie_breaker<T, U>();
-        else                                                 return find_common_logical_reducer<T>{};
-      }
-      else if constexpr (simd_value<U>)                      return find_common_logical_reducer<U>{};
-      else if constexpr (scalar_value<T> && scalar_value<U>) return tie_breaker<T, U>();
-      else                                                   return find_common_logical_reducer<void>{};
-    }
-  };
+  extern T common_logical_fold<false, T>;
 
   template<typename... Ts>
-  auto find_common_logical() -> typename decltype((find_common_logical_reducer<as_logical_t<Ts>>{} % ...))::type;
-
-  template<typename, typename... Ts>
-  struct common_logical_impl {};
+  requires( sizeof...(Ts) == 0 )
+  extern undefined common_logical_fold<false, void, Ts...>;
 
   template<typename... Ts>
-  struct common_logical_impl<std::void_t<decltype(_::find_common_logical<Ts...>())>, Ts...>
+  using common_logical_fold_t = decltype(common_logical_fold<(sizeof...(Ts) > 3), Ts...>);
+
+  template<typename T, typename U, typename... Ts>
+  extern common_logical_step_t<T, common_logical_fold_t<U, Ts...>> common_logical_fold<false, T, U, Ts...>;
+
+  namespace common_logical_fold_ns
   {
-    using type = std::remove_cvref_t<decltype(_::find_common_logical<Ts...>())>;
-  };
+    template<typename T> struct tag { using type = T; };
+
+    template<typename T, typename U>
+    tag<common_logical_step_t<T, U>> operator%(tag<T>, tag<U>);
+  }
+
+  // Same shape as common_type_fold_expr: the alias receives the whole pack.
+  template<typename... Ts>
+  using common_logical_fold_expr = typename decltype( ( common_logical_fold_ns::tag<Ts>{} % ... ) )::type;
+
+  template<typename... Ts>
+  extern common_logical_fold_expr<Ts...> common_logical_fold<true, Ts...>;
+
+  template<typename... Ts>
+  extern undefined common_logical_type;
+
+  template<typename T0, typename... Ts>
+  extern common_logical_fold_t<as_logical_t<T0>, as_logical_t<Ts>...> common_logical_type<T0, Ts...>;
+
+  template<typename... Ts>
+  concept has_common_logical = !std::same_as<decltype(common_logical_type<Ts...>), undefined>;
 }
 
 EVE_NAMESPACE
 {
   template<typename... Ts>
-  using common_logical_t = typename eve::_::common_logical_impl<void, Ts...>::type;
+  requires( _::has_common_logical<Ts...> )
+  using common_logical_t = std::remove_cvref_t<decltype(_::common_logical_type<Ts...>)>;
 
   template<typename... Ts>
-  struct common_logical : eve::_::common_logical_impl<void, Ts...>
-  {};
+  struct common_logical {};
+
+  template<typename... Ts>
+  requires( _::has_common_logical<Ts...> )
+  struct common_logical<Ts...> { using type = common_logical_t<Ts...>; };
 }
