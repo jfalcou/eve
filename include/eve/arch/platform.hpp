@@ -8,6 +8,7 @@
 #pragma once
 
 #include <eve/config.hpp>
+#include <eve/arch/width.hpp>
 
 
 EVE_PLATFORM_NAMESPACE
@@ -44,6 +45,12 @@ EVE_PLATFORM_NAMESPACE
   inline constexpr std::ptrdiff_t min_page_size =
     ((spy::operating_system == spy::macos_ || spy::operating_system == spy::ios_) &&
      spy::architecture == spy::arm_) ? 16384 : 4096;
+
+  //! @brief Indicates the size in bytes of the current platform cache line
+  //! The returned value is 128 on arm platforms running macOS or iOS, and 64 elsewhere.
+  inline constexpr std::ptrdiff_t cache_line_size =
+    ((spy::operating_system == spy::macos_ || spy::operating_system == spy::ios_) &&
+     spy::architecture == spy::arm_) ? 128 : 64;
 
   //! @brief Indicates if current platform supports NaN values
   //! If this value evaluates to `true`, implementation of functions will not take any special
@@ -95,4 +102,13 @@ EVE_PLATFORM_NAMESPACE
 #else
   inline constexpr bool supports_denormals  = true;
 #endif
+}
+
+EVE_NAMESPACE::_
+{
+  //================================================================================================
+  // Number of lanes of type `T` that fit in a single cache line
+  //================================================================================================
+  template<typename T>
+  constexpr width_type cache_line_width = eve::platform::cache_line_size / sizeof(T);
 }

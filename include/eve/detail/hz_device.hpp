@@ -23,7 +23,6 @@
 
 EVE_NAMESPACE
 {
-
   template <typename F, typename L, typename L1, typename R, typename ...Ts>
   auto next_interval(F const & f, L notdone, L1 test, R& r, Ts ... ts) noexcept
   {
