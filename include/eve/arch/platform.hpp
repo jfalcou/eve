@@ -45,6 +45,12 @@ EVE_PLATFORM_NAMESPACE
     ((spy::operating_system == spy::macos_ || spy::operating_system == spy::ios_) &&
      spy::architecture == spy::arm_) ? 16384 : 4096;
 
+  //! @brief Indicates the size in bytes of the current platform cache line
+  //! The returned value is 128 on arm platforms running macOS or iOS, and 64 elsewhere.
+  inline constexpr std::ptrdiff_t cache_line_size =
+    ((spy::operating_system == spy::macos_ || spy::operating_system == spy::ios_) &&
+     spy::architecture == spy::arm_) ? 128 : 64;
+
   //! @brief Indicates if current platform supports NaN values
   //! If this value evaluates to `true`, implementation of functions will not take any special
   //! provision to handle NaN input.

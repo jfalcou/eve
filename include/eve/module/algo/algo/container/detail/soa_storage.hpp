@@ -9,6 +9,7 @@
 
 #include <eve/module/algo/algo/copy.hpp>
 #include <eve/module/algo/algo/views/zip.hpp>
+#include <eve/arch/platform.hpp>
 #include <eve/concept/simd_allocator.hpp>
 #include <eve/deps/kumi.hpp>
 #include <eve/memory/aligned_allocator.hpp>
@@ -31,7 +32,7 @@ EVE_ALGO_NAMESPACE::_
     template <typename T, typename U>
     EVE_ABI static auto align_to_cacheline(U* p) noexcept
     {
-      return eve::as_aligned(reinterpret_cast<T*>(p), lanes_t<eve::_::cache_line_width<T>>{});
+      return eve::as_aligned(reinterpret_cast<T*>(p), lanes_t<eve::platform::cache_line_size / sizeof(T)>{});
     }
 
     static void copy_all_aligned(std::byte const* src, std::byte* dst, std::size_t size)
@@ -133,7 +134,7 @@ EVE_ALGO_NAMESPACE::_
     {
       // Capacity is the smallest gap possible, ie the one in the largest type
       constexpr std::size_t largest = max_scalar_size_v<Type>;
-      return eve::align(largest*n, eve::over{64})/largest;
+      return eve::align(largest*n, eve::over{eve::platform::cache_line_size})/largest;
     }
 
     static auto byte_size(std::size_t n) noexcept
@@ -181,16 +182,16 @@ EVE_ALGO_NAMESPACE::_
 
     template<typename T> EVE_ABI static auto as_aligned_pointer(T* ptr)
     {
-      return eve::as_aligned(ptr, eve::lanes_t<eve::_::cache_line_width<T>>{});
+      return eve::as_aligned(ptr, eve::lanes_t<eve::platform::cache_line_size / sizeof(T)>{});
     }
 
     template<typename T>
-    static auto realign(std::size_t n) { return eve::align(sizeof(T)*n, eve::over{64}); }
+    static auto realign(std::size_t n) { return eve::align(sizeof(T)*n, eve::over{eve::platform::cache_line_size}); }
 
     auto allocate(std::size_t n)
     {
       auto a = get_allocator();
-      return data_ptr_type{ (byte_type*)(a.allocate_aligned(n,64)), a};
+      return data_ptr_type{ (byte_type*)(a.allocate_aligned(n, eve::platform::cache_line_size)), a};
      }
   };
 }

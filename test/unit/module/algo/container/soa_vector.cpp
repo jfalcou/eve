@@ -16,8 +16,8 @@ using n_t = kumi::tuple<int,kumi::tuple<float,std::int8_t>,double>;
 TTS_CASE("Check types")
 {
   using T        = udt::grid2d;
-  using ap       = eve::aligned_ptr<int,       64 / sizeof(int)>;
-  using const_ap = eve::aligned_ptr<int const, 64 / sizeof(int)>;
+  using ap       = eve::aligned_ptr<int,       eve::platform::cache_line_size / sizeof(int)>;
+  using const_ap = eve::aligned_ptr<int const, eve::platform::cache_line_size / sizeof(int)>;
 
   using v = eve::algo::soa_vector<udt::grid2d>;
 
@@ -359,7 +359,7 @@ TTS_CASE("Check soa_vector shrink_to_fit")
   tuple_vector.shrink_to_fit();
 
   TTS_EQUAL(tuple_vector.size()     , 3ULL );
-  TTS_EQUAL(tuple_vector.capacity() , 16ULL);
+  TTS_EQUAL(tuple_vector.capacity() , eve::platform::cache_line_size / sizeof(int));
   TTS_EQUAL(tuple_vector.get(0), (t_t{1,2.3f  ,'4'}));
   TTS_EQUAL(tuple_vector.get(1), (t_t{5,6.7f  ,'8'}));
   TTS_EQUAL(tuple_vector.get(2), (t_t{9,10.11f,'X'}));
@@ -370,7 +370,7 @@ TTS_CASE("Check soa_vector shrink_to_fit")
   nested_vector.shrink_to_fit();
 
   TTS_EQUAL(nested_vector.size()     , 3ULL );
-  TTS_EQUAL(nested_vector.capacity() , 8ULL);
+  TTS_EQUAL(nested_vector.capacity() , eve::platform::cache_line_size / sizeof(double));
   TTS_EQUAL( nested_vector.get(0), (n_t{10,{1.2f,'A'},0.50}) );
   TTS_EQUAL( nested_vector.get(1), (n_t{20,{2.2f,'B'},0.25}) );
   TTS_EQUAL( nested_vector.get(2), (n_t{30,{3.1f,'C'},0.15}) );
@@ -381,7 +381,7 @@ TTS_CASE("Check soa_vector shrink_to_fit")
   udt_vector.shrink_to_fit();
 
   TTS_EQUAL(udt_vector.size()     , 3ULL );
-  TTS_EQUAL(udt_vector.capacity() , 16ULL);
+  TTS_EQUAL(udt_vector.capacity() , eve::platform::cache_line_size / sizeof(int));
   TTS_EQUAL( udt_vector.get(0), (udt::grid2d{1,2}) );
   TTS_EQUAL( udt_vector.get(1), (udt::grid2d{3,4}) );
   TTS_EQUAL( udt_vector.get(2), (udt::grid2d{5,8}) );
