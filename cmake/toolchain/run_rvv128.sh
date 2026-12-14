@@ -5,4 +5,4 @@
 ##  SPDX-License-Identifier: BSL-1.0
 ##==================================================================================================
 
-qemu-riscv64 --cpu rva23u64,zfh=false,zfhmin=false,zvfh=false,zvfhmin=false,vlen=128 $@
+qemu-riscv64 --cpu rva23u64,zfh=false,zfhmin=true,zvfh=false,zvfhmin=false,vlen=128 $@
