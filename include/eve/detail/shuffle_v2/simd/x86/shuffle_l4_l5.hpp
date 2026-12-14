@@ -76,9 +76,9 @@ shuffle_l4_l5_x86_slide_less_than_16(P, lanes_t<G>, wide<T, N> x)
   else return no;
 }
 
-template<typename P, arithmetic_scalar_value T, width_type N, std::ptrdiff_t G>
+template<typename P, arithmetic_scalar_value T, width_type N, std::ptrdiff_t G, callable_options O>
  auto
-shuffle_l4_l5_(EVE_SUPPORTS(sse2_), P p, lanes_t<G> g, wide<T, N> x)
+shuffle_l4_l5_(EVE_REQUIRES(sse2_), O const&, P p, lanes_t<G> g, wide<T, N> x)
 requires(P::out_reg_size == P::reg_size)
 {
   if constexpr( auto r = shuffle_l4_x86_shorts_lo_hi(p, g, x);
@@ -104,9 +104,9 @@ requires(P::out_reg_size == P::reg_size)
   else return kumi::tuple {no_matching_shuffle, eve::index<-1>};
 }
 
-template<typename P, arithmetic_scalar_value T, width_type N, std::ptrdiff_t G>
+template<typename P, arithmetic_scalar_value T, width_type N, std::ptrdiff_t G, callable_options O>
  auto
-shuffle_l4_l5_(EVE_SUPPORTS(avx512_), P p, lanes_t<G> g, logical<wide<T, N>> x)
+shuffle_l4_l5_(EVE_REQUIRES(avx512_), O const&, P p, lanes_t<G> g, logical<wide<T, N>> x)
 requires(P::out_reg_size == P::reg_size)
 {
   if constexpr( auto r = shuffle_l4_broadcast_lane_set_get(p, g, x);
@@ -148,9 +148,9 @@ shuffle_l4_l5_x86_slide_less_than_16_x2(P, lanes_t<G>, wide<T, N> x, wide<T, N> 
   else return no;
 }
 
-template<typename P, arithmetic_scalar_value T, width_type N, std::ptrdiff_t G>
+template<typename P, arithmetic_scalar_value T, width_type N, std::ptrdiff_t G, callable_options O>
  auto
-shuffle_l4_l5_(EVE_SUPPORTS(sse2_), P p, lanes_t<G> g, wide<T, N> x, wide<T, N> y)
+shuffle_l4_l5_(EVE_REQUIRES(sse2_), O const&, P p, lanes_t<G> g, wide<T, N> x, wide<T, N> y)
 requires(P::out_reg_size == P::reg_size)
 {
   if constexpr( auto r = shuffle_l4_l5_x86_slide_less_than_16_x2(p, g, x, y);

@@ -8,21 +8,26 @@
 #pragma once
 
 #include <eve/concept/pattern.hpp>
+#include <eve/detail/concepts.hpp>
 #include <eve/detail/shuffle_v2/idxm.hpp>
 #include <eve/detail/shuffle_v2/shuffle_v2_helpers.hpp>
 
 EVE_NAMESPACE
 {
 
-EVE_REGISTER_CALLABLE(shuffle_v2_driver_impl_)
-EVE_DECLARE_CALLABLE(shuffle_v2_driver_impl_, shuffle_v2_driver_impl)
-
-namespace _
+template<typename Options>
+struct shuffle_v2_driver_impl_t : callable<shuffle_v2_driver_impl_t, Options>
 {
-  EVE_ALIAS_CALLABLE(shuffle_v2_driver_impl_, shuffle_v2_driver_impl);
-} // namespace _
+  EVE_CALLABLE_OBJECT(shuffle_v2_driver_impl_t, shuffle_v2_driver_impl_);
 
-EVE_CALLABLE_API(shuffle_v2_driver_impl_, shuffle_v2_driver_impl)
+  template<typename... Args>
+  EVE_ABI auto operator()(Args... args) const noexcept
+  {
+    return EVE_DISPATCH_CALL_NT(args...);
+  }
+};
+
+inline constexpr auto shuffle_v2_driver_impl = functor<shuffle_v2_driver_impl_t>;
 
 template<std::ptrdiff_t G> struct not_positive_group_size
 {
@@ -52,7 +57,7 @@ template<typename NativeSelector> struct shuffle_v2_driver
    auto operator()(pattern_t<I...> p, eve::lanes_t<G> g, T x, Ts... xs) const noexcept
   {
     if constexpr( G <= 0 ) return not_positive_group_size<G> {};
-    else if constexpr( !(std::same_as<T, Ts> && ...) )
+    else if constexpr( !eve::_::all_the_same<T, Ts...> )
     {
       return cant_shuffle_different_types<T, Ts...> {};
     }

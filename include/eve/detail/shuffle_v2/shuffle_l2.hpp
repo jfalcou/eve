@@ -20,7 +20,6 @@ struct shuffle_l2_t : callable<shuffle_l2_t, Options>
 
   template<typename... Args>
   EVE_ABI auto operator()(Args... args) const noexcept
-    requires requires { deferred_call(eve::current_api, this->options(), args...); }
   {
     return EVE_DISPATCH_CALL_NT(args...);
   }
