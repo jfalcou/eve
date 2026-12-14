@@ -147,31 +147,6 @@ EVE_NAMESPACE::_
 
   ///////////////////////////////////////////////////////////////////
 
-  // Generate floating point types from sign + size
-  template<std::size_t Size>
-  struct make_floating_point;
-
-  template<>
-  struct make_floating_point<2>
-  {
-    using type = eve::float16_t;
-  };
-
-  template<>
-  struct make_floating_point<4>
-  {
-    using type = float;
-  };
-
-  template<>
-  struct make_floating_point<8>
-  {
-    using type = double;
-  };
-
-  template<std::size_t Size>
-  using make_floating_point_t = typename make_floating_point<Size>::type;
-
   // false_ value with dependent type
   template<typename... T>
   inline constexpr bool wrong = false;
