@@ -13,7 +13,7 @@
 #include <eve/forward.hpp>
 #include <eve/module/core/regular/bit_cast.hpp>
 #include <eve/module/core/regular/combine.hpp>
-#include <eve/traits/apply_fp16.hpp>
+#include <eve/detail/apply_fp16.hpp>
 
 EVE_NAMESPACE::_
 {

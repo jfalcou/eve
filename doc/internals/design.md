@@ -82,3 +82,8 @@ to treat only a vector part designation by indexes rather than values
 (see [the masking tutorial](@ref conditional) for more details).
 
 The availability of such syntax is indicated explicitly in each function documentation page.
+
+@section rationale-layers Header layers
+
+Headers in `eve/concept/` and `eve/traits/` may only include `eve/utility/as.hpp` from `eve/utility/`.
+The rest of `eve/utility/` is built on top of concepts and traits and must not be included from them.
