@@ -29,7 +29,7 @@
 #include <eve/module/core/regular/prev.hpp>
 #include <eve/module/core/regular/next.hpp>
 #include <eve/traits/updown.hpp>
-#include <eve/traits/as_wides.hpp>
+#include <eve/utility/as_wides.hpp>
 
 EVE_NAMESPACE::_
 {

@@ -6,7 +6,7 @@
 **/
 //==================================================================================================
 #include "test.hpp"
-#include <eve/pattern.hpp>
+#include <eve/utility/pattern.hpp>
 #include <iostream>
 
 TTS_CASE("Check pattern properties checks")

@@ -11,7 +11,7 @@
 #include <eve/concept/same_lanes.hpp>
 #include <eve/detail/implementation.hpp>
 #include <eve/module/core/compress/compress_meta.hpp>
-#include <eve/traits/overload.hpp>
+#include <eve/utility/overload.hpp>
 
 EVE_NAMESPACE
 {

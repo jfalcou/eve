@@ -17,7 +17,7 @@ EVE_NAMESPACE
   //! @struct as
   //! @brief Lightweight type-wrapper
   //!
-  //! **Required header:** `#include <eve/as.hpp>`
+  //! **Required header:** `#include <eve/utility/as.hpp>`
   //!
   //! Wraps type into a constexpr, trivially constructible empty class to optimize passing type
   //! parameters via object instead of via template parameters.

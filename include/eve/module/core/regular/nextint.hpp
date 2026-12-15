@@ -7,7 +7,7 @@
 //==================================================================================================
 #pragma once
 
-#include <eve/assert.hpp>
+#include <eve/utility/assert.hpp>
 #include <eve/concept/value.hpp>
 #include <eve/detail/overload.hpp>
 #include <eve/module/core/regular/ceil.hpp>

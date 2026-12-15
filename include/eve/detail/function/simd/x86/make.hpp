@@ -13,7 +13,7 @@
 #include <eve/config.hpp>
 #include <eve/detail/function/make.hpp>
 #include <eve/traits/width.hpp>
-#include <eve/as.hpp>
+#include <eve/utility/as.hpp>
 
 #if defined(SPY_COMPILER_IS_GCC)
 #pragma GCC diagnostic push

@@ -9,7 +9,7 @@
 #pragma once
 
 #include <eve/arch.hpp>
-#include <eve/traits/as_translation.hpp>
+#include <eve/utility/as_translation.hpp>
 #include <eve/detail/function/bit_cast.hpp>
 
 #include <type_traits>

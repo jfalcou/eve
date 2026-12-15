@@ -7,8 +7,8 @@
 //==================================================================================================
 #pragma once
 
-#include <eve/as.hpp>
-#include <eve/assert.hpp>
+#include <eve/utility/as.hpp>
+#include <eve/utility/assert.hpp>
 #include <eve/concept/conditional.hpp>
 #include <eve/detail/abi.hpp>
 #include <eve/detail/bits.hpp>
@@ -39,7 +39,7 @@ EVE_NAMESPACE
   //================================================================================================
   //! @brief Conditional/Alternative wrapper
   //!
-  //! **Required header:** `#include <eve/conditional.hpp>`
+  //! **Required header:** `#include <eve/utility/conditional.hpp>`
   //!
   //! eve::or_ wraps any eve::conditional_expr with an alternative value to be used whenever
   //! the conditional value evaluates to `false`.
@@ -100,7 +100,7 @@ EVE_NAMESPACE
   //================================================================================================
   //! @brief Extensible wrapper for SIMD conditional
   //!
-  //! **Required header:** `#include <eve/conditional.hpp>`
+  //! **Required header:** `#include <eve/utility/conditional.hpp>`
   //!
   //! eve::if_ wraps a eve::logical value so that it can be either extended with an
   //! alternative value or an helper to optimize conditional operations evaluation.
@@ -146,7 +146,7 @@ EVE_NAMESPACE
   //! @struct ignore_all_
   //! @brief  Conditional expression selecting no lane from a eve::simd_value
   //!
-  //! **Required header:** `#include <eve/conditional.hpp>`
+  //! **Required header:** `#include <eve/utility/conditional.hpp>`
   //!
   //! @see    eve::ignore_all
   //================================================================================================
@@ -204,7 +204,7 @@ EVE_NAMESPACE
   //! @struct ignore_none_
   //! @brief  Conditional expression selecting all lanes from a eve::simd_value
   //!
-  //! **Required header:** `#include <eve/conditional.hpp>`
+  //! **Required header:** `#include <eve/utility/conditional.hpp>`
   //!
   //! @see    eve::ignore_none
   //================================================================================================
@@ -261,7 +261,7 @@ EVE_NAMESPACE
   //! @struct keep_first
   //! @brief  Conditional expression selecting the *k* first lanes from a eve::simd_value
   //!
-  //! **Required header:** `#include <eve/conditional.hpp>`
+  //! **Required header:** `#include <eve/utility/conditional.hpp>`
   //!
   //================================================================================================
   struct keep_first
@@ -332,7 +332,7 @@ EVE_NAMESPACE
   //! @struct ignore_last
   //! @brief  Conditional expression ignoring the *k* last lanes from a eve::simd_value
   //!
-  //! **Required header:** `#include <eve/conditional.hpp>`
+  //! **Required header:** `#include <eve/utility/conditional.hpp>`
   //!
   //================================================================================================
   struct ignore_last
@@ -403,7 +403,7 @@ EVE_NAMESPACE
   //! @struct keep_last
   //! @brief  Conditional expression keeping the *k* last lanes from a eve::simd_value
   //!
-  //! **Required header:** `#include <eve/conditional.hpp>`
+  //! **Required header:** `#include <eve/utility/conditional.hpp>`
   //!
   //================================================================================================
   struct keep_last
@@ -473,7 +473,7 @@ EVE_NAMESPACE
   //! @struct ignore_first
   //! @brief  Conditional expression ignoring the *k* first lanes from a eve::simd_value
   //!
-  //! **Required header:** `#include <eve/conditional.hpp>`
+  //! **Required header:** `#include <eve/utility/conditional.hpp>`
   //!
   //================================================================================================
   struct ignore_first
@@ -543,7 +543,7 @@ EVE_NAMESPACE
   //! @struct keep_between
   //! @brief  Conditional expression keeping all lanes between two position
   //!
-  //! **Required header:** `#include <eve/conditional.hpp>`
+  //! **Required header:** `#include <eve/utility/conditional.hpp>`
   //!
   //================================================================================================
   struct keep_between
@@ -613,7 +613,7 @@ EVE_NAMESPACE
   //! @struct ignore_extrema
   //! @brief  Conditional expression ignoring lanes at both extrema of a eve::simd_value
   //!
-  //! **Required header:** `#include <eve/conditional.hpp>`
+  //! **Required header:** `#include <eve/utility/conditional.hpp>`
   //!
   //================================================================================================
   struct ignore_extrema
@@ -693,7 +693,7 @@ EVE_NAMESPACE
   //================================================================================================
   //! @brief Conditional wrapper stating that at least one lane is kept
   //!
-  //! **Required header:** `#include <eve/conditional.hpp>`
+  //! **Required header:** `#include <eve/utility/conditional.hpp>`
   //!
   //! eve::never_empty wraps a eve::relative_conditional_expr that keeps at least one lane.
   //! Callables that do not use this information receive the unwrapped conditional instead.
@@ -765,7 +765,7 @@ EVE_NAMESPACE
   //================================================================================================
   //! @brief Returns the conditional wrapped by eve::never_empty, or `c` itself
   //!
-  //! **Required header:** `#include <eve/conditional.hpp>`
+  //! **Required header:** `#include <eve/utility/conditional.hpp>`
   //!
   //! @param  c   eve::conditional_expr
   //================================================================================================
@@ -782,7 +782,7 @@ EVE_NAMESPACE
   //================================================================================================
   //! @brief Returns a conditional without an alternative
   //!
-  //! **Required header:** `#include <eve/conditional.hpp>`
+  //! **Required header:** `#include <eve/utility/conditional.hpp>`
   //!
   //!
   //! @param  c   eve::conditional_expr
@@ -797,7 +797,7 @@ EVE_NAMESPACE
   //================================================================================================
   //! @brief Computes a transformed conditional
   //!
-  //! **Required header:** `#include <eve/conditional.hpp>`
+  //! **Required header:** `#include <eve/utility/conditional.hpp>`
   //!
   //! Creates a eve::conditional_expr by applying an arbitrary operation `op` on `c`, thus
   //! modifying its alternate value if any is present.
@@ -817,7 +817,7 @@ EVE_NAMESPACE
   //================================================================================================
   //! @brief Computes a transformed conditional
   //!
-  //! **Required header:** `#include <eve/conditional.hpp>`
+  //! **Required header:** `#include <eve/utility/conditional.hpp>`
   //!
   //! Creates a eve::conditional_expr by bitcasting the alternative value of `c` to a new type,
   //! `Tgt`, if any is present.
@@ -837,7 +837,7 @@ EVE_NAMESPACE
   //================================================================================================
   //! @brief Computes the reverse of a given eve::relative_conditional_expr
   //!
-  //! **Required header:** `#include <eve/conditional.hpp>`
+  //! **Required header:** `#include <eve/utility/conditional.hpp>`
   //!
   //! For a given eve::relative_conditional_expr `c`, optimally computes the reverse
   //! eve::relative_conditional_expr for a given type `T`. For example, ignoring the first `N`

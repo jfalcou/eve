@@ -8,7 +8,7 @@
 #pragma once
 
 #include <eve/arch/abi.hpp>
-#include <eve/as.hpp>
+#include <eve/utility/as.hpp>
 #include <eve/detail/abi.hpp>
 #include <eve/detail/alias.hpp>
 #include <eve/detail/intrinsic_wrappers/arm/sve/sve_true.hpp>
