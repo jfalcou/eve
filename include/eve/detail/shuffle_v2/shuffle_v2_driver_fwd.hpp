@@ -86,25 +86,30 @@ template<typename NativeSelector> struct shuffle_v2_driver
   }
 };
 
+auto reversed_call(auto const& f, auto... args) noexcept
+{
+  return kumi::apply(f, kumi::reverse(kumi::tuple {args...}));
+}
+
+template<typename F, typename... Args>
+using reversed_call_t = decltype(reversed_call(std::declval<F>(), std::declval<Args>()...));
+
 template<typename Internal> struct shuffle_reverse_arguments
 {
   Internal internal;
 
-  template<typename... Ts>  auto impl(Ts... args) const noexcept
+  template<typename... Args>
+  auto operator()(Args... args) const noexcept
+  requires(matched_shuffle<kumi::element_t<0, reversed_call_t<Internal, Args...>>>)
   {
-    return kumi::apply(internal, kumi::reverse(kumi::tuple {args...}));
+    return reversed_call(internal, args...);
   }
 
-   auto operator()(auto... args) const noexcept
-  requires(matched_shuffle<decltype(get<0>(impl(args...)))>)
+  template<typename... Args>
+  auto operator()(Args... args) const noexcept
+  requires(shuffle_user_error<reversed_call_t<Internal, Args...>>)
   {
-    return impl(args...);
-  }
-
-   auto operator()(auto... args) const noexcept
-  requires(shuffle_user_error<decltype(impl(args...))>)
-  {
-    auto error = impl(args...);
+    auto error = reversed_call(internal, args...);
     static_assert(!shuffle_user_error<decltype(error)>);
     return kumi::tuple {error, eve::index<0>};
   }
