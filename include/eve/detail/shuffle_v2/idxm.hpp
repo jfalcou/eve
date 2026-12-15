@@ -8,7 +8,7 @@
 #pragma once
 
 #include <eve/arch/spec.hpp>
-#include <eve/pattern.hpp>
+#include <eve/utility/pattern.hpp>
 
 #include <span>
 #include <eve/detail/optional.hpp>
