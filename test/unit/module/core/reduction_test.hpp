@@ -163,6 +163,9 @@ void reduction_test_case(Callable callable, T v, Runner runner)
     LT m = tts::poison(LT{ [](auto i, auto) { return i % 2 == 0; } });
     runner.call_cx(callable, v, m);
 
+    eve::logical<eve::wide<double, width>> md { [](auto i, auto) { return i % 2 == 0; } };
+    runner.call_cx(callable, v, md);
+
     runner.call_cx(callable, v, eve::ignore_all);
     runner.call_cx(callable, v, eve::keep_first(0));
 

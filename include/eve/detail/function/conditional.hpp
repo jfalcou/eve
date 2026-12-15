@@ -47,7 +47,10 @@ EVE_NAMESPACE::_
    auto expand_mask(C const& c, as<Target> const&)
   {
     auto msk = c.mask( as<Target>{} );
-    return as_logical_t<Target>(msk);
+    using l_t = as_logical_t<Target>;
+
+    if constexpr( logical_simd_value<decltype(msk)> ) return convert(msk, as_element<l_t>{});
+    else                                              return l_t(msk);
   }
 
   //================================================================================================
