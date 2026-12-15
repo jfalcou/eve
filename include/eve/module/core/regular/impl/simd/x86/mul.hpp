@@ -128,6 +128,32 @@ EVE_NAMESPACE::_
 
         return mhi.storage();
       }
+      else  if constexpr ((c == category::int64x4 || c == category::uint64x4) && current_api >= avx512)
+      {
+        return _mm256_mullo_epi64(a, b);
+      }
+      else  if constexpr ((c == category::int64x2 || c == category::uint64x2) && current_api >= avx512)
+      {
+        return _mm_mullo_epi64(a, b);
+      }
+      // No 64 bits product before AVX512: with a = ah*2^32 + al and b = bh*2^32 + bl, the lower half
+      // of a*b is al*bl + (ah*bl + al*bh)*2^32, whatever the signedness.
+      else  if constexpr ((c == category::int64x4 || c == category::uint64x4) && current_api >= avx2)
+      {
+        __m256i const va    = a;
+        __m256i const vb    = b;
+        __m256i const cross = _mm256_add_epi64( _mm256_mul_epu32(_mm256_srli_epi64(va, 32), vb)
+                                              , _mm256_mul_epu32(va, _mm256_srli_epi64(vb, 32)));
+        return _mm256_add_epi64(_mm256_mul_epu32(va, vb), _mm256_slli_epi64(cross, 32));
+      }
+      else  if constexpr (c == category::int64x2 || c == category::uint64x2)
+      {
+        __m128i const va    = a;
+        __m128i const vb    = b;
+        __m128i const cross = _mm_add_epi64 ( _mm_mul_epu32(_mm_srli_epi64(va, 32), vb)
+                                            , _mm_mul_epu32(va, _mm_srli_epi64(vb, 32)));
+        return _mm_add_epi64(_mm_mul_epu32(va, vb), _mm_slli_epi64(cross, 32));
+      }
       else
       {
         auto s = a;
