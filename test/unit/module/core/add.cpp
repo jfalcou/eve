@@ -221,6 +221,7 @@ TTS_CASE_WITH("Check behavior of eve::add[mask](eve::wide)",
 {
   TTS_IEEE_EQUAL(eve::add[mask](a0, a1),
             eve::if_else(mask, eve::add(a0, a1), a0));
+  TTS_IEEE_EQUAL(eve::add[eve::if_(mask).else_(100)](a0, a1), eve::if_else(mask, eve::add(a0, a1), T(100)));
   TTS_IEEE_EQUAL(eve::add[mask][eve::lower](a0, a1),
                  eve::if_else(mask, eve::add[eve::lower](a0, a1), a0));
 
@@ -236,6 +237,19 @@ TTS_CASE_WITH("Check behavior of eve::add[mask](eve::wide)",
     TTS_IEEE_EQUAL(eve::add[mask][eve::to_nearest_odd](w0, h), eve::if_else(mask, eve::next(w0), w0));
 
 };
+
+#if defined(EVE_INCLUDE_RISCV_HEADER)
+TTS_CASE_WITH("Check behavior of eve::add masked by a logical of double",
+              eve::test::simd::all_types_wf16,
+              tts::randoms(0, 50),
+              tts::randoms(0, 50))
+<typename T>(T a0, T a1)
+{
+  eve::logical<eve::wide<double, eve::width_v<T>>> m {[](auto i, auto) { return i % 2 == 0; }};
+  TTS_EQUAL(eve::add[eve::if_(m)](a0, a1), eve::if_else(m, eve::add(a0, a1), a0));
+  TTS_EQUAL(eve::add[eve::if_(m).else_(42)](a0, a1), eve::if_else(m, eve::add(a0, a1), T(42)));
+};
+#endif
 
 
 TTS_CASE_WITH("Check behavior of add kahan on wide",

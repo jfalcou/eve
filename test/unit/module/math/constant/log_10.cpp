@@ -10,8 +10,8 @@
 #include <eve/module/core.hpp>
 #include <eve/module/math.hpp>
 
-#include <cmath>
 #include <iomanip>
+#include <numbers>
 
 //==================================================================================================
 // Types tests
@@ -37,10 +37,10 @@ TTS_CASE_TPL("Check behavior of log_10 on scalar", eve::test::scalar::ieee_reals
   using elt_t = eve::element_type_t<T>;
   if constexpr( sizeof(long double) > sizeof(elt_t) )
   {
-    TTS_EXPECT(eve::log_10[eve::lower](as<elt_t>()) < std::log(10.0l));
-    TTS_EXPECT(eve::log_10[eve::upper](as<elt_t>()) > std::log(10.0l));
+    TTS_EXPECT(eve::log_10[eve::lower](as<elt_t>()) < std::numbers::ln10_v<long double>);
+    TTS_EXPECT(eve::log_10[eve::upper](as<elt_t>()) > std::numbers::ln10_v<long double>);
   }
-  TTS_IEEE_EQUAL(eve::log_10(as<T>()), T(std::log(10.0l)));
+  TTS_IEEE_EQUAL(eve::log_10(as<T>()), T(std::numbers::ln10_v<long double>));
 };
 
 //==================================================================================================
