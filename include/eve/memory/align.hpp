@@ -9,7 +9,7 @@
 
 #include <eve/config.hpp>
 
-#include <eve/assert.hpp>
+#include <eve/utility/assert.hpp>
 #include <bit>
 #include <concepts>
 #include <cstdint>

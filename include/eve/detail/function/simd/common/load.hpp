@@ -7,7 +7,7 @@
 //==================================================================================================
 #pragma once
 
-#include <eve/as.hpp>
+#include <eve/utility/as.hpp>
 #include <eve/concept/memory.hpp>
 #include <eve/detail/abi.hpp>
 #include <eve/config.hpp>
@@ -24,7 +24,7 @@
 #include <eve/module/core/regular/unsafe.hpp>
 #include <eve/module/core/regular/unalign.hpp>
 #include <eve/traits/wide_value_type.hpp>
-#include <eve/traits/as_translation.hpp>
+#include <eve/utility/as_translation.hpp>
 #include <eve/concept/ptr_translation.hpp>
 #include <eve/wide.hpp>
 

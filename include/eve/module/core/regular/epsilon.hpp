@@ -8,8 +8,8 @@
 #pragma once
 
 #include <eve/arch.hpp>
-#include <eve/traits/overload.hpp>
-#include <eve/traits/apply_fp16.hpp>
+#include <eve/utility/overload.hpp>
+#include <eve/utility/apply_fp16.hpp>
 #include <eve/module/core/decorator/core.hpp>
 #include <eve/module/core/regular/abs.hpp>
 #include <eve/module/core/regular/dist.hpp>

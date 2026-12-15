@@ -8,9 +8,9 @@
 #pragma once
 
 #include <eve/arch.hpp>
-#include <eve/as.hpp>
-#include <eve/as_element.hpp>
-#include <eve/conditional.hpp>
+#include <eve/utility/as.hpp>
+#include <eve/utility/as_element.hpp>
+#include <eve/utility/conditional.hpp>
 #include <eve/concept/generator.hpp>
 #include <eve/module/core/constant/false.hpp>
 #include <eve/module/core/regular/convert.hpp>

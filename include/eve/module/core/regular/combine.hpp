@@ -9,7 +9,7 @@
 #include <eve/concept/value.hpp>
 #include <eve/detail/function/combine.hpp>
 #include <eve/detail/overload.hpp>
-#include <eve/traits/as_translation.hpp>
+#include <eve/utility/as_translation.hpp>
 
 EVE_NAMESPACE
 {
