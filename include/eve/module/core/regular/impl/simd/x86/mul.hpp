@@ -10,7 +10,6 @@
 #include <eve/concept/value.hpp>
 #include <eve/detail/abi.hpp>
 #include <eve/detail/category.hpp>
-#include <eve/detail/function/simd/common/multiply_ints_as_half_ints.hpp>
 #include <eve/forward.hpp>
 #include <eve/module/core/regular/combine.hpp>
 #include <eve/traits/apply_fp16.hpp>
@@ -129,21 +128,18 @@ EVE_NAMESPACE::_
 
         return mhi.storage();
       }
-      else  if constexpr ((c == category::int64x4 || c == category::uint64x4) && current_api >= avx512)
+      else  if constexpr (match(c, category::int64, category::uint64) && current_api >= avx512)
       {
-        return _mm256_mullo_epi64(a, b);
+        if constexpr (N == 4) return _mm256_mullo_epi64(a, b);
+        else                  return _mm_mullo_epi64(a, b);
       }
-      else  if constexpr ((c == category::int64x2 || c == category::uint64x2) && current_api >= avx512)
+      else  if constexpr (match(c, category::int64, category::uint64) && (N <= 2 || current_api >= avx2))
       {
-        return _mm_mullo_epi64(a, b);
-      }
-      else  if constexpr ((c == category::int64x4 || c == category::uint64x4) && current_api >= avx2)
-      {
-        return multiply_ints_as_half_ints(a, b, [](auto x, auto y) { return decltype(x){_mm256_mul_epu32(x, y)}; });
-      }
-      else  if constexpr (c == category::int64x2 || c == category::uint64x2)
-      {
-        return multiply_ints_as_half_ints(a, b, [](auto x, auto y) { return decltype(x){_mm_mul_epu32(x, y)}; });
+        return multiply_ints_as_half_ints(a, b, [](auto x, auto y) -> decltype(x)
+        {
+          if constexpr (N == 4) return _mm256_mul_epu32(x, y);
+          else                  return _mm_mul_epu32(x, y);
+        });
       }
       else
       {

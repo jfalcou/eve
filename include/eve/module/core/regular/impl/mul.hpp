@@ -15,6 +15,7 @@
 #include <eve/module/core/constant/one.hpp>
 #include <eve/module/core/regular/abs.hpp>
 #include <eve/module/core/regular/all.hpp>
+#include <eve/module/core/regular/bit_cast.hpp>
 #include <eve/module/core/regular/bit_xor.hpp>
 #include <eve/module/core/regular/bitofsign.hpp>
 #include <eve/module/core/regular/floor.hpp>
@@ -29,10 +30,27 @@
 #include <eve/module/core/regular/prev.hpp>
 #include <eve/module/core/regular/next.hpp>
 #include <eve/traits/updown.hpp>
+#include <eve/traits/as_integer.hpp>
 #include <eve/traits/as_wides.hpp>
 
 EVE_NAMESPACE::_
 {
+  // a*b from products of the lower halves of the lanes: mul_low(x, y) multiplies the lower halves of
+  // each lane as unsigned integers, gives all bits of the product and ignores the upper halves.
+  // The lower bits of a product don't depend on the signs: signed and unsigned differ by a multiple
+  // of 2^bits, which is dropped. Unsigned shifts are more universally supported than signed ones.
+  template<integral_scalar_value T, width_type N, typename MulLow>
+  constexpr wide<T, N> multiply_ints_as_half_ints(wide<T, N> a, wide<T, N> b, MulLow mul_low) noexcept
+  {
+    using u_t = as_integer_t<wide<T, N>, unsigned>;
+    constexpr int half = sizeof(T) * 4;
+
+    auto const ua    = bit_cast(a, as<u_t>{});
+    auto const ub    = bit_cast(b, as<u_t>{});
+    u_t const  cross = mul_low(ua >> half, ub) + mul_low(ua, ub >> half);
+    return bit_cast(mul_low(ua, ub) + (cross << half), as<wide<T, N>>{});
+  }
+
   template<callable_options O, typename... Ts>
    constexpr auto mul_(EVE_REQUIRES(emulated_), O const& o, Ts... ts) noexcept
     requires (_::fp16_should_apply<common_value_t<Ts...>>)
