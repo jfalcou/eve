@@ -13,6 +13,7 @@
 #include <type_traits>
 #include <concepts>
 #include <array>
+#include <cstdint>
 
 EVE_NAMESPACE
 {
