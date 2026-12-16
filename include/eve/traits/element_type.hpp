@@ -9,6 +9,7 @@
 
 #include <eve/detail/wide_forward.hpp>
 #include <eve/traits/translation.hpp>
+#include <concepts>
 #include <type_traits>
 
 EVE_NAMESPACE
