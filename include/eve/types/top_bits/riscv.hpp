@@ -8,7 +8,6 @@
 #pragma once
 
 #include <eve/traits/as_integer.hpp>
-#include <eve/detail/meta.hpp>
 #include <eve/detail/wide_forward.hpp>
 EVE_NAMESPACE
 {
