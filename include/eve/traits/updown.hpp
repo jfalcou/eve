@@ -9,6 +9,8 @@
 
 #include <eve/traits/as_wide.hpp>
 #include <eve/module/core/decorator/core.hpp>
+#include <concepts>
+#include <type_traits>
 
 EVE_NAMESPACE
 {
