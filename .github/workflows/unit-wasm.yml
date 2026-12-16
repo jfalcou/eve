@@ -1,0 +1,92 @@
+####################################################################################################
+##  EVE - Expressive Vector Engine
+##  Copyright : EVE Project Contributors
+##  SPDX-License-Identifier: BSL-1.0
+####################################################################################################
+name: EVE - Unit Tests WebAssembly
+on:
+  ## A stacked PR matches through the base of its stack: https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/optimizing-ci-for-stacked-pull-requests
+  pull_request:
+    branches:
+      - main
+
+concurrency:
+  group: unit-wasm-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ##################################################################################################
+  ## Below the top of a stack, on a PR without the ci:full label, every job starts bare on
+  ## ubuntu-latest and skips its steps. Do not skip a job by its if instead: a matrix job skipped
+  ## there reports under its unexpanded name.
+  ##################################################################################################
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.stack.outputs.run }}
+    steps:
+      - id: stack
+        run: >-
+          echo "run=${{ !github.event.pull_request.stack
+          || github.event.pull_request.stack.position == github.event.pull_request.stack.size
+          || contains(github.event.pull_request.labels.*.name, 'ci:full') }}" >> "$GITHUB_OUTPUT"
+
+  ##################################################################################################
+  ## WebAssembly SIMD128 by Emscripten, run under node
+  ##################################################################################################
+  wasm:
+    needs: gate
+    name: wasm (emcc)
+    runs-on: ubuntu-latest
+    container: ${{ needs.gate.outputs.run == 'true' && fromJSON('{"image":"ghcr.io/jfalcou/compilers:v10","options":"-u root"}') || '' }}
+    steps:
+      - name: Fetch current branch
+        if: needs.gate.outputs.run == 'true'
+        uses: actions/checkout@v6
+      - name: Prepare EVE with emcc @ wasm
+        if: needs.gate.outputs.run == 'true'
+        run:  |
+          mkdir build
+          cd build
+          emcmake cmake .. -G Ninja -DEVE_TEST_LOT=family -DCMAKE_TOOLCHAIN_FILE=../cmake/toolchain/emcc.cmake
+      - name: Compiling Unit Tests
+        if: needs.gate.outputs.run == 'true'
+        shell: bash
+        env:
+          TARGETS: >-
+            unit.meta.exe
+            unit.arch.exe
+            unit.config.exe
+            unit.core.bit_cast.exe
+            unit.core.simd_cast.exe
+            unit.core.count_true.exe
+            unit.api.regular.wide.exe
+            unit.api.regular.combine.exe
+            unit.api.regular.interleave.exe
+            unit.memory.exe
+            unit.api.regular.arithmetic.exe
+            unit.api.regular.bitwise.exe
+            unit.api.regular.comparisons.exe
+            unit.api.regular.logicals.exe
+            unit.api.regular.conditional.exe
+            unit.api.regular.shift.exe
+            unit.core.sub.exe
+            unit.core.div.exe
+            unit.core.bit_and.exe
+            unit.core.bit_or.exe
+            unit.core.bit_xor.exe
+            unit.core.bit_not.exe
+            unit.core.bit_select.exe
+            unit.core.shl.exe
+            unit.core.shr.exe
+            unit.core.is_equal.exe
+            unit.core.is_not_equal.exe
+            unit.core.is_less.exe
+            unit.core.is_less_equal.exe
+            unit.core.if_else.exe
+        run: |
+          cd build
+          ninja $TARGETS -j 4
+          tests=$(for t in $TARGETS; do b=${t%.exe}; printf '^%s\\.|' "${b//./\\.}"; done)
+          ctest --output-on-failure --no-tests=error -j 4 --timeout 3600 -R "${tests%|}"
