@@ -40,3 +40,7 @@ EVE_NAMESPACE
 #if defined(EVE_INCLUDE_POWERPC_HEADER)
 #  include <eve/detail/function/simd/ppc/byte_16_runtime_shuffle.hpp>
 #endif
+
+#if defined(EVE_INCLUDE_WASM_HEADER)
+#  include <eve/detail/function/simd/wasm/byte_16_runtime_shuffle.hpp>
+#endif
