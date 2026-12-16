@@ -16,6 +16,7 @@
 #include <eve/traits/as_wide.hpp>
 #include <cstring>
 #include <array>
+#include <type_traits>
 
 EVE_NAMESPACE::_
 {
