@@ -11,11 +11,21 @@
 #include <eve/detail/abi.hpp>
 #include <eve/detail/category.hpp>
 #include <eve/forward.hpp>
+#include <eve/module/core/regular/bit_cast.hpp>
 #include <eve/module/core/regular/combine.hpp>
 #include <eve/traits/apply_fp16.hpp>
 
 EVE_NAMESPACE::_
 {
+  // The 64 bits products of the lower halves of the lanes.
+  template<width_type N>
+   wide<std::uint64_t, N> mul_epu32(wide<std::uint64_t, N> a, wide<std::uint64_t, N> b) noexcept
+  requires (N == 2 || N == 4)
+  {
+    if constexpr (N == 4) return _mm256_mul_epu32(a, b);
+    else                  return _mm_mul_epu32(a, b);
+  }
+
   template<callable_options O, typename T, width_type N>
    upgrade_t<wide<T, N>> mul_(EVE_REQUIRES(sse2_), O const& opts, wide<T, N> v, wide<T, N> w) noexcept
   requires (x86_abi<abi_t<T, N>> && O::contains(widen))
@@ -128,18 +138,22 @@ EVE_NAMESPACE::_
 
         return mhi.storage();
       }
-      else  if constexpr (match(c, category::int64, category::uint64) && current_api >= avx512)
+      else  if constexpr (match(c, category::int64, category::uint64) && N >= 2 && current_api >= avx512)
       {
         if constexpr (N == 4) return _mm256_mullo_epi64(a, b);
         else                  return _mm_mullo_epi64(a, b);
       }
-      else  if constexpr (match(c, category::int64, category::uint64) && (N <= 2 || current_api >= avx2))
+      else  if constexpr (match(c, category::int64, category::uint64) && (N == 2 || (N == 4 && current_api >= avx2)))
       {
-        return multiply_ints_as_half_ints(a, b, [](auto x, auto y) -> decltype(x)
-        {
-          if constexpr (N == 4) return _mm256_mul_epu32(x, y);
-          else                  return _mm_mul_epu32(x, y);
-        });
+        // The lower 64 bits of a product don't depend on the signs of the operands.
+        using u_t = wide<std::uint64_t, N>;
+
+        u_t const ua    = bit_cast(a, as<u_t>{});
+        u_t const ub    = bit_cast(b, as<u_t>{});
+        u_t const lo    = mul_epu32(ua, ub);
+        u_t const cross = mul_epu32(ua >> 32, ub) + mul_epu32(ua, ub >> 32);
+
+        return bit_cast(lo + (cross << 32), as(a));
       }
       else
       {
