@@ -10,6 +10,7 @@
 #include <eve/detail/meta.hpp>
 #include <eve/detail/wide_forward.hpp>
 #include <eve/traits/translation.hpp>
+#include <eve/traits/as_integer.hpp>
 
 EVE_NAMESPACE
 {

@@ -8,6 +8,7 @@
 #pragma once
 
 #include <eve/concept/conditional.hpp>
+#include <eve/traits/as_integer.hpp>
 #include <eve/concept/value.hpp>
 #include <eve/detail/implementation.hpp>
 #include <eve/module/core/regular/bit_cast.hpp>

@@ -10,6 +10,7 @@
 #include <eve/detail/abi.hpp>
 #include <eve/concept/scalar.hpp>
 #include <eve/module/core/regular/bit_cast.hpp>
+#include <eve/traits/as_integer.hpp>
 #include <eve/detail/shuffle_v2/shuffle_v2_driver_fwd.hpp>
 
 #include <bit>

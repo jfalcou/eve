@@ -8,6 +8,9 @@
 #pragma once
 
 #include <eve/traits/as_wide.hpp>
+#include <eve/traits/as_floating_point.hpp>
+#include <eve/traits/as_integer.hpp>
+#include <eve/traits/element_type.hpp>
 #include <eve/module/core/decorator/core.hpp>
 #include <concepts>
 #include <type_traits>
