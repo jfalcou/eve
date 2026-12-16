@@ -81,6 +81,10 @@ EVE_NAMESPACE::_
       else  if constexpr((c == category::int64x2 || c == category::uint64x2) && N == 2 && current_api >= avx512) return _mm_mullo_epi64(a, b);
       else  if constexpr( c == category::int32x16   ) return _mm512_mullo_epi32(a, b);
       else  if constexpr( c == category::uint32x16  ) return _mm512_mullo_epi32(a, b);
+      else  if constexpr (std::integral<T> && current_api == avx && sizeof(T) * N == 32)
+      {
+        return slice_apply(mul, a, b);
+      }
       else  if constexpr (match(c, category::float16))
       {
         if      constexpr (!_::supports_fp16_vector_ops) return apply_fp16_as_fp32(mul, a, b);
@@ -140,9 +144,17 @@ EVE_NAMESPACE::_
 
         return mhi.storage();
       }
-      else  if constexpr (match(c, category::int64, category::uint64) && current_api == avx && N == 4)
+      else  if constexpr ((c == category::int8x32) || (c == category::uint8x32) || (c == category::int8x64) || (c == category::uint8x64))
       {
-        return slice_apply(mul, a, b);
+        // The products of the even and of the odd bytes, as 16 bits products.
+        using u_t = wide<std::uint16_t, N / 2>;
+
+        u_t const ua   = bit_cast(a, as<u_t>{});
+        u_t const ub   = bit_cast(b, as<u_t>{});
+        u_t const even = mul(ua, ub) & std::uint16_t {0x00FF};
+        u_t const odd  = mul(ua >> 8, ub >> 8) << 8;
+
+        return bit_cast(even | odd, as(a));
       }
       else  if constexpr (match(c, category::int64, category::uint64) && N >= 2)
       {
@@ -155,10 +167,6 @@ EVE_NAMESPACE::_
         u_t const cross = mm_mul(ua >> 32, ub) + mm_mul(ua, ub >> 32);
 
         return bit_cast(lo + (cross << 32), as(a));
-      }
-      else  if constexpr (N >= 2)
-      {
-        return slice_apply(mul, a, b);
       }
       else
       {
