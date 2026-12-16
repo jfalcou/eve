@@ -8,6 +8,7 @@
 #pragma once
 
 #include <eve/concept/scalar.hpp>
+#include <eve/concept/translation.hpp>
 #include <eve/traits/element_type.hpp>
 #include <concepts>
 
