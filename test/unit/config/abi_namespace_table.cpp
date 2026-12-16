@@ -197,6 +197,14 @@ namespace sve_1024_as_asimd
 #include "abi_namespace_case.hpp"
 }
 
+namespace wasm_simd128
+{
+#include "abi_namespace_clear_inputs.hpp"
+#define EVE_SUPPORTS_NATIVE_SIMD
+#define SPY_SIMD_IS_WASM
+#include "abi_namespace_case.hpp"
+}
+
 #include "abi_namespace_clear_inputs.hpp"
 
 TTS_CASE("ABI namespace for a given configuration")
@@ -217,4 +225,5 @@ TTS_CASE("ABI namespace for a given configuration")
   TTS_EQUAL(avx2_no_f16c::tag             , std::string_view{"abi_PE"}  );
   TTS_EQUAL(asimd_fp16::tag               , std::string_view{"abi_FU"}  );
   TTS_EQUAL(sve_1024_as_asimd::tag        , std::string_view{"abi_FU"}  );
+  TTS_EQUAL(wasm_simd128::tag             , std::string_view{"abi_D"}   );
 };

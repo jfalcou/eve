@@ -101,6 +101,15 @@ TTS_CASE("Static detections of API - RISCV")
 #endif
 };
 
+TTS_CASE("Static detections of API - WebAssembly")
+{
+#if defined(SPY_SIMD_IS_WASM) && !defined(EVE_NO_SIMD)
+  TTS_CONSTEXPR_EXPECT(eve::current_api == eve::simd128);
+#else
+  TTS_CONSTEXPR_EXPECT_NOT(eve::current_api == eve::simd128);
+#endif
+};
+
 //==================================================================================================
 // Dynamic detections
 //==================================================================================================
@@ -140,4 +149,9 @@ TTS_CASE("Dynamic detections of API - ARM")
 TTS_CASE("Dynamic detections of API - RISCV")
 {
   TTS_EXPECT(implies(eve::current_api == eve::rvv, eve::is_supported(eve::rvv)));
+};
+
+TTS_CASE("Dynamic detections of API - WebAssembly")
+{
+  TTS_EXPECT(implies(eve::current_api == eve::simd128, eve::is_supported(eve::simd128)));
 };

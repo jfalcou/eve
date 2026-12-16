@@ -133,6 +133,30 @@ TTS_CASE_TPL( "Check that wide<T,N> does not satisfy native_simd_for_abi with ot
   TTS_EXPECT_NOT((eve::native_simd_for_abi<logical<wide<T>> , eve::x86_128_ , eve::x86_256_, eve::x86_512_ > ));
   TTS_EXPECT_NOT((eve::native_simd_for_abi<logical<wide<T>> , eve::ppc_> ));
 };
+#elif defined(SPY_SIMD_IS_WASM)
+TTS_CASE_TPL( "Check that wide<T,N> satisfies native_simd_for_abi with the WebAssembly ABI"
+            , ::tts::arithmetic_types
+            )
+<typename T>(::tts::type<T>)
+{
+  using eve::wide;
+  using eve::logical;
+
+  TTS_EXPECT((eve::native_simd_for_abi<wide<T>          , eve::wasm_128_> ));
+  TTS_EXPECT((eve::native_simd_for_abi<logical<wide<T>> , eve::wasm_128_> ));
+};
+
+TTS_CASE_TPL( "Check that wide<T,N> does not satisfy native_simd_for_abi with other ABI"
+            , ::tts::arithmetic_types
+            )
+<typename T>(::tts::type<T>)
+{
+  using eve::wide;
+  using eve::logical;
+
+  TTS_EXPECT_NOT((eve::native_simd_for_abi<wide<T>          , eve::x86_128_ , eve::arm_128_, eve::ppc_> ));
+  TTS_EXPECT_NOT((eve::native_simd_for_abi<logical<wide<T>> , eve::x86_128_ , eve::arm_128_, eve::ppc_> ));
+};
 #endif
 #endif
 
