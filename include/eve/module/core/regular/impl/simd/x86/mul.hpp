@@ -19,7 +19,7 @@ EVE_NAMESPACE::_
 {
   // The 64 bits products of the lower halves of the lanes.
   template<width_type N>
-   wide<std::uint64_t, N> mul_epu32(wide<std::uint64_t, N> a, wide<std::uint64_t, N> b) noexcept
+   wide<std::uint64_t, N> mm_mul(wide<std::uint64_t, N> a, wide<std::uint64_t, N> b) noexcept
   requires (N == 2 || N == 4)
   {
     if constexpr (N == 4) return _mm256_mul_epu32(a, b);
@@ -77,6 +77,8 @@ EVE_NAMESPACE::_
       else  if constexpr( c == category::float32x4  ) return _mm_mul_ps(a, b);
       else  if constexpr( c == category::int64x8    ) return _mm512_mullo_epi64(a, b);
       else  if constexpr( c == category::uint64x8   ) return _mm512_mullo_epi64(a, b);
+      else  if constexpr((c == category::int64x4 || c == category::uint64x4) && current_api >= avx512) return _mm256_mullo_epi64(a, b);
+      else  if constexpr((c == category::int64x2 || c == category::uint64x2) && N == 2 && current_api >= avx512) return _mm_mullo_epi64(a, b);
       else  if constexpr( c == category::int32x16   ) return _mm512_mullo_epi32(a, b);
       else  if constexpr( c == category::uint32x16  ) return _mm512_mullo_epi32(a, b);
       else  if constexpr (match(c, category::float16))
@@ -138,30 +140,30 @@ EVE_NAMESPACE::_
 
         return mhi.storage();
       }
-      else  if constexpr (match(c, category::int64, category::uint64) && N >= 2 && current_api >= avx512)
+      else  if constexpr (match(c, category::int64, category::uint64) && current_api == avx && N == 4)
       {
-        if constexpr (N == 4) return _mm256_mullo_epi64(a, b);
-        else                  return _mm_mullo_epi64(a, b);
+        return slice_apply(mul, a, b);
       }
-      else  if constexpr (match(c, category::int64, category::uint64) && (N == 2 || (N == 4 && current_api >= avx2)))
+      else  if constexpr (match(c, category::int64, category::uint64) && N >= 2)
       {
         // The lower 64 bits of a product don't depend on the signs of the operands.
         using u_t = wide<std::uint64_t, N>;
 
         u_t const ua    = bit_cast(a, as<u_t>{});
         u_t const ub    = bit_cast(b, as<u_t>{});
-        u_t const lo    = mul_epu32(ua, ub);
-        u_t const cross = mul_epu32(ua >> 32, ub) + mul_epu32(ua, ub >> 32);
+        u_t const lo    = mm_mul(ua, ub);
+        u_t const cross = mm_mul(ua >> 32, ub) + mm_mul(ua, ub >> 32);
 
         return bit_cast(lo + (cross << 32), as(a));
       }
+      else  if constexpr (N >= 2)
+      {
+        return slice_apply(mul, a, b);
+      }
       else
       {
-        auto s = a;
-        constexpr auto smul = [](auto va, auto vb) { return va * vb; };
-
-        if constexpr (N >= 2) return slice_apply(smul, s, b);
-        else                         return map(smul, s, b);
+        // One lane of 64 bits: the scalar product is the fastest.
+        return map([](auto va, auto vb) { return va * vb; }, a, b);
       }
     }
   }
