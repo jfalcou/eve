@@ -8,6 +8,7 @@
 #pragma once
 
 #include <eve/traits/translation.hpp>
+#include <eve/traits/value_type.hpp>
 #include <eve/memory/pointer.hpp>
 
 #include <concepts>

@@ -8,6 +8,7 @@
 #pragma once
 
 #include <eve/concept/simd.hpp>
+#include <eve/concept/translation.hpp>
 #include <eve/traits/element_type.hpp>
 #include <eve/traits/width.hpp>
 #include <eve/traits/is_logical.hpp>
