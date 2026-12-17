@@ -32,7 +32,7 @@ EVE_NAMESPACE::_
     auto alt = alternative(cond, v, as(v));
 
     if      constexpr(C::is_complete && !C::is_inverted) return alt;
-    else if constexpr(!O::contains(almost))             return svrintm_m(alt, cond.mask(as(v)), v);
+    else if constexpr(!O::contains(almost))             return svrintm_m(alt, expand_mask(cond, as(v)), v);
     else                                                 return floor[opts][cond].retarget(cpu_{}, v);
   }
 }
