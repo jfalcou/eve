@@ -32,10 +32,10 @@ TTS_CASE_TPL("Check behavior of pi_pow_e on scalar", eve::test::scalar::ieee_rea
 {
   if constexpr( sizeof(long double) > sizeof(T) )
   {
-    TTS_EXPECT(eve::pi_pow_e[eve::lower](eve::as<T>()) <= std::pow(3.141592653589793238462643l,std::exp(1.0l)));
-    TTS_EXPECT(eve::pi_pow_e[eve::upper](eve::as<T>()) >= std::pow(3.141592653589793238462643l,std::exp(1.0l)));
+    TTS_EXPECT(eve::pi_pow_e[eve::lower](eve::as<T>()) <= 22.4591577183610454734271522045437350275893151339967l);
+    TTS_EXPECT(eve::pi_pow_e[eve::upper](eve::as<T>()) >= 22.4591577183610454734271522045437350275893151339967l);
   }
-  TTS_ULP_EQUAL(eve::pi_pow_e(eve::as<T>()), T(std::pow(3.141592653589793238462643l,std::exp(1.0l))), 0.5);
+  TTS_ULP_EQUAL(eve::pi_pow_e(eve::as<T>()), T(22.4591577183610454734271522045437350275893151339967l), 0.5);
 };
 
 //==================================================================================================

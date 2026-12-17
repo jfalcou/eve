@@ -37,10 +37,10 @@ TTS_CASE_TPL("Check behavior of e on scalar", eve::test::scalar::ieee_reals)
   using elt_t = eve::element_type_t<T>;
   if constexpr( sizeof(long double) > sizeof(elt_t) )
   {
-    TTS_EXPECT(eve::euler[eve::lower](as<elt_t>()) < std::exp(1.0l));
-    TTS_EXPECT(eve::euler[eve::upper](as<elt_t>()) > std::exp(1.0l));
+    TTS_EXPECT(eve::euler[eve::lower](as<elt_t>()) < 2.71828182845904523536028747135266249775724709369995l);
+    TTS_EXPECT(eve::euler[eve::upper](as<elt_t>()) > 2.71828182845904523536028747135266249775724709369995l);
    }
-  TTS_EQUAL(eve::euler(as<T>()), T(std::exp(1.0l)));
+  TTS_EQUAL(eve::euler(as<T>()), T(2.71828182845904523536028747135266249775724709369995l));
 };
 
 //==================================================================================================

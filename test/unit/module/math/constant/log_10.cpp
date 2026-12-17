@@ -37,10 +37,10 @@ TTS_CASE_TPL("Check behavior of log_10 on scalar", eve::test::scalar::ieee_reals
   using elt_t = eve::element_type_t<T>;
   if constexpr( sizeof(long double) > sizeof(elt_t) )
   {
-    TTS_EXPECT(eve::log_10[eve::lower](as<elt_t>()) < std::log(10.0l));
-    TTS_EXPECT(eve::log_10[eve::upper](as<elt_t>()) > std::log(10.0l));
+    TTS_EXPECT(eve::log_10[eve::lower](as<elt_t>()) < 2.30258509299404568401799145468436420760110148862877l);
+    TTS_EXPECT(eve::log_10[eve::upper](as<elt_t>()) > 2.30258509299404568401799145468436420760110148862877l);
   }
-  TTS_IEEE_EQUAL(eve::log_10(as<T>()), T(std::log(10.0l)));
+  TTS_IEEE_EQUAL(eve::log_10(as<T>()), T(2.30258509299404568401799145468436420760110148862877l));
 };
 
 //==================================================================================================
