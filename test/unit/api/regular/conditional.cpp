@@ -551,9 +551,9 @@ TTS_CASE("conditional/never_empty")
       TTS_TYPE_IS(decltype(na.rebase(1.5)), eve::never_empty<decltype(a.rebase(1.5))>);
     }
 
-    TTS_TYPE_IS(decltype(eve::load[n].options()[eve::condition_key]), decltype(n));
-    TTS_TYPE_IS(decltype(eve::first_true[n].options()[eve::condition_key]), decltype(c));
-    TTS_TYPE_IS(decltype(eve::iterate_selected[n].options()[eve::condition_key]), decltype(c));
+    TTS_TYPE_IS(std::remove_cvref_t<decltype(eve::load[n].options()[eve::condition_key])>, decltype(n));
+    TTS_TYPE_IS(std::remove_cvref_t<decltype(eve::first_true[n].options()[eve::condition_key])>, decltype(c));
+    TTS_TYPE_IS(std::remove_cvref_t<decltype(eve::iterate_selected[n].options()[eve::condition_key])>, decltype(c));
   };
 
   check(eve::ignore_none);

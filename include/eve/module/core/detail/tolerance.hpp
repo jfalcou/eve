@@ -21,26 +21,35 @@ EVE_NAMESPACE
   //almost
 
   template<typename Value>
-  struct almost_t
+  struct almost_value
   {
-    constexpr almost_t() {}
-    constexpr explicit almost_t(Value v) : value_(v) {}
-    constexpr almost_t(almost_t const& v) : value_(v.value_) {}
-    constexpr almost_t& operator=(almost_t const& v) { value_ = v.value_; return *this; }
-
-    /// ID type associated to the keyword
-    using id_type = almost_mode;
-
-    template<typename T> static constexpr bool accept() { return true; }
-
-    std::ostream& show(std::ostream& os, auto const& v) const
+    template<typename T> constexpr auto value(as<T>) const noexcept
     {
-      return os << "almost by " << v.value_;
+      using type = element_type_t<T>;
+      if constexpr(std::same_as<Value,default_tolerance>) return 3 * eps(as<type>{});
+      else if constexpr(integral_value<Value>)            return value_;
+      else                                                return type{value_};
     }
 
-    using tag_type          = almost_t<default_tolerance>;
-    using keyword_type      = almost_t<default_tolerance>;
-    using stored_value_type = almost_t<Value>;
+    template<typename OS> friend OS& operator<<(OS& os, almost_value const& v)
+    {
+      return os << v.value_;
+    }
+
+    Value value_;
+  };
+
+  template<typename Value>
+  struct almost_t : rbr::option<almost_t<default_tolerance>, almost_value<Value>>
+  {
+    using rbr_keyword   = void;
+    using keyword_type  = almost_t<default_tolerance>;
+    using base_type     = rbr::option<keyword_type, almost_value<Value>>;
+    using id_type       = almost_mode;
+    static constexpr bool is_flag = false;
+
+    constexpr almost_t() = default;
+    constexpr explicit almost_t(Value v) : base_type(almost_value<Value>{v}) {}
 
     template<eve::scalar_value Type>
     constexpr auto operator=(Type v) const noexcept { return almost_t<Type>{v}; }
@@ -51,17 +60,10 @@ EVE_NAMESPACE
       return v;
     }
 
-    constexpr auto operator()(keyword_type const&) const noexcept { return *this; }
-
-    template<typename T> constexpr auto value(as<T>) const noexcept
+    template<typename OS, typename V> static void display(OS& os, V const& v)
     {
-      using type = element_type_t<T>;
-      if constexpr(std::same_as<Value,default_tolerance>) return 3 * eps(as<type>{});
-      else if constexpr(integral_value<Value>)            return value_;
-      else                                                return type{value_};
+      os << "almost by " << v;
     }
-
-    Value value_;
   };
 
   inline constexpr almost_t<default_tolerance> almost = {};
@@ -70,26 +72,35 @@ EVE_NAMESPACE
   // definitely
 
   template<typename Value>
-  struct definitely_t
+  struct definitely_value
   {
-    constexpr definitely_t() {}
-    constexpr explicit definitely_t(Value v) : value_(v) {}
-    constexpr definitely_t(definitely_t const& v) : value_(v.value_) {}
-    constexpr definitely_t& operator=(definitely_t const& v) { value_ = v.value_; return *this; }
-
-    /// ID type associated to the keyword
-    using id_type = definitely_mode;
-
-    template<typename T> static constexpr bool accept() { return true; }
-
-    std::ostream& show(std::ostream& os, auto const& v) const
+    template<typename T> constexpr auto value(as<T>) const
     {
-      return os << "definitely by " << v.value_;
+      using type = element_type_t<T>;
+      if constexpr(std::same_as<Value,default_tolerance>) return 3 * eps(as<type>{});
+      else if constexpr(integral_value<Value>)            return value_;
+      else                                                return type{value_};
     }
 
-    using tag_type          = definitely_t<default_tolerance>;
-    using keyword_type      = definitely_t<default_tolerance>;
-    using stored_value_type = definitely_t<Value>;
+    template<typename OS> friend OS& operator<<(OS& os, definitely_value const& v)
+    {
+      return os << v.value_;
+    }
+
+    Value value_;
+  };
+
+  template<typename Value>
+  struct definitely_t : rbr::option<definitely_t<default_tolerance>, definitely_value<Value>>
+  {
+    using rbr_keyword   = void;
+    using keyword_type  = definitely_t<default_tolerance>;
+    using base_type     = rbr::option<keyword_type, definitely_value<Value>>;
+    using id_type       = definitely_mode;
+    static constexpr bool is_flag = false;
+
+    constexpr definitely_t() = default;
+    constexpr explicit definitely_t(Value v) : base_type(definitely_value<Value>{v}) {}
 
     template<eve::scalar_value Type>
     constexpr auto operator=(Type v) const noexcept { return definitely_t<Type>{v}; }
@@ -100,17 +111,10 @@ EVE_NAMESPACE
       return v;
     }
 
-    constexpr auto operator()(keyword_type const&) const noexcept { return *this; }
-
-    template<typename T> constexpr auto value(as<T>) const
+    template<typename OS, typename V> static void display(OS& os, V const& v)
     {
-      using type = element_type_t<T>;
-      if constexpr(std::same_as<Value,default_tolerance>) return 3 * eps(as<type>{});
-      else if constexpr(integral_value<Value>)            return value_;
-      else                                                return type{value_};
+      os << "definitely by " << v;
     }
-
-    Value value_;
   };
 
   inline constexpr definitely_t<default_tolerance> definitely = {};
@@ -120,26 +124,34 @@ EVE_NAMESPACE
   // threshold
 
   template<typename Value>
-  struct threshold_t
+  struct threshold_value
   {
-    constexpr threshold_t() {}
-    constexpr explicit threshold_t(Value v) : value_(v) {}
-    constexpr threshold_t(threshold_t const& v) : value_(v.value_) {}
-    constexpr threshold_t& operator=(threshold_t const& v) { value_ = v.value_; return *this; }
-
-    /// ID type associated to the keyword
-    using id_type = threshold_mode;
-
-    template<typename T> static constexpr bool accept() { return true; }
-
-    std::ostream& show(std::ostream& os, auto const& v) const
+    template<typename T> constexpr auto value(T const&) const
     {
-      return os << "threshold by " << v.value_;
+      using type = element_type_t<T>;
+      if constexpr(std::same_as<Value,default_tolerance>) return eps(as<type>{});
+      else                                                return type{value_};
     }
 
-    using tag_type          = threshold_t<default_tolerance>;
-    using keyword_type      = threshold_t<default_tolerance>;
-    using stored_value_type = threshold_t<Value>;
+    template<typename OS> friend OS& operator<<(OS& os, threshold_value const& v)
+    {
+      return os << v.value_;
+    }
+
+    Value value_;
+  };
+
+  template<typename Value>
+  struct threshold_t : rbr::option<threshold_t<default_tolerance>, threshold_value<Value>>
+  {
+    using rbr_keyword   = void;
+    using keyword_type  = threshold_t<default_tolerance>;
+    using base_type     = rbr::option<keyword_type, threshold_value<Value>>;
+    using id_type       = threshold_mode;
+    static constexpr bool is_flag = false;
+
+    constexpr threshold_t() = default;
+    constexpr explicit threshold_t(Value v) : base_type(threshold_value<Value>{v}) {}
 
     template<eve::scalar_value Type>
     constexpr auto operator=(Type v) const noexcept { return threshold_t<Type>{v}; }
@@ -150,16 +162,10 @@ EVE_NAMESPACE
       return v;
     }
 
-    constexpr auto operator()(keyword_type const&) const noexcept { return *this; }
-
-    template<typename T> constexpr auto value(T const&) const
+    template<typename OS, typename V> static void display(OS& os, V const& v)
     {
-      using type = element_type_t<T>;
-      if constexpr(std::same_as<Value,default_tolerance>) return eps(as<type>{});
-      else                                                return type{value_};
+      os << "threshold by " << v;
     }
-
-    Value value_;
   };
 
   inline constexpr threshold_t<default_tolerance> threshold = {};

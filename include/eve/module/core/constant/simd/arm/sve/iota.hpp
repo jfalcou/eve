@@ -40,7 +40,7 @@ T sveindex(eve::element_type_t<T> start, eve::element_type_t<T> step)
 template<eve::integral_simd_value T>
 T iota_(EVE_REQUIRES(sve_), eve::callable_options auto const& opts, eve::as<T> tgt)
 {
-  using C = decltype(opts[condition_key]);
+  using C = rbr::result::fetch_t<condition_key, decltype(opts)>;
 
   if constexpr( C::is_complete && C::is_inverted) return sveindex<T>(0, 1);
   else return eve::iota.behavior(cpu_ {}, opts, tgt);
