@@ -21,6 +21,22 @@ compress_(EVE_SUPPORTS(cpu_), C c, wide<T, N> v, logical<wide<U, N>> mask) noexc
     kumi::tuple cur {v, (std::ptrdiff_t)0};
     return kumi::tuple<decltype(cur)> {cur};
   }
+  else if constexpr( emulated_abi<abi_t<T, N>> )
+  {
+    wide<T, N>     r     = v;
+    std::ptrdiff_t count = 0;
+    std::ptrdiff_t first = c.offset(as(v));
+    std::ptrdiff_t last  = first + c.count(as(v));
+
+    for( std::ptrdiff_t i = first; i != last; ++i )
+    {
+      if( mask.get(i) ) r.set(count++, v.get(i));
+    }
+
+    kumi::tuple cur {r, count};
+    return kumi::tuple<decltype(cur)> {cur};
+  }
+  else if constexpr( emulated_abi<abi_t<U, N>> ) return compress[c](v, convert(mask, as<logical<T>>{}));
   else return compress_using_masks[c](v, mask);
 }
 
