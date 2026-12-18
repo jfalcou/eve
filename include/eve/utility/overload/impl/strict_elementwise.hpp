@@ -42,7 +42,14 @@ EVE_NAMESPACE
       constexpr bool any_aggregated = (aggregated_abi<T> || ... || aggregated_abi<Ts>);
 
       // The emulated and mapped paths are only resolved when an argument is emulated
-      if constexpr(any_aggregated) return aggregate(this->derived(), x, xs...);
+      if constexpr(any_aggregated)
+      {
+        // Aggregated arguments sharing a replication are evaluated per native
+        // register; heterogeneous replications (e.g. a per-register mask over
+        // aggregated values) cannot share registers, so evaluate per half.
+        if constexpr(_::has_same_replication<T, Ts...>) return _::aggregate(this->derived(), x, xs...);
+        else                                              return _::slice_apply(this->derived(), x, xs...);
+      }
       else if constexpr(any_emulated)
       {
         if      constexpr(requires{ func_t::deferred_call(emulated_{}, o, x, xs...); }) return func_t::deferred_call(emulated_{}, o, x, xs...);
