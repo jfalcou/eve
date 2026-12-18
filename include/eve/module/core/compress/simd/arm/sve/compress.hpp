@@ -27,8 +27,16 @@ EVE_NAMESPACE::_
     wide<T, N> operator()(wide<T, N> v) const
       requires ( sizeof(T) < 4 )
     {
-      auto bigger = operator()(eve::convert(v, eve::as<std::int32_t>{}));
-      return eve::convert(bigger, eve::as<T>{});
+      if constexpr ( match(categorize<wide<T, N>>(), category::float16) )
+      {
+        constexpr auto tgt = as<as_uinteger_t<wide<T, N>>>{};
+        return bit_cast(operator()(bit_cast(v, tgt)), as(v));
+      }
+      else
+      {
+        auto bigger = operator()(eve::convert(v, eve::as<std::int32_t>{}));
+        return eve::convert(bigger, eve::as<T>{});
+      }
     }
 
     template <typename T>

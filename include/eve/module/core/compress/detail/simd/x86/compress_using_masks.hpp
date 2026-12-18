@@ -161,7 +161,7 @@ EVE_NAMESPACE::_
 
   template <typename T, width_type N, typename U>
   auto compress_using_masks_(EVE_SUPPORTS(ssse3_), ignore_none_ c, wide<T, N> v, logical<wide<U, N>> mask)
-    requires ( N == 16 ) && (max_scalar_size_v<T> <= 2)
+    requires ( N == 16 ) && (max_scalar_size_v<T> <= 2) && (!emulated_abi<abi_t<T, N>>) && (!emulated_abi<abi_t<U, N>>)
   {
     if constexpr ( max_scalar_size_v<T> == 2 && current_api < avx ) return compress_using_masks_(EVE_RETARGET(cpu_), c, v, mask);
     else
