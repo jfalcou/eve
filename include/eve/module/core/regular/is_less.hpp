@@ -13,7 +13,7 @@
 #include <eve/concept/compatible.hpp>
 #include <eve/detail/implementation.hpp>
 #include <eve/traits/as_logical.hpp>
-#include <eve/module/core/detail/tolerance.hpp>
+#include <eve/module/core/decorator/tolerance.hpp>
 
 EVE_NAMESPACE
 {
