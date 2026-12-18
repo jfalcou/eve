@@ -15,7 +15,7 @@ EVE_NAMESPACE::_
 template<relative_conditional_expr C, typename T, typename U, width_type N>
 auto
 compress_(EVE_SUPPORTS(sse2_), C c, wide<T, N> v, logical<wide<U, N>> mask) noexcept
-requires(current_api < ssse3)
+requires(current_api < ssse3) && (!emulated_abi<abi_t<T, N>>) && (!emulated_abi<abi_t<U, N>>)
 {
   if constexpr( C::is_complete && !C::is_inverted ) return compress_(EVE_RETARGET(cpu_), c, v, mask);
   return compress_using_switch[c](v, mask);
@@ -24,7 +24,7 @@ requires(current_api < ssse3)
 template<relative_conditional_expr C, typename T, typename U, width_type N>
 auto
 compress_(EVE_SUPPORTS(avx2_), C c, wide<T, N> v, logical<wide<U, N>> mask) noexcept
-requires(N >= 4 && eve::current_abi_type::supports_bmi_well)
+requires(N >= 4 && eve::current_abi_type::supports_bmi_well) && (!emulated_abi<abi_t<T, N>>) && (!emulated_abi<abi_t<U, N>>)
 {
   if constexpr( C::is_complete && !C::is_inverted ) return compress_(EVE_RETARGET(cpu_), c, v, mask);
   else return compress_using_bmi(v, top_bits {mask, c});

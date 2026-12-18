@@ -14,7 +14,7 @@ EVE_NAMESPACE::_
   template<eve::relative_conditional_expr C, typename T>
   std::pair<int, int>
   compress_store_swizzle_mask_num_(EVE_SUPPORTS(sse2_), C c, logical<wide<T, 4>> mask)
-    requires (current_api < avx512) && (sizeof(T) <= 4)
+    requires (current_api < avx512) && (sizeof(T) <= 4) && (!emulated_abi<abi_t<T, 4>>)
   {
     if constexpr (sizeof(T) == 4 && eve::current_api >= sse4_1)
     {

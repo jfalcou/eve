@@ -150,6 +150,11 @@ EVE_NAMESPACE::_
         do_compress_bmi_avx2<U, N> avx2_impl { mask };
         return  avx2_impl(v);
       }
+      else if constexpr ( match(c, category::float16) )
+      {
+        constexpr auto tgt = as<as_uinteger_t<wide<T, N>>>{};
+        return bit_cast((*this)(bit_cast(v, tgt)), as(v));
+      }
       else
       {
         auto widened    = eve::convert(v, eve::as<std::uint32_t>{});
