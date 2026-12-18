@@ -35,6 +35,12 @@ EVE_NAMESPACE::_
     { func(eve::_::get_at(ts, 0)...) };
   };
 
+  template<typename V, std::ptrdiff_t N>
+  extern as_wide_t<V, N> wide_result_type;
+
+  template<product_type V, std::ptrdiff_t N>
+  extern kumi::as_tuple_t<V, apply_as_wide<N>::template type> wide_result_type<V, N>;
+
   // Compute a transformed wide type
   template<typename F, typename... Ts>
   struct wide_result;
@@ -53,13 +59,7 @@ EVE_NAMESPACE::_
     using value_t                       = decltype(std::declval<F>()(eve::_::get_at(std::declval<Ts>(), 0)...));
     using fixed_t                       = lanes_t<card_v>;
 
-    template<typename S> struct widen : as_wide<S, card_v> {};
-
-    using base  = _::conditional_t< eve::product_type<value_t>
-                                    , kumi::as_tuple<value_t,widen>
-                                    , as_wide<value_t, card_v>
-                                    >;
-    using type = typename base::type;
+    using type = decltype(_::wide_result_type<value_t, card_v>);
   };
 
   template<typename Out, typename... Bs>
@@ -132,36 +132,39 @@ EVE_NAMESPACE::_
     return kumi::apply([&f](auto... m) { return wide_t { f(get<0>(m)...), f(get<1>(m)...)}; }, parts);
   }
 
-  // Aggregate replication count for a given type
-  template<typename T>
-  constexpr std::ptrdiff_t replication()
-  {
-    if constexpr (requires { T::storage_type::replication; }) return T::storage_type::replication;
-    else if constexpr (scalar_value<T>)                       return 0;
-    else                                                      return 1;
-  }
+
+  template<typename Type>
+  inline constexpr std::size_t replication = 1;
+
+  template<scalar_value Type>
+  inline constexpr std::size_t replication<Type> = 0;
+
+  template<typename Type>
+  requires( requires { Type::storage_type::replication; } )
+  inline constexpr std::size_t replication<Type> = Type::storage_type::replication;
+
+  template<typename Type>
+  inline constexpr std::size_t replication_v = replication<Type>;
+
+  template<typename Type>
+  requires( !std::same_as<Type, std::remove_cvref_t<Type>> )
+  inline constexpr std::size_t replication_v<Type> = replication<std::remove_cvref_t<Type>>;
 
   template<typename... Ts>
-  constexpr std::ptrdiff_t max_replication()
-  {
-    return std::max({ replication<Ts>()... });
-  }
+  inline constexpr std::size_t max_replication_v = kumi::_::max(replication_v<Ts>...);
 
-  // Returns true if all Ts have the same replication count or 0.
-  // That is, if all Ts are either scalars or aggregates with the same internal replication count.
+  template<>
+  inline constexpr std::size_t max_replication_v<> = 0;
+
   template<typename... Ts>
-  constexpr bool has_same_replication()
-  {
-    constexpr auto max_repl = max_replication<Ts...>();
-    return ((( replication<Ts>() == max_repl) || (replication<Ts>() == 0) ) && ...);
-  }
+  concept has_same_replication = ((replication_v<Ts> == max_replication_v<Ts...> || replication_v<Ts> == 0) && ...);
 
   template<typename Func, typename... Ts>
   auto aggregate(Func f, Ts... ts)
   {
-    if constexpr (has_same_replication<Ts...>())
+    if constexpr (has_same_replication<Ts...>)
     {
-      constexpr auto max_repl = max_replication<Ts...>();
+      constexpr auto max_repl = max_replication_v<Ts...>;
 
       // Convert all values to tuples of wides of the expected width
       auto slicer = []<typename T>(T t)

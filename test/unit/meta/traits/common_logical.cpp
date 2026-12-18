@@ -127,3 +127,13 @@ TTS_CASE("eve::common_logical on tuples")
   TTS_TYPE_IS((eve::common_logical_t<t1, t2>), eve::logical<unsigned char>);
   TTS_TYPE_IS((eve::common_logical_t<eve::wide<t1, 2>, eve::wide<t2, 2>>), (eve::logical<eve::wide<unsigned char, 2>>));
 };
+
+TTS_CASE("eve::common_logical, long lists")
+{
+  using i8 = std::int8_t;
+  using w8 = eve::wide<std::int8_t, 4>;
+
+  TTS_TYPE_IS((eve::common_logical_t<i8, i8, i8, i8, i8, i8, i8, i8, i8>), eve::logical<i8>);
+  TTS_TYPE_IS((eve::common_logical_t<i8, i8, i8, i8, i8, i8, i8, i8, i8, w8>), eve::logical<w8>);
+  TTS_TYPE_IS((eve::common_logical_t<w8, i8, i8, i8, i8, i8, i8, i8, i8, i8>), eve::logical<w8>);
+};

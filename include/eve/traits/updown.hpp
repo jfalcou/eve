@@ -12,127 +12,85 @@
 #include <eve/traits/as_integer.hpp>
 #include <eve/traits/element_type.hpp>
 #include <eve/module/core/decorator/core.hpp>
+
 #include <concepts>
 #include <type_traits>
 
+EVE_NAMESPACE::_
+{
+
+  template<typename T>
+  extern T down;
+
+  template<typename T> requires std::same_as<T, float>
+  extern eve::float16_t down<T>;
+
+  template<typename T> requires std::same_as<T, double>
+  extern float down<T>;
+
+  template<std::signed_integral T> requires (sizeof(T) > 1)
+  extern make_integer_t<sizeof(T) / 2, signed> down<T>;
+
+  template<std::unsigned_integral T> requires (sizeof(T) > 1)
+  extern make_integer_t<sizeof(T) / 2, unsigned> down<T>;
+
+  template<typename T>
+  extern T up;
+
+  template<typename T> requires std::same_as<T, float>
+  extern double up<T>;
+
+  template<typename T> requires std::same_as<T, float16_t>
+  extern float up<T>;
+
+  template<std::signed_integral T> requires (sizeof(T) < 8)
+  extern make_integer_t<sizeof(T) * 2, signed> up<T>;
+
+  template<std::unsigned_integral T> requires (sizeof(T) < 8)
+  extern make_integer_t<sizeof(T) * 2, unsigned> up<T>;
+}
+
 EVE_NAMESPACE
 {
-  namespace _
+  template <value T> using downgrade_t = eve::as_wide_as_t<decltype(_::down<eve::element_type_t<T>>), T>;
+  template <value T> using upgrade_t   = eve::as_wide_as_t<decltype(  _::up<eve::element_type_t<T>>), T>;
+
+  template <value T> downgrade_t<T> downgrade(T const & a){return convert(a, as<element_type_t<downgrade_t<T>>>()); }
+  template <value T>   upgrade_t<T>   upgrade(T const & a){return convert(a, as<element_type_t<upgrade_t  <T>>>()); }
+}
+
+EVE_NAMESPACE::_
+{
+  template<typename O, typename T, bool = value<T> && O::contains(eve::widen)>
+  struct upgrade_if_impl
   {
-    template<typename T> struct down;
-
-    template<value T> struct down<T>
-    {
-      using v_t = eve::element_type_t<T>;
-
-      static constexpr auto sd = [](){
-        if constexpr( std::same_as<v_t, float>)
-        {
-          return eve::float16_t();
-        }
-        else if constexpr( std::same_as<v_t, double>)
-        {
-          return float();
-        }
-        else if constexpr( (sizeof(v_t) == 1) || (floating_scalar_value<v_t> && (sizeof(v_t) <= 4)))
-        {
-          return v_t();
-        }
-        else if constexpr(std::signed_integral<v_t>)
-        {
-          using sd_t = typename eve::_::make_integer<sizeof(v_t)/2, signed>::type;
-          return sd_t();
-        }
-        else if constexpr(std::unsigned_integral<v_t>)
-        {
-          using sd_t = typename eve::_::make_integer<sizeof(v_t)/2, unsigned>::type;
-          return sd_t();
-        }
-        else
-          return T{};
-      };
-      using type = eve::as_wide_as_t<decltype(sd()), T>;
-    };
-
-    template < typename T > struct up;
-
-    template<value T> struct up<T>
-    {
-      using v_t = eve::element_type_t<T>;
-
-      static constexpr auto ud = [](){
-        if constexpr( std::same_as<v_t, float>)
-        {
-          return double();
-        }
-        else if constexpr( std::same_as<v_t, eve::float16_t>)
-        {
-          return float();
-        }
-        else if constexpr( arithmetic_scalar_value<v_t> && sizeof(v_t) >= 8)
-        {
-          return v_t();
-        }
-        else if constexpr(std::signed_integral<v_t>)
-        {
-          using ud_t = typename eve::_::make_integer<sizeof(v_t)*2, signed>::type;
-          return ud_t();
-        }
-        else if constexpr(std::unsigned_integral<v_t>)
-        {
-          using ud_t = typename eve::_::make_integer<sizeof(v_t)*2, unsigned>::type;
-          return ud_t();
-        }
-        else
-          return T{};
-      };
-      using type = eve::as_wide_as_t<decltype(ud()), T>;
-    };
-  }
-
-  template < typename T > using downgrade_t = typename _::down<T>::type;
-  template < typename T > using upgrade_t = typename _::up<T>::type;
-  template < typename T > downgrade_t<T> downgrade(T const & a){return convert(a, as<element_type_t<downgrade_t<T>>>()); }
-  template < typename T >   upgrade_t<T>   upgrade(T const & a){return convert(a, as<element_type_t<upgrade_t  <T>>>()); }
-
-  template < typename O, typename T>
-  struct upgrade_if;
-
-  template < typename O, typename T>
-  requires( requires{typename _::up<T>::type;} )
-  struct upgrade_if<O,T>
-  {
-    using base = std::conditional_t<O::contains(eve::widen), _::up<T>, eve::_::always<T>>;
-    using type = typename base::type;
+    using type = T;
   };
 
-  template< typename O, typename T> using upgrade_if_t = upgrade_if<O, T>::type;
-
-  namespace _
+  template<typename O, typename T>
+  struct upgrade_if_impl<O, T, true>
   {
+    using type = upgrade_t<T>;
+  };
+}
 
-    template < simd_value T> struct split_down
-    {
-      static constexpr auto spd = [](){
-        using v_t = eve::element_type_t<T>;
-        constexpr auto lowerN = integral_value<T> ? 1 : 2;
-        if constexpr(sizeof(v_t) == lowerN)
-        {
-          return T();
-        }
-        else
-        {
-          using d_t = eve::downgrade_t<v_t>;
-          constexpr auto N = width_v<T>;
-          constexpr auto N2 = N*2;
-          using spd_t = wide<d_t, N2>;
-          return spd_t();
-        }
-      };
-      using type = decltype(spd());
-    };
-  }
+EVE_NAMESPACE
+{
+  template<typename O, typename T> using upgrade_if_t = typename _::upgrade_if_impl<O, T>::type;
+}
 
-  template < typename T> using split_down_t = typename _::split_down<T>::type;
+EVE_NAMESPACE::_
+{
+  template<typename T>
+  extern std::type_identity<T> split_down;
 
+  template<typename T>
+  requires (sizeof(element_type_t<T>) != (integral_value<T> ? 1 : 2))
+  extern std::type_identity<eve::wide<downgrade_t<element_type_t<T>>, width_v<T> * 2>> split_down<T>;
+}
+
+EVE_NAMESPACE
+{
+  template <simd_value T>
+  using split_down_t = typename decltype(_::split_down<T>)::type;
 }

@@ -23,6 +23,9 @@ EVE_NAMESPACE::_
   template <typename T, template <typename ...> class Templ>
   concept instance_of = instance_of_v<std::remove_cvref_t<T>, Templ>;
 
+  template<typename T>
+  inline constexpr bool is_wide_type_v = false;
+
   template<typename T, typename... Ts>
   concept one_of = (std::same_as<T,Ts> || ... || false);
 
