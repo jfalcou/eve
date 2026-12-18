@@ -40,6 +40,7 @@ TTS_CASE("Check for plain_scalar_value on unsupported types" )
   TTS_EXPECT_NOT( eve::plain_scalar_value<long double>                  );
   TTS_EXPECT_NOT( eve::plain_scalar_value<bool>                         );
   TTS_EXPECT_NOT( eve::plain_scalar_value<void*>                        );
+  TTS_EXPECT_NOT( eve::plain_scalar_value<void>                         );
   TTS_EXPECT_NOT((eve::plain_scalar_value<kumi::tuple<int,float,std::int8_t>> ));
 };
 

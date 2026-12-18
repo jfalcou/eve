@@ -10,6 +10,7 @@
 #include <eve/detail/wide_forward.hpp>
 #include <eve/types/float16.hpp>
 #include <eve/traits/translation.hpp>
+
 #include <concepts>
 #include <type_traits>
 
@@ -59,4 +60,25 @@ EVE_NAMESPACE
   // Translate an element_type directly
   template <typename T>
   using translated_element_type_t = translate_t<element_type_t<T>>;
+}
+
+EVE_NAMESPACE::_
+{
+
+  template <typename T>
+  concept integral_translated = std::integral<translated_element_type_t<T>>;
+
+  template <typename T>
+  concept signed_translated = std::is_signed_v<translated_element_type_t<T>>
+                           || std::same_as<translated_element_type_t<T>, eve::float16_t>;
+
+  template <typename T>
+  concept unsigned_translated = std::unsigned_integral<translated_element_type_t<T>>;
+
+  template <typename T>
+  concept signed_integral_translated = std::signed_integral<translated_element_type_t<T>>;
+
+  template <typename T>
+  concept floating_translated = std::floating_point<translated_element_type_t<T>>
+                             || std::same_as<translated_element_type_t<T>, eve::float16_t>;
 }
