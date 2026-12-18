@@ -379,11 +379,10 @@ EVE_ALGO_NAMESPACE
       return os;
     }
 
-    template <typename Traits, typename Self>
-    requires std::same_as<std::remove_reference_t<Self>, soa_vector>
-    EVE_ABI friend auto tagged_dispatch(algo::preprocess_range_, Traits tr, Self& self)
+    template <typename Traits>
+    EVE_ABI auto preprocess_range(Traits tr)
     {
-      return algo::preprocess_range(tr, algo::as_range(self.begin_aligned(), self.end()));
+      return algo::preprocess_range(tr, algo::as_range(begin_aligned(), end()));
     }
 
   private:

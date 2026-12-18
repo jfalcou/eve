@@ -53,9 +53,9 @@ shuffle_l4_neon_extract_dup(P, lanes_t<G>, wide<T, N> x)
   }
 }
 
-template<typename P, arithmetic_scalar_value T, width_type N, std::ptrdiff_t G>
+template<typename P, arithmetic_scalar_value T, width_type N, std::ptrdiff_t G, callable_options O>
  auto
-shuffle_l4_l5_(EVE_SUPPORTS(neon128_), P p, lanes_t<G> g, wide<T, N> x)
+shuffle_l4_l5_(EVE_REQUIRES(neon128_), O const&, P p, lanes_t<G> g, wide<T, N> x)
 requires(P::out_reg_size == P::reg_size)
 {
   if constexpr( auto r = shuffle_l4_l5_neon_reverse(p, g, x); matched_shuffle<decltype(get<0>(r))> )

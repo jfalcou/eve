@@ -90,11 +90,14 @@ EVE_NAMESPACE
     protected:
     EVE_ABI constexpr
     Func<OptionsValues> const& derived() const { return static_cast<Func<OptionsValues>const&>(*this); }
-
-    //! Checks if two callable are instances of the same function
-    template<template<typename> class F2, typename OV2, typename... O2>
-    friend constexpr bool operator==(callable const&, callable<F2,OV2,O2...> const&)  { return false; }
-
-    friend constexpr bool operator==(callable const&, callable const&)                { return true;  }
   };
+
+  //! Checks if two callable are instances of the same function
+  template< template<typename> class F1, typename OV1, typename... O1
+          , template<typename> class F2, typename OV2, typename... O2
+          >
+  constexpr bool operator==(callable<F1, OV1, O1...> const&, callable<F2, OV2, O2...> const&)
+  {
+    return std::is_same_v<callable<F1, OV1, O1...>, callable<F2, OV2, O2...>>;
+  }
 }

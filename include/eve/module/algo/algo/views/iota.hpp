@@ -95,12 +95,12 @@ EVE_ALGO_VIEWS_NAMESPACE
     EVE_ABI T read() const noexcept { return base + T(i) * step; }
 
     template <typename U>
-    EVE_ABI friend auto tagged_dispatch(convert_, iota_with_step_iterator self, eve::as<U> tgt)
+    EVE_ABI auto convert(eve::as<U> tgt) const
     {
       return iota_with_step_iterator<U, N>{
-        eve::convert(self.base, tgt),
-        eve::convert(self.step, tgt),
-        self.i
+        eve::convert(base, tgt),
+        eve::convert(step, tgt),
+        i
       };
     }
 

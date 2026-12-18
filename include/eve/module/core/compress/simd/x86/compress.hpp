@@ -12,21 +12,27 @@
 
 EVE_NAMESPACE::_
 {
-template<relative_conditional_expr C, typename T, typename U, width_type N>
+template<callable_options O, typename T, typename U, width_type N>
 auto
-compress_(EVE_SUPPORTS(sse2_), C c, wide<T, N> v, logical<wide<U, N>> mask) noexcept
+compress_(EVE_REQUIRES(sse2_), O const& o, wide<T, N> v, logical<wide<U, N>> mask) noexcept
 requires(current_api < ssse3)
 {
-  if constexpr( C::is_complete && !C::is_inverted ) return compress_(EVE_RETARGET(cpu_), c, v, mask);
-  return compress_using_switch[c](v, mask);
+  using C = rbr::result::fetch_t<condition_key, O>;
+  auto c  = o[condition_key];
+
+  if constexpr( C::is_complete && !C::is_inverted ) return compress.behavior(cpu_{}, o, v, mask);
+  return compress_using_switch(c, v, mask);
 }
 
-template<relative_conditional_expr C, typename T, typename U, width_type N>
+template<callable_options O, typename T, typename U, width_type N>
 auto
-compress_(EVE_SUPPORTS(avx2_), C c, wide<T, N> v, logical<wide<U, N>> mask) noexcept
+compress_(EVE_REQUIRES(avx2_), O const& o, wide<T, N> v, logical<wide<U, N>> mask) noexcept
 requires(N >= 4 && eve::current_abi_type::supports_bmi_well)
 {
-  if constexpr( C::is_complete && !C::is_inverted ) return compress_(EVE_RETARGET(cpu_), c, v, mask);
+  using C = rbr::result::fetch_t<condition_key, O>;
+  auto c  = o[condition_key];
+
+  if constexpr( C::is_complete && !C::is_inverted ) return compress.behavior(cpu_{}, o, v, mask);
   else return compress_using_bmi(v, top_bits {mask, c});
 }
 }

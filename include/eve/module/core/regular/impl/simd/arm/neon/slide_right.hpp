@@ -51,9 +51,9 @@ template<typename T, width_type N, std::ptrdiff_t Shift>
   }
 }
 
-template<arithmetic_scalar_value T, width_type N, std::ptrdiff_t Shift>
+template<arithmetic_scalar_value T, width_type N, std::ptrdiff_t Shift, callable_options O>
      wide<T, N>
-                    slide_right_(EVE_SUPPORTS(neon128_),
+                    slide_right_(EVE_REQUIRES(neon128_), O const&,
                                  wide<T, N>     x,
                                  wide<T, N>     y,
                                  index_t<Shift> s) requires(0 < Shift && Shift < N)
@@ -62,9 +62,9 @@ template<arithmetic_scalar_value T, width_type N, std::ptrdiff_t Shift>
   return slide_right_arm_extract(x, y, s);
 }
 
-template<arithmetic_scalar_value T, width_type N, std::ptrdiff_t Shift>
+template<arithmetic_scalar_value T, width_type N, std::ptrdiff_t Shift, callable_options O>
      wide<T, N>
-                    slide_right_(EVE_SUPPORTS(neon128_), wide<T, N> v, index_t<Shift> s) noexcept
+                    slide_right_(EVE_REQUIRES(neon128_), O const&, wide<T, N> v, index_t<Shift> s) noexcept
     requires(0 < Shift && Shift < N)
     && arm_abi<abi_t<T, N>>
 {

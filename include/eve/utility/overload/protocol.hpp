@@ -22,51 +22,6 @@
 //! @}
 //======================================================================================================================
 
-EVE_NAMESPACE
-{
-  //====================================================================================================================
-  //! @addtogroup eve_extensions
-  //! @{
-  //!   @concept callable_object
-  //!   @brief **EVE** callable object
-  //!
-  //!   **Defined in Header**
-  //!
-  //!   @code
-  //!   #include <eve/module/core.hpp>
-  //!   @endcode
-  //!
-  //!   A type `T` satisfies eve::callable_object if and only if it is tagged as such manually.
-  //!
-  //!   @tparam T  T type for the @callable to check
-  //! @}
-  //====================================================================================================================
-  template<typename T, typename...>
-  concept callable_object = requires(T const&) { typename T::callable_tag_type; };
-
-
-  //====================================================================================================================
-  //! @addtogroup eve_extensions
-  //! @{
-  //!   @var supports_options
-  //!   @brief Checks if a callable function supports given options
-  //!
-  //!   **Defined in Header**
-  //!
-  //!   @code
-  //!   #include <eve/eve.hpp>
-  //!   @endcode
-  //!
-  //!   This template variable evaluates to `true` if the callable `Func` supports all the specified options.
-  //!
-  //!   @tparam Func  The callable function to check
-  //!   @tparam Opt   The options to check for support
-  //! @}
-  //====================================================================================================================
-  template<typename Func, auto... Opt>
-  inline constexpr bool supports_options = requires{ (std::declval<Func>()[Opt], ...); };
-}
-
 //======================================================================================================================
 //! @addtogroup eve_extensions
 //! @{
@@ -228,9 +183,3 @@ inline constexpr auto adl_helper = adl_helper_t {}                              
 
 // Register eve::_ as the deferred namespace by default
 EVE_NAMESPACE::_ { EVE_CALLABLE_NAMESPACE(); }
-
-EVE_NAMESPACE
-{
-  template<auto Func, typename... Ts>
-  using result_t = decltype(Func(std::declval<Ts>()...));
-}
