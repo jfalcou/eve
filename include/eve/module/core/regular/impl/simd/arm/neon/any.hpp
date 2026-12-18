@@ -12,6 +12,7 @@
 #include <eve/module/core/decorator/core.hpp>
 #include <eve/module/core/regular/bit_cast.hpp>
 #include <eve/module/core/regular/convert.hpp>
+#include <eve/traits/as_integer.hpp>
 #include <eve/types/top_bits.hpp>
 
 EVE_NAMESPACE::_

@@ -8,7 +8,7 @@
 #pragma once
 
 #include <eve/detail/intrinsic_wrappers/arm/sve/sve_true.hpp>
-#include <eve/detail/meta.hpp>
+#include <eve/traits/as_integer.hpp>
 
 EVE_NAMESPACE
 {

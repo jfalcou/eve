@@ -10,7 +10,7 @@
 #include <eve/detail/abi.hpp>
 #include <eve/detail/function/simd/common/swizzle_helpers.hpp>
 #include <eve/forward.hpp>
-#include <eve/pattern.hpp>
+#include <eve/utility/pattern.hpp>
 
 EVE_NAMESPACE::_
 {

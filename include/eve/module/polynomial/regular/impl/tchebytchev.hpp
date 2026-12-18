@@ -9,7 +9,7 @@
 
 #include <eve/module/core.hpp>
 #include <eve/module/math.hpp>
-#include <eve/as_element.hpp>
+#include <eve/utility/as_element.hpp>
 
 EVE_NAMESPACE::_
 {

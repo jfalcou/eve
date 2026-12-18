@@ -9,6 +9,8 @@
 
 #include <eve/concept/value.hpp>
 #include <eve/traits/as_wide.hpp>
+#include <algorithm>
+#include <cstddef>
 
 EVE_NAMESPACE
 {

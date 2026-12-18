@@ -8,6 +8,7 @@
 #pragma once
 
 #include <eve/module/core/constant/iota.hpp>
+#include <eve/traits/as_integer.hpp>
 
 EVE_NAMESPACE::_
 {

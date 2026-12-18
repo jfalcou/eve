@@ -10,6 +10,7 @@
 #include <eve/detail/wide_forward.hpp>
 #include <eve/concept/vectorizable.hpp>
 #include <eve/concept/vectorized.hpp>
+#include <eve/concept/translation.hpp>
 #include <eve/traits/is_logical.hpp>
 #include <eve/traits/element_type.hpp>
 

@@ -8,9 +8,9 @@
 #pragma once
 
 #include <eve/traits/width.hpp>
-#include <eve/as.hpp>
+#include <eve/utility/as.hpp>
 #include <eve/concept/options.hpp>
-#include <eve/conditional.hpp>
+#include <eve/utility/conditional.hpp>
 #include <eve/detail/abi.hpp>
 #include <eve/detail/category.hpp>
 #include <eve/detail/function/load.hpp>
