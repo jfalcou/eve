@@ -8,94 +8,64 @@
 #pragma once
 
 #include <eve/detail/abi.hpp>
-#include <eve/detail/traits.hpp>
 #include <eve/detail/concepts.hpp>
+#include <eve/detail/traits.hpp>
 #include <eve/deps/kumi.hpp>
 #include <eve/types/float16.hpp>
 #include <eve/utility/as.hpp>
 
 #include <type_traits>
 #include <utility>
-#include <cstdint>
 #include <cstddef>
+#include <cstdint>
 
 EVE_NAMESPACE::_
 {
-  // Values list helper
-  template<auto... Values>
-  struct values
+  // Tuple free apply over an index sequence. One function that knows how to
+  // recurse in itself: without a sequence it builds the full one and recurses,
+  // same idiom as unroll.
+  template<std::size_t Count, typename Func, std::size_t... I>
+  constexpr decltype(auto) apply(Func &&f, std::index_sequence<I...> = {})
   {
-    static constexpr auto size = sizeof...(Values);
-  };
+    if constexpr( sizeof...(I) != Count ) return apply<Count>(EVE_FWD(f), std::make_index_sequence<Count>{});
+    else                                  return EVE_FWD(f)(std::integral_constant<std::size_t, I>{}...);
+  }
 
-  // Types list helper
-  template<typename... Types>
-  struct types
+  // Tuple free, index-based transform: evaluates f once per index, rolls the
+  // per-index results into a pack and hands them to build. `apply` passes one
+  // index at a time; transform produces all the results at once and lets the
+  // builder form the output.
+  template<typename Func, typename Build, std::size_t... I>
+  constexpr decltype(auto) transform(Func &&f, Build &&build, std::index_sequence<I...>)
   {
-    template<typename... Us> constexpr types<Types...,Us...> operator+( types<Us...> const&) const;
-  };
+    return EVE_FWD(build)(EVE_FWD(f)(std::integral_constant<std::size_t, I>{})...);
+  }
 
-  // Concatenate types lists
-  template<typename... Ls> struct concatenate
+  // Tuple free transform, count-based convenience
+  template<std::size_t N, typename Func, typename Build>
+  constexpr decltype(auto) transform(Func &&f, Build &&build)
   {
-    using type = decltype( (Ls{} + ...) );
-  };
+    return transform(EVE_FWD(f), EVE_FWD(build), std::make_index_sequence<N>{});
+  }
 
-  template<typename... Ls>
-  using concatenate_t = typename concatenate<Ls...>::type;
-
-  // Return the first type in a type list matching a trait
-  template<bool Done, template<typename> typename Pred, typename TL>
-  struct first_with_impl;
-
-  template<template<typename> typename Pred, typename TL>
-  struct first_with;
-
-  template<template<typename> typename Pred,typename T>
-  struct first_with<Pred,types<T>> : std::conditional< Pred<T>::value, T, struct no_type_>
-  {};
-
-  template<template<typename> typename Pred,typename T>
-  using first_with_t = typename first_with<Pred,T>::type;
-
-  template<template<typename> typename Pred,typename T,typename... Ts>
-  struct first_with_impl<true,Pred,types<T,Ts...>>
+  // Reusable unrolled loop: calls f once per index, in index order.
+  // Folds the successive calls with ',' when f returns void and with '&&'
+  // (which short-circuits) otherwise.
+  template<std::size_t N, typename Func, std::size_t... I>
+   requires( (std::is_invocable_v<Func&, std::integral_constant<std::size_t, I>> && ...) )
+  constexpr auto unroll(Func f, std::index_sequence<I...> = {})
+  noexcept( (std::is_nothrow_invocable_v<Func&, std::integral_constant<std::size_t, I>> && ...) )
   {
-    using type = T;
-  };
-
-  template<template<typename> typename Pred,typename T,typename... Ts>
-  struct first_with_impl<false,Pred,types<T,Ts...>>
-    : first_with<Pred,types<Ts...>>
-  {};
-
-  template<template<typename> typename Pred,typename T,typename... Ts>
-  struct  first_with<Pred,types<T,Ts...>>
-    : first_with_impl<Pred<T>::value,Pred,types<T,Ts...>>
-  {};
-
-  // Type identity
-  template<typename T>
-  struct always
-  {
-    using type = T;
-  };
-
-  // Extract abi_type from type
-  template<typename T, typename Enable = void>
-  struct abi_type
-  {
-    using type = void;
-  };
-
-  template<typename T>
-  struct abi_type<T, std::void_t<typename T::abi_type>>
-  {
-    using type = typename T::abi_type;
-  };
-
-  template<typename T>
-  using abi_type_t = typename abi_type<T>::type;
+    if constexpr( sizeof...(I) != N ) return unroll<N>(f, std::make_index_sequence<N>{});
+    else
+    {
+      using result_t = std::invoke_result_t<Func&, std::integral_constant<std::size_t, 0>>;
+      if constexpr( std::is_void_v<result_t> )
+        return ((f(std::integral_constant<std::size_t, I>{})), ...);
+      else
+        return ((f(std::integral_constant<std::size_t, I>{})) && ...);
+    }
+  }
 
   // Generate integral types from sign + size
   template<std::size_t Size, typename Sign = unsigned>
@@ -144,86 +114,4 @@ EVE_NAMESPACE::_
 
   template<std::size_t Size, typename Sign = unsigned>
   using make_integer_t = typename make_integer<Size, Sign>::type;
-
-  ///////////////////////////////////////////////////////////////////
-
-  // false_ value with dependent type
-  template<typename... T>
-  inline constexpr bool wrong = false;
-
-  // Turns a pseudo-concept into a traits
-  template<template<class...> class Concept, typename List, typename Enable = void>
-  struct as_trait_impl : std::false_type
-  {};
-
-  template<template<class...> class Concept,typename... T>
-  struct as_trait_impl<Concept, types<T...>, std::void_t<Concept<T...>> > : std::true_type
-  {};
-
-  template<template<class...> class Concept,typename... T>
-  struct as_trait : as_trait_impl<Concept, types<T...>>
-  {};
-
-  // Tuple free apply
-  template<std::size_t Count, typename Func>  decltype(auto) apply(Func &&f)
-  {
-    const auto impl = [&]<std::size_t... I>(std::index_sequence<I...> const &)
-      {
-        return EVE_FWD(f)(std::integral_constant<std::size_t, I>{}...);
-      };
-
-    return impl(std::make_index_sequence<Count>{});
-  }
-
-  // Tuple free apply from generator data
-  template<template<auto...> class Generator, auto... I, typename Func>
-   decltype(auto) apply(Func &&f, Generator<I...> const& g)
-  {
-    const auto impl = [&](Generator<I...> const &)
-      {
-        return EVE_FWD(f)(std::integral_constant<std::size_t, I>{}...);
-      };
-
-    return impl(g);
-  }
-
-  // Find the index of the first Ps equals to p
-  template<typename P, typename... Ps>
-  consteval std::ptrdiff_t find_index(P p, kumi::tuple<Ps...> )
-  {
-    bool checks[] = { (Ps{} == p)...};
-    for(std::size_t i=0;i<sizeof...(Ps);++i) if(checks[i]) return i;
-    return -1;
-  }
-
-  // Reusable for-loop like meta-function
-  template<auto Begin, auto Step, auto End, typename Func>
-   constexpr void for_(Func f)
-  {
-    using type = decltype(Begin);
-    auto body = [&]<typename N>(N)
-      {
-        return f(std::integral_constant<type, Begin + N::value*Step>{} );
-      };
-
-    [&]<auto... Iter>( std::integer_sequence<type,Iter...> )
-    {
-      ( body( std::integral_constant<type,Iter>{} ), ...);
-    }( std::make_integer_sequence<type, (End - Begin + Step - 1) / Step>{});
-  }
-
-  // Can't use a lambda because need to force inline
-  template <auto Begin, auto Step, decltype(Begin) ... Iter, typename Func>
-   constexpr bool for_until_impl_(
-    std::integer_sequence<decltype(Begin), Iter...>, Func& f)
-  {
-    return ( f(std::integral_constant<decltype(Begin), Begin + Iter * Step>{} ) || ...);
-  }
-
-  template<auto Begin, auto Step, auto End, typename Func>
-   constexpr bool for_until_(Func f)
-  {
-    return for_until_impl_<Begin, Step>(std::make_integer_sequence<decltype(Begin), (End - Begin + Step - 1) / Step>{}, f);
-  }
-
 }

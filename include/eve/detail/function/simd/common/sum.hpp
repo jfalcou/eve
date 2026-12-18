@@ -59,13 +59,9 @@ EVE_NAMESPACE::_
           if constexpr( N == 1 )         return v.get(0);
         else  if constexpr( emulated_abi<abi_t<r_t, N>> )
         {
-          r_t r = v.get(0);
-
-          for_<1, 1, N>([&](auto i) {
-            r += v.get(i);
+          return eve::_::apply<N>([&](auto... I) {
+            return (... + v.get(I));
           });
-
-          return r;
         }
         else  if constexpr( aggregated_abi<abi_t<r_t, N>> )
         {

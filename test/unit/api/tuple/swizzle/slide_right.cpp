@@ -33,16 +33,17 @@ TTS_CASE_TPL( "Check behavior of slide_right swizzle", eve::test::scalar::all_ty
                                             };
                               };
 
-  eve::_::for_<0,1,w_t::size()>
+  eve::_::unroll<w_t::size()>
   ( [&]<typename Shift>(Shift)
   {
+    constexpr auto shift = static_cast<std::ptrdiff_t>(Shift::value);
     eve::wide<s_t> ref =  [&](auto i, auto )
                           {
-                            return (i < Shift::value) ? s_t{} : data.get(i-Shift::value);
+                            return (i < shift) ? s_t{} : data.get(i - shift);
                           };
 
-    TTS_EQUAL( eve::slide_right(data,eve::index<Shift::value>)                  , ref );
-    TTS_EQUAL( eve::shuffle(data,slide_right_pattern<Shift::value,w_t::size()>) , ref );
+    TTS_EQUAL( eve::slide_right(data,eve::index<shift>)                         , ref );
+    TTS_EQUAL( eve::shuffle(data,slide_right_pattern<shift,w_t::size()>)        , ref );
   }
   );
 };

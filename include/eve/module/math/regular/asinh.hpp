@@ -130,7 +130,7 @@ EVE_NAMESPACE
           }
           auto case_1 = [](T const& vx) { return vx; };                                       // great x
           auto case_2 = [](T const& vx) { return average(vx, hypot(one(eve::as<T>()), vx)); }; // lesser x
-          auto tmp    = branch<scalar_value<T>>(x_gt_oneosqrteps, case_1, case_2)(x);
+          auto tmp    = if_else(x_gt_oneosqrteps, case_1(x), case_2(x));
           auto z1     = bit_xor(if_else(x_lt_half, z, log(tmp) + log_2(eve::as<T>())), bts);
           if constexpr( eve::platform::supports_invalids )  return if_else(is_nan(a0), eve::allbits, z1);
           else                                              return z1;
