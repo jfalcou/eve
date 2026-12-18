@@ -9,7 +9,6 @@
 
 #include <eve/detail/abi.hpp>
 #include <eve/detail/meta.hpp>
-#include <eve/detail/overload.hpp>
 #include <eve/forward.hpp>
 
 EVE_NAMESPACE::_
