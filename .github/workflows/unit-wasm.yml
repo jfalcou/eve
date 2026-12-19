@@ -101,6 +101,7 @@ jobs:
             unit.core.abs.exe
             unit.core.average.exe
             unit.core.sqrt.exe
+            unit.core.convert.exe
         run: |
           cd build
           ninja $TARGETS -j 4
