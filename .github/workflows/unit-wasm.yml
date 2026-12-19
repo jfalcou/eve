@@ -79,6 +79,9 @@ jobs:
             unit.core.is_less.exe
             unit.core.is_less_equal.exe
             unit.core.if_else.exe
+            unit.api.regular.arithmetic.exe
+            unit.core.sub.exe
+            unit.core.div.exe
         run: |
           cd build
           ninja $TARGETS -j 4
