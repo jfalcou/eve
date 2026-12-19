@@ -92,6 +92,10 @@ jobs:
             unit.api.regular.swizzle.exe
             unit.api.regular.deinterleave_groups.exe
             unit.core.lookup.exe
+            unit.core.ceil.exe
+            unit.core.floor.exe
+            unit.core.trunc.exe
+            unit.core.nearest.exe
         run: |
           cd build
           ninja $TARGETS -j 4
