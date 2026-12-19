@@ -182,7 +182,7 @@ EVE_NAMESPACE::_
       if constexpr ( current_api >= avx512 ) v = do_compress_bmi_avx512<U, N>{mask}(v);
       else                                   v = do_compress_bmi_avx2  <U, N>{mask}(v);
       kumi::tuple cur {v, count_true(mask)};
-      return kumi::tuple<decltype(cur)>{ cur };
+      return kumi::array{ cur };
     }
   }
 

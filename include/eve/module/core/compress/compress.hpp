@@ -8,10 +8,41 @@
 #pragma once
 
 #include <eve/arch.hpp>
+#include <eve/concept/same_lanes.hpp>
 #include <eve/detail/implementation.hpp>
+#include <eve/module/core/compress/compress_meta.hpp>
+#include <eve/module/core/constant/zero.hpp>
+#include <eve/traits/overload.hpp>
 
 EVE_NAMESPACE
 {
+  template<typename Options>
+  struct compress_t : callable<compress_t, Options, relative_conditional_option>
+  {
+    template<simd_value T, logical_simd_value L>
+    EVE_ABI compress_result_for<T> operator()(T v, L mask) const noexcept
+      requires( same_lanes<T, L> )
+    {
+      using r_t = compress_result_for<T>;
+      using C   = rbr::result::fetch_t<condition_key, decltype(this->options())>;
+
+      if constexpr ( C::is_complete && !C::is_inverted )
+      {
+        using chunk_t = kumi::element_t<0, r_t>;
+        return kumi::fill<kumi::size_v<r_t>>(chunk_t{zero(as<kumi::element_t<0, chunk_t>>{}), 0});
+      }
+      else
+      {
+        auto res = EVE_DISPATCH_CALL(v, mask);
+
+        if constexpr ( std::same_as<decltype(res), r_t> ) return res;
+        else static_assert(std::same_as<decltype(res), r_t>, "compress: implementation does not match compress_result_for");
+      }
+    }
+
+    EVE_CALLABLE_OBJECT(compress_t, compress_);
+  };
+
   //================================================================================================
   //! @addtogroup eve_core_compress
   //! @{
@@ -41,9 +72,8 @@ EVE_NAMESPACE
   //!         the front. The tail of the resulting value is unspecified.
   //!         [a, b, c, d], (false, true, false, true) -> [b, d, _, _]
   //!      3) For each chunk we also compute how many elements are selected. (in the example - 2).
-  //!      4) Both shuffled chunk and a number are put in a `kumi::tuple<simd_value, std::ptrdiff_t>`
-  //!         TODO: there is a bug where sometimes it's an `int` and not `std::ptrdiff_t`.
-  //!      5) Those chunks are combined together in another tuple.
+  //!      4) Both shuffled chunk and a number are put in a `kumi::tuple<simd_value, std::ptrdiff_t>`.
+  //!      5) Those chunks are combined together in a `kumi::array`.
   //!
   //!    NOTE: compress doesn't support bundles (wides of product types).
   //!          The reason is that for different types splits into chunks is different,
@@ -62,12 +92,12 @@ EVE_NAMESPACE
   //!    namespace eve
   //!    {
   //!       template <simd_value T, logical_simd_value L>
-  //!       auto compress(T x, L m);                       // (1)
+  //!       auto compress(T x, L m) -> compress_result_for<T>;                  // (1)
   //!
   //!       template <relative_conditional_expr C,
   //!                 simd_value T,
   //!                 logical_simd_value L>
-  //!       auto compress[C ignore](T x, L m)              // (2)
+  //!       auto compress[C ignore](T x, L m) -> compress_result_for<T>;       // (2)
   //!    }
   //!    @endcode
   //!
@@ -80,8 +110,8 @@ EVE_NAMESPACE
   //!
   //!  **Return value**
   //!
-  //!    1. `kumi::tuple<kumi::tuple<simd_value, std::ptrdiff_t>, ...>` - tuple of compressed chunks,
-  //!        constructed as described earlier.
+  //!    1. eve::compress_result_for: `kumi::array` of compressed chunks, constructed as described
+  //!        earlier.
   //!    2. [The operation is performed conditionally](@ref conditional).
   //!
   //!  @groupheader{Example}
@@ -89,7 +119,7 @@ EVE_NAMESPACE
   //!  @godbolt{doc/core/compress/compress.cpp}
   //!
   //================================================================================================
-  EVE_MAKE_CALLABLE(compress_, compress);
+  inline constexpr auto compress = functor<compress_t>;
   //================================================================================================
   //!  @}
   //================================================================================================
