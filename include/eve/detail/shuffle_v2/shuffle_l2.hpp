@@ -40,3 +40,7 @@ EVE_CALLABLE_API(shuffle_l2_, shuffle_l2)
 #if defined(EVE_INCLUDE_POWERPC_HEADER)
 #  include <eve/detail/shuffle_v2/simd/ppc/shuffle_l2.hpp>
 #endif
+
+#if defined(EVE_INCLUDE_WASM_HEADER)
+#  include <eve/detail/shuffle_v2/simd/wasm/shuffle_l2.hpp>
+#endif
