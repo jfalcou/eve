@@ -58,50 +58,18 @@ jobs:
             unit.meta.exe
             unit.arch.exe
             unit.config.exe
-            unit.core.bit_cast.exe
-            unit.core.simd_cast.exe
-            unit.core.count_true.exe
-            unit.api.regular.wide.exe
-            unit.api.regular.combine.exe
-            unit.api.regular.interleave.exe
+            unit.internals.exe
+            unit.regression.exe
+            unit.api.exe
+            unit.core.exe
             unit.memory.exe
-            unit.api.regular.bitwise.exe
-            unit.core.bit_and.exe
-            unit.core.bit_or.exe
-            unit.core.bit_xor.exe
-            unit.core.bit_not.exe
-            unit.core.bit_select.exe
-            unit.api.regular.comparisons.exe
-            unit.api.regular.logicals.exe
-            unit.api.regular.conditional.exe
-            unit.core.is_equal.exe
-            unit.core.is_not_equal.exe
-            unit.core.is_less.exe
-            unit.core.is_less_equal.exe
-            unit.core.if_else.exe
-            unit.api.regular.arithmetic.exe
-            unit.core.sub.exe
-            unit.core.div.exe
-            unit.api.regular.shift.exe
-            unit.core.shl.exe
-            unit.core.shr.exe
-            unit.core.add.exe
-            unit.core.mul.exe
-            unit.api.regular.shuffle.exe
-            unit.api.regular.shuffle_v2.exe
-            unit.api.regular.swizzle.exe
-            unit.api.regular.deinterleave_groups.exe
-            unit.core.lookup.exe
-            unit.core.ceil.exe
-            unit.core.floor.exe
-            unit.core.trunc.exe
-            unit.core.nearest.exe
-            unit.core.min.exe
-            unit.core.max.exe
-            unit.core.abs.exe
-            unit.core.average.exe
-            unit.core.sqrt.exe
-            unit.core.convert.exe
+            unit.algo.exe
+            unit.math.exe
+            unit.special.exe
+            unit.bessel.exe
+            unit.elliptic.exe
+            unit.combinatorial.exe
+            unit.polynomial.exe
         run: |
           cd build
           ninja $TARGETS -j 4
