@@ -17,12 +17,6 @@ EVE_NAMESPACE::_
   {
     eve::logical<eve::wide<U, N>> mask;
 
-    template <eve::product_type T>
-    wide<T, N> operator()(wide<T, N> v) const
-    {
-      return { kumi::map (*this, v) };
-    }
-
     template <typename T>
     wide<T, N> operator()(wide<T, N> v) const
       requires ( sizeof(T) < 4 )
@@ -40,12 +34,9 @@ EVE_NAMESPACE::_
 
   template<typename T, width_type N> constexpr bool compress_sve_should_split()
   {
-    std::size_t min_size = kumi::min_flat( kumi::as_tuple_t<T>{}, [](auto m) { return sizeof(m); });
-    std::size_t max_size = kumi::max_flat( kumi::as_tuple_t<T>{}, [](auto m) { return sizeof(m); });
-
     // We can compress 1 full register of at least 4 bytes elements.
-    if (min_size == 1U                  ) return N > eve::max_native_width_v<std::int32_t> / 4;
-    if (min_size == 2U || max_size == 8U) return N > eve::max_native_width_v<std::int32_t> / 2;
+    if (sizeof(T) == 1U                   ) return N > eve::max_native_width_v<std::int32_t> / 4;
+    if (sizeof(T) == 2U || sizeof(T) == 8U) return N > eve::max_native_width_v<std::int32_t> / 2;
     return N > eve::max_native_width_v<std::int32_t>;
   }
 

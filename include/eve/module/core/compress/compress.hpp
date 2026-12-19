@@ -28,7 +28,6 @@ EVE_NAMESPACE
   //!    eve::compress_copy or eve::compress_store.
   //!
   //!    @note
-  //!      * FIX-1647: eve::compress doesn't support `wide<tuple>` yet.
   //!      * the mask type can be any logical with the same width.
   //!
   //!    Compression in simd is moving selected elements to the front of the simd_value.
@@ -45,6 +44,10 @@ EVE_NAMESPACE
   //!      4) Both shuffled chunk and a number are put in a `kumi::tuple<simd_value, std::ptrdiff_t>`
   //!         TODO: there is a bug where sometimes it's an `int` and not `std::ptrdiff_t`.
   //!      5) Those chunks are combined together in another tuple.
+  //!
+  //!    NOTE: compress doesn't support bundles (wides of product types).
+  //!          The reason is that for different types splits into chunks is different,
+  //!          and it is quite inefficient to use smaller chunks than necessary.
   //!
   //!   List of people who's work was instrumental for building this:
   //!    - `@aqrit` user on Stack Overflow
