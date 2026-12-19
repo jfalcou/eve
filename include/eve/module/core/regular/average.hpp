@@ -148,3 +148,7 @@ EVE_NAMESPACE
 #if defined(EVE_INCLUDE_ARM_NEON_HEADER)
 #  include <eve/module/core/regular/impl/simd/arm/neon/average.hpp>
 #endif
+
+#if defined(EVE_INCLUDE_WASM_HEADER)
+#  include <eve/module/core/regular/impl/simd/wasm/average.hpp>
+#endif
