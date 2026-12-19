@@ -29,6 +29,11 @@ TTS_CASE("Check for 128 bits ABI max native width")
   TTS_EQUAL((eve::max_native_width_v<short, eve::ppc_>), 8);
   TTS_EQUAL((eve::max_native_width_v<char, eve::ppc_>), 16);
 
+  TTS_EQUAL((eve::max_native_width_v<double, eve::wasm_128_>), 2);
+  TTS_EQUAL((eve::max_native_width_v<float, eve::wasm_128_>), 4);
+  TTS_EQUAL((eve::max_native_width_v<short, eve::wasm_128_>), 8);
+  TTS_EQUAL((eve::max_native_width_v<char, eve::wasm_128_>), 16);
+
   TTS_EQUAL((eve::max_native_width_v<double, eve::x86_128_>), 2);
   TTS_EQUAL((eve::max_native_width_v<float, eve::x86_128_>), 4);
   TTS_EQUAL((eve::max_native_width_v<short, eve::x86_128_>), 8);
