@@ -9,6 +9,7 @@
 
 #include <eve/module/core/regular/convert.hpp>
 #include <eve/module/core/regular/count_true.hpp>
+#include <eve/module/core/regular/logical_and.hpp>
 
 EVE_NAMESPACE::_
 {
@@ -21,6 +22,7 @@ EVE_NAMESPACE::_
     wide<T, N> operator()(wide<T, N> v) const
       requires ( sizeof(T) < 4 )
     {
+      // currently incorrect, fixed later
       auto bigger = operator()(eve::convert(v, eve::as<std::int32_t>{}));
       return eve::convert(bigger, eve::as<T>{});
     }
@@ -41,19 +43,19 @@ EVE_NAMESPACE::_
   }
 
   template<callable_options O, typename T, typename U, width_type N>
-  auto compress_(EVE_REQUIRES(sve_), O const& opts, wide<T, N> v, logical<wide<U, N>> mask) noexcept
+  auto compress_using_native_(EVE_REQUIRES(sve_), O const& opts, wide<T, N> v, logical<wide<U, N>> mask) noexcept
   {
     using C = rbr::result::fetch_t<condition_key, O>;
 
     if constexpr ( !C::is_complete )
     {
-      return compress(v, mask && opts[condition_key].mask(as(mask)));
+      return compress_using_native(v, mask && opts[condition_key].mask(as(mask)));
     }
     else if constexpr ( compress_sve_should_split<T, N>() )
     {
       auto [lo, hi]   = v.slice();
       auto [mlo, mhi] = mask.slice();
-      return kumi::cat(compress(lo, mlo), compress(hi, mhi));
+      return kumi::cat(compress_using_native(lo, mlo), compress_using_native(hi, mhi));
     }
     else
     {
