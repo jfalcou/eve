@@ -93,6 +93,8 @@ struct reverse_in_subgroups_t
       return level(as<half_t> {}, g, sub_g);
     }
 
+    if( current_api == simd128 ) return 2;
+
     if( current_api >= sve )
     {
       if( !logical_value<T> )
