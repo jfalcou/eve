@@ -173,7 +173,7 @@ EVE_NAMESPACE::_
     if constexpr ( C::is_complete && !C::is_inverted )
     {
       kumi::tuple cur{ v, (std::ptrdiff_t) 0 };
-      return kumi::tuple<decltype(cur)> { cur };
+      return kumi::array{ cur };
     }
     // In all of these cases we should remove ignore
     else if constexpr ( (treat_like_aggregate || N != 4) && !C::is_complete )
@@ -194,7 +194,7 @@ EVE_NAMESPACE::_
     else if constexpr ( N == 1 )
     {
       kumi::tuple cur{ v, (std::ptrdiff_t) mask.get(0) };
-      return kumi::tuple<decltype(cur)> { cur };
+      return kumi::array{ cur };
     }
     else if constexpr ( N == 2 )
     {
@@ -202,13 +202,13 @@ EVE_NAMESPACE::_
       auto compressed  = eve::if_else(mask, v, to_left );
 
       kumi::tuple cur{ compressed, eve::count_true(mask) };
-      return kumi::tuple<decltype(cur)> { cur };
+      return kumi::array{ cur };
     }
     else if constexpr ( N == 4 )
     {
       auto [num, count] = compress_store_swizzle_mask_num[c](mask);
-      kumi::tuple cur { compress_using_masks_shuffle(v, num), count };
-      return kumi::tuple<decltype(cur)> { cur };
+      kumi::tuple cur { compress_using_masks_shuffle(v, num), (std::ptrdiff_t) count };
+      return kumi::array{ cur };
     }
     else if constexpr ( N == 8 )
     {
@@ -217,8 +217,8 @@ EVE_NAMESPACE::_
       v = eve::if_else(mask, v, compress_using_masks_to_left( v ) );
 
       auto [num, count] = compress_store_swizzle_mask_num(mask);
-      kumi::tuple cur { compress_using_masks_shuffle(v, num), count };
-      return kumi::tuple<decltype(cur)> { cur };
+      kumi::tuple cur { compress_using_masks_shuffle(v, num), (std::ptrdiff_t) count };
+      return kumi::array{ cur };
     }
   }
 }

@@ -22,6 +22,13 @@ EVE_NAMESPACE
 
 EVE_NAMESPACE::_
 {
+  inline constexpr bool x86_use_zmm = current_api >= avx512 && current_abi_type::bits == 512;
+
+  template<typename ABI>
+  concept abi_supports_bmi_well = requires { requires ABI::supports_bmi_well; };
+
+  inline constexpr bool x86_supports_bmi_well = abi_supports_bmi_well<current_abi_type>;
+
   template<typename T>
   inline constexpr bool is_logical_ = false;
 
