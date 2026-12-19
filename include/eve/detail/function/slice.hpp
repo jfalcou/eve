@@ -83,3 +83,7 @@ EVE_NAMESPACE
 #if defined(EVE_INCLUDE_RISCV_HEADER)
 #  include <eve/detail/function/simd/riscv/slice.hpp>
 #endif
+
+#if defined(EVE_INCLUDE_WASM_HEADER)
+#  include <eve/detail/function/simd/wasm/slice.hpp>
+#endif
