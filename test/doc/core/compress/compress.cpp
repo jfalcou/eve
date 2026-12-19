@@ -26,10 +26,10 @@ void show_return_type(T)
 
     using i8x8 = eve::wide<std::int8_t, 8>;
 
-    using chunk = kumi::tuple<i8x8, int>;  // int should be ptrdiff_t - this is a bug
+    using chunk = kumi::tuple<i8x8, std::ptrdiff_t>;
 
     // ignore will be interpreted as false in the mask
-    kumi::tuple<chunk, chunk> compressed = eve::compress[eve::ignore_first(1)](in, in != 0);
+    kumi::array<chunk, 2> compressed = eve::compress[eve::ignore_first(1)](in, in != 0);
 
     auto [lo, hi] = compressed;
 
@@ -57,13 +57,13 @@ int* compress_copy_using_compress_directly(const int* in, int* out)
 {
   auto loaded = eve::load(in);
 
-  // a tuple or compressed wides.
+  // an array of compressed wides.
   // each part is not just a wide but is a tuple<wide, count>
   // so that you know how to compact values after
   //
   // So using chunk = kumi::tuple<wide<int, N1>>;
-  // So kumi::tuple<chunk, ...>
-  kumi::tuple compressed_whole = eve::compress(loaded, loaded != 0);
+  // So kumi::array<chunk, N2>
+  eve::compress_result_for<eve::wide<int>> compressed_whole = eve::compress(loaded, loaded != 0);
 
   kumi::for_each([&](auto compressed_lengh) {
     auto [compressed, length] = compressed_lengh;
