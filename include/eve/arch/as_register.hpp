@@ -22,5 +22,7 @@
 #    include <eve/arch/arm/neon/as_register.hpp>
 #  elif defined(EVE_INCLUDE_RISCV_HEADER)
 #    include <eve/arch/riscv/as_register.hpp>
+#  elif defined(EVE_INCLUDE_WASM_HEADER)
+#    include <eve/arch/wasm/as_register.hpp>
 #  endif
 #endif
