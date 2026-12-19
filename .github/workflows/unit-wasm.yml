@@ -82,6 +82,9 @@ jobs:
             unit.api.regular.arithmetic.exe
             unit.core.sub.exe
             unit.core.div.exe
+            unit.api.regular.shift.exe
+            unit.core.shl.exe
+            unit.core.shr.exe
         run: |
           cd build
           ninja $TARGETS -j 4
