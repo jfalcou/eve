@@ -119,6 +119,7 @@ namespace _
 
       if constexpr ( x86_abi<abi_type> ) return true;
       if constexpr ( ppc_abi<abi_type> ) return true;
+      if constexpr ( wasm_abi<abi_type> ) return true;
 
       if constexpr ( arm_abi<abi_type> )
       {

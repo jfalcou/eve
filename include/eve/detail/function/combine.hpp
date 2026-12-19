@@ -29,3 +29,7 @@
 #if defined(EVE_INCLUDE_RISCV_HEADER)
 #  include <eve/detail/function/simd/riscv/combine.hpp>
 #endif
+
+#if defined(EVE_INCLUDE_WASM_HEADER)
+#  include <eve/detail/function/simd/wasm/combine.hpp>
+#endif
