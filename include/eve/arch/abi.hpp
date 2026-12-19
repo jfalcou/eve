@@ -25,6 +25,8 @@
 #    include <eve/arch/arm/neon/abi.hpp>
 #  elif defined(EVE_INCLUDE_RISCV_HEADER)
 #    include <eve/arch/riscv/abi.hpp>
+#  elif defined(EVE_INCLUDE_WASM_HEADER)
+#    include <eve/arch/wasm/abi.hpp>
 #  endif
 #endif
 
