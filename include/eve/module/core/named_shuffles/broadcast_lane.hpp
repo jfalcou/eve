@@ -77,7 +77,7 @@ struct broadcast_lane_t
       using half_t = decltype(T {}.slice(lower_));
       return level(as<half_t> {}, g, i);
     }
-    else if constexpr( current_api >= vmx ) return 2;
+    else if constexpr( current_api >= vmx || current_api == simd128 ) return 2;
     else if constexpr( current_api >= sve )
     {
       if( !logical_value<T> ) return g_size > 8 ? 3 : 2;

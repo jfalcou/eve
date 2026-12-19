@@ -116,6 +116,7 @@ TTS_CASE("full table lookup with 0s")
   if constexpr( !(eve::ssse3 <= eve::current_api && eve::current_api < eve::avx) //
                 && !(eve::current_api >= eve::vmx)                               //
                 && !(eve::current_api >= eve::sve)                               //
+                && !(eve::current_api == eve::simd128)                           //
   )
   {
     TTS_PASS("");
@@ -348,6 +349,16 @@ TTS_CASE("ppc_vec_perm2")
         if( i == 4 ) return we_;
         return (i * 3 + 5) % (2 * size);
       });
+};
+
+// wasm -----------------------------------------------
+
+TTS_CASE("wasm i8x16.shuffle with a register of zeros")
+{
+  run<eve::simd128, std::uint8_t, 16>(shift_left<5>);
+  run<eve::simd128, std::uint8_t, 8>(eve::pattern<7, na_, 5, 0, 3, 3, na_, 1>);
+  run<eve::simd128, std::uint16_t, 8>(shift_left<3>);
+  run<eve::simd128, std::uint32_t, 4>(eve::pattern<2, na_, 1, 0>);
 };
 
 }

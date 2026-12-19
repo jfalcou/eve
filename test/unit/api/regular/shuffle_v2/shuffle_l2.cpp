@@ -830,4 +830,26 @@ TTS_CASE("vec_splat")
   run<eve::vmx, std::uint64_t, 2>([](int, int) { return 1; });
 };
 
+// wasm -----------------------------------------------
+
+TTS_CASE("wasm i8x16.shuffle, any pattern without zeros")
+{
+  run<eve::simd128, std::uint8_t, 16>(reverse_everithing);
+  run<eve::simd128, std::uint8_t, 16>([](int i, int size) { return (i * 7 + 3) % size; });
+  run<eve::simd128, std::uint8_t, 8>([](int i, int size) { return (i * 5 + 1) % size; });
+  run<eve::simd128, std::uint16_t, 8>(rotate_pattern<3>);
+  run<eve::simd128, std::uint16_t, 4>(eve::pattern<2, 2, 0, 3>);
+  run<eve::simd128, std::uint32_t, 4>(eve::pattern<3, 0, 0, 2>);
+  run<eve::simd128, std::uint64_t, 2>(eve::pattern<1, 0>);
+};
+
+TTS_CASE("wasm i8x16.shuffle, two registers")
+{
+  run2<eve::simd128, std::uint8_t, 16>([](int i, int size) { return (i * 7 + 3) % (2 * size); });
+  run2<eve::simd128, std::uint8_t, 4>(eve::pattern<6, 1, 4, 3>);
+  run2<eve::simd128, std::uint16_t, 8>(shift_2_pattern<3>);
+  run2<eve::simd128, std::uint32_t, 4>(eve::pattern<7, 0, 5, 2>);
+  run2<eve::simd128, std::uint64_t, 2>(eve::pattern<3, 0>);
+};
+
 }

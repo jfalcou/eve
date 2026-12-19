@@ -74,6 +74,8 @@ struct reverse_t
     const std::size_t    reg_size   = sizeof(element_type_t<T>) * T::size();
     const bool is_max_native_width = T::size() == eve::max_native_width_v<element_type_t<T>>;
 
+    if( current_api == simd128 ) return 2;
+
     if( current_api >= sve )
     {
       if( !logical_value<T> )
