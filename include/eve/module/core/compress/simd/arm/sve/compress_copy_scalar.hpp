@@ -60,8 +60,8 @@ O compress_copy_sparse_sve_limited(I f, L m, O o, O limit)
   }
 }
 
-template<typename Settings, typename I, typename L, typename O>
-auto compress_copy_scalar_impl_(EVE_SUPPORTS(sve_), Settings settings, I f, L m, O o) -> O
+template<typename Settings, typename I, typename L, typename Opt, callable_options O>
+auto compress_copy_scalar_impl_(EVE_REQUIRES(sve_), O const&, Settings settings, I f, L m, Opt o2) -> Opt
     requires(Settings::is_sparse) //
 {
   using IC = typename Settings::cond_in_t;
@@ -70,7 +70,7 @@ auto compress_copy_scalar_impl_(EVE_SUPPORTS(sve_), Settings settings, I f, L m,
   if constexpr( L::size() < 4 )
   {
     return compress_copy_scalar_impl(
-        compress_callable_settings(settings.safety, dense, settings.c_in, settings.c_out), f, m, o);
+        compress_callable_settings(settings.safety, dense, settings.c_in, settings.c_out), f, m, o2);
   }
   else if constexpr( !IC::is_complete )
   {
@@ -78,17 +78,17 @@ auto compress_copy_scalar_impl_(EVE_SUPPORTS(sve_), Settings settings, I f, L m,
         compress_callable_settings(settings.safety, settings.density, ignore_none, settings.c_out),
         f,
         m && to_logical(settings.c_in, as(m)),
-        o);
+        o2);
   }
   else if constexpr ( !OC::is_complete )
   {
-    o += settings.c_out.offset(eve::as(m));
-    O limit = o + settings.c_out.count(eve::as(m));
-    return compress_copy_sparse_sve_limited(f, m, o, limit);
+    o2 += settings.c_out.offset(eve::as(m));
+    Opt limit = o2 + settings.c_out.count(eve::as(m));
+    return compress_copy_sparse_sve_limited(f, m, o2, limit);
   }
   else
   {
-    return compress_copy_sparse_sve_no_limits(f, m, o);
+    return compress_copy_sparse_sve_no_limits(f, m, o2);
   }
 }
 

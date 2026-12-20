@@ -89,9 +89,9 @@ EVE_NAMESPACE::_
     }
   }
 
-  template<eve::relative_conditional_expr C, typename T>
+  template<eve::relative_conditional_expr C, typename T, callable_options O>
   std::pair<int, int>
-  compress_store_swizzle_mask_num_(EVE_SUPPORTS(neon128_), C c, logical<wide<T, 4>> mask)
+  compress_store_swizzle_mask_num_(EVE_REQUIRES(neon128_), O const&, C c, logical<wide<T, 4>> mask)
   {
          if constexpr ( C::is_complete && !C::is_inverted ) return {0, 0};
     else if constexpr ( !C::is_complete                   ) return compress_store_swizzle_mask_num(ignore_none, mask && c.mask(as(mask)));
@@ -111,9 +111,9 @@ EVE_NAMESPACE::_
     }
   }
 
-  template<typename T>
+  template<typename T, callable_options O>
   std::pair<int, int>
-  compress_store_swizzle_mask_num_(EVE_SUPPORTS(neon128_), logical<wide<T, 8>> mask)
+  compress_store_swizzle_mask_num_(EVE_REQUIRES(neon128_), O const&, logical<wide<T, 8>> mask)
   {
     // the sums we do won't fit into a char - needs to be converted to short
     using l_t = logical<wide<T, 8>>;

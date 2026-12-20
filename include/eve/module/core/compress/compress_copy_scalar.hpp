@@ -8,19 +8,23 @@
 #pragma once
 
 #include <eve/arch.hpp>
-#include <eve/detail/overload.hpp>
+#include <eve/utility/overload.hpp>
 
 EVE_NAMESPACE
 {
-EVE_REGISTER_CALLABLE(compress_copy_scalar_impl_)
-EVE_DECLARE_CALLABLE(compress_copy_scalar_impl_, compress_copy_scalar_impl)
-
-namespace _
+template<typename Options>
+struct compress_copy_scalar_impl_t : callable<compress_copy_scalar_impl_t, Options>
 {
-  EVE_ALIAS_CALLABLE(compress_copy_scalar_impl_, compress_copy_scalar_impl);
-}
+  template<typename Settings, typename I, typename L, typename O>
+  EVE_ABI auto operator()(Settings settings, I f, L m, O o) const noexcept
+  {
+    return EVE_DISPATCH_CALL_NT(settings, f, m, o);
+  }
 
-EVE_CALLABLE_API(compress_copy_scalar_impl_, compress_copy_scalar_impl)
+  EVE_CALLABLE_OBJECT(compress_copy_scalar_impl_t, compress_copy_scalar_impl_);
+};
+
+inline constexpr auto compress_copy_scalar_impl = functor<compress_copy_scalar_impl_t>;
 }
 
 //================================================================================================
