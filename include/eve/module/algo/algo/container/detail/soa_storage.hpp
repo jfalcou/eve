@@ -34,7 +34,8 @@ EVE_ALGO_NAMESPACE::_
       return eve::as_aligned(reinterpret_cast<T*>(p), lanes_t<eve::_::cache_line_width<T>>{});
     }
 
-    static void copy_all_aligned(std::byte const* src, std::byte* dst, std::size_t size)
+    template<typename Byte>
+    static void copy_all_aligned(Byte const* src, Byte* dst, std::size_t size)
     {
       auto aligned_src = align_to_cacheline<std::uint8_t const>(src);
       auto aligned_dst = align_to_cacheline<std::uint8_t>(dst);
