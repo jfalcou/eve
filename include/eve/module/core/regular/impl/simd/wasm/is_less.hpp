@@ -31,6 +31,10 @@ EVE_NAMESPACE::_
     else if constexpr( c == category::uint32x4  ) return wasm_u32x4_lt(a, b);
     else if constexpr( c == category::uint16x8  ) return wasm_u16x8_lt(a, b);
     else if constexpr( c == category::uint8x16  ) return wasm_u8x16_lt(a, b);
-    else if constexpr( c == category::uint64x2  ) return wasm_i64x2_shr((~a & b) | ((~a | b) & (a - b)), 63);
+    else if constexpr( c == category::uint64x2  )
+    {
+      auto const s = wasm_u32x4_const(0, 0x80000000, 0, 0x80000000);
+      return wasm_i64x2_lt(wasm_i32x4_add(a, s), wasm_i32x4_add(b, s));
+    }
   }
 }
