@@ -198,16 +198,16 @@ copy_by_countr_zeroes(Settings settings, I f, top_bits<L> m, O o) -> O
   }
 }
 
-template<typename Settings, typename I, typename L, typename O>
+template<typename Settings, typename I, typename L, typename Opt, callable_options O>
 auto
-compress_copy_scalar_impl_(EVE_SUPPORTS(cpu_), Settings settings, I f, L m, O o) -> O
+compress_copy_scalar_impl_(EVE_REQUIRES(cpu_), O const&, Settings settings, I f, L m, Opt o2) -> Opt
 {
   using IC = typename Settings::cond_in_t;
 
   if constexpr( Settings::is_sparse && L::size() <= 4 )
   {
     return compress_copy_scalar_impl(
-        compress_callable_settings(settings.safety, dense, settings.c_in, settings.c_out), f, m, o);
+        compress_callable_settings(settings.safety, dense, settings.c_in, settings.c_out), f, m, o2);
   }
   else if constexpr( !IC::is_complete )
   {
@@ -215,7 +215,7 @@ compress_copy_scalar_impl_(EVE_SUPPORTS(cpu_), Settings settings, I f, L m, O o)
         compress_callable_settings(settings.safety, settings.density, ignore_none, settings.c_out),
         f,
         top_bits {m, settings.c_in},
-        o);
+        o2);
   }
   // on x86 or for sparse, we should just go top_bits.
   else if constexpr( logical_simd_value<L>
@@ -223,10 +223,10 @@ compress_copy_scalar_impl_(EVE_SUPPORTS(cpu_), Settings settings, I f, L m, O o)
   {
     // Some experiments show that doing "none" here is not beneficial even for expensive ~ish
     // top bits.
-    return compress_copy_scalar_impl(settings, f, top_bits {m}, o);
+    return compress_copy_scalar_impl(settings, f, top_bits {m}, o2);
   }
-  else if constexpr( Settings::is_sparse ) return copy_by_countr_zeroes(settings, f, m, o);
-  else return copy_by_one_checking_each(settings, f, m, o);
+  else if constexpr( Settings::is_sparse ) return copy_by_countr_zeroes(settings, f, m, o2);
+  else return copy_by_one_checking_each(settings, f, m, o2);
 }
 
 }
@@ -253,7 +253,7 @@ struct compress_copy_scalar_core
           safe, settings.density, settings.c_in, settings.c_out};
       return operator()(settings2, f, m, o);
     }
-    else return _::compress_copy_scalar_impl(settings, f, m, o);
+    else return compress_copy_scalar_impl(settings, f, m, o);
   }
 
   template<typename Settings, typename I, logical_simd_value L, typename O>

@@ -101,8 +101,8 @@ EVE_NAMESPACE::_
     }
     else if constexpr( use_native ) return compress_using_native[c](v, mask);
     else if constexpr( use_bmi    ) return compress_using_bmi(v, top_bits {mask, c});
-    else if constexpr( use_switch ) return compress_using_switch[c](v, mask);
-    else                            return compress_using_masks[c](v, mask);
+    else if constexpr( use_switch ) return compress_using_switch(c, v, mask);
+    else                            return compress_using_masks(c, v, mask);
   }
 
   template<callable_options O, simd_value T, logical_simd_value L>
