@@ -46,9 +46,9 @@ shuffle_x86_l6_l7_u32_then_u16(P, lanes_t<G>, T x)
   }
 }
 
-template<typename P, arithmetic_scalar_value T, width_type N, std::ptrdiff_t G, std::ptrdiff_t... I>
+template<typename P, arithmetic_scalar_value T, width_type N, std::ptrdiff_t G, std::ptrdiff_t... I, callable_options O>
  auto
-shuffle_l6_l7_(EVE_SUPPORTS(sse2_), P p, lanes_t<G> g, wide<T, N> x)
+shuffle_l6_l7_(EVE_REQUIRES(sse2_), O const&, P p, lanes_t<G> g, wide<T, N> x)
 requires std::same_as<abi_t<T, N>, x86_128_> && (P::out_reg_size == P::reg_size)
 {
   if constexpr( auto r = shuffle_x86_l6_l7_shift_shift_or(p, g, x);

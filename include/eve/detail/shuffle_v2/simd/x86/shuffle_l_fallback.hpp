@@ -65,9 +65,9 @@ shuffle_l_fallback_sse2_uN_u8(P, lanes_t<G> g, wide<T, N> x)
 }
 
 // sse2 char shuffles
-template<typename P, arithmetic_scalar_value T, width_type N, std::ptrdiff_t G>
+template<typename P, arithmetic_scalar_value T, width_type N, std::ptrdiff_t G, callable_options O>
  auto
-shuffle_l_fallback_(EVE_SUPPORTS(sse2_), P p, lanes_t<G> g, wide<T, N> x)
+shuffle_l_fallback_(EVE_REQUIRES(sse2_), O const&, P p, lanes_t<G> g, wide<T, N> x)
 requires std::same_as<abi_t<T, N>, x86_128_> && (P::out_reg_size == P::reg_size)
          && (current_api < ssse3) && (P::g_size == 1)
 {
@@ -79,9 +79,9 @@ requires std::same_as<abi_t<T, N>, x86_128_> && (P::out_reg_size == P::reg_size)
   else return kumi::tuple {no_matching_shuffle, eve::index<-1>};
 }
 
-template<typename P, arithmetic_scalar_value T, width_type N, std::ptrdiff_t G>
+template<typename P, arithmetic_scalar_value T, width_type N, std::ptrdiff_t G, callable_options O>
  auto
-shuffle_l_fallback_(EVE_SUPPORTS(avx_), P p, lanes_t<G> g, wide<T, N> x)
+shuffle_l_fallback_(EVE_REQUIRES(avx_), O const&, P p, lanes_t<G> g, wide<T, N> x)
 requires std::same_as<abi_t<T, N>, x86_256_> && (P::out_reg_size == P::reg_size) && (P::g_size <= 2)
          && (current_api == avx)
 {
@@ -108,9 +108,9 @@ requires std::same_as<abi_t<T, N>, x86_256_> && (P::out_reg_size == P::reg_size)
   else return kumi::tuple {no_matching_shuffle, eve::index<-1>};
 }
 
-template<typename P, arithmetic_scalar_value T, width_type N, std::ptrdiff_t G>
+template<typename P, arithmetic_scalar_value T, width_type N, std::ptrdiff_t G, callable_options O>
  auto
-shuffle_l_fallback_(EVE_SUPPORTS(avx_), P p, lanes_t<G> g, wide<T, N> x, wide<T, N> y)
+shuffle_l_fallback_(EVE_REQUIRES(avx_), O const&, P p, lanes_t<G> g, wide<T, N> x, wide<T, N> y)
 requires std::same_as<abi_t<T, N>, x86_256_> && (P::out_reg_size == P::reg_size) && (P::g_size <= 2)
          && (current_api == avx)
 {
