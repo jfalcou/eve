@@ -7,15 +7,16 @@
 //==================================================================================================
 #pragma once
 
-#include <eve/arch/as_register.hpp>
 #include <eve/detail/abi.hpp>
 #include <cstddef>
 #include <utility>
 
+#if defined(SPY_COMPILER_IS_GCC) || defined(SPY_COMPILER_IS_CLANG)                                 \
+    || defined(SPY_COMPILER_IS_EMSCRIPTEN)
 EVE_NAMESPACE::_
 {
   template<auto F, typename Register>
-  Register wasm_shuffle_lanes(Register x, Register y) noexcept
+  Register builtin_shufflevector(Register x, Register y) noexcept
   {
     constexpr std::ptrdiff_t card = sizeof(Register) / sizeof(x[0]);
     return [&]<std::size_t... I>(std::index_sequence<I...>)
@@ -24,3 +25,6 @@ EVE_NAMESPACE::_
     }(std::make_index_sequence<card> {});
   }
 }
+#elif defined(SPY_COMPILER_IS_MSVC)
+#  error "[EVE] - builtin_shufflevector requires __builtin_shufflevector, which MSVC does not provide"
+#endif

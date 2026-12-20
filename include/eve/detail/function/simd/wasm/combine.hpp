@@ -8,7 +8,7 @@
 #pragma once
 
 #include <eve/detail/abi.hpp>
-#include <eve/detail/function/simd/wasm/shuffle.hpp>
+#include <eve/detail/intrinsic_wrappers/builtin_shufflevector.hpp>
 
 EVE_NAMESPACE::_
 {
@@ -25,7 +25,7 @@ EVE_NAMESPACE::_
       constexpr auto lanes_of = [](std::ptrdiff_t i)
       { return i < N ? i : i < 2 * N ? i - N + card : std::ptrdiff_t {-1}; };
 
-      return wasm_shuffle_lanes<lanes_of>(l.storage(), h.storage());
+      return builtin_shufflevector<lanes_of>(l.storage(), h.storage());
     }
   }
 }

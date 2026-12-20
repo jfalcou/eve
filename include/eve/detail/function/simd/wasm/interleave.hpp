@@ -8,7 +8,7 @@
 #pragma once
 
 #include <eve/detail/abi.hpp>
-#include <eve/detail/function/simd/wasm/shuffle.hpp>
+#include <eve/detail/intrinsic_wrappers/builtin_shufflevector.hpp>
 #include <eve/traits/product_type.hpp>
 
 EVE_NAMESPACE::_
@@ -23,7 +23,7 @@ EVE_NAMESPACE::_
     constexpr auto lower = [](std::ptrdiff_t i) { return i < N ? i / 2 + (i % 2) * card : -1; };
     constexpr auto upper = [](std::ptrdiff_t i) { return i < N ? (i + N) / 2 + (i % 2) * card : -1; };
 
-    return kumi::make_tuple(type(wasm_shuffle_lanes<lower>(v0.storage(), v1.storage())),
-                            type(wasm_shuffle_lanes<upper>(v0.storage(), v1.storage())));
+    return kumi::make_tuple(type(builtin_shufflevector<lower>(v0.storage(), v1.storage())),
+                            type(builtin_shufflevector<upper>(v0.storage(), v1.storage())));
   }
 }
