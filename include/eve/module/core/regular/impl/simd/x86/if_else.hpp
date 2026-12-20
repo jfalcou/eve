@@ -105,14 +105,10 @@ requires x86_abi<abi_t<T,N>>
 template<typename T, width_type N, callable_options O>
  constexpr auto
 if_else_(EVE_REQUIRES(sse2_), O, logical<wide<T,N>> v0, logical<wide<T,N>> v1, logical<wide<T,N>> v2) noexcept
-requires x86_abi<abi_t<T,N>>
+requires x86_abi<abi_t<T,N>> && (!abi_t<T,N>::is_wide_logical)
 {
-  if constexpr( !abi_t<T,N>::is_wide_logical )
-  {
-    using s_t = typename logical<wide<T,N>>::storage_type;
-    auto r    = bit_select(v0.storage().value, v1.storage().value, v2.storage().value);
-    return logical<wide<T,N>>(s_t {r});
-  }
-  else return bit_cast(if_else(v0, v1.mask(), v2.mask()), as(v0));
+  using s_t = typename logical<wide<T,N>>::storage_type;
+  auto r    = bit_select(v0.storage().value, v1.storage().value, v2.storage().value);
+  return logical<wide<T,N>>(s_t {r});
 }
 }

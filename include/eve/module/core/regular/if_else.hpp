@@ -210,18 +210,10 @@ EVE_NAMESPACE
 #  include <eve/module/core/regular/impl/simd/ppc/if_else.hpp>
 #endif
 
-#if defined(EVE_INCLUDE_ARM_NEON_HEADER)
-#  include <eve/module/core/regular/impl/simd/arm/neon/if_else.hpp>
-#endif
-
 #if defined(EVE_INCLUDE_ARM_SVE_HEADER)
 #  include <eve/module/core/regular/impl/simd/arm/sve/if_else.hpp>
 #endif
 
 #if defined(EVE_INCLUDE_RISCV_HEADER)
 #  include <eve/module/core/regular/impl/simd/riscv/if_else.hpp>
-#endif
-
-#if defined(EVE_INCLUDE_WASM_HEADER)
-#  include <eve/module/core/regular/impl/simd/wasm/if_else.hpp>
 #endif

@@ -18,6 +18,7 @@
 #include <eve/module/core/constant/zero.hpp>
 #include <eve/module/core/regular/bit_and.hpp>
 #include <eve/module/core/regular/bit_andnot.hpp>
+#include <eve/module/core/regular/bit_cast.hpp>
 #include <eve/module/core/regular/bit_mask.hpp>
 #include <eve/module/core/regular/bit_or.hpp>
 #include <eve/module/core/regular/bit_ornot.hpp>
@@ -59,6 +60,8 @@ template<simd_value T, value U, value V, callable_options O>
     if      constexpr(eve::product_type<U> && eve::product_type<V>) return tuple_select(as<r_t>{}, cond, t, f);
     else if constexpr(emulated_abi<T>)                          return map(if_else, cond, r_t(t), r_t(f));
     else if constexpr(aggregated_abi<T>)                        return aggregate(if_else, cond, r_t(t), r_t(f));
+    else if constexpr(logical_value<r_t> && r_t::abi_type::is_wide_logical)
+      return bit_cast(if_else(cond, r_t(t).mask(), r_t(f).mask()), as<r_t>());
     else if constexpr(std::same_as<logical<e_t>, element_type_t<T>>)
     {
       if constexpr( std::same_as<U, V> )  return bit_select(cond.mask(), r_t(t), r_t(f));
