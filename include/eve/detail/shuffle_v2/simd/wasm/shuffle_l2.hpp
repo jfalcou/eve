@@ -8,7 +8,7 @@
 #pragma once
 
 #include <eve/detail/abi.hpp>
-#include <eve/detail/function/simd/wasm/shuffle.hpp>
+#include <eve/detail/intrinsic_wrappers/builtin_shufflevector.hpp>
 #include <eve/detail/shuffle_v2/shuffle_v2_driver_fwd.hpp>
 
 EVE_NAMESPACE::_
@@ -16,16 +16,18 @@ EVE_NAMESPACE::_
   template<auto Idxs, std::ptrdiff_t G, typename T, width_type N>
   auto wasm_shuffle(wide<T, N> x, wide<T, N> y)
   {
+    static_assert(!idxm::has_zeroes(Idxs));
+
     constexpr auto lanes_of = [](std::ptrdiff_t i)
     {
-      constexpr auto           idxs = idxm::expand_group<G>(Idxs);
+      constexpr auto           idxs = idxm::replace_we(idxm::expand_group<G>(Idxs), -1);
       constexpr std::ptrdiff_t card = wasm_128_::bytes / sizeof(T);
 
-      if( i >= std::ssize(idxs) || idxs[i] < 0 ) return std::ptrdiff_t {-1};
+      if( i >= std::ssize(idxs) ) return i;
       return idxs[i] < N ? idxs[i] : idxs[i] - N + card;
     };
 
-    return wasm_shuffle_lanes<lanes_of>(x.storage(), y.storage());
+    return builtin_shufflevector<lanes_of>(x.storage(), y.storage());
   }
 
   template<typename P, arithmetic_scalar_value T, width_type N, std::ptrdiff_t G>

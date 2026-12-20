@@ -9,7 +9,7 @@
 
 #include <eve/detail/abi.hpp>
 #include <eve/detail/function/simd/common/swizzle_helpers.hpp>
-#include <eve/detail/function/simd/wasm/shuffle.hpp>
+#include <eve/detail/intrinsic_wrappers/builtin_shufflevector.hpp>
 #include <eve/forward.hpp>
 #include <eve/pattern.hpp>
 
@@ -34,7 +34,7 @@ EVE_NAMESPACE::_
         return idx < 0 ? card : idx;
       };
 
-      return that_t(wasm_shuffle_lanes<lanes_of>(v.storage(), wide<T, N> {0}.storage()));
+      return that_t(builtin_shufflevector<lanes_of>(v.storage(), wide<T, N> {0}.storage()));
     }
   }
 }
