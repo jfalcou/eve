@@ -14,9 +14,9 @@
 EVE_NAMESPACE::_
 {
 
-template<arithmetic_scalar_value T, width_type N, std::ptrdiff_t G, std::ptrdiff_t... I>
+template<arithmetic_scalar_value T, width_type N, std::ptrdiff_t G, std::ptrdiff_t... I, callable_options O>
  auto
-shuffle_l_fallback_(EVE_SUPPORTS(cpu_), pattern_t<I...> p, lanes_t<G> g, logical<wide<T, N>> x)
+shuffle_l_fallback_(EVE_REQUIRES(cpu_), O const&, pattern_t<I...> p, lanes_t<G> g, logical<wide<T, N>> x)
 requires(!abi_t<T, N>::is_wide_logical) && requires { shuffle_v2_core(x.bits(), g, p); }
 {
   auto [shuffled, l] = shuffle_v2_core(x.bits(), g, p);
@@ -25,9 +25,9 @@ requires(!abi_t<T, N>::is_wide_logical) && requires { shuffle_v2_core(x.bits(), 
   return kumi::tuple {to_logical(shuffled), eve::index<decltype(l)::value + 4>};
 }
 
-template<arithmetic_scalar_value T, width_type N, std::ptrdiff_t G, std::ptrdiff_t... I>
+template<arithmetic_scalar_value T, width_type N, std::ptrdiff_t G, std::ptrdiff_t... I, callable_options O>
  auto
-shuffle_l_fallback_(EVE_SUPPORTS(cpu_),
+shuffle_l_fallback_(EVE_REQUIRES(cpu_), O const&,
                     pattern_t<I...>     p,
                     lanes_t<G>            g,
                     logical<wide<T, N>> x,
@@ -40,9 +40,9 @@ requires(!abi_t<T, N>::is_wide_logical) && requires { shuffle_v2_core(x.bits(), 
   return kumi::tuple {to_logical(shuffled), eve::index<decltype(l)::value + 6>};
 }
 
-template<simd_value T, std::ptrdiff_t G, std::ptrdiff_t... I>
+template<simd_value T, std::ptrdiff_t G, std::ptrdiff_t... I, callable_options O>
  auto
-shuffle_l_fallback_(EVE_SUPPORTS(cpu_), pattern_t<I...> p, lanes_t<G> g, T x, T y)
+shuffle_l_fallback_(EVE_REQUIRES(cpu_), O const&, pattern_t<I...> p, lanes_t<G> g, T x, T y)
 {
   // sse2 has no blend. Other should try blend/no blend options.
   if constexpr( eve::current_api < eve::sse4_1 ) { return shuffle_2_using_or(p, g, x, y); }

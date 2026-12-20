@@ -80,9 +80,9 @@ shuffle_l3_neon_vtbl2(P, lanes_t<G>, wide<T, N> x, wide<T, N> y)
   }
 }
 
-template<typename P, arithmetic_scalar_value T, width_type N, std::ptrdiff_t G>
+template<typename P, arithmetic_scalar_value T, width_type N, std::ptrdiff_t G, callable_options O>
  auto
-shuffle_l3_(EVE_SUPPORTS(neon128_), P p, lanes_t<G> g, wide<T, N> x)
+shuffle_l3_(EVE_REQUIRES(neon128_), O const&, P p, lanes_t<G> g, wide<T, N> x)
 requires(P::out_reg_size == P::reg_size)
 {
   if constexpr( auto r = shuffle_l3_and_0(p, g, x); matched_shuffle<decltype(r)> ) return r;
@@ -93,9 +93,9 @@ requires(P::out_reg_size == P::reg_size)
   else return no_matching_shuffle_t {};
 }
 
-template<typename P, arithmetic_scalar_value T, width_type N, std::ptrdiff_t G>
+template<typename P, arithmetic_scalar_value T, width_type N, std::ptrdiff_t G, callable_options O>
  auto
-shuffle_l3_(EVE_SUPPORTS(neon128_), P p, lanes_t<G> g, wide<T, N> x, wide<T, N> y)
+shuffle_l3_(EVE_REQUIRES(neon128_), O const&, P p, lanes_t<G> g, wide<T, N> x, wide<T, N> y)
 requires(P::out_reg_size == P::reg_size)
 {
   if constexpr( auto r = shuffle_l3_neon_bit_select(p, g, x, y); matched_shuffle<decltype(r)> )

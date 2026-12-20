@@ -12,8 +12,8 @@
 
 EVE_NAMESPACE::_
 {
-  template<typename P, arithmetic_scalar_value T, width_type N, std::ptrdiff_t G>
-  auto shuffle_l4_l5_(EVE_SUPPORTS(simd128_), P p, lanes_t<G> g, wide<T, N> x, wide<T, N> y)
+  template<typename P, arithmetic_scalar_value T, width_type N, std::ptrdiff_t G, callable_options O>
+  auto shuffle_l4_l5_(EVE_REQUIRES(simd128_), O const&, P p, lanes_t<G> g, wide<T, N> x, wide<T, N> y)
     requires(P::out_reg_size == P::reg_size)
   {
     return shuffle_l5_shuffle_and_0(p, g, x, y);

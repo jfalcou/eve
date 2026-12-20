@@ -28,9 +28,9 @@ shuffle_l3_svetbl(P, lanes_t<G>, wide<T, N> x)
   return sve_tbl(x, table_idxs);
 }
 
-template<typename P, arithmetic_scalar_value T, width_type N, std::ptrdiff_t G>
+template<typename P, arithmetic_scalar_value T, width_type N, std::ptrdiff_t G, callable_options O>
  auto
-shuffle_l3_(EVE_SUPPORTS(sve_), P p, lanes_t<G> g, wide<T, N> x)
+shuffle_l3_(EVE_REQUIRES(sve_), O const&, P p, lanes_t<G> g, wide<T, N> x)
 {
   return shuffle_l3_svetbl(p, g, x);
 }

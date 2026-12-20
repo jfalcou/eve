@@ -9,18 +9,23 @@
 
 #include <eve/detail/shuffle_v2/native_shuffle_helpers.hpp>
 
+#include <eve/utility/overload.hpp>
+
 EVE_NAMESPACE
 {
-EVE_REGISTER_CALLABLE(shuffle_l2_)
-EVE_DECLARE_CALLABLE(shuffle_l2_, shuffle_l2)
-
-namespace _
+template<typename Options>
+struct shuffle_l2_t : callable<shuffle_l2_t, Options>
 {
-  EVE_ALIAS_CALLABLE(shuffle_l2_, shuffle_l2);
-} // namespace _
+  template<typename... Args>
+  EVE_ABI auto operator()(Args... args) const noexcept
+  {
+    return EVE_DISPATCH_CALL_NT(args...);
+  }
 
-// level 2 is allowed one instruction with no mask
-EVE_CALLABLE_API(shuffle_l2_, shuffle_l2)
+  EVE_CALLABLE_OBJECT(shuffle_l2_t, shuffle_l2_);
+};
+
+inline constexpr auto shuffle_l2 = functor<shuffle_l2_t>;
 }
 
 #include <eve/detail/shuffle_v2/simd/common/shuffle_l2.hpp>

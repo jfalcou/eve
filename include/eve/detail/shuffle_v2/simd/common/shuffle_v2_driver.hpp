@@ -515,9 +515,9 @@ shuffle_v2_driver_construct_result(kumi::tuple<T, Ts...> shuffled)
   }
 }
 
-template<typename NativeSelector, std::ptrdiff_t G, std::ptrdiff_t... I, typename T, typename... Ts>
+template<typename NativeSelector, std::ptrdiff_t G, std::ptrdiff_t... I, typename T, typename... Ts, callable_options O>
  auto
-shuffle_v2_driver_impl_(EVE_SUPPORTS(cpu_),
+shuffle_v2_driver_impl_(EVE_REQUIRES(cpu_), O const&,
                         NativeSelector        selector,
                         pattern_t<I...>       p,
                         lanes_t<G>              g,
