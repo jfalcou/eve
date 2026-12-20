@@ -7,6 +7,7 @@
 //==================================================================================================
 #pragma once
 
+#include <eve/arch/cpu/register_count.hpp>
 #include <eve/config.hpp>
 #include <cstddef>
 
@@ -17,8 +18,9 @@ EVE_NAMESPACE
 {
   struct register_count
   {
-    static constexpr std::size_t general = 32;
-    static constexpr std::size_t simd = (spy::simd_instruction_set == spy::vmx_) ? 32 : 64;
+    static constexpr std::size_t general   = _::general_register_count;
+    static constexpr std::size_t simd      = (spy::simd_instruction_set == spy::vmx_) ? 32 : 64;
+    static constexpr std::size_t predicate = 0;
   };
 }
 
