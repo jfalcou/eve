@@ -11,6 +11,7 @@
 #include <eve/detail/abi.hpp>
 #include <eve/detail/category.hpp>
 #include <eve/detail/implementation.hpp>
+#include <eve/detail/intrinsic_wrappers/builtin_shufflevector.hpp>
 #include <eve/forward.hpp>
 
 EVE_NAMESPACE::_
@@ -33,9 +34,17 @@ EVE_NAMESPACE::_
     else if constexpr( c == category::uint16x8  ) return wasm_i16x8_mul(a, b);
     else if constexpr( match(c, category::int8x16, category::uint8x16) )
     {
-      auto const lo = wasm_i16x8_extmul_low_i8x16(a, b);
-      auto const hi = wasm_i16x8_extmul_high_i8x16(a, b);
-      return wasm_i8x16_shuffle(lo, hi, 0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30);
+      constexpr auto low_bytes = [](std::ptrdiff_t i) { return 2 * i; };
+
+      wide<T, N> const lo = wasm_i16x8_extmul_low_i8x16(a, b);
+
+      if constexpr( N <= 8 )
+        return wide<T, N>(builtin_shufflevector<low_bytes>(lo.storage(), lo.storage()));
+      else
+      {
+        wide<T, N> const hi = wasm_i16x8_extmul_high_i8x16(a, b);
+        return wide<T, N>(builtin_shufflevector<low_bytes>(lo.storage(), hi.storage()));
+      }
     }
   }
 }
