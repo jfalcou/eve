@@ -9,6 +9,7 @@
 
 #include <eve/arch.hpp>
 #include <eve/detail/implementation.hpp>
+#include <eve/utility/overload.hpp>
 
 // byte_16_runtime_shuffle
 // shuffle registers of bytes with len <= 16 using runtime idxs
@@ -16,15 +17,21 @@
 
 EVE_NAMESPACE
 {
-  EVE_REGISTER_CALLABLE(byte_16_runtime_shuffle_)
-  EVE_DECLARE_CALLABLE(byte_16_runtime_shuffle_, byte_16_runtime_shuffle)
-
-  namespace _
+  template<typename Options>
+  struct byte_16_runtime_shuffle_t : callable<byte_16_runtime_shuffle_t, Options>
   {
-    EVE_ALIAS_CALLABLE(byte_16_runtime_shuffle_, byte_16_runtime_shuffle);
-  }
+    template<width_type N>
+    EVE_ABI wide<std::uint8_t, N> operator()(wide<std::uint8_t, N> what,
+                                             wide<std::uint8_t, N> pattern) const noexcept
+        requires(N <= 16)
+    {
+      return EVE_DISPATCH_CALL(what, pattern);
+    }
 
-  EVE_CALLABLE_API(byte_16_runtime_shuffle_, byte_16_runtime_shuffle)
+    EVE_CALLABLE_OBJECT(byte_16_runtime_shuffle_t, byte_16_runtime_shuffle_);
+  };
+
+  inline constexpr auto byte_16_runtime_shuffle = functor<byte_16_runtime_shuffle_t>;
 }
 
 #include <eve/detail/function/simd/common/byte_16_runtime_shuffle.hpp>
