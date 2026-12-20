@@ -31,9 +31,9 @@ aggregate_shuffler(Wide const& v, Pattern p) noexcept
 //================================================================================================
 // Unary basic shuffle - logical
 //================================================================================================
-template<typename T, width_type N, shuffle_pattern Pattern>
+template<typename T, width_type N, shuffle_pattern Pattern, callable_options O>
  auto
-basic_shuffle_(EVE_SUPPORTS(cpu_), logical<wide<T, N>> const& v, Pattern p) noexcept
+basic_shuffle_(EVE_REQUIRES(cpu_), O const&, logical<wide<T, N>> const& v, Pattern p) noexcept
 {
   constexpr auto sz = Pattern::size();
   return bit_cast(shuffle(v.mask(), p), as<logical<wide<T, sz>>>());
@@ -52,9 +52,9 @@ basic_shuffle_emulated(wide<T, N> const& v, pattern_t<I...>)
 //================================================================================================
 // Emulation
 //================================================================================================
-template<typename T, width_type N, shuffle_pattern Pattern>
+template<typename T, width_type N, shuffle_pattern Pattern, callable_options O>
  auto
-basic_shuffle_(EVE_SUPPORTS(cpu_), wide<T, N> const& v, Pattern const&)
+basic_shuffle_(EVE_REQUIRES(cpu_), O const&, wide<T, N> const& v, Pattern const&)
 {
   constexpr auto cd = N;
   constexpr auto sz = Pattern::size();

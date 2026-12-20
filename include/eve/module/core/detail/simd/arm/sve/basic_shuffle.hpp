@@ -14,9 +14,10 @@
 
 EVE_NAMESPACE::_
 {
-template<typename T, width_type N, shuffle_pattern Pattern>
+template<typename T, width_type N, shuffle_pattern Pattern, callable_options O>
  auto
-basic_shuffle_(EVE_SUPPORTS(sve_),
+basic_shuffle_(EVE_REQUIRES(sve_),
+               O const&,
                wide<T, N> const& v,
                Pattern const& p) requires sve_abi<abi_t<T, N>>
 {
