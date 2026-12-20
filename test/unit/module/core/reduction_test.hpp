@@ -7,6 +7,7 @@
 //==================================================================================================
 #include "test.hpp"
 #include <eve/module/core.hpp>
+#include <eve/detail/traits.hpp>
 
 template<typename F, typename T, typename U>
 auto compile_reject_test(F f, T v) -> decltype(f(v)) { }
@@ -60,7 +61,7 @@ struct LogicalTestRunner : TestRunner<TruthFn>
     {
       if constexpr (SupportsTopBits) TTS_EQUAL(callable(eve::top_bits{v}), manual_res);
 
-      if constexpr (eve::supports_options<Callable, eve::splat>)
+      if constexpr (eve::_::supports_options<Callable, eve::splat>)
       {
         auto splat_res = callable[eve::splat](v);
         for (std::ptrdiff_t i = 0; i < T::size(); ++i)
@@ -83,7 +84,7 @@ struct LogicalTestRunner : TestRunner<TruthFn>
     {
       if constexpr (SupportsTopBits)  TTS_EQUAL(callable[cx](eve::top_bits{v}), manual_res);
 
-      if constexpr (eve::supports_options<Callable, eve::splat>)
+      if constexpr (eve::_::supports_options<Callable, eve::splat>)
       {
         auto splat_res = callable[eve::splat][cx](v);
         for (std::ptrdiff_t i = 0; i < T::size(); ++i)
