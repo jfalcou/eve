@@ -11,11 +11,21 @@
 #include <eve/detail/abi.hpp>
 #include <eve/detail/category.hpp>
 #include <eve/forward.hpp>
+#include <eve/module/core/regular/bit_cast.hpp>
 #include <eve/module/core/regular/combine.hpp>
 #include <eve/traits/apply_fp16.hpp>
 
 EVE_NAMESPACE::_
 {
+  // The 64 bits products of the lower halves of the lanes.
+  template<width_type N>
+   wide<std::uint64_t, N> mm_mul(wide<std::uint64_t, N> a, wide<std::uint64_t, N> b) noexcept
+  requires (N == 2 || N == 4)
+  {
+    if constexpr (N == 4) return _mm256_mul_epu32(a, b);
+    else                  return _mm_mul_epu32(a, b);
+  }
+
   template<callable_options O, typename T, width_type N>
    upgrade_t<wide<T, N>> mul_(EVE_REQUIRES(sse2_), O const& opts, wide<T, N> v, wide<T, N> w) noexcept
   requires (x86_abi<abi_t<T, N>> && O::contains(widen))
@@ -67,8 +77,14 @@ EVE_NAMESPACE::_
       else  if constexpr( c == category::float32x4  ) return _mm_mul_ps(a, b);
       else  if constexpr( c == category::int64x8    ) return _mm512_mullo_epi64(a, b);
       else  if constexpr( c == category::uint64x8   ) return _mm512_mullo_epi64(a, b);
+      else  if constexpr((c == category::int64x4 || c == category::uint64x4) && current_api >= avx512) return _mm256_mullo_epi64(a, b);
+      else  if constexpr((c == category::int64x2 || c == category::uint64x2) && N == 2 && current_api >= avx512) return _mm_mullo_epi64(a, b);
       else  if constexpr( c == category::int32x16   ) return _mm512_mullo_epi32(a, b);
       else  if constexpr( c == category::uint32x16  ) return _mm512_mullo_epi32(a, b);
+      else  if constexpr (std::integral<T> && current_api == avx && sizeof(T) * N == 32)
+      {
+        return slice_apply(mul, a, b);
+      }
       else  if constexpr (match(c, category::float16))
       {
         if      constexpr (!_::supports_fp16_vector_ops) return apply_fp16_as_fp32(mul, a, b);
@@ -128,13 +144,34 @@ EVE_NAMESPACE::_
 
         return mhi.storage();
       }
+      else  if constexpr ((c == category::int8x32) || (c == category::uint8x32) || (c == category::int8x64) || (c == category::uint8x64))
+      {
+        // The products of the even and of the odd bytes, as 16 bits products.
+        using u_t = wide<std::uint16_t, N / 2>;
+
+        u_t const ua   = bit_cast(a, as<u_t>{});
+        u_t const ub   = bit_cast(b, as<u_t>{});
+        u_t const even = mul(ua, ub) & std::uint16_t {0x00FF};
+        u_t const odd  = mul(ua >> 8, ub >> 8) << 8;
+
+        return bit_cast(even | odd, as(a));
+      }
+      else  if constexpr (match(c, category::int64, category::uint64) && N >= 2)
+      {
+        // The lower 64 bits of a product don't depend on the signs of the operands.
+        using u_t = wide<std::uint64_t, N>;
+
+        u_t const ua    = bit_cast(a, as<u_t>{});
+        u_t const ub    = bit_cast(b, as<u_t>{});
+        u_t const lo    = mm_mul(ua, ub);
+        u_t const cross = mm_mul(ua >> 32, ub) + mm_mul(ua, ub >> 32);
+
+        return bit_cast(lo + (cross << 32), as(a));
+      }
       else
       {
-        auto s = a;
-        constexpr auto smul = [](auto va, auto vb) { return va * vb; };
-
-        if constexpr (N >= 2) return slice_apply(smul, s, b);
-        else                         return map(smul, s, b);
+        // One lane of 64 bits: the scalar product is the fastest.
+        return map([](auto va, auto vb) { return va * vb; }, a, b);
       }
     }
   }
