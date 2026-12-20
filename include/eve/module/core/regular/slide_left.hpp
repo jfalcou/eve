@@ -7,13 +7,36 @@
 //==================================================================================================
 #pragma once
 
-#include <eve/detail/overload.hpp>
+#include <eve/concept/vectorized.hpp>
+#include <eve/utility/overload.hpp>
 #include <eve/utility/pattern.hpp>
 
 // TODO DOC
 EVE_NAMESPACE
 {
-EVE_MAKE_CALLABLE(slide_left_, slide_left);
+// The type is named slide_left_v1_t (rather than slide_left_t) because the latter is already
+// used by the named-shuffle slide_left2 in named_shuffles/slide.hpp.
+template<typename Options>
+struct slide_left_v1_t : callable<slide_left_v1_t, Options>
+{
+  template<simd_value Wide, std::ptrdiff_t Shift>
+  EVE_ABI constexpr Wide operator()(Wide v, index_t<Shift>) const noexcept
+  requires(Shift <= Wide::size())
+  {
+    return EVE_DISPATCH_CALL(v, index<Shift>);
+  }
+
+  template<simd_value Wide, std::ptrdiff_t Shift>
+  EVE_ABI constexpr Wide operator()(Wide x, Wide y, index_t<Shift>) const noexcept
+  requires(Shift <= Wide::size())
+  {
+    return EVE_DISPATCH_CALL(x, y, index<Shift>);
+  }
+
+  EVE_CALLABLE_OBJECT(slide_left_v1_t, slide_left_);
+};
+
+inline constexpr auto slide_left = functor<slide_left_v1_t>;
 
 template<std::ptrdiff_t Shift, std::ptrdiff_t N>
 inline constexpr auto slide_left_pattern =

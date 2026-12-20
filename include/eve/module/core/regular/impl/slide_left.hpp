@@ -15,9 +15,9 @@
 
 EVE_NAMESPACE::_
 {
-template<simd_value Wide, std::ptrdiff_t Shift>
+template<simd_value Wide, std::ptrdiff_t Shift, callable_options O>
  auto
-slide_left_(EVE_SUPPORTS(cpu_), Wide v, index_t<Shift>) noexcept requires(Shift <= Wide::size())
+slide_left_(EVE_REQUIRES(cpu_), O const&, Wide v, index_t<Shift>) noexcept requires(Shift <= Wide::size())
 {
   using type = typename Wide::value_type;
   if constexpr( Shift == 0 ) return v;
@@ -54,9 +54,9 @@ slide_left_(EVE_SUPPORTS(cpu_), Wide v, index_t<Shift>) noexcept requires(Shift 
   }
 }
 
-template<simd_value Wide, std::ptrdiff_t Shift>
+template<simd_value Wide, std::ptrdiff_t Shift, callable_options O>
  Wide
-slide_left_(EVE_SUPPORTS(cpu_), Wide x, Wide y, index_t<Shift>) noexcept
+slide_left_(EVE_REQUIRES(cpu_), O const&, Wide x, Wide y, index_t<Shift>) noexcept
     requires(Shift <= Wide::size())
 {
   // [ abcd ], [ 0123 ] slide left  1 => [ bcd0 ]
