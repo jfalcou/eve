@@ -70,6 +70,7 @@ jobs:
             unit.elliptic.exe
             unit.combinatorial.exe
             unit.polynomial.exe
+            examples.exe
         run: |
           cd build
           ninja $TARGETS -j 4
