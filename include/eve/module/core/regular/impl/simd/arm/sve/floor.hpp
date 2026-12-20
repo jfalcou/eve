@@ -19,7 +19,7 @@ EVE_NAMESPACE::_
                               wide<T, N> const& v) noexcept
   requires sve_abi<abi_t<T, N>>
   {
-    return floor_(adl_helper_t{}, sve_{}, ignore_none, opts, v);
+    return floor_(EVE_TARGETS(sve_), ignore_none, opts, v);
   }
 
   template<conditional_expr C,floating_scalar_value T, width_type N, callable_options O>
