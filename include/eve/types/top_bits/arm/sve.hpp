@@ -10,6 +10,8 @@
 #include <eve/detail/intrinsic_wrappers/arm/sve/sve_true.hpp>
 #include <eve/detail/meta.hpp>
 
+#include <iosfwd>
+
 EVE_NAMESPACE
 {
 
@@ -134,7 +136,8 @@ requires(current_api >= sve && !aggregated_abi<Logical>) struct top_bits<Logical
 
   // streaming ----------------------------------
 
-  EVE_ABI friend std::ostream& operator<<(std::ostream& o, const top_bits& x)
+  template<typename C, typename Ct>
+  EVE_ABI friend auto& operator<<(std::basic_ostream<C, Ct>& o, const top_bits& x)
   {
     if constexpr( static_bits_size <= 64 ) return o << x.as_int();
     else

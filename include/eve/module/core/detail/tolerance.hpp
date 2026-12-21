@@ -10,11 +10,14 @@
 #include <eve/module/core/constant/eps.hpp>
 #include <eve/module/core/decorator/core.hpp>
 
+#include <iosfwd>
+
 EVE_NAMESPACE
 {
   struct default_tolerance
   {
-    friend std::ostream& operator<<(std::ostream& os, default_tolerance const&) { return os << "3 * eps"; }
+    template<typename C, typename Ct>
+    friend auto& operator<<(std::basic_ostream<C, Ct>& os, default_tolerance const&) { return os << "3 * eps"; }
   };
 
   // ===============================================================================================
@@ -31,7 +34,8 @@ EVE_NAMESPACE
       else                                                return type{value_};
     }
 
-    template<typename OS> friend OS& operator<<(OS& os, almost_value const& v)
+    template<typename C, typename Ct>
+    friend auto& operator<<(std::basic_ostream<C, Ct>& os, almost_value const& v)
     {
       return os << v.value_;
     }
@@ -82,7 +86,8 @@ EVE_NAMESPACE
       else                                                return type{value_};
     }
 
-    template<typename OS> friend OS& operator<<(OS& os, definitely_value const& v)
+    template<typename C, typename Ct>
+    friend auto& operator<<(std::basic_ostream<C, Ct>& os, definitely_value const& v)
     {
       return os << v.value_;
     }
@@ -133,7 +138,8 @@ EVE_NAMESPACE
       else                                                return type{value_};
     }
 
-    template<typename OS> friend OS& operator<<(OS& os, threshold_value const& v)
+    template<typename C, typename Ct>
+    friend auto& operator<<(std::basic_ostream<C, Ct>& os, threshold_value const& v)
     {
       return os << v.value_;
     }
