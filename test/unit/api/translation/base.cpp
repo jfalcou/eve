@@ -69,6 +69,27 @@ TTS_CASE_TPL("Checks behavior of translate_into", eve::test::scalar::all_types)
   TTS_CONSTEXPR_EXPECT((std::same_as<decltype(eve::translate_into(L1{}, eve::as<L0>{})), L0>));
 };
 
+TTS_CASE_TPL("Checks behavior of translate_into on product types", eve::test::scalar::all_types)
+<typename T>(tts::type<T>)
+{
+  using S = BaseStruct<T>;
+
+  TTS_TYPE_IS((eve::translate_t<kumi::tuple<S, int>>), (kumi::tuple<T, int>));
+  TTS_TYPE_IS((eve::translate_t<kumi::array<S, 2>>), (kumi::array<T, 2>));
+
+  kumi::tuple<T, int> t {T{1}, 2};
+  kumi::tuple<S, int> st {S{T{1}}, 2};
+
+  TTS_EXPECT(eve::translate_into(t, eve::as(st)) == st);
+  TTS_EXPECT(eve::translate_into(st, eve::as(t)) == t);
+
+  kumi::array<kumi::tuple<T, int>, 2> a {t, t};
+  kumi::array<kumi::tuple<S, int>, 2> sa {st, st};
+
+  TTS_EXPECT(eve::translate_into(a, eve::as(sa)) == sa);
+  TTS_EXPECT(eve::translate_into(sa, eve::as(a)) == a);
+};
+
 template<typename T>
 auto test_invalid_translation(int) -> eve::translate_t<T> { return { }; }
 

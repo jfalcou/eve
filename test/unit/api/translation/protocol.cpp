@@ -161,3 +161,31 @@ TTS_CASE_TPL("Translatable protocol - logical wide", eve::test::simd::all_types)
   auto r_nt = test_no_translate(v);
   TTS_EXPECT(eve::has_plain_translation<decltype(r_nt)>) << "The type should not have changed, got " << tts::typename_<decltype(r)>;
 };
+
+template<typename Options>
+struct TestCallableTuple : eve::callable<TestCallableTuple, Options>
+{
+  template<typename T>
+  kumi::tuple<T, std::ptrdiff_t> operator()(T v) const
+  {
+    return EVE_DISPATCH_CALL(v);
+  }
+
+  EVE_CALLABLE_OBJECT_FROM(impl, TestCallableTuple, test_tuple_);
+};
+
+inline constexpr auto test_tuple = eve::functor<TestCallableTuple>;
+
+namespace impl
+{
+  template<typename T, eve::callable_options O>
+  kumi::tuple<T, int> test_tuple_(EVE_REQUIRES(eve::cpu_), O const&, T v)
+  {
+    return {v, 3};
+  }
+}
+
+TTS_CASE("Tuple result converts to the declared type")
+{
+  TTS_EXPECT(test_tuple(1) == (kumi::tuple<int, std::ptrdiff_t> {1, 3}));
+};

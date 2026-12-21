@@ -8,6 +8,7 @@
 #pragma once
 
 #include <eve/as.hpp>
+#include <eve/deps/kumi.hpp>
 #include <eve/detail/meta.hpp>
 
 #include <type_traits>
@@ -124,5 +125,18 @@ EVE_NAMESPACE
   struct translation_of<std::array<T, N>>
   {
     using type = std::array<translate_t<T>, N>;
+  };
+
+  // Same for `kumi::tuple` and `kumi::array`.
+  template <typename... Ts>
+  struct translation_of<kumi::tuple<Ts...>>
+  {
+    using type = kumi::tuple<translate_t<Ts>...>;
+  };
+
+  template <typename T, std::size_t N>
+  struct translation_of<kumi::array<T, N>>
+  {
+    using type = kumi::array<translate_t<T>, N>;
   };
 }
