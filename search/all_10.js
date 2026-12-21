@@ -91,6 +91,7 @@ var searchData=
   ['monoid_88',['monoid',['https://jfalcou.github.io/kumi/conceptkumi_1_1concepts_1_1monoid.html',1,'kumi::concepts']]],
   ['mul_89',['mul',['../group__eve__core__arithmetic.html#ga19c1e5e8e7a04678ee99fdc2bbff0e7b',1,'eve']]],
   ['multiple_20architecture_20targets_90',['Handling Multiple Architecture Targets',['../multiarch.html',1,'']]],
-  ['multiply_20add_20family_91',['Fused multiply add family',['../group__eve__core__fma__family.html',1,'']]],
-  ['mzero_92',['mzero',['../group__eve__core__constants.html#ga5551a5df5e64f90f6c9f498cc34f2b48',1,'eve']]]
+  ['multiplies_91',['multiplies',['https://jfalcou.github.io/kumi/group__kumi__function__multiplies.html#gadcb7f72c2a20d42543aa3b38a867e6f6',1,'kumi::function']]],
+  ['multiply_20add_20family_92',['Fused multiply add family',['../group__eve__core__fma__family.html',1,'']]],
+  ['mzero_93',['mzero',['../group__eve__core__constants.html#ga5551a5df5e64f90f6c9f498cc34f2b48',1,'eve']]]
 ];

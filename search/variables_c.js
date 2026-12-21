@@ -55,5 +55,6 @@ var searchData=
   ['modf_52',['modf',['../group__eve__core__arithmetic.html#gaec55902ec0dd1ce8ec09bcda822dac81',1,'eve']]],
   ['mone_53',['mone',['../group__eve__core__constants.html#ga5628ae5a0568eaa5e4672e3e63b6db35',1,'eve']]],
   ['mul_54',['mul',['../group__eve__core__arithmetic.html#ga19c1e5e8e7a04678ee99fdc2bbff0e7b',1,'eve']]],
-  ['mzero_55',['mzero',['../group__eve__core__constants.html#ga5551a5df5e64f90f6c9f498cc34f2b48',1,'eve']]]
+  ['multiplies_55',['multiplies',['https://jfalcou.github.io/kumi/group__kumi__function__multiplies.html#gadcb7f72c2a20d42543aa3b38a867e6f6',1,'kumi::function']]],
+  ['mzero_56',['mzero',['../group__eve__core__constants.html#ga5551a5df5e64f90f6c9f498cc34f2b48',1,'eve']]]
 ];

@@ -25,7 +25,7 @@ var searchData=
   ['inc_22',['inc',['../group__eve__core__arithmetic.html#ga286feea728eff1a17edeb307b2aeab54',1,'eve']]],
   ['inclusive_5fscan_5fleft_23',['inclusive_scan_left',['https://jfalcou.github.io/kumi/group__kumi__inclusive__scan__left.html#ga1389eee6fb884b34ed4957884ecd39a1',1,'kumi::inclusive_scan_left'],['https://jfalcou.github.io/kumi/group__kumi__inclusive__scan__left.html#ga1389eee6fb884b34ed4957884ecd39a1',1,'kumi::inclusive_scan_left']]],
   ['inclusive_5fscan_5fright_24',['inclusive_scan_right',['https://jfalcou.github.io/kumi/group__kumi__inclusive__scan__right.html#gab55848ee4bd1b0cc0f22015a2bac5047',1,'kumi::inclusive_scan_right'],['https://jfalcou.github.io/kumi/group__kumi__inclusive__scan__right.html#gab55848ee4bd1b0cc0f22015a2bac5047',1,'kumi::inclusive_scan_right']]],
-  ['index_25',['index',['https://jfalcou.github.io/kumi/conceptkumi_1_1concepts_1_1index.html',1,'kumi::concepts']]],
+  ['index_25',['index',['https://jfalcou.github.io/kumi/conceptkumi_1_1concepts_1_1index.html',1,'kumi::concepts'],['https://jfalcou.github.io/kumi/group__kumi__index.html#gafa1ac4e53441436fe2c0a1aca7a91e5f',1,'kumi::index'],['https://jfalcou.github.io/kumi/group__kumi__index.html#gafa1ac4e53441436fe2c0a1aca7a91e5f',1,'kumi::index']]],
   ['index_20wise_20projections_26',['Index-wise Projections',['https://jfalcou.github.io/kumi/group__kumi__index__projections.html',1,'']]],
   ['index_20wise_20transformations_27',['Index-wise Transformations',['https://jfalcou.github.io/kumi/group__kumi__tuple__transforms.html',1,'']]],
   ['index_5ft_28',['index_t',['https://jfalcou.github.io/kumi/structkumi_1_1index__t.html',1,'kumi']]],
