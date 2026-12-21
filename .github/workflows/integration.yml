@@ -36,7 +36,7 @@ jobs:
       - name: Run Sample CMake
         run: |
           mkdir install && cd install
-          cmake ../test/integration/install-test -G Ninja
+          cmake ../test/integration/install-test -G Ninja -DCMAKE_BUILD_TYPE=Release
           ninja && ctest --verbose
 
   ##################################################################################################
@@ -57,7 +57,7 @@ jobs:
         run: |
           git config --global --add safe.directory $PWD
           mkdir install && cd install
-          cmake ../test/integration/cpm-test -G Ninja -DGIT_BRANCH=${BRANCH_NAME} -DCMAKE_CXX_COMPILER=clang++
+          cmake ../test/integration/cpm-test -G Ninja -DGIT_BRANCH=${BRANCH_NAME} -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_BUILD_TYPE=Release
           ninja && ctest --verbose
 
   ##################################################################################################
@@ -78,7 +78,7 @@ jobs:
         run: |
           git config --global --add safe.directory  $PWD
           mkdir install && cd install
-          cmake ../test/integration/fetch-test -G Ninja -DGIT_BRANCH=${BRANCH_NAME} -DCMAKE_CXX_COMPILER=clang++
+          cmake ../test/integration/fetch-test -G Ninja -DGIT_BRANCH=${BRANCH_NAME} -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_BUILD_TYPE=Release
           ninja && ctest --verbose
 
   ##################################################################################################
