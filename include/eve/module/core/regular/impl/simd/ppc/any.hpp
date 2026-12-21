@@ -21,6 +21,8 @@ EVE_NAMESPACE::_
     auto m = v.bits();
 
     if constexpr (O::contains(splat)) return logical<wide<T, N>> { any.behavior(current_api, opts.drop(splat), v) };
+    else if constexpr( sizeof(T) == 8 && !(current_api >= vsx_2_07) )
+      return any.behavior(cpu_ {}, opts, v);
     else if constexpr (N == 1)
     {
       if constexpr (match_option<condition_key, O, ignore_none_>)

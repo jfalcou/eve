@@ -20,10 +20,12 @@
 EVE_NAMESPACE::_
 {
   template<callable_options O, integral_scalar_value T, width_type N, integral_scalar_value S>
-   auto bit_shr_(EVE_REQUIRES(vmx_), O const&, wide<T, N> v, wide<S, N> s) noexcept
-    requires ppc_abi<abi_t<T, N>>
+  auto bit_shr_(EVE_REQUIRES(vmx_), O const& opts, wide<T, N> v, wide<S, N> s) noexcept
+  requires ppc_abi<abi_t<T, N>>
   {
-    return vec_sr(v.storage(), convert(s, as<as_integer_t<T, unsigned>>{}).storage());
+    if constexpr( sizeof(T) == 8 && !(current_api >= vsx_2_07) )
+      return bit_shr.behavior(cpu_ {}, opts, v, s);
+    else return vec_sr(v.storage(), convert(s, as<as_integer_t<T, unsigned>> {}).storage());
   }
 
   template<callable_options O, integral_scalar_value T, width_type N, integral_scalar_value S>
