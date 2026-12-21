@@ -11,7 +11,6 @@
 #include <eve/concept/same_lanes.hpp>
 #include <eve/detail/implementation.hpp>
 #include <eve/module/core/compress/compress_meta.hpp>
-#include <eve/traits/as_translation.hpp>
 #include <eve/traits/overload.hpp>
 
 EVE_NAMESPACE
@@ -23,7 +22,7 @@ EVE_NAMESPACE
     EVE_ABI compress_result_for<T> operator()(T v, L mask) const noexcept
       requires( same_lanes<T, L> )
     {
-      return EVE_DISPATCH_CALL_NT(v, translate(mask));
+      return EVE_DISPATCH_CALL_NT(v, mask);
     }
 
     EVE_CALLABLE_OBJECT(compress_t, compress_);

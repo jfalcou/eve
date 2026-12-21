@@ -36,7 +36,7 @@ EVE_NAMESPACE::_
   };
 
   template<callable_options O, simd_value T, logical_simd_value L>
-  auto do_compress(O const& opts, T v, L mask) noexcept
+  auto compress_impl(O const& opts, T v, L mask) noexcept
   {
     using C   = rbr::result::fetch_t<condition_key, O>;
     using e_t = element_type_t<T>;
@@ -88,7 +88,7 @@ EVE_NAMESPACE::_
   {
     using r_t = compress_result_for<T>;
 
-    auto res = do_compress(opts, v, mask);
+    auto res = compress_impl(opts, v, translate(mask));
 
     if constexpr( std::same_as<decltype(res), r_t> ) return res;
     else
