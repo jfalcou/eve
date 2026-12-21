@@ -7,12 +7,14 @@
 //==================================================================================================
 #pragma once
 #include <eve/conditional.hpp>
+#include <eve/module/core/regular/count_true.hpp>
+#include <eve/module/core/regular/simd_cast.hpp>
 EVE_NAMESPACE::_
 {
 
 template<callable_options O, typename T, width_type N, typename U>
 auto
-compress_(EVE_REQUIRES(rvv_), O const& opts, wide<T, N> v, logical<wide<U, N>> mask) noexcept
+compress_using_native_(EVE_REQUIRES(rvv_), O const& opts, wide<T, N> v, logical<wide<U, N>> mask) noexcept
 requires rvv_abi<abi_t<T, N>>
 {
   auto                c_mask        = expand_mask(opts[condition_key], as<wide<T, N>> {});
@@ -23,15 +25,5 @@ requires rvv_abi<abi_t<T, N>>
   auto                new_element_num = count_true(real_mask);
   kumi::tuple         cur {compressed, new_element_num};
   return kumi::array {cur};
-}
-
-template<callable_options O, typename T, width_type N, typename U>
-auto
-compress_(EVE_REQUIRES(rvv_), O const& opts, wide<T, N> v, logical<wide<U, N>> mask) noexcept
-requires aggregated_abi<abi_t<T, N>>
-{
-  auto [l, h]   = v.slice();
-  auto [ml, mh] = (mask && opts[condition_key].mask(as(mask))).slice();
-  return kumi::cat(compress(l, ml), compress(h, mh));
 }
 }
