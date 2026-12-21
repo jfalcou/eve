@@ -127,6 +127,7 @@ jobs:
           ninja $TARGETS -j 4
       - name: Run the PPC units
         if: needs.gate.outputs.run == 'true'
+        shell: bash
         run:  |
           cd build
           tests=$(for t in $TARGETS; do b=${t%.exe}; printf '^%s\\.|' "${b//./\\.}"; done)
