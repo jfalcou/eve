@@ -290,7 +290,6 @@ template<arithmetic_scalar_value U, width_type N>
   constexpr auto c_i  = categorize<wide<float, N>>();
   constexpr auto c_o  = categorize<wide<U, N>>();
   constexpr bool a512 = current_api >= avx512;
-  constexpr bool a256 = current_api >= avx2;
   constexpr bool f16c = _::supports_fp16_vector_conversion;
 
   using i32_t = as<std::int32_t>;
@@ -312,15 +311,18 @@ template<arithmetic_scalar_value U, width_type N>
   else if constexpr( c_i == category::float32x16 && c_o == category::uint32x16        ) return _mm512_cvttps_epu32(v);
   else if constexpr( c_i == category::float32x4  && c_o == category::uint32x4         )
   {
-    auto const lo = _mm_cvttps_epi32(v);
-    auto const hi = _mm_cvttps_epi32(_mm_sub_ps(v, _mm_set1_ps(0x1p31f)));
-    return _mm_or_si128(lo, _mm_and_si128(hi, _mm_srai_epi32(lo, 31)));
+    auto const bias = _mm_set1_ps(0x1p31f);
+    auto const big  = _mm_cmpge_ps(v, bias);
+    auto const r    = _mm_cvttps_epi32(_mm_sub_ps(v, _mm_and_ps(big, bias)));
+    return _mm_xor_si128(r, _mm_slli_epi32(_mm_castps_si128(big), 31));
   }
-  else if constexpr( c_i == category::float32x8  && c_o == category::uint32x8 && a256 )
+  else if constexpr( c_i == category::float32x8  && c_o == category::uint32x8         )
   {
-    auto const lo = _mm256_cvttps_epi32(v);
-    auto const hi = _mm256_cvttps_epi32(_mm256_sub_ps(v, _mm256_set1_ps(0x1p31f)));
-    return _mm256_or_si256(lo, _mm256_and_si256(hi, _mm256_srai_epi32(lo, 31)));
+    auto const bias = _mm256_set1_ps(0x1p31f);
+    auto const big  = _mm256_cmp_ps(v, bias, _CMP_GE_OQ);
+    auto const r    = _mm256_cvttps_epi32(_mm256_sub_ps(v, _mm256_and_ps(big, bias)));
+    auto const sign = _mm256_and_ps(big, _mm256_set1_ps(-0.f));
+    return _mm256_castps_si256(_mm256_xor_ps(_mm256_castsi256_ps(r), sign));
   }
   else if constexpr (std::same_as<U, eve::float16_t>)
   {

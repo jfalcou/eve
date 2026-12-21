@@ -101,6 +101,9 @@ TTS_CASE("Check eve::convert of float above 2^31")
               tts::map([](auto e) { return static_cast<std::uint32_t>(e); }, x));
   }
 
+  TTS_EQUAL(eve::convert(eve::wide<float>(0x1.fffffep30f), tgt),
+            eve::wide<std::uint32_t>(0x7FFFFF80U));
+  TTS_EQUAL(eve::convert(eve::wide<float>(0x1p31f), tgt), eve::wide<std::uint32_t>(0x80000000U));
   TTS_EQUAL(eve::convert(eve::wide<float>(0x1.fffffep31f), tgt),
             eve::wide<std::uint32_t>(0xFFFFFF00U));
 };
