@@ -7,7 +7,6 @@
 //==================================================================================================
 #pragma once
 
-#include <eve/module/core/compress/compress_meta.hpp>
 #include <eve/module/core/compress/detail/compress_using_bmi.hpp>
 #include <eve/module/core/regular/convert.hpp>
 #include <eve/module/core/regular/count_true.hpp>
@@ -43,20 +42,40 @@ EVE_NAMESPACE::_
     }
   }
 
+  template<typename T, width_type N> constexpr bool compress_avx512_should_split()
+  {
+    if ( x86_use_zmm ) return sizeof(T) == 8 ? N > 8 : N > 16;
+
+    if ( sizeof(T) == 8 ) return N > 4;
+    if ( sizeof(T) == 4 ) return N > 8;
+    if ( sizeof(T) == 2 ) return N > 8;
+    return N > 16;
+  }
+
+  template<typename T, typename U, width_type N>
+  auto compress_avx512_impl(wide<T, N> v, top_bits<logical<wide<U, N>>> mask) noexcept
+  {
+    if constexpr ( compress_avx512_should_split<T, N>() )
+    {
+      auto [l, h]   = v.slice();
+      auto [ml, mh] = mask.slice();
+      return kumi::cat(compress_avx512_impl(l, ml), compress_avx512_impl(h, mh));
+    }
+    else if constexpr ( N == 16 && !x86_use_zmm ) return compress_using_bmi(v, mask);
+    else
+    {
+      kumi::tuple cur {do_compress_avx512(v, mask), count_true(mask)};
+      return kumi::array{ cur };
+    }
+  }
+
   template<callable_options O, typename T, typename U, width_type N>
   auto compress_using_native_(EVE_REQUIRES(avx512_),
                               O const& opts,
                               wide<T, N> v,
                               logical<wide<U, N>> mask) noexcept
-    requires (x86_abi<abi_t<T, N>> && N <= max_compress_len<T>())
+    requires x86_abi<abi_t<T, N>>
   {
-    top_bits m {mask, opts[condition_key]};
-
-    if constexpr ( N == 16 && !x86_use_zmm ) return compress_using_bmi(v, m);
-    else
-    {
-      kumi::tuple cur {do_compress_avx512(v, m), count_true(m)};
-      return kumi::array{ cur };
-    }
+    return compress_avx512_impl(v, top_bits {mask, opts[condition_key]});
   }
 }

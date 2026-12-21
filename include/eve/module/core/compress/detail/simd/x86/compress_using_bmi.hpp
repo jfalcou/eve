@@ -110,10 +110,10 @@ EVE_NAMESPACE::_
 
   template<typename T, width_type N> constexpr bool compress_bmi_should_split()
   {
-         if ( sizeof(T) == 8 ) return N > 4;
-    else if ( sizeof(T) == 4 ) return N > 8;
-    else if ( sizeof(T) == 2 ) return N > 8;
-    else                       return N > 16;
+    if ( sizeof(T) == 8 ) return N > 4;
+    if ( sizeof(T) == 4 ) return N > 8;
+    if ( sizeof(T) == 2 ) return N > 8;
+    return N > 16;
   }
 
   template<typename T, typename U, width_type N>
