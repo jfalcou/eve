@@ -52,7 +52,7 @@ EVE_NAMESPACE::_
 
       if constexpr ( N == 1 )
       {
-        kumi::tuple cur{ v, (std::ptrdiff_t) mmask & 1 };
+        kumi::tuple cur{ v, static_cast<std::ptrdiff_t>(mmask & 1) };
         return kumi::array{ cur };
       }
       else if constexpr ( N == 2 )
@@ -86,7 +86,7 @@ EVE_NAMESPACE::_
         }
         count += last_set ? 1 : 0;
 
-        kumi::tuple cur { v, (std::ptrdiff_t) count };
+        kumi::tuple cur { v, static_cast<std::ptrdiff_t>(count) };
 
         return kumi::array{ cur };
       }
@@ -130,8 +130,8 @@ EVE_NAMESPACE::_
 
         auto [l, h] = v.slice();
 
-        kumi::tuple l_half { l, (std::ptrdiff_t) (count1 + last_set1) };
-        kumi::tuple h_half { h, (std::ptrdiff_t) (count2 + last_set2) };
+        kumi::tuple l_half { l, static_cast<std::ptrdiff_t>(count1 + last_set1) };
+        kumi::tuple h_half { h, static_cast<std::ptrdiff_t>(count2 + last_set2) };
 
         return kumi::array{ l_half, h_half };
       }

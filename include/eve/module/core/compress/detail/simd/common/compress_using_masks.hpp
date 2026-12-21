@@ -190,7 +190,7 @@ EVE_NAMESPACE::_
     }
     else if constexpr ( N == 1 )
     {
-      kumi::tuple cur{ v, (std::ptrdiff_t) mask.get(0) };
+      kumi::tuple cur{ v, static_cast<std::ptrdiff_t>(mask.get(0)) };
       return kumi::array{ cur };
     }
     else if constexpr ( N == 2 )
@@ -204,7 +204,7 @@ EVE_NAMESPACE::_
     else if constexpr ( N == 4 )
     {
       auto [num, count] = compress_store_swizzle_mask_num[c](mask);
-      kumi::tuple cur { compress_using_masks_shuffle(v, num), (std::ptrdiff_t) count };
+      kumi::tuple cur { compress_using_masks_shuffle(v, num), static_cast<std::ptrdiff_t>(count) };
       return kumi::array{ cur };
     }
     else if constexpr ( N == 8 )
@@ -214,7 +214,7 @@ EVE_NAMESPACE::_
       v = eve::if_else(mask, v, compress_using_masks_to_left( v ) );
 
       auto [num, count] = compress_store_swizzle_mask_num(mask);
-      kumi::tuple cur { compress_using_masks_shuffle(v, num), (std::ptrdiff_t) count };
+      kumi::tuple cur { compress_using_masks_shuffle(v, num), static_cast<std::ptrdiff_t>(count) };
       return kumi::array{ cur };
     }
   }
