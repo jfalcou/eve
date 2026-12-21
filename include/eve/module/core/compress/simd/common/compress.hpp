@@ -14,10 +14,9 @@
 #include <eve/module/core/compress/detail/compress_using_switch.hpp>
 #include <eve/module/core/constant/zero.hpp>
 #include <eve/module/core/regular/bit_cast.hpp>
+#include <eve/module/core/regular/convert.hpp>
 #include <eve/traits/as_translation.hpp>
 #include <eve/types/top_bits.hpp>
-
-#include <algorithm>
 
 EVE_NAMESPACE::_
 {
@@ -40,25 +39,19 @@ EVE_NAMESPACE::_
   template<relative_conditional_expr C, simd_value T, logical_simd_value L>
   compress_result_for<T> compress_emulated(C c, T v, L mask) noexcept
   {
-    constexpr std::ptrdiff_t len = compress_len_for<T>;
-
     std::ptrdiff_t first = c.offset(as(v));
     std::ptrdiff_t last  = first + c.count(as(v));
 
-    auto one_chunk = [&](std::ptrdiff_t chunk)
+    T              res;
+    std::ptrdiff_t o = 0;
+
+    for( std::ptrdiff_t i = first; i != last; ++i )
     {
-      auto           part  = zero(as<compress_wide_for<T>>{});
-      std::ptrdiff_t count = 0;
+      res.set(o, v.get(i));
+      o += mask.get(i);
+    }
 
-      for( std::ptrdiff_t i = std::max(first, chunk * len); i < std::min(last, (chunk + 1) * len); ++i )
-      {
-        if( mask.get(i) ) part.set(count++, v.get(i));
-      }
-
-      return kumi::tuple {part, count};
-    };
-
-    return apply<T::size() / len>([&](auto... chunk) { return compress_result_for<T> {one_chunk(chunk)...}; });
+    return {kumi::tuple {res, o}};
   }
 
   template<callable_options O, simd_value T, logical_simd_value L>
@@ -88,7 +81,11 @@ EVE_NAMESPACE::_
       using chunk_t = kumi::element_t<0, r_t>;
       return kumi::fill<kumi::size_v<r_t>>(chunk_t{zero(as<kumi::element_t<0, chunk_t>>{}), 0});
     }
-    else if constexpr( emulated_abi<T> || emulated_abi<L> ) return compress_emulated(c, v, mask);
+    else if constexpr( emulated_abi<T> ) return compress_emulated(c, v, mask);
+    else if constexpr( emulated_abi<L> )
+    {
+      return compress[c](v, convert(mask, as<element_type_t<as_logical_t<T>>>{}));
+    }
     else if constexpr( std::signed_integral<e_t> )
     {
       auto to_signed = [](auto chunk)
