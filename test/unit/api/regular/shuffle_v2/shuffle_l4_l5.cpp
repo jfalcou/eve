@@ -13,21 +13,28 @@ namespace
 using eve::na_;
 using eve::we_;
 
-auto return5 = [](auto...) { return 5; };
+[[maybe_unused]] auto return5 = [](auto...) { return 5; };
 
-template<auto api, typename T, std::ptrdiff_t N, std::ptrdiff_t G = 1, std::ptrdiff_t... I>
+template<typename T, std::ptrdiff_t N, std::ptrdiff_t G = 1, std::ptrdiff_t... I>
 void
-run2(eve::pattern_t<I...> p)
+run2_any_api(eve::pattern_t<I...> p)
 {
-  if constexpr( shuffle_test::runs_on<api, T, N> ) { shuffle_test::run2<T, N, G>(return5, p); }
-  else { TTS_PASS(""); }
+  shuffle_test::run2<T, N, G>(return5, p);
+}
+
+template<typename T, std::ptrdiff_t N, std::ptrdiff_t G = 1>
+void
+run2_any_api(eve::pattern_formula auto formula)
+{
+  run2_any_api<T, N, G>(eve::fix_pattern<N>(formula));
 }
 
 template<auto api, typename T, std::ptrdiff_t N, std::ptrdiff_t G = 1>
 void
-run2(eve::pattern_formula auto formula)
+run2(auto pattern)
 {
-  run2<api, T, N, G>(eve::fix_pattern<N>(formula));
+  if constexpr( shuffle_test::runs_on<api, T, N> ) { run2_any_api<T, N, G>(pattern); }
+  else { TTS_PASS(""); }
 }
 
 TTS_CASE("wasm two-register shuffle with zeroed lanes has level 5")
