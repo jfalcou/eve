@@ -108,7 +108,7 @@ EVE_NAMESPACE::_
   {
     using m_t = _::conditional_t<std::signed_integral<T>, std::int16_t, std::uint16_t>;
 
-    if constexpr( sizeof(T) == 8 || sizeof(U) >= sizeof(T) || std::signed_integral<T> != std::signed_integral<U> )
+    if constexpr( sizeof(T) == 8 || sizeof(U) >= sizeof(T) || (std::unsigned_integral<T> && std::signed_integral<U>) )
     {
       return convert_saturated(EVE_TARGETS(cpu_), v, tgt);
     }
@@ -124,8 +124,10 @@ EVE_NAMESPACE::_
       }
       else a = b = v;
 
-      if      constexpr( sizeof(T) == 2 && std::signed_integral<T> ) return wasm_i8x16_narrow_i16x8(a, b);
-      else if constexpr( sizeof(T) == 4 && std::signed_integral<T> ) return wasm_i16x8_narrow_i32x4(a, b);
+      if      constexpr( sizeof(T) == 2 && std::signed_integral<U> ) return wasm_i8x16_narrow_i16x8(a, b);
+      else if constexpr( sizeof(T) == 4 && std::signed_integral<U> ) return wasm_i16x8_narrow_i32x4(a, b);
+      else if constexpr( sizeof(T) == 2 && std::signed_integral<T> ) return wasm_u8x16_narrow_i16x8(a, b);
+      else if constexpr( sizeof(T) == 4 && std::signed_integral<T> ) return wasm_u16x8_narrow_i32x4(a, b);
       else if constexpr( sizeof(T) == 2 )
       {
         auto const m = wasm_u16x8_splat(0xFF);
