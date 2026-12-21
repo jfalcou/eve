@@ -16,54 +16,30 @@
 
 EVE_NAMESPACE::_
 {
-  template <typename U, width_type N>
-  struct do_compress_bmi_avx512
-  {
-    top_bits<logical<wide<U, N>>> mask;
-
-    template <typename T>
-    wide<T, N> operator()(wide<T, N> v) const
-    {
-      constexpr auto c = categorize<wide<T, N>>();
-
-      auto m = mask.as_int();
-
-           if constexpr ( match(c, category::float32x4                     ) ) return _mm_maskz_compress_ps      (m, v);
-      else if constexpr ( match(c, category::float32x8                     ) ) return _mm256_maskz_compress_ps   (m, v);
-      else if constexpr ( match(c, category::float32x16                    ) ) return _mm512_maskz_compress_ps   (m, v);
-      else if constexpr ( match(c, category::int32x4  , category::uint32x4 ) ) return _mm_maskz_compress_epi32   (m, v);
-      else if constexpr ( match(c, category::int32x8  , category::uint32x8 ) ) return _mm256_maskz_compress_epi32(m, v);
-      else if constexpr ( match(c, category::int32x16 , category::uint32x16) ) return _mm512_maskz_compress_epi32(m, v);
-      else if constexpr ( match(c, category::float64x2                     ) ) return _mm_maskz_compress_pd      (m, v);
-      else if constexpr ( match(c, category::float64x4                     ) ) return _mm256_maskz_compress_pd   (m, v);
-      else if constexpr ( match(c, category::float64x8                     ) ) return _mm512_maskz_compress_pd   (m, v);
-      else if constexpr ( match(c, category::int64x2  , category::uint64x2 ) ) return _mm_maskz_compress_epi64   (m, v);
-      else if constexpr ( match(c, category::int64x4  , category::uint64x4 ) ) return _mm256_maskz_compress_epi64(m, v);
-      else if constexpr ( match(c, category::int64x8  , category::uint64x8 ) ) return _mm512_maskz_compress_epi64(m, v);
-      else
-      {
-        auto widened    = eve::convert(v, eve::as<std::uint32_t>{});
-        auto compressed = (*this)(widened);
-        return eve::convert(compressed, eve::as<T>{});
-      }
-    }
-  };
-
   template<typename T, typename U, width_type N>
-  auto compress_avx512_impl(wide<T, N> v, top_bits<logical<wide<U, N>>> mask) noexcept
+  wide<T, N> do_compress_avx512(wide<T, N> v, top_bits<logical<wide<U, N>>> mask) noexcept
   {
-    if constexpr ( N > max_compress_len<T>() )
-    {
-      auto [l, h]   = v.slice();
-      auto [ml, mh] = mask.slice();
-      return kumi::cat(compress_avx512_impl(l, ml), compress_avx512_impl(h, mh));
-    }
-    else if constexpr ( N == 16 && !x86_use_zmm ) return compress_using_bmi(v, mask);
+    constexpr auto c = categorize<wide<T, N>>();
+
+    auto m = mask.as_int();
+
+         if constexpr ( match(c, category::float32x4                     ) ) return _mm_maskz_compress_ps      (m, v);
+    else if constexpr ( match(c, category::float32x8                     ) ) return _mm256_maskz_compress_ps   (m, v);
+    else if constexpr ( match(c, category::float32x16                    ) ) return _mm512_maskz_compress_ps   (m, v);
+    else if constexpr ( match(c, category::int32x4  , category::uint32x4 ) ) return _mm_maskz_compress_epi32   (m, v);
+    else if constexpr ( match(c, category::int32x8  , category::uint32x8 ) ) return _mm256_maskz_compress_epi32(m, v);
+    else if constexpr ( match(c, category::int32x16 , category::uint32x16) ) return _mm512_maskz_compress_epi32(m, v);
+    else if constexpr ( match(c, category::float64x2                     ) ) return _mm_maskz_compress_pd      (m, v);
+    else if constexpr ( match(c, category::float64x4                     ) ) return _mm256_maskz_compress_pd   (m, v);
+    else if constexpr ( match(c, category::float64x8                     ) ) return _mm512_maskz_compress_pd   (m, v);
+    else if constexpr ( match(c, category::int64x2  , category::uint64x2 ) ) return _mm_maskz_compress_epi64   (m, v);
+    else if constexpr ( match(c, category::int64x4  , category::uint64x4 ) ) return _mm256_maskz_compress_epi64(m, v);
+    else if constexpr ( match(c, category::int64x8  , category::uint64x8 ) ) return _mm512_maskz_compress_epi64(m, v);
     else
     {
-      v = do_compress_bmi_avx512<U, N>{mask}(v);
-      kumi::tuple cur {v, count_true(mask)};
-      return kumi::array{ cur };
+      auto widened    = eve::convert(v, eve::as<std::uint32_t>{});
+      auto compressed = do_compress_avx512(widened, mask);
+      return eve::convert(compressed, eve::as<T>{});
     }
   }
 
@@ -72,8 +48,15 @@ EVE_NAMESPACE::_
                               O const& opts,
                               wide<T, N> v,
                               logical<wide<U, N>> mask) noexcept
-    requires x86_abi<abi_t<T, N>>
+    requires (x86_abi<abi_t<T, N>> && N <= max_compress_len<T>())
   {
-    return compress_avx512_impl(v, top_bits {mask, opts[condition_key]});
+    top_bits m {mask, opts[condition_key]};
+
+    if constexpr ( N == 16 && !x86_use_zmm ) return compress_using_bmi(v, m);
+    else
+    {
+      kumi::tuple cur {do_compress_avx512(v, m), count_true(m)};
+      return kumi::array{ cur };
+    }
   }
 }
