@@ -178,8 +178,10 @@ EVE_NAMESPACE::_
     else
     {
       auto res = c.behavior(current_api, c.options(), eve::translate(EVE_FWD(args))...);
-      if constexpr (has_plain_translation<r_t>) return bit_cast_impl(current_api, res, as<r_t>{});
-      else                                      return res;
+      if constexpr (has_plain_translation<r_t>)                         return bit_cast_impl(current_api, res, as<r_t>{});
+      else if constexpr (std::same_as<decltype(res), r_t>)              return res;
+      else if constexpr (requires { translate_into(res, as<r_t>{}); })  return translate_into(res, as<r_t>{});
+      else                                                              return res;
     }
   }
 }

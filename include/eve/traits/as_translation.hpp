@@ -8,6 +8,7 @@
 #pragma once
 
 #include <eve/concept/translation.hpp>
+#include <eve/deps/kumi.hpp>
 #include <eve/detail/wide_forward.hpp>
 #include <eve/memory/pointer.hpp>
 #include <eve/traits/value_type.hpp>
@@ -111,10 +112,18 @@ EVE_NAMESPACE
   }
 
   //================================================================================================
-  //! @brief Performs a translation between two types that are part of the same translation tree.
+  //! @var translate_into
+  //! @brief Translates a value to another type that is part of the same translation tree.
   //!
-  //! @param val The source value to translate
-  //! @tparam Dst The destination type to translate into
+  //! @code
+  //!   translate_into(Src val, as<Dst>)                                 -> Dst                   // (1)
+  //!   translate_into(kumi::tuple<Src...> val, as<kumi::tuple<Dst...>>) -> kumi::tuple<Dst...>   // (2)
+  //!   translate_into(kumi::array<Src, N> val, as<kumi::array<Dst, N>>) -> kumi::array<Dst, N>   // (3)
+  //! @endcode
+  //!
+  //!   1. Translates a single value.
+  //!   2. Translates a tuple, member by member.
+  //!   3. Translates an array, element by element.
   //!
   //! @code
   //!   enum class A : int { };
@@ -123,9 +132,25 @@ EVE_NAMESPACE
   //!   B b = eve::translate_into(a, eve::as<B>{});
   //! @endcode
   //================================================================================================
-  template <typename Dst, translatable_into<Dst> Src>
-  constexpr Dst translate_into(Src const& val, as<Dst>)
+  struct translate_into_t
   {
-    return std::bit_cast<Dst>(val);
-  }
+    template <typename Dst, translatable_into<Dst> Src>
+    constexpr Dst operator()(Src const& val, as<Dst>) const
+    {
+      return std::bit_cast<Dst>(val);
+    }
+
+    template <typename... Dst, typename... Src>
+    requires (sizeof...(Dst) == sizeof...(Src))
+    constexpr kumi::tuple<Dst...> operator()(kumi::tuple<Src...> const& val, as<kumi::tuple<Dst...>>) const
+    {
+      return kumi::map(*this, val, kumi::tuple{as<Dst>{}...});
+    }
+
+    template <typename Dst, typename Src, std::size_t N>
+    constexpr kumi::array<Dst, N> operator()(kumi::array<Src, N> const& val, as<kumi::array<Dst, N>>) const
+    {
+      return kumi::map(*this, val, kumi::fill<N>(as<Dst>{}));
+    }
+  } inline constexpr translate_into;
 }
