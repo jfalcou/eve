@@ -9,8 +9,8 @@
 
 #include <eve/concept/value.hpp>
 #include <eve/detail/implementation.hpp>
-#include <eve/module/core/constant/true.hpp>
 #include <eve/detail/remove_garbage.hpp>
+#include <eve/module/core/constant/zero.hpp>
 
 EVE_NAMESPACE::_
 {
@@ -46,7 +46,7 @@ EVE_NAMESPACE::_
         m &= expand_mask_no_garbage(opts[condition_key], as(v)).bits();
       }
 
-      return static_cast<bool>(vec_any_eq(m.storage(), true_(as<logical<wide<T>>>{}).storage()));
+      return static_cast<bool>(vec_any_ne(m.storage(), zero(as(m)).storage()));
     }
   }
 }
