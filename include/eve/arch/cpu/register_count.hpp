@@ -31,6 +31,8 @@ EVE_NAMESPACE
     inline constexpr std::size_t general_register_count = 16;
 #elif defined(SPY_ARCH_IS_RISCV)
     inline constexpr std::size_t general_register_count = 32;
+#elif defined(SPY_ARCH_IS_WASM)
+    inline constexpr std::size_t general_register_count = 16;
 #else
     inline constexpr std::size_t general_register_count = 0;
 #endif
