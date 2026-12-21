@@ -17,20 +17,20 @@ EVE_NAMESPACE
   namespace _
   {
     template<typename T>
-    struct is_wide_impl : std::false_type {};
+    inline constexpr bool is_wide = false;
 
     template<arithmetic_scalar_value Type, width_type Width>
-    struct is_wide_impl<wide<Type, Width>> : std::true_type {};
+    inline constexpr bool is_wide<wide<Type, Width>> = true;
 
     template<typename T>
-    struct is_wide_logical_impl : std::false_type {};
+    inline constexpr bool is_wide_logical = false;
 
     template<arithmetic_scalar_value Type, width_type Width>
-    struct is_wide_logical_impl<logical<wide<Type, Width>>> : std::true_type {};
+    inline constexpr bool is_wide_logical<logical<wide<Type, Width>>> = true;
   }
 
   template<typename T>
-  concept arithmetic_simd_value = _::is_wide_impl<std::remove_cvref_t<T>>::value;
+  concept arithmetic_simd_value = _::is_wide<std::remove_cvref_t<T>>;
 
   template<typename T>
   concept plain_simd_value =  arithmetic_simd_value<T> && plain_scalar_value<element_type_t<T>>;
@@ -51,7 +51,7 @@ EVE_NAMESPACE
   //! - eve::logical<eve::wide<int, 2>>
   //================================================================================================
   template<typename T>
-  concept logical_simd_value  =  _::is_wide_logical_impl<std::remove_cvref_t<T>>::value;
+  concept logical_simd_value  =  _::is_wide_logical<std::remove_cvref_t<T>>;
   //================================================================================================
   //! @}
   //================================================================================================
