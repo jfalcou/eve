@@ -36,7 +36,7 @@ EVE_NAMESPACE::_
     {
       if constexpr (emulated_abi<T>)
       {
-        apply<T::size()>([&](auto... I) { ((*dst++ = value.get(I)), ...); });
+        std::memcpy((void *)dst, (void const *)(&value.storage()), sizeof(element_type_t<T>) * T::size());
       }
       else if constexpr (aggregated_abi<T>)
       {
