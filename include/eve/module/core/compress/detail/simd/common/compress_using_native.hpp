@@ -12,7 +12,10 @@
 EVE_NAMESPACE::_
 {
   template<callable_options O, typename T, typename U, width_type N>
-  auto compress_using_native_(EVE_REQUIRES(cpu_), O const& opts, wide<T, N> v, logical<wide<U, N>> mask) noexcept
+  auto compress_using_native_(EVE_REQUIRES(cpu_),
+                              O const& opts,
+                              wide<T, N> v,
+                              logical<wide<U, N>> mask) noexcept
   {
     if constexpr( !match_option<condition_key, O, ignore_none_> )
     {

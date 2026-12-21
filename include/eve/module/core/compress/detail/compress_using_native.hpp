@@ -13,10 +13,12 @@
 EVE_NAMESPACE::_
 {
   template<typename Options>
-  struct compress_using_native_t : callable<compress_using_native_t, Options, relative_conditional_option>
+  struct compress_using_native_t
+      : callable<compress_using_native_t, Options, relative_conditional_option>
   {
     template<typename T, typename U, width_type N>
-    EVE_ABI compress_result_for<wide<T, N>> operator()(wide<T, N> v, logical<wide<U, N>> mask) const noexcept
+    EVE_ABI compress_result_for<wide<T, N>>
+    operator()(wide<T, N> v, logical<wide<U, N>> mask) const noexcept
     {
       return EVE_DISPATCH_CALL(v, mask);
     }

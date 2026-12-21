@@ -7,6 +7,7 @@
 //==================================================================================================
 #pragma once
 
+#include <eve/module/core/compress/compress_meta.hpp>
 #include <eve/module/core/compress/detail/compress_using_bmi.hpp>
 #include <eve/module/core/regular/convert.hpp>
 #include <eve/module/core/regular/count_true.hpp>
@@ -51,7 +52,7 @@ EVE_NAMESPACE::_
   template<typename T, typename U, width_type N>
   auto compress_avx512_impl(wide<T, N> v, top_bits<logical<wide<U, N>>> mask) noexcept
   {
-    if constexpr ( compress_bmi_should_split<T, N>() )
+    if constexpr ( N > max_compress_len<T>() )
     {
       auto [l, h]   = v.slice();
       auto [ml, mh] = mask.slice();
@@ -67,7 +68,11 @@ EVE_NAMESPACE::_
   }
 
   template<callable_options O, typename T, typename U, width_type N>
-  auto compress_using_native_(EVE_REQUIRES(avx512_), O const& opts, wide<T, N> v, logical<wide<U, N>> mask) noexcept
+  auto compress_using_native_(EVE_REQUIRES(avx512_),
+                              O const& opts,
+                              wide<T, N> v,
+                              logical<wide<U, N>> mask) noexcept
+    requires x86_abi<abi_t<T, N>>
   {
     return compress_avx512_impl(v, top_bits {mask, opts[condition_key]});
   }

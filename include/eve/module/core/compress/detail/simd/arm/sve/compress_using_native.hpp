@@ -43,7 +43,11 @@ EVE_NAMESPACE::_
   }
 
   template<callable_options O, typename T, typename U, width_type N>
-  auto compress_using_native_(EVE_REQUIRES(sve_), O const& opts, wide<T, N> v, logical<wide<U, N>> mask) noexcept
+  auto compress_using_native_(EVE_REQUIRES(sve_),
+                              O const& opts,
+                              wide<T, N> v,
+                              logical<wide<U, N>> mask) noexcept
+    requires sve_abi<abi_t<T, N>>
   {
     using C = rbr::result::fetch_t<condition_key, O>;
 

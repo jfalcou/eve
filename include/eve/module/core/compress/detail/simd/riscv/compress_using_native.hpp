@@ -14,7 +14,10 @@ EVE_NAMESPACE::_
 
 template<callable_options O, typename T, width_type N, typename U>
 auto
-compress_using_native_(EVE_REQUIRES(rvv_), O const& opts, wide<T, N> v, logical<wide<U, N>> mask) noexcept
+compress_using_native_(EVE_REQUIRES(rvv_),
+                       O const& opts,
+                       wide<T, N> v,
+                       logical<wide<U, N>> mask) noexcept
 requires rvv_abi<abi_t<T, N>>
 {
   auto                c_mask        = expand_mask(opts[condition_key], as<wide<T, N>> {});
