@@ -12,6 +12,7 @@
 #include <eve/detail/implementation.hpp>
 #include <eve/module/core/compress/compress_meta.hpp>
 #include <eve/module/core/constant/zero.hpp>
+#include <eve/traits/as_translation.hpp>
 #include <eve/traits/overload.hpp>
 
 EVE_NAMESPACE
@@ -24,19 +25,32 @@ EVE_NAMESPACE
       requires( same_lanes<T, L> )
     {
       using r_t = compress_result_for<T>;
-      using C   = rbr::result::fetch_t<condition_key, decltype(this->options())>;
+
+      auto res = impl(v, mask);
+
+      if constexpr ( std::same_as<decltype(res), r_t> ) return res;
+      else static_assert(std::same_as<decltype(res), r_t>, "compress: implementation does not match compress_result_for");
+    }
+
+    template<simd_value T, logical_simd_value L>
+    EVE_ABI auto impl(T v, L mask) const noexcept
+    {
+      using C = rbr::result::fetch_t<condition_key, decltype(this->options())>;
 
       if constexpr ( C::is_complete && !C::is_inverted )
       {
+        using r_t     = compress_result_for<T>;
         using chunk_t = kumi::element_t<0, r_t>;
         return kumi::fill<kumi::size_v<r_t>>(chunk_t{zero(as<kumi::element_t<0, chunk_t>>{}), 0});
       }
       else
       {
-        auto res = EVE_DISPATCH_CALL(v, mask);
-
-        if constexpr ( std::same_as<decltype(res), r_t> ) return res;
-        else static_assert(std::same_as<decltype(res), r_t>, "compress: implementation does not match compress_result_for");
+        return kumi::map([](auto chunk)
+                         {
+                           auto [part, count] = chunk;
+                           return kumi::tuple{translate_into(part, as<_::compress_wide_for<T>>{}), count};
+                         },
+                         EVE_DISPATCH_CALL(v, mask));
       }
     }
 
