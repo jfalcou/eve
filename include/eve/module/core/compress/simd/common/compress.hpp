@@ -11,6 +11,7 @@
 #include <eve/module/core/compress/detail/compress_using_bmi.hpp>
 #include <eve/module/core/compress/detail/compress_using_masks.hpp>
 #include <eve/module/core/compress/detail/compress_using_native.hpp>
+#include <eve/module/core/compress/detail/compress_using_scalar.hpp>
 #include <eve/module/core/compress/detail/compress_using_switch.hpp>
 #include <eve/module/core/constant/zero.hpp>
 #include <eve/module/core/regular/bit_cast.hpp>
@@ -40,12 +41,10 @@ EVE_NAMESPACE::_
   {
     using C   = rbr::result::fetch_t<condition_key, O>;
     using e_t = element_type_t<T>;
-    using abi = typename T::abi_type;
 
     auto c = opts[condition_key];
 
-    constexpr bool use_native = current_api >= avx512 || current_api >= sve
-                                || (current_api >= rvv && !emulated_abi<abi>);
+    constexpr bool use_native = current_api >= avx512 || current_api >= sve || current_api >= rvv;
     constexpr bool use_bmi    = T::size() >= 4 && x86_supports_bmi_well;
     constexpr bool use_switch = current_api < ssse3;
 
@@ -64,6 +63,7 @@ EVE_NAMESPACE::_
       using chunk_t = kumi::element_t<0, r_t>;
       return kumi::fill<kumi::size_v<r_t>>(chunk_t{zero(as<kumi::element_t<0, chunk_t>>{}), 0});
     }
+    else if constexpr( emulated_abi<T> || emulated_abi<L> ) return compress_using_scalar(c, v, mask);
     else if constexpr( std::signed_integral<e_t> )
     {
       auto to_signed = [](auto chunk)
