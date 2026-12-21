@@ -1,7 +1,7 @@
 #include "unit/api/compress/compress_test.hpp"
 
 TTS_CASE_WITH("Check compress behavior for logicals",
-              simd_types_for_compress<eve::test::simd::all_types>,
+              simd_types_for_compress<eve::test::simd::all_types_wf16>,
               tts::logicals(1, 2))
 <typename L> (L logical_data)
 {
