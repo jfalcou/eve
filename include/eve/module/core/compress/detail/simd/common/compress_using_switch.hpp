@@ -25,12 +25,9 @@ EVE_NAMESPACE::_
   {
     constexpr bool like_aggregate = aggregated_abi<wide<T, N>> || N > 8;
 
-    if constexpr ( C::is_complete && !C::is_inverted )
-    {
-      kumi::tuple cur{ v, (std::ptrdiff_t) 0 };
-      return kumi::array{ cur };
-    }
-    else if constexpr ( like_aggregate && !C::is_complete )
+    static_assert(!C::is_complete || C::is_inverted, "compress_using_switch: ignore_all has to be handled by the caller");
+
+    if constexpr ( like_aggregate && !C::is_complete )
     {
       mask = mask && c.mask(as(mask));
 

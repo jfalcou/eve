@@ -48,15 +48,15 @@ auto make_actual(T x, L m, MaybeIgnore ... ignore )
 
   auto* o = r.data();
 
-  auto actual_tuple = [&] {
+  auto chunks = [&] {
     if constexpr (sizeof...(ignore)) return eve::compress[(ignore, ...)](x, m);
     else                             return eve::compress(x, m);
   }();
-  kumi::for_each([&](auto compressed_lengh) {
-    auto [compressed, length] = compressed_lengh;
+  kumi::for_each([&](auto compressed_length) {
+    auto [compressed, length] = compressed_length;
     eve::store(compressed, o);
     o += length;
-  }, actual_tuple);
+  }, chunks);
 
   std::fill(o, r.data() + r.size(), eve::zero(eve::as<eve::element_type_t<T>>{}));
   return r;

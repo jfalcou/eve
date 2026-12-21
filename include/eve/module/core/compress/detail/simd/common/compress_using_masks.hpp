@@ -170,13 +170,10 @@ EVE_NAMESPACE::_
   {
     constexpr bool treat_like_aggregate = compress_using_masks_should_aggregate<T, N, U>();
 
-    if constexpr ( C::is_complete && !C::is_inverted )
-    {
-      kumi::tuple cur{ v, (std::ptrdiff_t) 0 };
-      return kumi::array{ cur };
-    }
+    static_assert(!C::is_complete || C::is_inverted, "compress_using_masks: ignore_all has to be handled by the caller");
+
     // In all of these cases we should remove ignore
-    else if constexpr ( (treat_like_aggregate || N != 4) && !C::is_complete )
+    if constexpr ( (treat_like_aggregate || N != 4) && !C::is_complete )
     {
       mask = mask && c.mask(as(mask));
       return compress_using_masks_(EVE_RETARGET(cpu_), ignore_none, v, mask);
