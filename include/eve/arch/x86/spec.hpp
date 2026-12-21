@@ -7,6 +7,7 @@
 //==================================================================================================
 #pragma once
 
+#include <eve/arch/cpu/register_count.hpp>
 #include <eve/config.hpp>
 #include <cstdint>
 #include <cstddef>
@@ -17,8 +18,21 @@ EVE_NAMESPACE
 {
   struct register_count
   {
-    static constexpr std::size_t general = 2 * sizeof(void *);
-    static constexpr std::size_t simd    = 2 * sizeof(void *);
+    static constexpr std::size_t general = _::general_register_count;
+
+#if defined(SPY_ARCH_IS_AMD64) && defined(__AVX512F__)
+    static constexpr std::size_t simd = 32;
+#elif defined(SPY_ARCH_IS_AMD64)
+    static constexpr std::size_t simd = 16;
+#else
+    static constexpr std::size_t simd = 8;
+#endif
+
+#if defined(__AVX512F__)
+    static constexpr std::size_t predicate = 8;
+#else
+    static constexpr std::size_t predicate = 0;
+#endif
   };
 }
 
