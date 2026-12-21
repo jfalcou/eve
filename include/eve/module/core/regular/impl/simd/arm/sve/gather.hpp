@@ -25,7 +25,7 @@ EVE_NAMESPACE::_
     const auto cx = opts[condition_key];
 
     using out_t = wide<U, N>;
-    using u_t   = make_integer_t<sizeof(U)>;
+    using u_t   = _::make_integer_t<sizeof(U)>;
 
     // Ignore All case : just return the alternative if any
     if      constexpr (C::is_complete && !C::is_inverted)  return alternative(cx, out_t{}, as<out_t>{});

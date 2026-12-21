@@ -48,28 +48,24 @@ EVE_NAMESPACE::_
     using i_t = as_integer_t<Wide>;
     constexpr auto c = width_v<Wide>;
 
-    return  []<std::size_t... I>(std::index_sequence<I...>)
+    return  eve::_::apply<c>([](auto... I)
     {
       Pattern q;
       return i_t{q(I, c)...};
-    }(std::make_index_sequence<c>{});
+    });
   }
 
   //----------------------------------------------------------------------------------------------
   // Index to bytes conversion
-  template<typename Pack, typename Shuffler, std::size_t... I>
-   constexpr auto as_bytes_impl(Shuffler p, std::index_sequence<I...> const &)
-  {
-    constexpr auto sz = Shuffler::size();
-    constexpr auto b = sizeof(typename Pack::value_type);
-
-    return values< (p(I/b,sz) == na_ ? 0xFF : p(I/b,sz)*b+I%b)... >{};
-  }
-
   template<typename Pack, typename Shuffler, typename Bytes>
    constexpr auto as_bytes(Shuffler p, as<Bytes> const&) noexcept
   {
-    constexpr auto bytes = as_bytes_impl<Pack>(p, std::make_index_sequence<Bytes::size()>{});
-    return apply( [](auto... v) { return Bytes{ std::uint8_t(v)... }; }, bytes);
+    constexpr auto sz = Shuffler::size();
+    constexpr auto b  = sizeof(typename Pack::value_type);
+
+    return eve::_::apply<Bytes::size()>([&](auto... I)
+    {
+      return Bytes{ std::uint8_t(p(I/b,sz) == na_ ? 0xFF : p(I/b,sz)*b+I%b)... };
+    });
   }
 }

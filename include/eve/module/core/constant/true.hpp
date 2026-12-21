@@ -46,7 +46,7 @@ struct true_t : constant_callable<true_t, Options, lower_option, upper_option>
 //!   @code
 //!   namespace eve
 //!   {
-//!     template<typename T> constexpr as_logical<T> true_(as<T> x);
+//!     template<typename T> constexpr eve::as_logical_t<T> true_(as<T> x);
 //!   }
 //!   @endcode
 //!

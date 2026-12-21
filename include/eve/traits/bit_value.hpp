@@ -9,8 +9,10 @@
 
 #include <eve/concept/value.hpp>
 #include <eve/traits/as_wide.hpp>
+
 #include <algorithm>
 #include <cstddef>
+#include <type_traits>
 
 EVE_NAMESPACE
 {
@@ -19,93 +21,59 @@ EVE_NAMESPACE
     // SIMD/* drive case
     // Equality of sizeof of type/element_type is enough
     template<typename T0, typename T1>
-    static constexpr inline bool bit_compatibility = false;
+    inline constexpr bool bit_compatibility = false;
 
     template<simd_value T0, simd_value T1>
-    static constexpr inline bool
-    bit_compatibility<T0,T1>  = T0::size() * sizeof(element_type_t<T0>) == T1::size() * sizeof(element_type_t<T1>);
+    inline constexpr bool bit_compatibility<T0,T1> = T0::alignment() == T1::alignment();
 
     template<simd_value T0, scalar_value T1>
-    static constexpr inline bool bit_compatibility<T0,T1> = sizeof(T1) == sizeof(element_type_t<T0>);
+    inline constexpr bool bit_compatibility<T0,T1> = sizeof(T1) == sizeof(element_type_t<T0>);
 
-    // SIMD/* case
-    // Finding the proper size of the proper wide able to represent all the values
-    // in a bitwise call without losing bits requires a global analysis of all Type x Width
-    // combination. This is an helper function to handle this logic.
+    template<typename T0, typename T>
+    inline constexpr std::ptrdiff_t bit_size_code = -1;
+
+    template<value T0, simd_value T>
+    inline constexpr std::ptrdiff_t bit_size_code<T0,T> = T::alignment();
+
+    template<value T0, scalar_value T>
+    requires( sizeof(T0) == sizeof(T) )
+    inline constexpr std::ptrdiff_t bit_size_code<T0,T> = 0;
+
     template<typename T0, typename... Ts>
-    constexpr auto adequate_size()
-    {
-      struct result
-      {
-        std::ptrdiff_t size;
-        bool is_scalar;
-      };
+    inline constexpr std::ptrdiff_t max_bit_size = (std::max)({ std::ptrdiff_t{0}, bit_size_code<T0,Ts>... });
 
-      // We compare to at least one SIMD
-      if constexpr((simd_value<Ts> || ... ))
-      {
-        // We compute the list of actual size of Ts...
-        // 0 means it's a scalar and will be skipped
-        // anything else is the # of bytes the wide logically represents
-        auto size_of = []<typename T>(eve::as<T>) -> std::ptrdiff_t
-        {
-            if constexpr(simd_value<T>) return T::alignment();
-            else                        return sizeof(T0) == sizeof(T) ? 0 : -1;
-        };
+    template<typename T0, typename... Ts>
+    inline constexpr bool bit_size_valid =
+        !((bit_size_code<T0,Ts> == -1) || ...)
+     && (((bit_size_code<T0,Ts> == 0) || (bit_size_code<T0,Ts> == max_bit_size<T0,Ts...>)) && ...);
 
-        std::ptrdiff_t size[] = { size_of(eve::as<Ts>{})... };
+    template<typename... Ts>
+    extern std::type_identity<undefined> bit_value_type;
 
-        // Find first non-scalar wide if possible
-        auto first_wide = [&]()
-        {
-            for(auto s : size) { if(s>0) return s; }
-            return std::ptrdiff_t{0};
-        }();
+    template<scalar_value T0, value... Ts>
+    requires( bit_size_valid<T0,Ts...> && max_bit_size<T0,Ts...> == 0 )
+    extern std::type_identity<T0> bit_value_type<T0,Ts...>;
 
-        // Verify all wides give a compatible type as bitwise mask
-        // Return -1 if not the case
-        for(auto s : size)
-        {
-            if(s==-1 ||(s!=0 && s!=first_wide))
-                return result{-1,false};
-        }
+    template<scalar_value T0, value... Ts>
+    requires( bit_size_valid<T0,Ts...> && max_bit_size<T0,Ts...> != 0 )
+    extern decltype(as_wide<T0, max_bit_size<T0,Ts...> / sizeof(T0)>) bit_value_type<T0,Ts...>;
 
-        // Everything is OK, get the proper size
-        return result{first_wide,false};
-      }
-      else
-      {
-        // All scalar sizeof must be equal or we signify a mistake
-        return ((sizeof(T0) == sizeof(Ts)) && ... ) ? result{static_cast<std::ptrdiff_t>(sizeof(T0)),true}
-                                                    : result{-1,true};
-      }
-    }
+    template<simd_value T0, value... Ts>
+    requires( (bit_compatibility<T0,Ts> && ...) )
+    extern std::type_identity<T0> bit_value_type<T0,Ts...>;
   }
 
   template<typename... Ts>
-  struct bit_value;
-
-  template<scalar_value T0, value... Ts>
-  requires( _::adequate_size<T0,Ts...>().size != -1 )
-  struct bit_value<T0,Ts...>
-  {
-    static constexpr auto sz = _::adequate_size<T0,Ts...>();
-    using type  = _::conditional_t< sz.is_scalar
-                                    , T0
-                                    , as_wide_t<T0, sz.size / sizeof(T0)>
-                                    >;
-  };
-
-  template<simd_value T0, value... Ts>
-  requires( (_::bit_compatibility<T0,Ts>) && ... )
-  struct bit_value<T0,Ts...>
-  {
-    using type = T0;
-  };
+  concept supports_bitwise_call = !std::same_as<typename decltype(_::bit_value_type<Ts...>)::type, _::undefined>;
 
   template<typename... Ts>
-  using bit_value_t = typename bit_value<Ts...>::type;
+  requires( supports_bitwise_call<Ts...> )
+  using bit_value_t = typename decltype(_::bit_value_type<Ts...>)::type;
 
   template<typename... Ts>
-  concept supports_bitwise_call = requires { typename bit_value<Ts...>::type; };
+  struct bit_value {};
+
+  template<typename... Ts>
+  requires( supports_bitwise_call<Ts...> )
+  struct bit_value<Ts...> { using type = bit_value_t<Ts...>; };
 }
