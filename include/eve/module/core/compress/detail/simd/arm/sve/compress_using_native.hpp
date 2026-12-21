@@ -7,6 +7,7 @@
 //==================================================================================================
 #pragma once
 
+#include <eve/module/core/regular/bit_cast.hpp>
 #include <eve/module/core/regular/convert.hpp>
 #include <eve/module/core/regular/count_true.hpp>
 #include <eve/module/core/regular/logical_and.hpp>
@@ -16,9 +17,15 @@ EVE_NAMESPACE::_
   template<typename T, typename U, width_type N>
   wide<T, N> do_compress_sve(wide<T, N> v, logical<wide<U, N>> mask) noexcept
   {
-    if constexpr ( sizeof(T) < 4 )
+    constexpr auto c = categorize<wide<T, N>>();
+
+    if constexpr ( match(c, category::float16) )
     {
-      // currently incorrect, fixed later
+      auto bits = bit_cast(v, as<wide<std::uint16_t, N>>{});
+      return bit_cast(do_compress_sve(bits, mask), as(v));
+    }
+    else if constexpr ( sizeof(T) < 4 )
+    {
       auto bigger = do_compress_sve(eve::convert(v, eve::as<std::int32_t>{}), mask);
       return eve::convert(bigger, eve::as<T>{});
     }

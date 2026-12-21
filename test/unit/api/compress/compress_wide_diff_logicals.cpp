@@ -9,8 +9,8 @@
 #include <eve/module/core.hpp>
 
 TTS_CASE_WITH("Check compress wide diff logicals",
-              simd_types_for_compress<eve::test::simd::all_types>,
-              tts::ramp(1))
+              simd_types_for_compress<eve::test::simd::all_types_wf16>,
+              tts::ramp(1.5f))
 <typename T> (T data)
 {
   smaller_test_for<eve::logical<eve::wide<std::uint8_t,  T::size()>>>(data);
