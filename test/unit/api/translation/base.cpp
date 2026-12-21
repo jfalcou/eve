@@ -94,3 +94,15 @@ TTS_CASE("Checks compiler rejects invalid translatables")
   TTS_EXPECT_NOT_COMPILES(v, { test_invalid_translation<NonTrivialCopy>(v); });
   TTS_EXPECT_NOT_COMPILES(v, { test_invalid_translation<NonTrivialAssign>(v); });
 };
+
+TTS_CASE_TPL("Checks std::array translation", eve::test::scalar::integers)
+<typename T>(tts::type<T>)
+{
+  enum class E : T { };
+
+  TTS_CONSTEXPR_EXPECT((std::same_as<eve::translate_t<std::array<E, 4>>, std::array<T, 4>>));
+
+  constexpr std::array<E, 2> src { E{0}, E{1} };
+  constexpr std::array<T, 2> dst = eve::translate(src);
+  TTS_CONSTEXPR_EXPECT((dst[0] == static_cast<T>(0) && dst[1] == static_cast<T>(1)));
+};

@@ -22,7 +22,7 @@ EVE_NAMESPACE::_
   {
     if constexpr( std::is_signed_v<I> )
     {
-      using utype = wide<make_integer_t<sizeof(I), unsigned>, N>;
+      using utype = wide<_::make_integer_t<sizeof(I), unsigned>, N>;
       return lookup(a, bit_cast(idx, as<utype>()));
     }
     else

@@ -8,6 +8,7 @@
 #pragma once
 
 #include <eve/detail/abi.hpp>
+#include <eve/detail/traits.hpp>
 #include <eve/detail/concepts.hpp>
 #include <eve/deps/kumi.hpp>
 #include <eve/types/float16.hpp>
@@ -146,31 +147,6 @@ EVE_NAMESPACE::_
 
   ///////////////////////////////////////////////////////////////////
 
-  // Generate floating point types from sign + size
-  template<std::size_t Size>
-  struct make_floating_point;
-
-  template<>
-  struct make_floating_point<2>
-  {
-    using type = eve::float16_t;
-  };
-
-  template<>
-  struct make_floating_point<4>
-  {
-    using type = float;
-  };
-
-  template<>
-  struct make_floating_point<8>
-  {
-    using type = double;
-  };
-
-  template<std::size_t Size>
-  using make_floating_point_t = typename make_floating_point<Size>::type;
-
   // false_ value with dependent type
   template<typename... T>
   inline constexpr bool wrong = false;
@@ -250,18 +226,4 @@ EVE_NAMESPACE::_
     return for_until_impl_<Begin, Step>(std::make_integer_sequence<decltype(Begin), (End - Begin + Step - 1) / Step>{}, f);
   }
 
-  template <bool>
-  struct conditional_impl_ {
-      template <typename T, typename U>
-      using type = U;
-  };
-
-  template <>
-  struct conditional_impl_<true> {
-      template <typename T, typename U>
-      using type = T;
-  };
-
-  template <bool test, typename T, typename U>
-  using conditional_t = conditional_impl_<test>:: template type<T, U>;
 }

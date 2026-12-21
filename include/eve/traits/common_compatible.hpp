@@ -8,52 +8,63 @@
 #pragma once
 
 #include <eve/concept/value.hpp>
+#include <eve/detail/traits.hpp>
 #include <eve/traits/as_floating_point.hpp>
+
+#include <concepts>
+#include <type_traits>
 
 EVE_NAMESPACE::_
 {
-  template<typename T,int S,int V> struct cmn
-  {
-    using type = T;
-    static constexpr bool is_valid = (V==1) || (V==0 && S==1);
-  };
+  template<typename T, bool HasSIMD>
+  concept compatible_candidate = (HasSIMD && simd_value<T>) || (!HasSIMD && value<T>);
 
-    template<typename A, typename B, int S1, int V1, int S2, int V2>
-    constexpr auto operator%(cmn<A,S1,V1>, cmn<B,S2,V2>)
-    {
-      constexpr bool sa = scalar_value<A> , sb  = scalar_value<B>;
-      constexpr bool va = simd_value<A>   , vb  = simd_value<B>;
-      constexpr int mxs = std::max(S1,S2) , mxv = std::max(V1,V2);
+  template<bool HasSIMD, typename... Ts>
+  extern undefined first_candidate;
 
-            if constexpr(std::same_as<A,B>) return cmn<A,mxs  ,mxv  >{};
-      else  if constexpr(va && vb)          return cmn<A,mxs  ,mxv+1>{};
-      else  if constexpr(sa && sb)          return cmn<A,mxs+1,mxv  >{};
-      else  if constexpr(va && sb)          return cmn<A,mxs  ,mxv  >{};
-      else  if constexpr(sa && vb)          return cmn<B,mxs  ,mxv  >{};
-      else  if constexpr(value<A>)          return cmn<A,S1,V1>{};
-      else                                  return cmn<B,S2,V2>{};
-    }
+  template<bool HasSIMD, typename... Ts>
+  using first_candidate_t = decltype(first_candidate<HasSIMD, Ts...>);
 
-  // Use a layer of std::void_t to make common_compatible SFINAE-friendly
-  template<typename L, typename Enable = void>
-  struct  common_compatible_impl
-  {};
+  template<bool HasSIMD, typename T, typename... Ts>
+  extern first_candidate_t<HasSIMD, Ts...> first_candidate<HasSIMD, T, Ts...>;
+
+  template<bool HasSIMD, compatible_candidate<HasSIMD> T, typename... Ts>
+  extern T first_candidate<HasSIMD, T, Ts...>;
+
+  template< bool HasSIMD
+          , typename T0, typename T1, typename T2, typename T3
+          , typename T4, typename T5, typename T6, typename T7
+          , typename... Ts
+          >
+  requires( !(  compatible_candidate<T0, HasSIMD> || compatible_candidate<T1, HasSIMD>
+            ||  compatible_candidate<T2, HasSIMD> || compatible_candidate<T3, HasSIMD>
+            ||  compatible_candidate<T4, HasSIMD> || compatible_candidate<T5, HasSIMD>
+            ||  compatible_candidate<T6, HasSIMD> || compatible_candidate<T7, HasSIMD>
+             )
+          )
+  extern first_candidate_t<HasSIMD, Ts...> first_candidate<HasSIMD, T0, T1, T2, T3, T4, T5, T6, T7, Ts...>;
+
+  template<typename... Ts>
+  inline constexpr bool any_simd_v = (simd_value<Ts> || ...);
+
+  template<bool HasSIMD, typename Candidate, typename... Ts>
+  inline constexpr bool all_compatible_v =
+      ((!compatible_candidate<Ts, HasSIMD> || std::same_as<Ts, Candidate>) && ...);
+
+  template<typename... Ts>
+  using compatible_type = first_candidate_t<any_simd_v<Ts...>, Ts...>;
+
+  template<typename...> extern std::type_identity<undefined> common_compatible;
 
   template<typename T>
-  using cmn_t = _::cmn<T, scalar_value<T>, simd_value<T>>;
+  extern std::type_identity<T> common_compatible<T>;
+
+  template<typename T0, typename T1, typename... Ts>
+  requires( all_compatible_v<any_simd_v<T0, T1, Ts...>, compatible_type<T0, T1, Ts...>, T0, T1, Ts...> )
+  extern std::type_identity<compatible_type<T0, T1, Ts...>> common_compatible<T0, T1, Ts...>;
 
   template<typename... Ts>
-  auto compact(){ return (cmn_t<Ts>{} % ... ); }
-
-  template<typename... Ts>
-  struct  common_compatible_impl
-          < types<Ts...>
-          , std::enable_if_t<decltype( compact<Ts...>() )::is_valid>
-          >
-  {
-    using base = decltype(compact<Ts...>());
-    using type = typename base::type;
-  };
+  using common_compatible_type = typename decltype(common_compatible<Ts...>)::type;
 }
 
 EVE_NAMESPACE
@@ -62,35 +73,27 @@ EVE_NAMESPACE
   //! @addtogroup eve_traits
   //! @{
   //!
-  //! @struct common_compatible
+  //! @typedef common_compatible_t
   //!
   //! @brief Computes the type compatible with a list of [values](@ref eve::value)
   //!
   //! **Required header:** `#include <eve/traits/common_compatible.hpp>`
   //!
-  //! If all `Ts...` are all identical to a given `T` and model eve::value, provides the member
-  //! typedef `type` which is defined as `T`.
+  //! If all `Ts...` are all identical to a given `T` and model eve::value, provides the
+  //! type `T`.
   //!
   //! If `Ts...` contains a set of types modeling eve::scalar_value and a set of types modeling
-  //! eve::simd_value all identical to a given `T`, provides the member typedef `type` which is
-  //! defined as `T`.
+  //! eve::simd_value all identical to a given `T`, provides the type `T`.
   //!
-  //! Otherwise, the program is ill-formed.
+  //! Otherwise, common_compatible_t<Ts...> does not name a type (substitution failure).
   //!
   //! @tparam Ts Variadic list of types to process
   //!
-  //! #### Member types
-  //!
-  //! |Name   | Definition                                      |
-  //! |:------|:------------------------------------------------|
-  //! |`type` | The type defined as compatible with all `Ts...` |
-  //!
-  //! <br/>
   //! #### Helper types
   //!
   //! @code{.cpp}
   //! template<typename Ts...>
-  //! using common_compatible_t = typename common_compatible<Ts...>::type;
+  //! using common_compatible_t = decltype(_::common_compatible<Ts...>);
   //! @endcode
   //!
   //! <br/>
@@ -102,19 +105,9 @@ EVE_NAMESPACE
   //!
   //! @}
   //================================================================================================
-  template<typename... Ts> struct common_compatible {};
-
-  template<typename T> struct common_compatible<T>
-  {
-    using type = T;
-  };
-
-  template<typename T0, typename... Ts>
-  struct common_compatible<T0,Ts...> : _::common_compatible_impl<_::types<T0,Ts...>>
-  {};
-
   template<typename... Ts>
-  using common_compatible_t = typename common_compatible<Ts...>::type;
+  requires( !std::same_as<_::common_compatible_type<Ts...>, _::undefined> )
+  using common_compatible_t = _::common_compatible_type<Ts...>;
 
   template < typename... Ts> using common_compatible_floating_t =
     as_floating_point_t<common_compatible_t<Ts...>>;

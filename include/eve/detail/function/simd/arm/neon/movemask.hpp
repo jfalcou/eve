@@ -94,7 +94,7 @@ EVE_NAMESPACE::_
 
     if constexpr ( eve::current_api >= eve::asimd && sizeof(T) >= 2 )
     {
-      using half_e_t = make_integer_t<sizeof(T) / 2, unsigned>;
+      using half_e_t = _::make_integer_t<sizeof(T) / 2, unsigned>;
       auto halved = eve::convert(v, eve::as<eve::logical<half_e_t>>{});
       auto qword  = eve::bit_cast(halved, eve::as<u64_1>{});
       return std::pair { vget_lane_u64(qword, 0), eve::lanes<sizeof(T) * 4> };
