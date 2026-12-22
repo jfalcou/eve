@@ -200,7 +200,7 @@ template<arithmetic_scalar_value In, width_type N, arithmetic_scalar_value Out>
 //================================================================================================
 // convert: logical -> logical
 //================================================================================================
-template<signed_integral_scalar_value T, width_type N, signed_integral_scalar_value U>
+template<unsigned_scalar_value T, width_type N, unsigned_scalar_value U>
  logical<wide<U, N>> convert_impl(EVE_REQUIRES(sse2_), logical<wide<T, N>> v, as<logical<U>> tgt) noexcept
 {
   using out_t         = logical<wide<U, N>>;
@@ -210,15 +210,35 @@ template<signed_integral_scalar_value T, width_type N, signed_integral_scalar_va
   // For non-wide logical, we only have to convert kmask
   if constexpr( !abi_t<T,N>::is_wide_logical )
   {
-    using s_t = typename out_t::storage_type;
-    return out_t(s_t {static_cast<typename s_t::type>(v.storage().value)});
+    if constexpr( aggregated_abi<wide<T, N>> || aggregated_abi<out_t> )
+    {
+      return out_t {convert(v.slice(lower_), tgt), convert(v.slice(upper_), tgt)};
+    }
+    else
+    {
+      using s_t = typename out_t::storage_type;
+      return out_t(s_t {static_cast<typename s_t::type>(v.storage().value)});
+    }
   }
   //==============================================================================================
   // Common cases for 32/64->8, 64->16
-  // The sizeof(U)/sizeof(T) > 2 case is handled by the generic implementation
   else if constexpr( sizeof(T) / sizeof(U) > 2 )
   {
-    return convert(convert(v, as<logical<downgrade_t<as_integer_t<element_type_t<T>, signed>>>> {}), tgt);
+    return convert(convert(v, as<logical<downgrade_t<T>>> {}), tgt);
+  }
+  //==============================================================================================
+  // 16 bits cases
+  else if constexpr( c_in == category::uint16x8  && sizeof(U) == 1 ) return _mm_packs_epi16(v, v);
+  else if constexpr( c_in == category::uint16x16 && sizeof(U) == 1 ) return _mm_packs_epi16(v.slice(lower_), v.slice(upper_));
+  //==============================================================================================
+  // 32 bits cases
+  else if constexpr( c_in == category::uint32x4 && sizeof(U) == 2 ) return _mm_packs_epi32(v, v);
+  else if constexpr( c_in == category::uint32x8 && sizeof(U) == 2 ) return _mm_packs_epi32(v.slice(lower_), v.slice(upper_));
+  //==============================================================================================
+  // Aggregated inputs are converted per half
+  else if constexpr( aggregated_abi<wide<T, N>> )
+  {
+    return out_t {convert(v.slice(lower_), tgt), convert(v.slice(upper_), tgt)};
   }
   //==============================================================================================
   // Common cases for 8->16, 16->32, 32->64
@@ -227,16 +247,12 @@ template<signed_integral_scalar_value T, width_type N, signed_integral_scalar_va
     return bit_cast(interleave_shuffle(v, v), as<out_t> {});
   }
   //==============================================================================================
-  // 16 bits cases
-  else if constexpr( c_in == category::int16x8  && sizeof(U) == 1 ) return _mm_packs_epi16(v, v);
-  else if constexpr( c_in == category::int16x16 && sizeof(U) == 1 ) return _mm_packs_epi16(v.slice(lower_), v.slice(upper_));
-  //==============================================================================================
-  // 32 bits cases
-  else if constexpr( c_in == category::int32x4 && sizeof(U) == 2 ) return _mm_packs_epi32(v, v);
-  else if constexpr( c_in == category::int32x8 && sizeof(U) == 2 ) return _mm_packs_epi32(v.slice(lower_), v.slice(upper_));
-  //==============================================================================================
-  // All other cases go to the generic implementation
-  else return convert_impl(EVE_TARGETS(cpu_), v, tgt);
+  // All other cases convert the bits as signed integers
+  else
+  {
+    using s_t = as<wide<std::make_signed_t<T>, N>>;
+    return bit_cast(convert(bit_cast(v, s_t {}), as<std::make_signed_t<U>> {}), as<out_t> {});
+  }
 }
 
 //================================================================================================
