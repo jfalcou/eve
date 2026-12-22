@@ -42,4 +42,4 @@ convert_impl(EVE_REQUIRES(rvv_), logical<In> v, as<logical<Out>> tgt) noexcept
   }
   else return simd_cast(v, as<out_t> {});
 }
-}}
+}
