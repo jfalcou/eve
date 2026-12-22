@@ -7,39 +7,94 @@
 //==================================================================================================
 #pragma once
 
+#include <eve/module/core/compress/compress_meta.hpp>
+#include <eve/module/core/compress/detail/compress_using_bmi.hpp>
 #include <eve/module/core/compress/detail/compress_using_masks.hpp>
+#include <eve/module/core/compress/detail/compress_using_native.hpp>
+#include <eve/module/core/compress/detail/compress_using_switch.hpp>
+#include <eve/module/core/constant/zero.hpp>
+#include <eve/module/core/regular/bit_cast.hpp>
+#include <eve/traits/as_translation.hpp>
+#include <eve/types/top_bits.hpp>
 
 EVE_NAMESPACE::_
 {
-
-template<callable_options O, typename T, typename U, width_type N>
-auto
-compress_(EVE_REQUIRES(cpu_), O const& opts, wide<T, N> v, logical<wide<U, N>> mask) noexcept
-{
-  return compress_using_masks[opts[condition_key]](v, mask);
-}
-
-template<typename L> struct compress_bits_to_logical
-{
-  template<typename T, width_type N>
-  auto operator()(kumi::tuple<wide<T, N>, std::ptrdiff_t> bits_offset)
+  template<typename L> struct compress_bits_to_logical
   {
-    auto [bits, offset] = bits_offset;
+    template<typename T, width_type N>
+    auto operator()(kumi::tuple<wide<T, N>, std::ptrdiff_t> bits_offset)
+    {
+      auto [bits, offset] = bits_offset;
 
-    eve::as_wide_t<eve::element_type_t<L>, N> r;
+      eve::as_wide_t<eve::element_type_t<L>, N> r;
 
-    if constexpr( abi_t<T, N>::is_wide_logical ) r = bit_cast(bits, as(r));
-    else r = bit_cast(to_logical(bits), as(r));
+      if constexpr( abi_t<T, N>::is_wide_logical ) r = bit_cast(bits, as(r));
+      else r = bit_cast(to_logical(bits), as(r));
 
-    return kumi::tuple {r, offset};
+      return kumi::tuple {r, offset};
+    }
+  };
+
+  template<callable_options O, simd_value T, logical_simd_value L>
+  auto compress_impl(O const& opts, T v, L mask) noexcept
+  {
+    using C   = rbr::result::fetch_t<condition_key, O>;
+    using e_t = element_type_t<T>;
+    using abi = typename T::abi_type;
+
+    auto c = opts[condition_key];
+
+    constexpr bool use_native = current_api >= avx512 || current_api >= sve
+                                || (current_api >= rvv && !emulated_abi<abi>);
+    constexpr bool use_bmi    = T::size() >= 4 && x86_supports_bmi_well;
+    constexpr bool use_switch = current_api < ssse3;
+
+    if constexpr( has_plain_translation<element_type_t<T>> )
+    {
+      auto translate_back = [](auto chunk)
+      {
+        auto [part, count] = chunk;
+        return kumi::tuple{translate_into(part, as<compress_wide_for<T>>{}), count};
+      };
+      return kumi::map(translate_back, compress[c](translate(v), mask));
+    }
+    else if constexpr( C::is_complete && !C::is_inverted )
+    {
+      using r_t     = compress_result_for<T>;
+      using chunk_t = kumi::element_t<0, r_t>;
+      return kumi::fill<kumi::size_v<r_t>>(chunk_t{zero(as<kumi::element_t<0, chunk_t>>{}), 0});
+    }
+    else if constexpr( std::signed_integral<e_t> )
+    {
+      auto to_signed = [](auto chunk)
+      {
+        auto [part, count] = chunk;
+        return kumi::tuple{bit_cast(part, as<as_wide_t<e_t, decltype(part)::size()>>{}), count};
+      };
+      return kumi::map(to_signed, compress[c](bit_cast(v, as<as_uinteger_t<T>>{}), mask));
+    }
+    else if constexpr( logical_simd_value<T> )
+    {
+      return kumi::map(compress_bits_to_logical<T>{}, compress[c](v.bits(), mask));
+    }
+    else if constexpr( use_native ) return compress_using_native[c](v, mask);
+    else if constexpr( use_bmi    ) return compress_using_bmi(v, top_bits {mask, c});
+    else if constexpr( use_switch ) return compress_using_switch[c](v, mask);
+    else                            return compress_using_masks[c](v, mask);
   }
-};
 
-template<callable_options O, logical_simd_value T, logical_simd_value L>
-auto
-compress_(EVE_REQUIRES(cpu_), O const& opts, T v, L mask) noexcept
-{
-  auto compressed = compress[opts[condition_key]](v.bits(), mask);
-  return kumi::map(compress_bits_to_logical<T> {}, compressed);
-}
+  template<callable_options O, simd_value T, logical_simd_value L>
+  auto compress_(EVE_REQUIRES(cpu_), O const& opts, T v, L mask) noexcept
+  {
+    using r_t = compress_result_for<T>;
+
+    auto res = compress_impl(opts, v, translate(mask));
+
+    if constexpr( std::same_as<decltype(res), r_t> ) return res;
+    else
+    {
+      static_assert(std::same_as<decltype(res), r_t>,
+                    "[eve::compress] INTERNAL ERROR: result is not compress_result_for<T>");
+    }
+  }
 }

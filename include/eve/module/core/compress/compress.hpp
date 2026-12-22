@@ -11,8 +11,6 @@
 #include <eve/concept/same_lanes.hpp>
 #include <eve/detail/implementation.hpp>
 #include <eve/module/core/compress/compress_meta.hpp>
-#include <eve/module/core/constant/zero.hpp>
-#include <eve/traits/as_translation.hpp>
 #include <eve/traits/overload.hpp>
 
 EVE_NAMESPACE
@@ -24,34 +22,7 @@ EVE_NAMESPACE
     EVE_ABI compress_result_for<T> operator()(T v, L mask) const noexcept
       requires( same_lanes<T, L> )
     {
-      using r_t = compress_result_for<T>;
-
-      auto res = impl(v, mask);
-
-      if constexpr ( std::same_as<decltype(res), r_t> ) return res;
-      else static_assert(std::same_as<decltype(res), r_t>, "compress: implementation does not match compress_result_for");
-    }
-
-    template<simd_value T, logical_simd_value L>
-    EVE_ABI auto impl(T v, L mask) const noexcept
-    {
-      using C = rbr::result::fetch_t<condition_key, decltype(this->options())>;
-
-      if constexpr ( C::is_complete && !C::is_inverted )
-      {
-        using r_t     = compress_result_for<T>;
-        using chunk_t = kumi::element_t<0, r_t>;
-        return kumi::fill<kumi::size_v<r_t>>(chunk_t{zero(as<kumi::element_t<0, chunk_t>>{}), 0});
-      }
-      else
-      {
-        return kumi::map([](auto chunk)
-                         {
-                           auto [part, count] = chunk;
-                           return kumi::tuple{translate_into(part, as<_::compress_wide_for<T>>{}), count};
-                         },
-                         EVE_DISPATCH_CALL(v, mask));
-      }
+      return EVE_DISPATCH_CALL_NT(v, mask);
     }
 
     EVE_CALLABLE_OBJECT(compress_t, compress_);
@@ -140,15 +111,3 @@ EVE_NAMESPACE
 }
 
 #include <eve/module/core/compress/simd/common/compress.hpp>
-
-#if defined(EVE_INCLUDE_X86_HEADER)
-#  include <eve/module/core/compress/simd/x86/compress.hpp>
-#endif
-
-#if defined(EVE_INCLUDE_ARM_SVE_HEADER)
-#  include <eve/module/core/compress/simd/arm/sve/compress.hpp>
-#endif
-
-#if defined(EVE_INCLUDE_RISCV_HEADER)
-#  include <eve/module/core/compress/simd/riscv/compress.hpp>
-#endif
