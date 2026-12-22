@@ -71,12 +71,7 @@ EVE_NAMESPACE::_
 
     if constexpr( has_plain_translation<element_type_t<T>> )
     {
-      auto translate_back = [](auto chunk)
-      {
-        auto [part, count] = chunk;
-        return kumi::tuple{translate_into(part, as<compress_wide_for<T>>{}), count};
-      };
-      return kumi::map(translate_back, compress[c](translate(v), mask));
+      return compress_bit_cast_elements(compress[c](translate(v), mask), as(v));
     }
     else if constexpr( C::is_complete && !C::is_inverted )
     {
@@ -91,12 +86,7 @@ EVE_NAMESPACE::_
     }
     else if constexpr( std::signed_integral<e_t> )
     {
-      auto to_signed = [](auto chunk)
-      {
-        auto [part, count] = chunk;
-        return kumi::tuple{bit_cast(part, as<as_wide_t<e_t, decltype(part)::size()>>{}), count};
-      };
-      return kumi::map(to_signed, compress[c](bit_cast(v, as<as_uinteger_t<T>>{}), mask));
+      return compress_bit_cast_elements(compress[c](bit_cast(v, as<as_uinteger_t<T>>{}), mask), as(v));
     }
     else if constexpr( logical_simd_value<T> )
     {

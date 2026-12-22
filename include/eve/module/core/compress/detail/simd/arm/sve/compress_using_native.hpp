@@ -22,15 +22,8 @@ EVE_NAMESPACE::_
   {
     if constexpr( sizeof(T) < 4 )
     {
-      auto bits      = bit_cast(v, as<as_uinteger_t<wide<T, N>>> {});
-      auto to_narrow = [](auto chunk)
-      {
-        auto [part, count] = chunk;
-        auto narrow        = convert(part, as<as_uinteger_t<T>> {});
-        return kumi::tuple {bit_cast(narrow, as<as_wide_as_t<T, decltype(part)>> {}), count};
-      };
-      return kumi::map(to_narrow,
-                       compress_using_native[opts](convert(bits, as<std::uint32_t> {}), mask));
+      auto u32s = convert(bit_cast(v, as<as_uinteger_t<wide<T, N>>> {}), as<std::uint32_t> {});
+      return compress_change_elements(compress_using_native[opts](u32s, mask), as(v));
     }
     else if constexpr( !std::same_as<T, U> )
     {
