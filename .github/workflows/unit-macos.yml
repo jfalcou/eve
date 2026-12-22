@@ -76,13 +76,15 @@ jobs:
   ## The protection of main requires this job alone in this file. Below the top of a stack, on a PR
   ## without the ci:full label, the if of every job skips it before a runner starts, and a skipped
   ## job passes a required check. Do not require a matrix job: skipped, it reports under its
-  ## unexpanded name. Do not drop always(): without it, a failed job skips this one, which passes.
+  ## unexpanded name. Do not drop !cancelled(): without it, a failed job skips this one, which
+  ## passes. Do not write always() in its place: in a canceled run, this job would wait for a
+  ## runner, and the run that replaces the canceled one would wait for this job.
   ##################################################################################################
   result:
     name: macos result
     needs: [native-macos, macosx]
     if: >-
-      always()
+      !cancelled()
       && (!github.event.pull_request.stack
       || github.event.pull_request.stack.position == github.event.pull_request.stack.size
       || contains(github.event.pull_request.labels.*.name, 'ci:full'))
