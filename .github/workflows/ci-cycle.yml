@@ -43,16 +43,19 @@ permissions:
   pull-requests: write
 
 jobs:
-  ## A cancelled run leaves its cycle without a report, and a skipped job waits for no runner.
+  ## A cancelled run leaves its cycle without a report, and so does a run below the top of a stack,
+  ## whose jobs are all skipped. A skipped job waits for no runner.
   layer:
-    if: github.event.workflow_run.conclusion != 'cancelled'
+    if: >-
+      github.event.workflow_run.conclusion != 'cancelled'
+      && github.event.workflow_run.conclusion != 'skipped'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       report: ${{ steps.stack.outputs.report }}
     steps:
-      ## Do not drop this test: below the top of a stack, on a PR without the ci:full label, every
-      ## job runs with its steps skipped.
+      ## Do not drop this test: a pull request whose workflows have a gate job runs every job below
+      ## the top of a stack with its steps skipped, and its runs end as successes.
       ## It reads the stack at report time, so a reshape after the run only changes the report.
       - id: stack
         env:
