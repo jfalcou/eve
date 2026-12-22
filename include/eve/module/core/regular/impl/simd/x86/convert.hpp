@@ -203,8 +203,7 @@ template<arithmetic_scalar_value In, width_type N, arithmetic_scalar_value Out>
 template<signed_integral_scalar_value T, width_type N, signed_integral_scalar_value U>
  logical<wide<U, N>> convert_impl(EVE_REQUIRES(sse2_), logical<wide<T, N>> v, as<logical<U>> tgt) noexcept
 {
-  using out_t         = logical<wide<U, N>>;
-  constexpr auto c_in = categorize<wide<T, N>>();
+  using out_t = logical<wide<U, N>>;
 
   //==============================================================================================
   // For non-wide logical, we only have to convert kmask
@@ -227,24 +226,37 @@ template<signed_integral_scalar_value T, width_type N, signed_integral_scalar_va
     return convert(convert(v, as<logical<downgrade_t<T>>> {}), tgt);
   }
   //==============================================================================================
-  // 16 bits cases
-  else if constexpr( c_in == category::int16x8  && sizeof(U) == 1 ) return _mm_packs_epi16(v, v);
-  else if constexpr( c_in == category::int16x16 && sizeof(U) == 1 ) return _mm_packs_epi16(v.slice(lower_), v.slice(upper_));
-  //==============================================================================================
-  // 32 bits cases
-  else if constexpr( c_in == category::int32x4 && sizeof(U) == 2 ) return _mm_packs_epi32(v, v);
-  else if constexpr( c_in == category::int32x8 && sizeof(U) == 2 ) return _mm_packs_epi32(v.slice(lower_), v.slice(upper_));
-  //==============================================================================================
-  // Aggregated inputs are converted per half
-  else if constexpr( aggregated_abi<wide<T, N>> )
+  // 16->8, 32->16: saturated packs are exact on masks
+  else if constexpr( sizeof(T) / sizeof(U) == 2 && sizeof(T) <= 4 )
   {
-    return out_t {convert(v.slice(lower_), tgt), convert(v.slice(upper_), tgt)};
+    auto packs = [](auto l, auto h)
+    {
+      constexpr bool ymm = sizeof(l) == 32;
+      if      constexpr( sizeof(T) == 2 && ymm ) return _mm256_permute4x64_epi64(_mm256_packs_epi16(l, h), 0xD8);
+      else if constexpr( sizeof(T) == 4 && ymm ) return _mm256_permute4x64_epi64(_mm256_packs_epi32(l, h), 0xD8);
+      else if constexpr( sizeof(T) == 2        ) return _mm_packs_epi16(l, h);
+      else                                       return _mm_packs_epi32(l, h);
+    };
+
+    constexpr auto in_bytes  = sizeof(T) * N;
+    constexpr bool merge_ymm = in_bytes == 64 && current_api >= avx2;
+
+    if constexpr( aggregated_abi<out_t> || (in_bytes == 64 && !merge_ymm) )
+    {
+      return out_t {convert(v.slice(lower_), tgt), convert(v.slice(upper_), tgt)};
+    }
+    else if constexpr( in_bytes > 16 ) return packs(v.slice(lower_).storage(), v.slice(upper_).storage());
+    else                               return packs(v.storage(), v.storage());
   }
   //==============================================================================================
   // Common cases for 8->16, 16->32, 32->64
-  else if constexpr( sizeof(U) / sizeof(T) == 2 )
+  else if constexpr( sizeof(U) / sizeof(T) == 2 && current_api < avx2 )
   {
-    return bit_cast(interleave_shuffle(v, v), as<out_t> {});
+    if constexpr( aggregated_abi<wide<T, N>> )
+    {
+      return out_t {convert(v.slice(lower_), tgt), convert(v.slice(upper_), tgt)};
+    }
+    else return bit_cast(interleave_shuffle(v, v), as<out_t> {});
   }
   //==============================================================================================
   // All other cases convert the bits as integers
