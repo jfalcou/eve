@@ -15,10 +15,12 @@
 EVE_NAMESPACE::_
 {
   template<callable_options O, typename T, width_type N, integral_scalar_value S>
-   wide<T, N> shl_(EVE_REQUIRES(vmx_), O const&, wide<T, N> v, wide<S, N> s) noexcept
-    requires ppc_abi<abi_t<T, N>>
+  wide<T, N> shl_(EVE_REQUIRES(vmx_), O const& opts, wide<T, N> v, wide<S, N> s) noexcept
+  requires ppc_abi<abi_t<T, N>>
   {
-    return vec_sl(v.storage(), convert(s, as<as_integer_t<T, unsigned>>{}).storage());
+    if constexpr( sizeof(T) == 8 && !(current_api >= vsx_2_07) )
+      return shl.behavior(cpu_ {}, opts, v, s);
+    else return vec_sl(v.storage(), convert(s, as<as_integer_t<T, unsigned>> {}).storage());
   }
 
   template<callable_options O, typename T, width_type N, integral_scalar_value S>

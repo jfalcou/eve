@@ -77,6 +77,63 @@ jobs:
           ctest --output-on-failure -j 4 --timeout 3600 -R "${{ matrix.chunk.tests }}"
 
   ##################################################################################################
+  ## PPC Tests on POWER7 and POWER9, under qemu
+  ##################################################################################################
+  ppc-isa:
+    needs: gate
+    name: ppc-isa (${{ matrix.cfg.comp }}, ${{ matrix.cfg.cpu }})
+    runs-on: ubuntu-latest
+    container: ${{ needs.gate.outputs.run == 'true' && fromJSON('{"image":"ghcr.io/jfalcou/compilers:v10","options":"-u root"}') || '' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        cfg:
+        - { comp: gcc, arch: ppc64, cpu: power7, opts: -Wno-psabi -mcpu=power7 }
+        - { comp: gcc, arch: ppc64, cpu: power9, opts: -Wno-psabi -mcpu=power9 }
+    env:
+      QEMU_CPU: ${{ matrix.cfg.cpu }}
+      TARGETS: >-
+            unit.api.compress.compress_wide_diff_logicals.exe unit.api.regular.combine.exe
+            unit.api.regular.interleave.exe unit.api.regular.shuffle.slide_left.exe
+            unit.api.regular.shuffle.slide_right.exe unit.api.regular.shuffle_v2.shuffle_l2.exe
+            unit.api.regular.shuffle_v2.shuffle_l3.exe unit.api.regular.swizzle.broadcast.exe
+            unit.api.translation.load.exe unit.api.translation.slicecombine.exe unit.api.translation.store.exe
+            unit.arch.top_bits.exe unit.internals.compress_mask_num.exe unit.internals.to_logical.exe
+            unit.core.abs.exe unit.core.add.exe unit.core.all.exe unit.core.any.exe unit.core.average.exe
+            unit.core.bit_and.exe unit.core.bit_andnot.exe unit.core.bit_not.exe unit.core.bit_notand.exe
+            unit.core.bit_or.exe unit.core.bit_select.exe unit.core.bit_shr.exe unit.core.bit_xor.exe
+            unit.core.ceil.exe unit.core.convert.to_double.exe unit.core.convert.to_float.exe
+            unit.core.convert.to_int32.exe unit.core.convert.to_int64.exe unit.core.convert.to_uint16.exe
+            unit.core.div.exe unit.core.floor.exe unit.core.fma.exe unit.core.fms.exe unit.core.if_else.exe
+            unit.core.is_equal.exe unit.core.is_less.exe unit.core.is_less_equal.exe
+            unit.core.is_not_equal.exe unit.core.lookup.exe unit.core.max.exe unit.core.min.exe
+            unit.core.mul.exe unit.core.nearest.exe unit.core.rec.exe unit.core.rsqrt.exe unit.core.shl.exe
+            unit.core.shr.exe unit.core.sqrt.exe unit.core.sub.exe unit.core.trunc.exe
+    steps:
+      - name: Fetch current branch
+        if: needs.gate.outputs.run == 'true'
+        uses: actions/checkout@v6
+      - name: Prepare EVE with ${{ matrix.cfg.comp }} @ ${{ matrix.cfg.arch }} with ${{ matrix.cfg.opts }}
+        if: needs.gate.outputs.run == 'true'
+        run:  |
+          mkdir build
+          cd build
+          cmake ..  -G Ninja -DEVE_TEST_LOT=family -DEVE_OPTIONS="${{ matrix.cfg.opts }}" \
+                    -DCMAKE_TOOLCHAIN_FILE=../cmake/toolchain/${{ matrix.cfg.comp }}.${{ matrix.cfg.arch }}.cmake
+      - name: Compile the PPC units
+        if: needs.gate.outputs.run == 'true'
+        run:  |
+          cd build
+          ninja $TARGETS -j 4
+      - name: Run the PPC units
+        if: needs.gate.outputs.run == 'true'
+        shell: bash
+        run:  |
+          cd build
+          tests=$(for t in $TARGETS; do b=${t%.exe}; printf '^%s\\.|' "${b//./\\.}"; done)
+          ctest --output-on-failure --no-tests=error -j 4 --timeout 3600 -R "${tests%|}"
+
+  ##################################################################################################
   ## RISC-V Targets
   ##################################################################################################
   riscv:

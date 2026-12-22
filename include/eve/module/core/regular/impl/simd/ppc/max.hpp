@@ -20,9 +20,9 @@ template<arithmetic_scalar_value T, width_type N, callable_options O>
                                 wide<T, N> const &v0,
                                 wide<T, N> const &v1) noexcept requires ppc_abi<abi_t<T, N>>
 {
-   if constexpr(O::contains(numeric) || O::contains(pedantic))
-      return max_(EVE_TARGETS(cpu_), opts, v0, v1);
-    else
-      return vec_max(v0.storage(), v1.storage());
+  if constexpr( O::contains(numeric) || O::contains(pedantic)
+                || (std::integral<T> && sizeof(T) == 8 && !(current_api >= vsx_2_07)) )
+    return max.behavior(cpu_ {}, opts, v0, v1);
+  else return vec_max(v0.storage(), v1.storage());
 }
 }
