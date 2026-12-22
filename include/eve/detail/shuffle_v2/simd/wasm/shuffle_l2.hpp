@@ -23,7 +23,7 @@ EVE_NAMESPACE::_
       constexpr auto           idxs = idxm::replace_we(idxm::expand_group<G>(Idxs), -1);
       constexpr std::ptrdiff_t card = wasm_128_::bytes / sizeof(T);
 
-      if( i >= std::ssize(idxs) ) return i;
+      if( i >= std::ssize(idxs) ) return std::ptrdiff_t {-1};
       return idxs[i] < N ? idxs[i] : idxs[i] - N + card;
     };
 
