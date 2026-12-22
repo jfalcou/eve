@@ -109,25 +109,14 @@ template<scalar_value T, scalar_value U, width_type N>
   }
   else if constexpr( sizeof(U) > sizeof(T) )
   {
-    if constexpr( aggregated_abi<wide<T, N>> )
-    {
-      return out_t {convert(v.slice(lower_), tgt), convert(v.slice(upper_), tgt)};
-    }
-    else if constexpr( aggregated_abi<out_t> )
+    if constexpr( aggregated_abi<out_t> )
     {
       using h_t = logical<wide<U, N / 2>>;
       return out_t {h_t {svunpklo_b(v)}, h_t {svunpkhi_b(v)}};
     }
     else return svunpklo_b(v);
   }
-  else
-  {
-    if constexpr( aggregated_abi<out_t> )
-    {
-      return out_t {convert(v.slice(lower_), tgt), convert(v.slice(upper_), tgt)};
-    }
-    else if constexpr( aggregated_abi<wide<T, N>> ) return svuzp1_b8(v.slice(lower_), v.slice(upper_));
-    else                                            return svuzp1_b8(v, v);
-  }
+  else if constexpr( aggregated_abi<wide<T, N>> ) return svuzp1_b8(v.slice(lower_), v.slice(upper_));
+  else                                            return svuzp1_b8(v, v);
 }
 }
