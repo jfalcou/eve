@@ -7,6 +7,7 @@
 //==================================================================================================
 #pragma once
 
+#include <eve/module/core/regular/convert.hpp>
 #include <eve/module/core/regular/logical_and.hpp>
 
 EVE_NAMESPACE::_
@@ -17,7 +18,11 @@ EVE_NAMESPACE::_
                               wide<T, N> v,
                               logical<wide<U, N>> mask) noexcept
   {
-    if constexpr( !match_option<condition_key, O, ignore_none_> )
+    if constexpr( !std::same_as<T, U> )
+    {
+      return compress_using_native[opts](v, convert(mask, as<logical<T>>{}));
+    }
+    else if constexpr( !match_option<condition_key, O, ignore_none_> )
     {
       return compress_using_native(v, mask && opts[condition_key].mask(as(mask)));
     }

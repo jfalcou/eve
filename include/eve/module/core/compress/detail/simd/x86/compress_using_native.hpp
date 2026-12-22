@@ -7,7 +7,6 @@
 //==================================================================================================
 #pragma once
 
-#include <eve/module/core/compress/detail/compress_using_bmi.hpp>
 #include <eve/module/core/regular/bit_cast.hpp>
 #include <eve/module/core/regular/convert.hpp>
 #include <eve/module/core/regular/count_true.hpp>
@@ -67,7 +66,6 @@ EVE_NAMESPACE::_
       auto [ml, mh] = mask.slice();
       return kumi::cat(compress_avx512_impl(l, ml), compress_avx512_impl(h, mh));
     }
-    else if constexpr ( N == 16 && !x86_use_zmm ) return compress_using_bmi(v, mask);
     else
     {
       kumi::tuple cur {do_compress_avx512(v, mask), count_true(mask)};
@@ -75,11 +73,11 @@ EVE_NAMESPACE::_
     }
   }
 
-  template<callable_options O, typename T, typename U, width_type N>
+  template<callable_options O, typename T, width_type N>
   auto compress_using_native_(EVE_REQUIRES(avx512_),
                               O const& opts,
                               wide<T, N> v,
-                              logical<wide<U, N>> mask) noexcept
+                              logical<wide<T, N>> mask) noexcept
     requires x86_abi<abi_t<T, N>>
   {
     return compress_avx512_impl(v, top_bits {mask, opts[condition_key]});

@@ -54,20 +54,6 @@ EVE_NAMESPACE::_
     return {kumi::tuple {res, o}};
   }
 
-  /*
-   * If we are going to split masks, it is better to convert them up first.
-   * Convert is quite cheap and then the split will be trivial.
-   */
-  template<typename T, width_type N, typename U>
-  auto compress_widen_mask(logical<wide<U, N>> mask, as<wide<T, N>>) noexcept
-  {
-    constexpr std::ptrdiff_t len = compress_len_for<wide<T, N>>();
-    constexpr std::size_t    w   = sizeof(U) * max_native_width_v<U> / len;
-
-    if constexpr( N == len || sizeof(U) >= w ) return mask;
-    else return convert(mask, as<logical<make_integer_t<w, unsigned>>>{});
-  }
-
   template<callable_options O, simd_value T, logical_simd_value L>
   auto compress_impl(O const& opts, T v, L mask) noexcept
   {
@@ -76,18 +62,16 @@ EVE_NAMESPACE::_
 
     auto c = opts[condition_key];
 
-    constexpr bool use_native = current_api >= avx512 || current_api >= sve || current_api >= rvv;
+    constexpr bool has_native = current_api >= avx512 || current_api >= sve || current_api >= rvv;
+    constexpr bool prefer_bmi_over_native =
+      current_api >= avx512 && !x86_use_zmm && sizeof(e_t) == 1 && T::size() >= 16;
+    constexpr bool use_native = has_native && !prefer_bmi_over_native;
     constexpr bool use_bmi    = T::size() >= 4 && x86_supports_bmi_well;
     constexpr bool use_switch = current_api < ssse3;
 
     if constexpr( has_plain_translation<element_type_t<T>> )
     {
-      auto translate_back = [](auto chunk)
-      {
-        auto [part, count] = chunk;
-        return kumi::tuple{translate_into(part, as<compress_wide_for<T>>{}), count};
-      };
-      return kumi::map(translate_back, compress[c](translate(v), mask));
+      return compress_bit_cast_elements(compress[c](translate(v), mask), as(v));
     }
     else if constexpr( C::is_complete && !C::is_inverted )
     {
@@ -102,21 +86,16 @@ EVE_NAMESPACE::_
     }
     else if constexpr( std::signed_integral<e_t> )
     {
-      auto to_signed = [](auto chunk)
-      {
-        auto [part, count] = chunk;
-        return kumi::tuple{bit_cast(part, as<as_wide_t<e_t, decltype(part)::size()>>{}), count};
-      };
-      return kumi::map(to_signed, compress[c](bit_cast(v, as<as_uinteger_t<T>>{}), mask));
+      return compress_bit_cast_elements(compress[c](bit_cast(v, as<as_uinteger_t<T>>{}), mask), as(v));
     }
     else if constexpr( logical_simd_value<T> )
     {
       return kumi::map(compress_bits_to_logical<T>{}, compress[c](v.bits(), mask));
     }
-    else if constexpr( use_native ) return compress_using_native[c](v, compress_widen_mask(mask, as(v)));
+    else if constexpr( use_native ) return compress_using_native[c](v, mask);
     else if constexpr( use_bmi    ) return compress_using_bmi(v, top_bits {mask, c});
-    else if constexpr( use_switch ) return compress_using_switch[c](v, compress_widen_mask(mask, as(v)));
-    else                            return compress_using_masks[c](v, compress_widen_mask(mask, as(v)));
+    else if constexpr( use_switch ) return compress_using_switch[c](v, mask);
+    else                            return compress_using_masks[c](v, mask);
   }
 
   template<callable_options O, simd_value T, logical_simd_value L>
