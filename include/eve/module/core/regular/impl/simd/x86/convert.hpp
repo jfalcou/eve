@@ -209,7 +209,7 @@ template<signed_integral_scalar_value T, width_type N, signed_integral_scalar_va
   // 16->8, 32->16: saturated packs are exact on masks
   else if constexpr( sizeof(T) / sizeof(U) == 2 && sizeof(T) <= 4 )
   {
-    if constexpr( sizeof(T) * N == 64 && current_api < avx2 )
+    if constexpr( current_api == avx && aggregated_abi<wide<T, N>> )
     {
       return out_t {convert(v.slice(lower_), tgt), convert(v.slice(upper_), tgt)};
     }
