@@ -32,14 +32,6 @@ EVE_NAMESPACE::_
     else return svcompact(convert(mask, as<logical<T>>{}), v);
   }
 
-  template<typename T, width_type N> constexpr bool compress_sve_should_split()
-  {
-    // We can compress 1 full register of at least 4 bytes elements.
-    if (sizeof(T) == 1U                   ) return N > eve::max_native_width_v<std::int32_t> / 4;
-    if (sizeof(T) == 2U || sizeof(T) == 8U) return N > eve::max_native_width_v<std::int32_t> / 2;
-    return N > eve::max_native_width_v<std::int32_t>;
-  }
-
   template<callable_options O, typename T, typename U, width_type N>
   auto compress_using_native_(EVE_REQUIRES(sve_),
                               O const& opts,
@@ -53,7 +45,7 @@ EVE_NAMESPACE::_
     {
       return compress_using_native(v, mask && opts[condition_key].mask(as(mask)));
     }
-    else if constexpr ( compress_sve_should_split<T, N>() )
+    else if constexpr ( N > eve::max_native_width_v<std::int32_t> )
     {
       auto [lo, hi]   = v.slice();
       auto [mlo, mhi] = mask.slice();

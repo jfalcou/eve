@@ -27,12 +27,7 @@ EVE_NAMESPACE::_
 
     if( current_api >= sve )
     {
-      std::ptrdiff_t words = max_native_width_v<std::int32_t>;
-
-      if( sizeof(T) == 8 ) return words / 2;
-      if( sizeof(T) == 4 ) return words;
-      if( sizeof(T) == 2 ) return words / 2;
-      return words / 4;
+      return sizeof(T) == 8 ? max_native_width_v<T> : max_native_width_v<std::int32_t>;
     }
 
     if( current_api >= avx512 && x86_use_zmm ) return sizeof(T) == 8 ? 8 : 16;
