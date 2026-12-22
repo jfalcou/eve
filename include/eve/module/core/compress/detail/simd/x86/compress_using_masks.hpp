@@ -161,7 +161,7 @@ EVE_NAMESPACE::_
 
       auto [shuffled_lo, shuffled_hi] = compress_using_masks_shuffle_16{lo_idx, hi_idx}(v);
 
-      return kumi::tuple{ kumi::tuple{shuffled_lo, lo_count}, kumi::tuple{ shuffled_hi, hi_count } };
+      return kumi::array{ kumi::tuple{shuffled_lo, static_cast<std::ptrdiff_t>(lo_count)}, kumi::tuple{ shuffled_hi, static_cast<std::ptrdiff_t>(hi_count) } };
     }
   }
 

@@ -23,14 +23,11 @@ EVE_NAMESPACE::_
                               wide<T, N> v,
                               logical<wide<U, N>> mask) noexcept
   {
-    constexpr bool like_aggregate = aggregated_abi<wide<T, N>> || aggregated_abi<wide<U, N>> || N > 8;
+    constexpr bool like_aggregate = aggregated_abi<wide<T, N>> || N > 8;
 
-    if constexpr ( C::is_complete && !C::is_inverted )
-    {
-      kumi::tuple cur{ v, (std::ptrdiff_t) 0 };
-      return kumi::tuple<decltype(cur)> { cur };
-    }
-    else if constexpr ( like_aggregate && !C::is_complete )
+    static_assert(!C::is_complete || C::is_inverted, "compress_using_switch: ignore_all has to be handled by the caller");
+
+    if constexpr ( like_aggregate && !C::is_complete )
     {
       mask = mask && c.mask(as(mask));
 
@@ -55,8 +52,8 @@ EVE_NAMESPACE::_
 
       if constexpr ( N == 1 )
       {
-        kumi::tuple cur{ v, (std::ptrdiff_t) mmask & 1 };
-        return kumi::tuple<decltype(cur)> { cur };
+        kumi::tuple cur{ v, static_cast<std::ptrdiff_t>(mmask & 1) };
+        return kumi::array{ cur };
       }
       else if constexpr ( N == 2 )
       {
@@ -64,7 +61,7 @@ EVE_NAMESPACE::_
         std::ptrdiff_t count = mmask & 1;
         count += (mmask & 2) >> 1;
         kumi::tuple cur { v, count };
-        return kumi::tuple<decltype(cur)> { cur };
+        return kumi::array{ cur };
       }
       else if constexpr ( N == 4 )
       {
@@ -89,9 +86,9 @@ EVE_NAMESPACE::_
         }
         count += last_set ? 1 : 0;
 
-        kumi::tuple cur { v, count };
+        kumi::tuple cur { v, static_cast<std::ptrdiff_t>(count) };
 
-        return kumi::tuple<decltype(cur)> { cur };
+        return kumi::array{ cur };
       }
       else if constexpr ( N == 8 )
       {
@@ -133,10 +130,10 @@ EVE_NAMESPACE::_
 
         auto [l, h] = v.slice();
 
-        kumi::tuple l_half { l, count1 + last_set1 };
-        kumi::tuple h_half { h, count2 + last_set2 };
+        kumi::tuple l_half { l, static_cast<std::ptrdiff_t>(count1 + last_set1) };
+        kumi::tuple h_half { h, static_cast<std::ptrdiff_t>(count2 + last_set2) };
 
-        return kumi::tuple{ l_half, h_half };
+        return kumi::array{ l_half, h_half };
       }
     }
   }

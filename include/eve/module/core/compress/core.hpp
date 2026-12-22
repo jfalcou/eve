@@ -9,4 +9,5 @@
 
 #include <eve/module/core/compress/compress.hpp>
 #include <eve/module/core/compress/compress_copy.hpp>
+#include <eve/module/core/compress/compress_meta.hpp>
 #include <eve/module/core/compress/compress_store.hpp>
