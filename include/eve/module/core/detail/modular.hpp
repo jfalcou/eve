@@ -11,6 +11,8 @@
 #include <eve/module/core/decorator/core.hpp>
 #include <eve/module/core/constant/one.hpp>
 
+#include <iosfwd>
+
 EVE_NAMESPACE
 {
   //  ============================================================================================
@@ -18,7 +20,8 @@ EVE_NAMESPACE
 
    struct default_mod
   {
-    friend std::ostream& operator<<(std::ostream& os, default_mod const&) { return os << "1"; }
+    template<typename C, typename Ct>
+    friend auto& operator<<(std::basic_ostream<C, Ct>& os, default_mod const&) { return os << "1"; }
   };
 
   template<typename Value>
@@ -31,7 +34,8 @@ EVE_NAMESPACE
       else                                          return type(value_);
     }
 
-    template<typename OS> friend OS& operator<<(OS& os, mod_value const& v)
+    template<typename C, typename Ct>
+    friend auto& operator<<(std::basic_ostream<C, Ct>& os, mod_value const& v)
     {
       return os << v.value_;
     }

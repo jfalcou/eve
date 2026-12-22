@@ -12,6 +12,8 @@
 #include <eve/module/core/regular/dot.hpp>
 #include <eve/module/core/decorator/core.hpp>
 
+#include <iosfwd>
+
 EVE_NAMESPACE
 {
 
@@ -30,8 +32,8 @@ EVE_NAMESPACE
       T covariance       = T(0);
     };
 
-    template < typename T>
-    std::ostream& operator << (std::ostream& os,welford_covariance_result<T> const & v){
+    template<typename C, typename Ct, typename T>
+    auto& operator<<(std::basic_ostream<C, Ct>& os, welford_covariance_result<T> const& v){
       os << '[' << ".averagex = " << v.averagex << ", .averagey = " << v.averagey << ", .count = " << v.count<< ", .covariance = " << v.covariance << "]";
       return os;
     }
