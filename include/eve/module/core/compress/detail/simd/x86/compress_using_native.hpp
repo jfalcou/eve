@@ -8,6 +8,7 @@
 #pragma once
 
 #include <eve/module/core/compress/detail/compress_using_bmi.hpp>
+#include <eve/module/core/regular/bit_cast.hpp>
 #include <eve/module/core/regular/convert.hpp>
 #include <eve/module/core/regular/count_true.hpp>
 
@@ -34,6 +35,11 @@ EVE_NAMESPACE::_
     else if constexpr ( match(c, category::int64x2  , category::uint64x2 ) ) return _mm_maskz_compress_epi64   (m, v);
     else if constexpr ( match(c, category::int64x4  , category::uint64x4 ) ) return _mm256_maskz_compress_epi64(m, v);
     else if constexpr ( match(c, category::int64x8  , category::uint64x8 ) ) return _mm512_maskz_compress_epi64(m, v);
+    else if constexpr ( match(c, category::float16) )
+    {
+      auto bits = bit_cast(v, as<wide<std::uint16_t, N>>{});
+      return bit_cast(do_compress_avx512(bits, mask), as(v));
+    }
     else
     {
       auto widened    = eve::convert(v, eve::as<std::uint32_t>{});
