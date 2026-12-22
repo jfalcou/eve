@@ -118,3 +118,14 @@ TTS_CASE_WITH("Check saturated eve::convert lane order", eve::test::simd::all_ty
   TTS_EQUAL(eve::convert[eve::saturated](a0, tgt),
             tts::map([tgt](auto e) { return eve::convert[eve::saturated](e, tgt); }, a0));
 };
+
+TTS_CASE_WITH("convert[saturated] of a 512-bit source returns the scalar conversion of each lane",
+              (tts::types<eve::wide<std::int16_t, 32>, eve::wide<std::uint16_t, 32>,
+                          eve::wide<std::int32_t, 16>, eve::wide<std::uint32_t, 16>>),
+              tts::randoms(eve::valmin, eve::valmax))
+<typename T>(T const& a0)
+{
+  constexpr auto tgt = eve::as<std::int8_t>();
+  TTS_EQUAL(eve::convert[eve::saturated](a0, tgt),
+            tts::map([tgt](auto e) { return eve::convert[eve::saturated](e, tgt); }, a0));
+};
