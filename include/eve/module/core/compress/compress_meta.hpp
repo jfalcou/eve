@@ -105,7 +105,9 @@ EVE_NAMESPACE::_
     kumi::tuple<To, std::ptrdiff_t> operator()(kumi::tuple<From, std::ptrdiff_t> chunk) const noexcept
     {
       auto [part, count] = chunk;
-      return {bit_cast(convert(part, as<as_uinteger_t<element_type_t<To>>> {}), as<To> {}), count};
+      auto bits    = bit_cast(part, as<as_uinteger_t<From>> {});
+      auto resized = convert(bits, as<as_uinteger_t<element_type_t<To>>> {});
+      return {bit_cast(resized, as<To> {}), count};
     }
   };
 
