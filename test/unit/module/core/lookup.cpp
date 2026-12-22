@@ -30,6 +30,27 @@ TTS_CASE_WITH("Check eve::lookup behavior on arithmetic wide",
   TTS_EQUAL(eve::lookup(logical_data, indexes), lref);
 };
 
+TTS_CASE_TPL("eve::lookup on a 512-bit wide returns the element each index lane selects",
+             tts::types<eve::wide<std::int8_t, 64>,
+                        eve::wide<std::uint16_t, 32>,
+                        eve::wide<float, 16>,
+                        eve::wide<double, 8>>)
+<typename T>(tts::type<T>)
+{
+  using v_t = eve::element_type_t<T>;
+  using i_t = eve::as_integer_t<T, signed>;
+
+  T   data {[](auto i, auto) { return static_cast<v_t>(i + 1); }};
+  i_t reversed {[](auto i, auto c) { return i % 3 ? c - i - 1 : -1; }};
+  i_t swapped {[](auto i, auto c) { return i % 3 == 1 ? -1 : (i + c / 2) % c; }};
+
+  auto ref = [&](i_t idx)
+  { return T {[&](auto i, auto) { return idx.get(i) < 0 ? v_t {} : data.get(idx.get(i)); }}; };
+
+  TTS_EQUAL(eve::lookup(data, reversed), ref(reversed));
+  TTS_EQUAL(eve::lookup(data, swapped), ref(swapped));
+};
+
 template<typename T> using tuple_t = kumi::tuple<std::int8_t, T, double>;
 
 //==================================================================================================

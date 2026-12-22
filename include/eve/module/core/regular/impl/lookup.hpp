@@ -48,7 +48,7 @@ EVE_NAMESPACE::_
         apply<half>([&, lx = idx.slice(lower_)](auto... v)
                     { (data.set(v, (cond.get(v) ? a.get(lx.get(v)) : T {})), ...); });
         apply<half>([&, hx = idx.slice(upper_)](auto... v)
-                    { (data.set(v + half, (cond.get(v) ? a.get(hx.get(v)) : T {})), ...); });
+                    { (data.set(v + half, (cond.get(v + half) ? a.get(hx.get(v)) : T {})), ...); });
       }
       else
       {
