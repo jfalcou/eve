@@ -128,6 +128,11 @@ EVE_NAMESPACE::_
         {
           return bit_cast(v0, as<out_t> {});
         }
+        else if constexpr (aggregated_abi<In> && aggregated_abi<out_t>)
+        {
+          // Both halves of the input map to the matching halves of the output
+          return out_t {eve::convert(v0.slice(lower_), tgt), eve::convert(v0.slice(upper_), tgt)};
+        }
         else if constexpr (std::is_unsigned_v<in_ea_t> || floating_scalar_value<in_ea_t>)
         {
           using i_t = as<logical<wide<as_integer_t<in_ea_t, signed>, In::size()>>>;

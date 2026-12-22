@@ -241,7 +241,7 @@ template<signed_integral_scalar_value T, width_type N, signed_integral_scalar_va
     constexpr auto in_bytes  = sizeof(T) * N;
     constexpr bool merge_ymm = in_bytes == 64 && current_api >= avx2;
 
-    if constexpr( aggregated_abi<out_t> || (in_bytes == 64 && !merge_ymm) )
+    if constexpr( in_bytes == 64 && !merge_ymm )
     {
       return out_t {convert(v.slice(lower_), tgt), convert(v.slice(upper_), tgt)};
     }
@@ -252,11 +252,7 @@ template<signed_integral_scalar_value T, width_type N, signed_integral_scalar_va
   // Common cases for 8->16, 16->32, 32->64
   else if constexpr( sizeof(U) / sizeof(T) == 2 && current_api < avx2 )
   {
-    if constexpr( aggregated_abi<wide<T, N>> )
-    {
-      return out_t {convert(v.slice(lower_), tgt), convert(v.slice(upper_), tgt)};
-    }
-    else return bit_cast(interleave_shuffle(v, v), as<out_t> {});
+    return bit_cast(interleave_shuffle(v, v), as<out_t> {});
   }
   //==============================================================================================
   // All other cases convert the bits as integers
