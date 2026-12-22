@@ -32,16 +32,11 @@ template<arithmetic_scalar_value In, width_type N, arithmetic_scalar_value Out>
       auto [low, high] = v0.slice();
       return _mm_packs_epi16(low, high);
     }
-    else if constexpr (N == 8)
+    else
     {
       wide<Out, 2 * N> tmp = _mm_packs_epi16(v0, v0);
       auto [low, hi]                    = tmp.slice();
       return low;
-    }
-    else if constexpr (N <= 8)
-    {
-      // emulated fallback
-      return convert_saturated(EVE_TARGETS(cpu_), v0, tgt);
     }
   }
   else if constexpr (std::is_same_v<In, int32_t> && std::is_same_v<Out, int16_t> && (N <= 8))
@@ -51,16 +46,11 @@ template<arithmetic_scalar_value In, width_type N, arithmetic_scalar_value Out>
       auto [low, high] = v0.slice();
       return _mm_packs_epi32(low, high);
     }
-    else if constexpr (N == 4)
+    else
     {
       wide<Out, 2 * N> tmp = _mm_packs_epi32(v0, v0);
       auto [low, hi]       = tmp.slice();
       return low;
-    }
-    else if constexpr (N <= 4)
-    {
-      // emulated fallback
-      return convert_saturated(EVE_TARGETS(cpu_), v0, tgt);
     }
   }
   else if constexpr (std::is_same_v<In, int16_t> && std::is_same_v<Out, uint8_t> && (N <= 16))
@@ -70,16 +60,11 @@ template<arithmetic_scalar_value In, width_type N, arithmetic_scalar_value Out>
       auto [low, high] = v0.slice();
       return _mm_packus_epi16(low, high);
     }
-    else if constexpr (N == 8)
+    else
     {
       wide<Out, 2 * N> tmp = _mm_packus_epi16(v0, v0);
       auto [low, hi]       = tmp.slice();
       return low;
-    }
-    else if constexpr (N <= 8)
-    {
-      // emulated fallback
-      return convert_saturated(EVE_TARGETS(cpu_), v0, tgt);
     }
   }
   else if constexpr (std::is_same_v<In, int32_t> && std::is_same_v<Out, uint16_t> && (N <= 8) && (current_api >= sse4_1))
@@ -89,16 +74,11 @@ template<arithmetic_scalar_value In, width_type N, arithmetic_scalar_value Out>
       auto [low, high] = v0.slice();
       return _mm_packus_epi32(low, high);
     }
-    else if constexpr (N == 4)
+    else
     {
       wide<Out, 2 * N> tmp = _mm_packus_epi32(v0, v0);
       auto [low, hi]       = tmp.slice();
       return low;
-    }
-    else
-    {
-      // emulated fallback
-      return convert_saturated(EVE_TARGETS(cpu_), v0, tgt);
     }
   }
   else
@@ -229,24 +209,7 @@ template<signed_integral_scalar_value T, width_type N, signed_integral_scalar_va
   // 16->8, 32->16: saturated packs are exact on masks
   else if constexpr( sizeof(T) / sizeof(U) == 2 && sizeof(T) <= 4 )
   {
-    auto packs = [](auto l, auto h)
-    {
-      constexpr bool ymm = sizeof(l) == 32;
-      if      constexpr( sizeof(T) == 2 && ymm ) return _mm256_permute4x64_epi64(_mm256_packs_epi16(l, h), 0xD8);
-      else if constexpr( sizeof(T) == 4 && ymm ) return _mm256_permute4x64_epi64(_mm256_packs_epi32(l, h), 0xD8);
-      else if constexpr( sizeof(T) == 2        ) return _mm_packs_epi16(l, h);
-      else                                       return _mm_packs_epi32(l, h);
-    };
-
-    constexpr auto in_bytes  = sizeof(T) * N;
-    constexpr bool merge_ymm = in_bytes == 64 && current_api >= avx2;
-
-    if constexpr( in_bytes == 64 && !merge_ymm )
-    {
-      return out_t {convert(v.slice(lower_), tgt), convert(v.slice(upper_), tgt)};
-    }
-    else if constexpr( in_bytes > 16 ) return packs(v.slice(lower_).storage(), v.slice(upper_).storage());
-    else                               return packs(v.storage(), v.storage());
+    return bit_cast(convert[saturated](v.mask(), as<U> {}), as<out_t> {});
   }
   //==============================================================================================
   // Common cases for 8->16, 16->32, 32->64
