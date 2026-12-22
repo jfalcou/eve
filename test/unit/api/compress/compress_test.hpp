@@ -129,6 +129,7 @@ void go_through_everything(T x)
     self(self, i + 1);
     m.set(i, true);
     self(self, i + 1);
+    m.set(i, false);
   };
   test(test, 0);
 }
