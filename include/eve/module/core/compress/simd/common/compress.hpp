@@ -54,20 +54,6 @@ EVE_NAMESPACE::_
     return {kumi::tuple {res, o}};
   }
 
-  /*
-   * If we are going to split masks, it is better to convert them up first.
-   * Convert is quite cheap and then the split will be trivial.
-   */
-  template<typename T, width_type N, typename U>
-  auto compress_widen_mask(logical<wide<U, N>> mask, as<wide<T, N>>) noexcept
-  {
-    constexpr std::ptrdiff_t len = compress_len_for<wide<T, N>>();
-    constexpr std::size_t    w   = sizeof(U) * max_native_width_v<U> / len;
-
-    if constexpr( N == len || sizeof(U) >= w ) return mask;
-    else return convert(mask, as<logical<make_integer_t<w, unsigned>>>{});
-  }
-
   template<callable_options O, simd_value T, logical_simd_value L>
   auto compress_impl(O const& opts, T v, L mask) noexcept
   {
@@ -113,10 +99,10 @@ EVE_NAMESPACE::_
     {
       return kumi::map(compress_bits_to_logical<T>{}, compress[c](v.bits(), mask));
     }
-    else if constexpr( use_native ) return compress_using_native[c](v, compress_widen_mask(mask, as(v)));
+    else if constexpr( use_native ) return compress_using_native[c](v, mask);
     else if constexpr( use_bmi    ) return compress_using_bmi(v, top_bits {mask, c});
-    else if constexpr( use_switch ) return compress_using_switch[c](v, compress_widen_mask(mask, as(v)));
-    else                            return compress_using_masks[c](v, compress_widen_mask(mask, as(v)));
+    else if constexpr( use_switch ) return compress_using_switch[c](v, mask);
+    else                            return compress_using_masks[c](v, mask);
   }
 
   template<callable_options O, simd_value T, logical_simd_value L>
