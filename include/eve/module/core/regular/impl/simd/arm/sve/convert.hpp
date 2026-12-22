@@ -16,6 +16,21 @@
 
 EVE_NAMESPACE::_
 {
+// clang rejects the overloaded svunpklo on a fixed-length svuint8_t as ambiguous with
+// svunpklo(svbool_t)
+template<typename T, width_type N>
+auto sve_unpacklo(wide<T, N> v) noexcept
+{
+  if constexpr( match(categorize<wide<T, N>>(), category::uint8) ) return svunpklo_u16(v);
+  else                                                            return svunpklo(v);
+}
+
+template<typename T, width_type N>
+auto sve_unpackhi(wide<T, N> v) noexcept
+{
+  if constexpr( match(categorize<wide<T, N>>(), category::uint8) ) return svunpkhi_u16(v);
+  else                                                            return svunpkhi(v);
+}
 
 template<scalar_value U, width_type N>
  wide<U, N> convert_impl(EVE_REQUIRES(sve_), wide<float, N> v, as<U> tgt) noexcept
@@ -58,18 +73,40 @@ requires sve_abi<abi_t<float, N>>
   else                                              return convert_impl(EVE_TARGETS(cpu_), v, tgt);
 }
 
-template<scalar_value T, scalar_value U, width_type N>
+template<integral_scalar_value T, integral_scalar_value U, width_type N>
  wide<U, N> convert_impl(EVE_REQUIRES(sve_), wide<T, N> v, as<U> tgt) noexcept
 requires sve_abi<abi_t<T, N>>
 {
-  // TODO: OPTIMIZE
-  return convert_impl(EVE_TARGETS(cpu_), v, tgt);
+  if constexpr( sizeof(U) > 2 * sizeof(T) || sizeof(T) > 2 * sizeof(U) )
+  {
+    return convert_integers_chain(v, tgt);
+  }
+  else if constexpr( aggregated_abi<wide<U, N>> )
+  {
+    using h_t = wide<U, N / 2>;
+    return wide<U, N>{h_t{sve_unpacklo(v)}, h_t{sve_unpackhi(v)}};
+  }
+  else if constexpr( sizeof(T) > sizeof(U) )
+  {
+    auto parts = bit_cast(v, as<wide<U, N * 2>> {});
+    return svuzp1(parts, parts);
+  }
+  else return sve_unpacklo(v);
 }
 
 template<scalar_value T, scalar_value U, width_type N>
- auto convert_impl(EVE_REQUIRES(sve_), logical<wide<T, N>> v, as<logical<U>>) noexcept
+ logical<wide<U, N>> convert_impl(EVE_REQUIRES(sve_), logical<wide<T, N>> v, as<logical<U>> tgt) noexcept
 requires sve_abi<abi_t<T, N>>
 {
-  return to_logical(convert(v.bits(), as<U>{}));
+  if constexpr( sizeof(U) > 2 * sizeof(T) )
+  {
+    return convert(convert(v, as<logical<make_integer_t<sizeof(T) * 2, signed>>> {}), tgt);
+  }
+  else if constexpr( sizeof(T) > 2 * sizeof(U) )
+  {
+    return convert(convert(v, as<logical<make_integer_t<sizeof(T) / 2, signed>>> {}), tgt);
+  }
+  else if constexpr( sizeof(U) > sizeof(T) ) return svunpklo_b(v);
+  else                                       return svuzp1_b8(v, v);
 }
 }
