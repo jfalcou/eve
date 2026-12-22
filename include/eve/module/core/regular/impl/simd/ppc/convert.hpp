@@ -61,11 +61,10 @@ requires ppc_abi<abi_t<T, N>>
   else return map(convert, v, tgt); // fp16
 }
 
-template<unsigned_scalar_value T, width_type N, unsigned_scalar_value U>
+template<signed_integral_scalar_value T, width_type N, signed_integral_scalar_value U>
  logical<wide<U, N>> convert_impl(EVE_REQUIRES(vmx_), logical<wide<T, N>> v, as<logical<U>>) noexcept
 {
-  using s_t = as<wide<std::make_signed_t<T>, N>>;
-  return bit_cast(convert(bit_cast(v, s_t {}), as<std::make_signed_t<U>> {}), as<logical<wide<U, N>>> {});
+  return bit_cast(convert(v.mask(), as<U> {}), as<logical<wide<U, N>>> {});
 }
 
 }
