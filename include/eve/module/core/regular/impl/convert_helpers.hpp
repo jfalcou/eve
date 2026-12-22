@@ -92,29 +92,6 @@ struct maybe_saturated
 };
 
 //================================================================================================
-// logical<->logical default convert implementation
-template<value In, scalar_value Out>
- auto convert_impl(EVE_REQUIRES(cpu_), logical<In> v0, [[maybe_unused]] as<logical<Out>> tgt) noexcept
-{
-  using out_t = as_wide_t<logical<Out>, width_v<In>>;
-
-  if constexpr( aggregated_abi<In> )
-  {
-    // If input is aggregated, we can slice and combine without lose of performance
-    return out_t {eve::convert(v0.slice(lower_), tgt), eve::convert(v0.slice(upper_), tgt)};
-  }
-  else
-  {
-    using s_in_t  = std::make_signed_t<typename logical<In>::bits_type::value_type>;
-    using v_int_t = typename logical<In>::bits_type::template rebind<s_in_t, width_v<out_t>>;
-    using s_out_t = std::make_signed_t<typename logical<Out>::bits_type>;
-
-    // Just convert the bit and bitcast back to the proper output
-    return bit_cast(convert(bit_cast(v0.bits(), as<v_int_t> {}), as<s_out_t> {}), as<out_t> {});
-  }
-}
-
-//================================================================================================
 // wide<->wide convert
 
 //================================================================================================

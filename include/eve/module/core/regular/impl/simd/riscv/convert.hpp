@@ -19,11 +19,15 @@ EVE_NAMESPACE::_
 
 template<value In, scalar_value Out>
  auto
-convert_impl(EVE_REQUIRES(rvv_), logical<In> v, as<logical<Out>>) noexcept
-requires rvv_abi<typename In::abi_type>
+convert_impl(EVE_REQUIRES(rvv_), logical<In> v, as<logical<Out>> tgt) noexcept
 {
   using out_t = as_wide_t<logical<Out>, width_v<In>>;
-  return simd_cast(v, as<out_t> {});
+
+  if constexpr( aggregated_abi<In> || aggregated_abi<out_t> )
+  {
+    return out_t {convert(v.slice(lower_), tgt), convert(v.slice(upper_), tgt)};
+  }
+  else return simd_cast(v, as<out_t> {});
 }
 
 }
