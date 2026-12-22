@@ -13,7 +13,7 @@ var searchData=
   ['common_5ftype_10',['common_type',['../group__eve__algo__common__type.html#ga3ea818c89fdbcd6eac686126f73631f2',1,'eve::algo']]],
   ['common_5fwith_5ftypes_11',['common_with_types',['../group__eve__algo__common__with__types.html#ga6fe08218254b894a318ab2fd1b4b49b7',1,'eve::algo']]],
   ['compare_5fabsolute_12',['compare_absolute',['../group__eve__core__predicates.html#ga583d31b3efe53ae6fb8bf505254fe9a6',1,'eve']]],
-  ['compress_13',['compress',['https://jfalcou.github.io/kumi/group__kumi__compress.html#gaa9d6196838118af0a837160d8bbf532c',1,'kumi::compress'],['https://jfalcou.github.io/kumi/group__kumi__compress.html#gaa9d6196838118af0a837160d8bbf532c',1,'kumi::compress'],['../group__eve__core__compress.html#gafec1baa8724fc7e106d718836053db7c',1,'eve::compress']]],
+  ['compress_13',['compress',['https://jfalcou.github.io/kumi/group__kumi__compress.html#gaa9d6196838118af0a837160d8bbf532c',1,'kumi::compress'],['https://jfalcou.github.io/kumi/group__kumi__compress.html#gaa9d6196838118af0a837160d8bbf532c',1,'kumi::compress'],['../group__eve__core__compress.html#ga5835000c82c2a5a7691798cee821fb17',1,'eve::compress']]],
   ['compress_5fcopy_14',['compress_copy',['../group__eve__core__compress.html#ga8e545371fd605df1555e4cd0b2f62374',1,'eve']]],
   ['compress_5fstore_15',['compress_store',['../group__eve__core__compress.html#ga621a2ba91bb1c5a07e5a51b87ebd5c06',1,'eve']]],
   ['condition_5f_16',['condition_',['../structeve_1_1if__.html#ab95afb50101c2b268a415e4b4bdeb186',1,'eve::if_']]],

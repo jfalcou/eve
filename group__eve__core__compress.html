@@ -122,6 +122,7 @@ $(function(){initNavTree('group__eve__core__compress.html','',''); });
 
 <div class="header">
   <div class="summary">
+<a href="#typedef-members">Typedefs</a> &#124;
 <a href="#var-members">Variables</a>  </div>
   <div class="headertitle"><div class="title">Compress functions <div class="ingroups"><a class="el" href="group__eve__simd.html">EVE</a> &raquo; <a class="el" href="group__eve__functions.html">Functions</a> &raquo; <a class="el" href="group__eve__core.html">Core functions</a></div></div></div>
 </div><!--header-->
@@ -129,18 +130,50 @@ $(function(){initNavTree('group__eve__core__compress.html','',''); });
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Functions that in different way expose <span class="tt">compressing</span> selected elements together to beginning. This is at the core of <span class="tt">remove_if</span>, <span class="tt">copy_if</span> etc. Alternative search keywords: filter, remove, pack</p>
 </div><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
+Typedefs</h2></td></tr>
+<tr class="memitem:gaae7876508e8420b8b451a94ebb886b49" id="r_gaae7876508e8420b8b451a94ebb886b49"><td class="memTemplParams" colspan="2">template&lt;simd_value T&gt; </td></tr>
+<tr class="memitem:gaae7876508e8420b8b451a94ebb886b49 template"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#gaae7876508e8420b8b451a94ebb886b49">eve::compress_result_for</a></td></tr>
+<tr class="memdesc:gaae7876508e8420b8b451a94ebb886b49"><td class="mdescLeft">&#160;</td><td class="mdescRight">The type returned by <a class="el" href="#ga5835000c82c2a5a7691798cee821fb17" title="A low level function to compress one simd value based on a mask.">eve::compress</a> for a simd value of type <span class="tt">T</span>.  <br /></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
-<tr class="memitem:gafec1baa8724fc7e106d718836053db7c" id="r_gafec1baa8724fc7e106d718836053db7c"><td class="memItemLeft">constexpr callable_compress_&#160;</td><td class="memItemRight"><a class="el" href="#gafec1baa8724fc7e106d718836053db7c">eve::compress</a> = {}</td></tr>
-<tr class="memdesc:gafec1baa8724fc7e106d718836053db7c"><td class="mdescLeft">&#160;</td><td class="mdescRight">A low level function to compress one simd value based on a mask.  <br /></td></tr>
+<tr class="memitem:ga5835000c82c2a5a7691798cee821fb17" id="r_ga5835000c82c2a5a7691798cee821fb17"><td class="memItemLeft">constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#ga5835000c82c2a5a7691798cee821fb17">eve::compress</a> = <a class="el" href="group__eve__extensions.html#ga406269d77123b31f9bc18b38b78c8e25">functor</a>&lt;compress_t&gt;</td></tr>
+<tr class="memdesc:ga5835000c82c2a5a7691798cee821fb17"><td class="mdescLeft">&#160;</td><td class="mdescRight">A low level function to compress one simd value based on a mask.  <br /></td></tr>
 <tr class="memitem:ga8e545371fd605df1555e4cd0b2f62374" id="r_ga8e545371fd605df1555e4cd0b2f62374"><td class="memItemLeft">constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#ga8e545371fd605df1555e4cd0b2f62374">eve::compress_copy</a> = _::compress_callable&lt;compress_copy_core&gt; {}</td></tr>
 <tr class="memdesc:ga8e545371fd605df1555e4cd0b2f62374"><td class="mdescLeft">&#160;</td><td class="mdescRight">A function that copies selected elements from source to destination, while compressing them to the left.  <br /></td></tr>
 <tr class="memitem:ga621a2ba91bb1c5a07e5a51b87ebd5c06" id="r_ga621a2ba91bb1c5a07e5a51b87ebd5c06"><td class="memItemLeft">constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#ga621a2ba91bb1c5a07e5a51b87ebd5c06">eve::compress_store</a> = _::compress_callable_no_density&lt;compress_store_core&gt; {}</td></tr>
 <tr class="memdesc:ga621a2ba91bb1c5a07e5a51b87ebd5c06"><td class="mdescLeft">&#160;</td><td class="mdescRight">A function that stores selected elements from an <a class="el" href="concepteve_1_1simd__value.html" title="Specifies that a type is a SIMD type. The concept simd_value&lt;T&gt; is satisfied if and only if T satisfi...">eve::simd_value</a> to an eve::simd_compatible_ptr, while compressing them to the beginning.  <br /></td></tr>
 </table>
+<a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
+<a id="gaae7876508e8420b8b451a94ebb886b49" name="gaae7876508e8420b8b451a94ebb886b49"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaae7876508e8420b8b451a94ebb886b49">&#9670;&#160;</a></span>compress_result_for</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;simd_value T&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#gaae7876508e8420b8b451a94ebb886b49">eve::compress_result_for</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<b>Initial value:</b><div class="fragment"><div class="line"> </div>
+<div class="line"><a class="code hl_structRef" href="https://jfalcou.github.io/kumi/structkumi_1_1array.html">kumi::array&lt;kumi::tuple&lt;_::compress_wide_for&lt;T&gt;</a>, std::ptrdiff_t&gt;,</div>
+<div class="line">            T::size() / _::compress_len_for&lt;T&gt;()&gt;</div>
+<div class="ttc" id="astructkumi_1_1array_html"><div class="ttname"><a href="https://jfalcou.github.io/kumi/structkumi_1_1array.html">kumi::array</a></div></div>
+</div><!-- fragment -->
+<p>The type returned by <a class="el" href="#ga5835000c82c2a5a7691798cee821fb17" title="A low level function to compress one simd value based on a mask.">eve::compress</a> for a simd value of type <span class="tt">T</span>. </p>
+<p><b>Defined in Header</b></p>
+<div class="fragment"><div class="line"><span class="preprocessor">#include &lt;eve/module/core.hpp&gt;</span></div>
+</div><!-- fragment --><dl class="section see"><dt>See also</dt><dd><a class="el" href="#ga5835000c82c2a5a7691798cee821fb17" title="A low level function to compress one simd value based on a mask.">eve::compress</a> </dd></dl>
+
+</div>
+</div>
 <a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
-<a id="gafec1baa8724fc7e106d718836053db7c" name="gafec1baa8724fc7e106d718836053db7c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#gafec1baa8724fc7e106d718836053db7c">&#9670;&#160;</a></span>compress</h2>
+<a id="ga5835000c82c2a5a7691798cee821fb17" name="ga5835000c82c2a5a7691798cee821fb17"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga5835000c82c2a5a7691798cee821fb17">&#9670;&#160;</a></span>compress</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -149,7 +182,7 @@ Variables</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">callable_compress_ eve::compress = {}</td>
+          <td class="memname">auto eve::compress = <a class="el" href="group__eve__extensions.html#ga406269d77123b31f9bc18b38b78c8e25">functor</a>&lt;compress_t&gt;</td>
         </tr>
       </table>
   </td>
@@ -165,12 +198,12 @@ Variables</h2></td></tr>
 </div><!-- fragment --><dl class="section note"><dt>Note</dt><dd>this is very low level function, most likely you are looking for <a class="el" href="#ga8e545371fd605df1555e4cd0b2f62374" title="A function that copies selected elements from source to destination, while compressing them to the le...">eve::compress_copy</a> or <a class="el" href="#ga621a2ba91bb1c5a07e5a51b87ebd5c06" title="A function that stores selected elements from an eve::simd_value to an eve::simd_compatible_ptr,...">eve::compress_store</a>.</dd>
 <dd>
 <ul>
-<li>FIX-1647: <a class="el" href="#gafec1baa8724fc7e106d718836053db7c" title="A low level function to compress one simd value based on a mask.">eve::compress</a> doesn't support <span class="tt"><a class="el" href="structeve_1_1wide.html" title="Wrapper for SIMD registers.">wide</a>&lt;tuple&gt;</span> yet.</li>
 <li>the mask type can be any logical with the same width.</li>
 </ul>
 </dd></dl>
 <p>Compression in simd is moving selected elements to the front of the <a class="el" href="concepteve_1_1simd__value.html" title="Specifies that a type is a SIMD type. The concept simd_value&lt;T&gt; is satisfied if and only if T satisfi...">simd_value</a>. Unfortunately, not for all <span class="tt"><a class="el" href="concepteve_1_1simd__value.html" title="Specifies that a type is a SIMD type. The concept simd_value&lt;T&gt; is satisfied if and only if T satisfi...">simd_value</a></span>, not for all platforms that can be done efficiently. So the operation splits the input into chunks for which it's possible.</p>
-<p>The function performs the following steps: 1) splits the <a class="el" href="concepteve_1_1simd__value.html" title="Specifies that a type is a SIMD type. The concept simd_value&lt;T&gt; is satisfied if and only if T satisfi...">simd_value</a> and mask into chunks, that can be processed in one go. This depends on what instructions are available. 2) Each chunk, gets shuffled in a way that moves selected elements (mask == true) to the front. The tail of the resulting value is unspecified. [a, b, c, d], (false, true, false, true) -&gt; [b, d, <a class="el" href="namespaceeve_1_1__.html">_</a>, <a class="el" href="namespaceeve_1_1__.html">_</a>] 3) For each chunk we also compute how many elements are selected. (in the example - 2). 4) Both shuffled chunk and a number are put in a <span class="tt"><a class="elRef" href="https://jfalcou.github.io/kumi/structkumi_1_1tuple.html">kumi::tuple</a>&lt;<a class="el" href="concepteve_1_1simd__value.html" title="Specifies that a type is a SIMD type. The concept simd_value&lt;T&gt; is satisfied if and only if T satisfi...">simd_value</a>, std::ptrdiff_t&gt;</span> TODO: there is a bug where sometimes it's an <span class="tt">int</span> and not <span class="tt">std::ptrdiff_t</span>. 5) Those chunks are combined together in another tuple.</p>
+<p>The function performs the following steps: 1) splits the <a class="el" href="concepteve_1_1simd__value.html" title="Specifies that a type is a SIMD type. The concept simd_value&lt;T&gt; is satisfied if and only if T satisfi...">simd_value</a> and mask into chunks, that can be processed in one go. This depends on what instructions are available. 2) Each chunk, gets shuffled in a way that moves selected elements (mask == true) to the front. The tail of the resulting value is unspecified. [a, b, c, d], (false, true, false, true) -&gt; [b, d, <a class="el" href="namespaceeve_1_1__.html">_</a>, <a class="el" href="namespaceeve_1_1__.html">_</a>] 3) For each chunk we also compute how many elements are selected. (in the example - 2). 4) Both shuffled chunk and a number are put in a <span class="tt"><a class="elRef" href="https://jfalcou.github.io/kumi/structkumi_1_1tuple.html">kumi::tuple</a>&lt;<a class="el" href="concepteve_1_1simd__value.html" title="Specifies that a type is a SIMD type. The concept simd_value&lt;T&gt; is satisfied if and only if T satisfi...">simd_value</a>, std::ptrdiff_t&gt;</span>. 5) Those chunks are combined together in a <span class="tt"><a class="elRef" href="https://jfalcou.github.io/kumi/structkumi_1_1array.html">kumi::array</a></span>.</p>
+<p>NOTE: compress doesn't support bundles (wides of product types). The reason is that for different types splits into chunks is different, and it is quite inefficient to use smaller chunks than necessary.</p>
 <p>List of people who's work was instrumental for building this:</p><ul>
 <li><span class="tt">@aqrit</span> user on Stack Overflow</li>
 <li>Peter Cordes</li>
@@ -180,17 +213,18 @@ Variables</h2></td></tr>
 <div class="fragment"><div class="line"><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceeve.html">eve</a></div>
 <div class="line">{</div>
 <div class="line">   <span class="keyword">template</span> &lt;simd_value T, logical_simd_value L&gt;</div>
-<div class="line">   <span class="keyword">auto</span> <a class="code hl_variable" href="#gafec1baa8724fc7e106d718836053db7c">compress</a>(T x, L m);                       <span class="comment">// (1)</span></div>
+<div class="line">   <span class="keyword">auto</span> <a class="code hl_variable" href="#ga5835000c82c2a5a7691798cee821fb17">compress</a>(T x, L m) -&gt; <a class="code hl_typedef" href="#gaae7876508e8420b8b451a94ebb886b49">compress_result_for&lt;T&gt;</a>;                  <span class="comment">// (1)</span></div>
 <div class="line"> </div>
 <div class="line">   <span class="keyword">template</span> &lt;<a class="code hl_concept" href="concepteve_1_1relative__conditional__expr.html">relative_conditional_expr</a> C,</div>
 <div class="line">             <a class="code hl_concept" href="concepteve_1_1simd__value.html">simd_value</a> T,</div>
 <div class="line">             <a class="code hl_concept" href="concepteve_1_1logical__simd__value.html">logical_simd_value</a> L&gt;</div>
-<div class="line">   <span class="keyword">auto</span> <a class="code hl_variable" href="#gafec1baa8724fc7e106d718836053db7c">compress</a>[C ignore](T x, L m)              <span class="comment">// (2)</span></div>
+<div class="line">   <span class="keyword">auto</span> <a class="code hl_variable" href="#ga5835000c82c2a5a7691798cee821fb17">compress</a>[C ignore](T x, L m) -&gt; <a class="code hl_typedef" href="#gaae7876508e8420b8b451a94ebb886b49">compress_result_for&lt;T&gt;</a>;       <span class="comment">// (2)</span></div>
 <div class="line">}</div>
 <div class="ttc" id="aconcepteve_1_1logical__simd__value_html"><div class="ttname"><a href="concepteve_1_1logical__simd__value.html">eve::logical_simd_value</a></div><div class="ttdoc">Specify that a type represents a logical SIMD value. The concept logical_simd_value&lt;T&gt; is satisfied i...</div><div class="ttdef"><b>Definition</b> simd.hpp:54</div></div>
 <div class="ttc" id="aconcepteve_1_1relative__conditional__expr_html"><div class="ttname"><a href="concepteve_1_1relative__conditional__expr.html">eve::relative_conditional_expr</a></div><div class="ttdoc">Specifies that a type is a Conditional Expression using relative mask.</div><div class="ttdef"><b>Definition</b> conditional.hpp:52</div></div>
 <div class="ttc" id="aconcepteve_1_1simd__value_html"><div class="ttname"><a href="concepteve_1_1simd__value.html">eve::simd_value</a></div><div class="ttdoc">Specifies that a type is a SIMD type. The concept simd_value&lt;T&gt; is satisfied if and only if T satisfi...</div><div class="ttdef"><b>Definition</b> vectorized.hpp:34</div></div>
-<div class="ttc" id="agroup__eve__core__compress_html_gafec1baa8724fc7e106d718836053db7c"><div class="ttname"><a href="#gafec1baa8724fc7e106d718836053db7c">eve::compress</a></div><div class="ttdeci">constexpr callable_compress_ compress</div><div class="ttdoc">A low level function to compress one simd value based on a mask.</div><div class="ttdef"><b>Definition</b> compress.hpp:89</div></div>
+<div class="ttc" id="agroup__eve__core__compress_html_ga5835000c82c2a5a7691798cee821fb17"><div class="ttname"><a href="#ga5835000c82c2a5a7691798cee821fb17">eve::compress</a></div><div class="ttdeci">constexpr auto compress</div><div class="ttdoc">A low level function to compress one simd value based on a mask.</div><div class="ttdef"><b>Definition</b> compress.hpp:107</div></div>
+<div class="ttc" id="agroup__eve__core__compress_html_gaae7876508e8420b8b451a94ebb886b49"><div class="ttname"><a href="#gaae7876508e8420b8b451a94ebb886b49">eve::compress_result_for</a></div><div class="ttdeci">kumi::array&lt; kumi::tuple&lt; _::compress_wide_for&lt; T &gt;, std::ptrdiff_t &gt;, T::size()/_::compress_len_for&lt; T &gt;()&gt; compress_result_for</div><div class="ttdoc">The type returned by eve::compress for a simd value of type T.</div><div class="ttdef"><b>Definition</b> compress_meta.hpp:85</div></div>
 <div class="ttc" id="anamespaceeve_html"><div class="ttname"><a href="namespaceeve.html">eve</a></div><div class="ttdoc">EVE Main Namespace.</div><div class="ttdef"><b>Definition</b> abi.hpp:32</div></div>
 </div><!-- fragment --><p><b>Parameters</b></p>
 <ul>
@@ -200,7 +234,7 @@ Variables</h2></td></tr>
 </ul>
 <p><b>Return value</b></p>
 <ol type="1">
-<li><span class="tt"><a class="elRef" href="https://jfalcou.github.io/kumi/structkumi_1_1tuple.html">kumi::tuple</a>&lt;<a class="elRef" href="https://jfalcou.github.io/kumi/structkumi_1_1tuple.html">kumi::tuple</a>&lt;<a class="el" href="concepteve_1_1simd__value.html" title="Specifies that a type is a SIMD type. The concept simd_value&lt;T&gt; is satisfied if and only if T satisfi...">simd_value</a>, std::ptrdiff_t&gt;, ...&gt;</span> - tuple of compressed chunks, constructed as described earlier.</li>
+<li><a class="el" href="#gaae7876508e8420b8b451a94ebb886b49" title="The type returned by eve::compress for a simd value of type T.">eve::compress_result_for</a>: <span class="tt"><a class="elRef" href="https://jfalcou.github.io/kumi/structkumi_1_1array.html">kumi::array</a></span> of compressed chunks, constructed as described earlier.</li>
 <li><a class="el" href="conditional.html" title="Conditional operations">The operation is performed conditionally</a>.</li>
 </ol>
 <h2 class="groupheader">Example </h2>
@@ -232,10 +266,10 @@ Variables</h2></td></tr>
 <div class="line"> </div>
 <div class="line">    <span class="keyword">using </span>i8x8 = <a class="code hl_struct" href="structeve_1_1wide.html">eve::wide&lt;std::int8_t, 8&gt;</a>;</div>
 <div class="line"> </div>
-<div class="line">    <span class="keyword">using </span>chunk = <a class="code hl_structRef" href="https://jfalcou.github.io/kumi/structkumi_1_1tuple.html">kumi::tuple&lt;i8x8, int&gt;</a>;  <span class="comment">// int should be ptrdiff_t - this is a bug</span></div>
+<div class="line">    <span class="keyword">using </span>chunk = <a class="code hl_structRef" href="https://jfalcou.github.io/kumi/structkumi_1_1tuple.html">kumi::tuple&lt;i8x8, std::ptrdiff_t&gt;</a>;</div>
 <div class="line"> </div>
 <div class="line">    <span class="comment">// ignore will be interpreted as false in the mask</span></div>
-<div class="line">    <a class="code hl_structRef" href="https://jfalcou.github.io/kumi/structkumi_1_1tuple.html">kumi::tuple&lt;chunk, chunk&gt;</a> compressed = <a class="code hl_variable" href="#gafec1baa8724fc7e106d718836053db7c">eve::compress</a>[<a class="code hl_struct" href="structeve_1_1ignore__first.html">eve::ignore_first</a>(1)](in, in != 0);</div>
+<div class="line">    <a class="code hl_structRef" href="https://jfalcou.github.io/kumi/structkumi_1_1array.html">kumi::array&lt;chunk, 2&gt;</a> compressed = <a class="code hl_variable" href="#ga5835000c82c2a5a7691798cee821fb17">eve::compress</a>[<a class="code hl_struct" href="structeve_1_1ignore__first.html">eve::ignore_first</a>(1)](in, in != 0);</div>
 <div class="line"> </div>
 <div class="line">    <span class="keyword">auto</span> [lo, hi] = compressed;</div>
 <div class="line"> </div>
@@ -263,13 +297,13 @@ Variables</h2></td></tr>
 <div class="line">{</div>
 <div class="line">  <span class="keyword">auto</span> loaded = <a class="code hl_variable" href="group__eve__simd.html#gac2eed14dbdfb4cf1b36d157e27825cba">eve::load</a>(in);</div>
 <div class="line"> </div>
-<div class="line">  <span class="comment">// a tuple or compressed wides.</span></div>
+<div class="line">  <span class="comment">// an array of compressed wides.</span></div>
 <div class="line">  <span class="comment">// each part is not just a wide but is a tuple&lt;wide, count&gt;</span></div>
 <div class="line">  <span class="comment">// so that you know how to compact values after</span></div>
 <div class="line">  <span class="comment">//</span></div>
 <div class="line">  <span class="comment">// So using chunk = kumi::tuple&lt;wide&lt;int, N1&gt;&gt;;</span></div>
-<div class="line">  <span class="comment">// So kumi::tuple&lt;chunk, ...&gt;</span></div>
-<div class="line">  <a class="code hl_structRef" href="https://jfalcou.github.io/kumi/structkumi_1_1tuple.html">kumi::tuple</a> compressed_whole = <a class="code hl_variable" href="#gafec1baa8724fc7e106d718836053db7c">eve::compress</a>(loaded, loaded != 0);</div>
+<div class="line">  <span class="comment">// So kumi::array&lt;chunk, N2&gt;</span></div>
+<div class="line">  <a class="code hl_typedef" href="#gaae7876508e8420b8b451a94ebb886b49">eve::compress_result_for&lt;eve::wide&lt;int&gt;</a>&gt; compressed_whole = <a class="code hl_variable" href="#ga5835000c82c2a5a7691798cee821fb17">eve::compress</a>(loaded, loaded != 0);</div>
 <div class="line"> </div>
 <div class="line">  <a class="code hl_variableRef" href="https://jfalcou.github.io/kumi/group__kumi__for__each.html#ga58c4bb5e62083b4b37396d39c6446164">kumi::for_each</a>([&amp;](<span class="keyword">auto</span> compressed_lengh) {</div>
 <div class="line">    <span class="keyword">auto</span> [compressed, length] = compressed_lengh;</div>
@@ -342,7 +376,7 @@ Variables</h2></td></tr>
 <p>A function that copies selected elements from source to destination, while compressing them to the left. </p>
 <p><b>Defined in Header</b></p>
 <div class="fragment"><div class="line"><span class="preprocessor">#include &lt;eve/module/core.hpp&gt;</span></div>
-</div><!-- fragment --><p>If this function doesn't work for you, maybe you are looking for <a class="el" href="#ga621a2ba91bb1c5a07e5a51b87ebd5c06" title="A function that stores selected elements from an eve::simd_value to an eve::simd_compatible_ptr,...">eve::compress_store</a> or <a class="el" href="#gafec1baa8724fc7e106d718836053db7c" title="A low level function to compress one simd value based on a mask.">eve::compress</a>. However this function is faster.</p>
+</div><!-- fragment --><p>If this function doesn't work for you, maybe you are looking for <a class="el" href="#ga621a2ba91bb1c5a07e5a51b87ebd5c06" title="A function that stores selected elements from an eve::simd_value to an eve::simd_compatible_ptr,...">eve::compress_store</a> or <a class="el" href="#ga5835000c82c2a5a7691798cee821fb17" title="A low level function to compress one simd value based on a mask.">eve::compress</a>. However this function is faster.</p>
 <p>You can think about this function as <span class="tt">std::copy_if</span> but instead of a predicate, you pass in <a class="el" href="concepteve_1_1logical__simd__value.html" title="Specify that a type represents a logical SIMD value. The concept logical_simd_value&lt;T&gt; is satisfied i...">logical_simd_value</a>. Similar to <span class="tt">std::copy_if</span> it returns you a pointer to where the output ended. </p><dl class="section note"><dt>Note</dt><dd>: you might be missing information about the last selected element written, but unfortunately that adds overhead we couldn't fix (#1656)</dd></dl>
 <p>There are the following two modifiers:</p><ul>
 <li>safe/unsafe - unsafe version is allowed to write up to <span class="tt">mask.size()</span> elements, even if not all are selected. Those values are undefined. safe is not allowed to perform those writes, at the price of being slower for certain usecases.</li>
@@ -401,7 +435,7 @@ Masked Calls</h2>
 <div class="line">       [C1 ignore_in][C2 ignore_out]</div>
 <div class="line">       (T x, L m, O o)  -&gt; <a class="code hl_typedef" href="group__eve__memory.html#ga54bcb5761211b78d9de3101200a49a9e">unaligned_t&lt;O&gt;</a> <span class="comment">// (1)</span></div>
 <div class="line">}</div>
-<div class="ttc" id="agroup__eve__core__compress_html_ga621a2ba91bb1c5a07e5a51b87ebd5c06"><div class="ttname"><a href="#ga621a2ba91bb1c5a07e5a51b87ebd5c06">eve::compress_store</a></div><div class="ttdeci">constexpr auto compress_store</div><div class="ttdoc">A function that stores selected elements from an eve::simd_value to an eve::simd_compatible_ptr,...</div><div class="ttdef"><b>Definition</b> compress_store.hpp:118</div></div>
+<div class="ttc" id="agroup__eve__core__compress_html_ga621a2ba91bb1c5a07e5a51b87ebd5c06"><div class="ttname"><a href="#ga621a2ba91bb1c5a07e5a51b87ebd5c06">eve::compress_store</a></div><div class="ttdeci">constexpr auto compress_store</div><div class="ttdoc">A function that stores selected elements from an eve::simd_value to an eve::simd_compatible_ptr,...</div><div class="ttdef"><b>Definition</b> compress_store.hpp:125</div></div>
 <div class="ttc" id="agroup__eve__memory_html_ga54bcb5761211b78d9de3101200a49a9e"><div class="ttname"><a href="group__eve__memory.html#ga54bcb5761211b78d9de3101200a49a9e">eve::unaligned_t</a></div><div class="ttdeci">decltype(unalign(std::declval&lt; T &gt;())) unaligned_t</div><div class="ttdoc">Compute the unaligned pointer type associated to a given type.</div><div class="ttdef"><b>Definition</b> unalign.hpp:113</div></div>
 </div><!-- fragment --><p><b>Parameters</b></p>
 <ul>

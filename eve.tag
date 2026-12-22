@@ -4078,6 +4078,13 @@
     <concept>eve::translatable</concept>
     <concept>eve::generator_from</concept>
     <member kind="typedef">
+      <type>kumi::array&lt; kumi::tuple&lt; _::compress_wide_for&lt; T &gt;, std::ptrdiff_t &gt;, T::size()/_::compress_len_for&lt; T &gt;()&gt;</type>
+      <name>compress_result_for</name>
+      <anchorfile>group__eve__core__compress.html</anchorfile>
+      <anchor>gaae7876508e8420b8b451a94ebb886b49</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="typedef">
       <type>decltype(unalign(std::declval&lt; T &gt;()))</type>
       <name>unaligned_t</name>
       <anchorfile>group__eve__memory.html</anchorfile>
@@ -4442,10 +4449,10 @@
       <arglist></arglist>
     </member>
     <member kind="variable">
-      <type>constexpr callable_compress_</type>
+      <type>constexpr auto</type>
       <name>compress</name>
       <anchorfile>group__eve__core__compress.html</anchorfile>
-      <anchor>gafec1baa8724fc7e106d718836053db7c</anchor>
+      <anchor>ga5835000c82c2a5a7691798cee821fb17</anchor>
       <arglist></arglist>
     </member>
     <member kind="variable">
@@ -9591,11 +9598,18 @@
     <name>eve_core_compress</name>
     <title>Compress functions</title>
     <filename>group__eve__core__compress.html</filename>
+    <member kind="typedef">
+      <type>kumi::array&lt; kumi::tuple&lt; _::compress_wide_for&lt; T &gt;, std::ptrdiff_t &gt;, T::size()/_::compress_len_for&lt; T &gt;()&gt;</type>
+      <name>eve::compress_result_for</name>
+      <anchorfile>group__eve__core__compress.html</anchorfile>
+      <anchor>gaae7876508e8420b8b451a94ebb886b49</anchor>
+      <arglist></arglist>
+    </member>
     <member kind="variable">
-      <type>constexpr callable_compress_</type>
+      <type>constexpr auto</type>
       <name>eve::compress</name>
       <anchorfile>group__eve__core__compress.html</anchorfile>
-      <anchor>gafec1baa8724fc7e106d718836053db7c</anchor>
+      <anchor>ga5835000c82c2a5a7691798cee821fb17</anchor>
       <arglist></arglist>
     </member>
     <member kind="variable">
