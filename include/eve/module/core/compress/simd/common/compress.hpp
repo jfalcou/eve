@@ -62,7 +62,10 @@ EVE_NAMESPACE::_
 
     auto c = opts[condition_key];
 
-    constexpr bool use_native = current_api >= avx512 || current_api >= sve || current_api >= rvv;
+    constexpr bool has_native = current_api >= avx512 || current_api >= sve || current_api >= rvv;
+    constexpr bool prefer_bmi_over_native =
+      current_api >= avx512 && !x86_use_zmm && sizeof(e_t) == 1 && T::size() >= 16;
+    constexpr bool use_native = has_native && !prefer_bmi_over_native;
     constexpr bool use_bmi    = T::size() >= 4 && x86_supports_bmi_well;
     constexpr bool use_switch = current_api < ssse3;
 
