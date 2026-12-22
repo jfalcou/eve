@@ -107,16 +107,13 @@ template<scalar_value T, scalar_value U, width_type N>
   {
     return convert(convert(v, as<logical<make_integer_t<sizeof(T) / 2, signed>>> {}), tgt);
   }
-  else if constexpr( sizeof(U) > sizeof(T) )
+  else if constexpr( aggregated_abi<out_t> )
   {
-    if constexpr( aggregated_abi<out_t> )
-    {
-      using h_t = logical<wide<U, N / 2>>;
-      return out_t {h_t {svunpklo_b(v)}, h_t {svunpkhi_b(v)}};
-    }
-    else return svunpklo_b(v);
+    using h_t = logical<wide<U, N / 2>>;
+    return out_t {h_t {svunpklo_b(v)}, h_t {svunpkhi_b(v)}};
   }
   else if constexpr( aggregated_abi<wide<T, N>> ) return svuzp1_b8(v.slice(lower_), v.slice(upper_));
+  else if constexpr( sizeof(U) > sizeof(T)      ) return svunpklo_b(v);
   else                                            return svuzp1_b8(v, v);
 }
 }
