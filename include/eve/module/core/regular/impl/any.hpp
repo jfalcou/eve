@@ -37,7 +37,7 @@ any_(EVE_REQUIRES(cpu_), O const& opts, T const& v) noexcept
     auto [l, h] = v.slice();
     return eve::any[ignore_none](l || h);
   }
-  else if (C::is_complete) return eve::any(eve::top_bits { v });
+  else if constexpr( C::is_complete ) return eve::any(eve::top_bits { v });
   else if constexpr( emulated_abi<T> )
   {
     if constexpr (relative_conditional_expr<C>)
