@@ -104,11 +104,11 @@ template<scalar_value T, scalar_value U, width_type N>
   }
   else if constexpr( sizeof(U) > 2 * sizeof(T) )
   {
-    return convert(convert(v, as<logical<make_integer_t<sizeof(T) * 2, unsigned>>> {}), tgt);
+    return convert(convert(v, as<logical<make_integer_t<sizeof(T) * 2, signed>>> {}), tgt);
   }
   else if constexpr( sizeof(T) > 2 * sizeof(U) )
   {
-    return convert(convert(v, as<logical<make_integer_t<sizeof(T) / 2, unsigned>>> {}), tgt);
+    return convert(convert(v, as<logical<make_integer_t<sizeof(T) / 2, signed>>> {}), tgt);
   }
   else if constexpr( sizeof(U) > sizeof(T) ) return svunpklo_b(v);
   else                                       return svuzp1_b8(v, v);

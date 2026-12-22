@@ -200,7 +200,7 @@ template<arithmetic_scalar_value In, width_type N, arithmetic_scalar_value Out>
 //================================================================================================
 // convert: logical -> logical
 //================================================================================================
-template<unsigned_scalar_value T, width_type N, unsigned_scalar_value U>
+template<signed_integral_scalar_value T, width_type N, signed_integral_scalar_value U>
  logical<wide<U, N>> convert_impl(EVE_REQUIRES(sse2_), logical<wide<T, N>> v, as<logical<U>> tgt) noexcept
 {
   using out_t         = logical<wide<U, N>>;
@@ -228,12 +228,12 @@ template<unsigned_scalar_value T, width_type N, unsigned_scalar_value U>
   }
   //==============================================================================================
   // 16 bits cases
-  else if constexpr( c_in == category::uint16x8  && sizeof(U) == 1 ) return _mm_packs_epi16(v, v);
-  else if constexpr( c_in == category::uint16x16 && sizeof(U) == 1 ) return _mm_packs_epi16(v.slice(lower_), v.slice(upper_));
+  else if constexpr( c_in == category::int16x8  && sizeof(U) == 1 ) return _mm_packs_epi16(v, v);
+  else if constexpr( c_in == category::int16x16 && sizeof(U) == 1 ) return _mm_packs_epi16(v.slice(lower_), v.slice(upper_));
   //==============================================================================================
   // 32 bits cases
-  else if constexpr( c_in == category::uint32x4 && sizeof(U) == 2 ) return _mm_packs_epi32(v, v);
-  else if constexpr( c_in == category::uint32x8 && sizeof(U) == 2 ) return _mm_packs_epi32(v.slice(lower_), v.slice(upper_));
+  else if constexpr( c_in == category::int32x4 && sizeof(U) == 2 ) return _mm_packs_epi32(v, v);
+  else if constexpr( c_in == category::int32x8 && sizeof(U) == 2 ) return _mm_packs_epi32(v.slice(lower_), v.slice(upper_));
   //==============================================================================================
   // Aggregated inputs are converted per half
   else if constexpr( aggregated_abi<wide<T, N>> )
@@ -247,12 +247,8 @@ template<unsigned_scalar_value T, width_type N, unsigned_scalar_value U>
     return bit_cast(interleave_shuffle(v, v), as<out_t> {});
   }
   //==============================================================================================
-  // All other cases convert the bits as signed integers
-  else
-  {
-    using s_t = as<wide<std::make_signed_t<T>, N>>;
-    return bit_cast(convert(bit_cast(v, s_t {}), as<std::make_signed_t<U>> {}), as<out_t> {});
-  }
+  // All other cases convert the bits as integers
+  else return bit_cast(convert(v.mask(), as<U> {}), as<out_t> {});
 }
 
 //================================================================================================
