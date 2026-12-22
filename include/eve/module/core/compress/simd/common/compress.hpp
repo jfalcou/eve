@@ -14,6 +14,7 @@
 #include <eve/module/core/compress/detail/compress_using_switch.hpp>
 #include <eve/module/core/constant/zero.hpp>
 #include <eve/module/core/regular/bit_cast.hpp>
+#include <eve/module/core/regular/convert.hpp>
 #include <eve/traits/as_translation.hpp>
 #include <eve/types/top_bits.hpp>
 
@@ -35,17 +36,33 @@ EVE_NAMESPACE::_
     }
   };
 
+  template<relative_conditional_expr C, simd_value T, logical_simd_value L>
+  compress_result_for<T> compress_emulated(C c, T v, L mask) noexcept
+  {
+    std::ptrdiff_t first = c.offset(as(v));
+    std::ptrdiff_t last  = first + c.count(as(v));
+
+    T              res;
+    std::ptrdiff_t o = 0;
+
+    for( std::ptrdiff_t i = first; i != last; ++i )
+    {
+      res.set(o, v.get(i));
+      o += mask.get(i);
+    }
+
+    return {kumi::tuple {res, o}};
+  }
+
   template<callable_options O, simd_value T, logical_simd_value L>
   auto compress_impl(O const& opts, T v, L mask) noexcept
   {
     using C   = rbr::result::fetch_t<condition_key, O>;
     using e_t = element_type_t<T>;
-    using abi = typename T::abi_type;
 
     auto c = opts[condition_key];
 
-    constexpr bool use_native = current_api >= avx512 || current_api >= sve
-                                || (current_api >= rvv && !emulated_abi<abi>);
+    constexpr bool use_native = current_api >= avx512 || current_api >= sve || current_api >= rvv;
     constexpr bool use_bmi    = T::size() >= 4 && x86_supports_bmi_well;
     constexpr bool use_switch = current_api < ssse3;
 
@@ -63,6 +80,11 @@ EVE_NAMESPACE::_
       using r_t     = compress_result_for<T>;
       using chunk_t = kumi::element_t<0, r_t>;
       return kumi::fill<kumi::size_v<r_t>>(chunk_t{zero(as<kumi::element_t<0, chunk_t>>{}), 0});
+    }
+    else if constexpr( emulated_abi<T> ) return compress_emulated(c, v, mask);
+    else if constexpr( emulated_abi<L> )
+    {
+      return compress[c](v, convert(mask, as<element_type_t<as_logical_t<T>>>{}));
     }
     else if constexpr( std::signed_integral<e_t> )
     {

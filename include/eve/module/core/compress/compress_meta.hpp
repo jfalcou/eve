@@ -18,31 +18,10 @@
 #include <cstddef>
 #include <cstdint>
 
-EVE_NAMESPACE
+EVE_NAMESPACE::_
 {
-  //================================================================================================
-  //! @addtogroup eve_core_compress
-  //! @{
-  //================================================================================================
-
-  //================================================================================================
-  //!    @brief The most elements of type `T` that eve::compress can process in one chunk.
-  //!
-  //!   **Defined in Header**
-  //!
-  //!   @code
-  //!   #include <eve/module/core.hpp>
-  //!   @endcode
-  //!
-  //!    How many elements can `eve::compress` process in one chunk
-  //!    without having to split the register.
-  //!
-  //!   @see eve::compress
-  //!   @see eve::compress_result_for
-  //================================================================================================
   template<scalar_value T>
-  constexpr std::ptrdiff_t max_compress_len() noexcept
-    requires(!product_type<T>)
+  constexpr std::ptrdiff_t max_compress_len_for_scalar() noexcept
   {
     if( current_api >= rvv ) return max_native_width_v<T>;
 
@@ -56,13 +35,13 @@ EVE_NAMESPACE
       return words / 4;
     }
 
-    if( current_api >= avx512 && _::x86_use_zmm ) return sizeof(T) == 8 ? 8 : 16;
+    if( current_api >= avx512 && x86_use_zmm ) return sizeof(T) == 8 ? 8 : 16;
 
     if( current_api >= avx2 )
     {
       if( sizeof(T) == 8 ) return 4;
       if( sizeof(T) >= 2 ) return 8;
-      if( _::x86_supports_bmi_well ) return 16;
+      if( x86_supports_bmi_well ) return 16;
       return 8;
     }
 
@@ -72,19 +51,20 @@ EVE_NAMESPACE
     if( sizeof(T) == 4 ) return 4;
     return 8;
   }
-  //================================================================================================
-  //! @}
-  //================================================================================================
 
-  namespace _
+  template<simd_value T>
+  constexpr std::ptrdiff_t compress_len_for() noexcept
   {
-    template<simd_value T>
-    inline constexpr std::ptrdiff_t compress_len_for = std::min(T::size(), max_compress_len<element_type_t<T>>());
-
-    template<simd_value T>
-    using compress_wide_for = as_wide_t<element_type_t<T>, compress_len_for<T>>;
+    if( emulated_abi<T> ) return T::size();
+    return std::min(T::size(), max_compress_len_for_scalar<element_type_t<T>>());
   }
 
+  template<simd_value T>
+  using compress_wide_for = as_wide_t<element_type_t<T>, compress_len_for<T>()>;
+}
+
+EVE_NAMESPACE
+{
   //================================================================================================
   //! @addtogroup eve_core_compress
   //! @{
@@ -104,5 +84,5 @@ EVE_NAMESPACE
     requires(!product_type<element_type_t<T>>)
   using compress_result_for =
       kumi::array<kumi::tuple<_::compress_wide_for<T>, std::ptrdiff_t>,
-                  T::size() / _::compress_len_for<T>>;
+                  T::size() / _::compress_len_for<T>()>;
 }
