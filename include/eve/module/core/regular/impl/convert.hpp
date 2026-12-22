@@ -128,15 +128,15 @@ EVE_NAMESPACE::_
         {
           return bit_cast(v0, as<out_t> {});
         }
-        else if constexpr (!std::is_unsigned_v<in_ea_t>)
+        else if constexpr (std::is_unsigned_v<in_ea_t> || floating_scalar_value<in_ea_t>)
         {
-          using u_t = as<logical<wide<as_integer_t<in_ea_t, unsigned>, In::size()>>>;
-          return convert(bit_cast(v0, u_t {}), tgt);
+          using i_t = as<logical<wide<as_integer_t<in_ea_t, signed>, In::size()>>>;
+          return convert(bit_cast(v0, i_t {}), tgt);
         }
-        else if constexpr (!std::is_unsigned_v<out_ae_t>)
+        else if constexpr (std::is_unsigned_v<out_ae_t> || floating_scalar_value<out_ae_t>)
         {
-          using u_t = as<logical<as_integer_t<out_ae_t, unsigned>>>;
-          return bit_cast(convert(v0, u_t {}), as<out_t> {});
+          using i_t = as<logical<as_integer_t<out_ae_t, signed>>>;
+          return bit_cast(convert(v0, i_t {}), as<out_t> {});
         }
         else
         {
