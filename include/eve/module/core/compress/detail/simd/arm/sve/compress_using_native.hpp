@@ -32,11 +32,11 @@ EVE_NAMESPACE::_
     else return svcompact(convert(mask, as<logical<T>>{}), v);
   }
 
-  template<callable_options O, typename T, typename U, width_type N>
+  template<callable_options O, typename T, width_type N>
   auto compress_using_native_(EVE_REQUIRES(sve_),
                               O const& opts,
                               wide<T, N> v,
-                              logical<wide<U, N>> mask) noexcept
+                              logical<wide<T, N>> mask) noexcept
     requires sve_abi<abi_t<T, N>>
   {
     using C = rbr::result::fetch_t<condition_key, O>;
