@@ -19,30 +19,6 @@
 
 EVE_NAMESPACE::_
 {
-  template<typename U, typename T, width_type N>
-  logical<wide<U, N>> sve_widen(logical<wide<T, N>> m) noexcept
-  {
-    if constexpr( sizeof(T) == sizeof(U) ) return m;
-    else if constexpr( aggregated_abi<wide<T, N>> )
-    {
-      auto [l, h] = m.slice();
-      return logical<wide<U, N>>{sve_widen<U>(l), sve_widen<U>(h)};
-    }
-    else
-    {
-      using h_t = make_integer_t<2 * sizeof(T)>;
-
-      if constexpr( aggregated_abi<wide<h_t, N>> )
-      {
-        using half_t = logical<wide<h_t, N / 2>>;
-        auto lo      = half_t{svunpklo_b(m.storage())};
-        auto hi      = half_t{svunpkhi_b(m.storage())};
-        return sve_widen<U>(logical<wide<h_t, N>>{lo, hi});
-      }
-      else return sve_widen<U>(logical<wide<h_t, N>>{svunpklo_b(m.storage())});
-    }
-  }
-
   template<typename E, typename U, typename I, width_type N>
   void sve_scatter_truncated(E* p, logical<wide<U, N>> m, wide<U, N> d, wide<I, N> i) noexcept
   {
@@ -84,7 +60,7 @@ EVE_NAMESPACE::_
       using u_t = make_integer_t<sizeof(T)>;
       using w_t = make_integer_t<lane>;
 
-      auto m = sve_widen<w_t>(expand_mask(opts[condition_key], as<wide<u_t, N>>{}));
+      auto m = convert(expand_mask(opts[condition_key], as<wide<u_t, N>>{}), as<logical<w_t>>{});
       auto d = convert(bit_cast(v, as<wide<u_t, N>>{}), as<w_t>{});
       auto i = convert(idx, as<make_integer_t<lane, s_t>>{});
       sve_scatter_truncated(reinterpret_cast<u_t*>(unalign(ptr)), m, d, i);
