@@ -29,6 +29,14 @@ EVE_NAMESPACE::_
   }
 
   template<width_type N, arithmetic_scalar_value U>
+  wide<U, N> convert_impl(EVE_REQUIRES(simd128_), wide<double, N> v, as<U> tgt) noexcept
+    requires(N == 4 && sizeof(U) == 4)
+  {
+    auto [l, h] = v.slice();
+    return wasm_i64x2_shuffle(convert(l, tgt).storage(), convert(h, tgt).storage(), 0, 2);
+  }
+
+  template<width_type N, arithmetic_scalar_value U>
   wide<U, N> convert_impl(EVE_REQUIRES(simd128_), wide<float, N> v, as<U> tgt) noexcept
     requires wasm_abi<abi_t<float, N>>
   {
