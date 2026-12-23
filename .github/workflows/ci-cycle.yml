@@ -69,12 +69,7 @@ jobs:
   cycle:
     needs: layer
     if: needs.layer.outputs.report == 'true'
-    ## On a hosted runner, the report waits for the pool the unit workflows fill, for hours.
-    runs-on: [self-hosted, avx512]
-    ## Do not drop -u root: the image has no gh, which the action fetches into /usr/local.
-    container:
-      image: ghcr.io/jfalcou/compilers:v10
-      options: -u root
+    runs-on: ubuntu-latest
     steps:
       - uses: jfalcou/copacabana/.github/actions/ci-cycle@95054d7b00a79414ec717fdf0b770f7c9338b789
         with:
