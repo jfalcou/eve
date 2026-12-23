@@ -14,6 +14,16 @@
 
 EVE_NAMESPACE::_
 {
+  template<width_type N, std::signed_integral U>
+  wide<U, N> convert_by_halves(wide<double, N> v, as<U>) noexcept
+  {
+    auto const t  = wasm_f64x2_trunc(v);
+    auto const hi = wasm_f64x2_floor(wasm_f64x2_mul(t, wasm_f64x2_const_splat(0x1p-32)));
+    auto const lo = wasm_f64x2_sub(t, wasm_f64x2_mul(hi, wasm_f64x2_const_splat(0x1p32)));
+
+    return wasm_i32x4_shuffle(wasm_u32x4_trunc_sat_f64x2_zero(lo), wasm_i32x4_trunc_sat_f64x2_zero(hi), 0, 4, 1, 5);
+  }
+
   template<width_type N, arithmetic_scalar_value U>
   wide<U, N> convert_impl(EVE_REQUIRES(simd128_), wide<double, N> v, as<U> tgt) noexcept
     requires wasm_abi<abi_t<double, N>>
@@ -24,6 +34,7 @@ EVE_NAMESPACE::_
     else if constexpr( c_o == category::float32x4    ) return wasm_f32x4_demote_f64x2_zero(v);
     else if constexpr( c_o == category::int32x4      ) return wasm_i32x4_trunc_sat_f64x2_zero(v);
     else if constexpr( c_o == category::uint32x4     ) return wasm_u32x4_trunc_sat_f64x2_zero(v);
+    else if constexpr( c_o == category::int64x2      ) return convert_by_halves(v, tgt);
     else if constexpr( match(c_o, category::size64_) ) return map(convert, v, tgt);
     else                                               return convert(convert(v, as<std::int32_t> {}), tgt);
   }
@@ -47,6 +58,7 @@ EVE_NAMESPACE::_
     else if constexpr( c_o == category::uint32x4    ) return wasm_u32x4_trunc_sat_f32x4(v);
     else if constexpr( c_o == category::float64x2   ) return wasm_f64x2_promote_low_f32x4(v);
     else if constexpr( sizeof(U) == 8 && N > 2      ) return convert_slice(v, tgt);
+    else if constexpr( c_o == category::int64x2     ) return convert(convert(v, as<double> {}), tgt);
     else if constexpr( sizeof(U) == 8               ) return map(convert, v, tgt);
     else                                              return convert(convert(v, as<std::int32_t> {}), tgt);
   }
