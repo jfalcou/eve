@@ -114,3 +114,12 @@ TTS_CASE_WITH("Check behavior of eve::ceil[mask](eve::wide)",
   TTS_IEEE_EQUAL(eve::ceil[mask](a0),
             eve::if_else(mask, eve::ceil(a0), a0));
 };
+
+TTS_CASE_WITH("eve::ceil applies a mask of another element type",
+              eve::test::simd::ieee_reals_wf16,
+              tts::randoms(-1000., 1000.))
+<typename T>(T const& a0)
+{
+  eve::logical<eve::wide<double, eve::width_v<T>>> m {[](auto i, auto) { return i % 2 == 0; }};
+  TTS_IEEE_EQUAL(eve::ceil[m](a0), eve::if_else(m, eve::ceil(a0), a0));
+};
