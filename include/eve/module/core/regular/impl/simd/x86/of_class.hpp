@@ -73,7 +73,7 @@ EVE_NAMESPACE::_
     }
     else
     {
-      auto m = expand_mask(cx, as<wide<T, N>> {}).storage().value;
+      auto m = cx.mask(as<wide<T, N>> {}).storage().value;
 
       if constexpr( c == category::float32x16 )     return mask16 {_mm512_mask_fpclass_ps_mask(m, v, I)};
       else if constexpr( c == category::float64x8 ) return mask8 {_mm512_mask_fpclass_pd_mask(m, v, I)};

@@ -102,7 +102,7 @@ EVE_NAMESPACE::_
   {
       constexpr auto c = categorize<wide<T, N>>();
       auto src = alternative(cx, v, as<wide<T, N>> {});
-      auto m   = expand_mask(cx, as<wide<T, N>> {}).storage().value;
+      auto m   = cx.mask(as<wide<T, N>> {}).storage().value;
       auto sc  = convert(s, as<element_type_t<T>>{});
 
       // perform a logical shift left for ints as it is equivalent to an arithmetic shift left
@@ -138,7 +138,7 @@ EVE_NAMESPACE::_
   {
       constexpr auto c = categorize<wide<T, N>>();
       auto src = alternative(cx, v, as<wide<T, N>> {});
-      auto m   = expand_mask(cx, as<wide<T, N>> {}).storage().value;
+      auto m   = cx.mask(as<wide<T, N>> {}).storage().value;
 
       if      constexpr( c == category::int16x32 ) return _mm512_mask_slli_epi16 (src, m, v, s);
       else if constexpr( c == category::int16x16 ) return _mm256_mask_slli_epi16 (src, m, v, s);

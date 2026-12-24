@@ -66,7 +66,7 @@ EVE_NAMESPACE::_
     {
       constexpr auto c = categorize<wide<T, N>>();
       auto src = alternative(cx, v, as<wide<T, N>> {});
-      auto m   = expand_mask(cx, as<wide<T, N>> {}).storage().value;
+      auto m   = cx.mask(as<wide<T, N>> {}).storage().value;
 
       if constexpr( c == category::uint16x32 ) return _mm512_mask_avg_epu16(src, m, v, w);
       else if constexpr( c == category::uint16x16 ) return _mm256_mask_avg_epu16(src, m, v, w);

@@ -62,7 +62,7 @@ EVE_NAMESPACE::_
     else
     {
       auto src = alternative(mask, a0, as<wide<T, N>> {});
-      auto m   = expand_mask(mask, as<wide<T, N>> {}).storage().value;
+      auto m   = mask.mask(as<wide<T, N>> {}).storage().value;
       constexpr auto c = categorize<wide<T, N>>();
       // We don't handle pedantic as this is done via the intrinsic
       if      constexpr( c == category::float64x8 ) return _mm512_mask_scalef_pd(src, m, a0, a1);

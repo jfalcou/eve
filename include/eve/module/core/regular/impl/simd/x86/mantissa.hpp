@@ -60,7 +60,7 @@ EVE_NAMESPACE::_
       else
       {
         constexpr auto        c = categorize<wide<T, N>>();
-        auto mm                 = expand_mask(cx, as<wide<T, N>> {});
+        auto mm                 = cx.mask(as<wide<T, N>> {});
         mm                      = logical_and(mm, is_nez(v) && is_finite(v));
         auto           m        = mm.storage().value;
         constexpr auto interval = _MM_MANT_NORM_1_2;

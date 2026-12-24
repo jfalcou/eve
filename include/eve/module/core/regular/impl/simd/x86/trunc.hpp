@@ -67,7 +67,7 @@ EVE_NAMESPACE::_
       constexpr int mode = _MM_FROUND_TO_ZERO | _MM_FROUND_NO_EXC;
       constexpr auto c   = categorize<wide<T, N>>();
       auto src           = alternative(cx, v, as<wide<T, N>> {});
-      auto m             = expand_mask(cx, as<wide<T, N>> {}).storage().value;
+      auto m             = cx.mask(as<wide<T, N>> {}).storage().value;
 
       if      constexpr( C::is_complete)                      return src;
       else if constexpr( match(c, category::integer_) )       return if_else(cx, v, src);

@@ -60,7 +60,7 @@ EVE_NAMESPACE::_
     }
     else
     {
-      auto           m = expand_mask(cx, as<wide<T, N>> {}).storage().value;
+      auto           m = cx.mask(as<wide<T, N>> {}).storage().value;
       constexpr auto f = (eve::neg | eve::neginf | eve::qnan | eve::snan | eve::poszero | eve::negzero).value;
 
       if constexpr( c == category::float32x16 )     return mask16 {_mm512_mask_fpclass_ps_mask(m, v, f)};

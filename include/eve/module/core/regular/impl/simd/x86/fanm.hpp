@@ -46,7 +46,7 @@ EVE_NAMESPACE::_
     else if constexpr( !C::has_alternative )
     {
       constexpr auto              c = categorize<wide<T, N>>();
-      [[maybe_unused]] auto const m = expand_mask(mask, as(v)).storage().value;
+      [[maybe_unused]] auto const m = mask.mask(as(v)).storage().value;
 
       if constexpr( !C::has_alternative )
       {

@@ -59,7 +59,7 @@ EVE_NAMESPACE::_
     else
     {
       using r_t        = wide<T, N>;
-      [[maybe_unused]] auto m = expand_mask(mask, as(v)).storage().value;
+      [[maybe_unused]] auto m = mask.mask(as(v)).storage().value;
       constexpr auto        c = categorize<wide<T, N>>();
 
       if      constexpr( c == category::float32x16) return convert(r_t(_mm512_mask_getexp_ps(src, m, v)), int_from<T>());

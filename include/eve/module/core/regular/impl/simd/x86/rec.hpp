@@ -131,7 +131,7 @@ EVE_NAMESPACE::_
     else if constexpr(O::contains(lower) || O::contains(upper)) return rec[opts][mask].retarget(cpu_{}, a0);
     else
     {
-      auto l   = expand_mask(mask, as(a0));
+      auto l   = mask.mask(as(a0));
       auto m   = l.storage().value;
 
       if constexpr (std::same_as<T, eve::float16_t> && !O::contains(pedantic))

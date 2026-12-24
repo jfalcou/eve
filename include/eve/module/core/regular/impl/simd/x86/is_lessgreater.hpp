@@ -67,7 +67,7 @@ EVE_NAMESPACE::_
     }
     else
     {
-      auto           m = expand_mask(cx, as<wide<T, N>> {}).storage().value;
+      auto           m = cx.mask(as<wide<T, N>> {}).storage().value;
       constexpr auto f = to_integer(cmp_flt::neq_oq);
       using s_t        = typename logical<wide<T, N>>::storage_type;
 

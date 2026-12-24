@@ -132,7 +132,7 @@ EVE_NAMESPACE::_
   {
     auto src = alternative(cx, v, as<wide<T, N>> {});
     constexpr auto c = categorize<wide<T, N>>();
-    auto m   = expand_mask(cx, as<wide<T, N>> {}).storage().value;
+    auto m   = cx.mask(as<wide<T, N>> {}).storage().value;
 
     if constexpr( C::is_complete) return src;
     else if constexpr (std::same_as<T, eve::float16_t>)
