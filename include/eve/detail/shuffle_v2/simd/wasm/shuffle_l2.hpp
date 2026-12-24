@@ -16,18 +16,10 @@ EVE_NAMESPACE::_
   template<auto Idxs, std::ptrdiff_t G, typename T, width_type N>
   auto wasm_shuffle(wide<T, N> x, wide<T, N> y)
   {
-    static_assert(!idxm::has_zeroes(Idxs));
+    static constexpr auto idxs   = idxm::replace_we(idxm::expand_group<G>(Idxs), -1);
+    constexpr auto        lifted = [](std::ptrdiff_t i) { return idxs[i]; };
 
-    constexpr auto lanes_of = [](std::ptrdiff_t i)
-    {
-      constexpr auto           idxs = idxm::replace_we(idxm::expand_group<G>(Idxs), -1);
-      constexpr std::ptrdiff_t card = wasm_128_::bytes / sizeof(T);
-
-      if( i >= std::ssize(idxs) ) return we_;
-      return idxs[i] < N ? idxs[i] : idxs[i] - N + card;
-    };
-
-    return builtin_shufflevector<lanes_of>(x.storage(), y.storage());
+    return builtin_shufflevector<lifted>(x.storage(), y.storage());
   }
 
   template<typename P, arithmetic_scalar_value T, width_type N, std::ptrdiff_t G>
