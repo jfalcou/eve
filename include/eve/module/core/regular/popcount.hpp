@@ -82,3 +82,7 @@ EVE_NAMESPACE
 #if defined(EVE_INCLUDE_POWERPC_HEADER)
 #  include <eve/module/core/regular/impl/simd/ppc/popcount.hpp>
 #endif
+
+#if defined(EVE_INCLUDE_WASM_HEADER)
+#  include <eve/module/core/regular/impl/simd/wasm/popcount.hpp>
+#endif
