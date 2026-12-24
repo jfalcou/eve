@@ -15,7 +15,6 @@ on:
       - EVE - Unit Tests PowerPC and RISC-V
       - EVE - Unit Tests Build Modes
       - EVE - Unit Tests AVX512
-      - EVE - Unit Tests macOS
       - EVE - Unit Tests Windows
     types: [completed]
   ## gh workflow run "EVE - CI Cycle" -f sha=<sha> -f pr=<number> reports a cycle again.
