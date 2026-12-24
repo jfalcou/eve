@@ -22,15 +22,15 @@ inline constexpr auto is_deinterleave_groups_shuffle = []()
 {
   // List all possible patterns for a current size
   constexpr auto sz = sizeof...(I);
-  constexpr auto x  = []<std::size_t... N>(std::index_sequence<N...>)
+  constexpr auto x  = apply<std::bit_width(sz) - 1>([]<std::size_t... N>(std::integral_constant<std::size_t, N>...)
   {
     return kumi::make_tuple(deinterleave_groups_shuffle_pattern<sz / (1 << (N + 1)), sz>...);
-  }
-  (std::make_index_sequence<std::bit_width(sz) - 1> {});
+  });
 
   // Find the fitting one
-  constexpr auto idx = _::find_index(pattern<I...>, x);
-  return lanes_t<sz / (1 << (idx + 1))> {};
+  constexpr auto idx = kumi::locate(x, [](auto p) { return p == pattern<I...>; });
+  constexpr auto l   = idx == kumi::size_v<decltype(x)> ? -1 : static_cast<std::ptrdiff_t>(idx);
+  return lanes_t<sz / (1 << (l + 1))> {};
 }();
 
 template<typename T, width_type N, std::ptrdiff_t G>

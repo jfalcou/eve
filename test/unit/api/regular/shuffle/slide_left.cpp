@@ -21,17 +21,18 @@ TTS_CASE_TPL("Check behavior of slide_left shuffle", eve::test::simd::all_types)
   eve::logical<T> lx = x < 2;
   eve::logical<T> ly = y < 6;
 
-  eve::_::for_<0, 1, T::size()>(
-    [&]<int Shift>(std::integral_constant<int, Shift>) {
-    T expected([](int i, int) { return i + Shift; });
-    T actual = eve::slide_left(x, y, eve::index<Shift>);
+  eve::_::unroll<T::size()>(
+    [&]<std::size_t Shift>(std::integral_constant<std::size_t, Shift>) {
+    constexpr auto shift = static_cast<int>(Shift);
+    T expected([&](int i, int) { return i + shift; });
+    T actual = eve::slide_left(x, y, eve::index<shift>);
     TTS_EQUAL(expected, actual);
 
-    eve::logical<T> lexpected([](int i, int size) {
-      if ( i < size - Shift ) return (i + Shift) < 2;
-      else                    return v_t(i + Shift) < 6;
+    eve::logical<T> lexpected([&](int i, int size) {
+      if ( i < size - shift ) return (i + shift) < 2;
+      else                    return v_t(i + shift) < 6;
     });
-    eve::logical<T> lactual = eve::slide_left(lx, ly, eve::index<Shift>);
+    eve::logical<T> lactual = eve::slide_left(lx, ly, eve::index<shift>);
 
     TTS_EQUAL(lexpected, lactual);
   });
