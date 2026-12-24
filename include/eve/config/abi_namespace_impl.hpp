@@ -133,6 +133,8 @@
 #  define EVE_ABI_API 0, 0, 1, 0
 #elif defined(SPY_SIMD_IS_RISCV_FIXED_RVV) && __riscv_v_fixed_vlen == 64
 #  define EVE_ABI_API 0, 0, 0, 1
+#elif defined(SPY_SIMD_IS_WASM)
+#  define EVE_ABI_API 0, 0, 0, 1
 #else
 #  error "[EVE] - Unsupported SIMD extension"
 #endif
@@ -156,6 +158,9 @@
 #elif defined(SPY_SIMD_IS_RISCV_FIXED_RVV)
 #  define EVE_ABI_USUAL_FMA  1
 #  define EVE_ABI_USUAL_FP16 0
+#elif defined(SPY_SIMD_IS_WASM)
+#  define EVE_ABI_USUAL_FMA  0
+#  define EVE_ABI_USUAL_FP16 6
 #else
 #  define EVE_ABI_USUAL_FMA  0
 #  define EVE_ABI_USUAL_FP16 0

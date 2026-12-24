@@ -1,0 +1,17 @@
+//==================================================================================================
+/*
+  EVE - Expressive Vector Engine
+  Copyright : EVE Project Contributors
+  SPDX-License-Identifier: BSL-1.0
+*/
+//==================================================================================================
+#pragma once
+
+#include <eve/arch/cpu/abi.hpp>
+
+EVE_NAMESPACE::_
+{
+  template<typename T, std::ptrdiff_t Cardinal>
+  requires (spy::simd_instruction_set == spy::wasm_simd_ && width_in_bits<T, Cardinal> <= 128)
+  extern wasm_128_ hardware_abi_of<T, Cardinal>;
+}

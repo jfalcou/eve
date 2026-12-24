@@ -57,6 +57,8 @@ Partial/In-progress support with minimal checks:
   - **PowerPC**
     - VMX
     - VSX
+  - **WebAssembly**
+    - SIMD128
 
 We **do not support** ARM SVE with **dynamic size** or GPGPU; this is the job of another tool.
 

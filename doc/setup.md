@@ -29,6 +29,8 @@ In term of SIMD extension sets, the supports status are as follows:
   - **PowerPC**
     - Altivec for Power7 to 9
     - VSX for Power9
+  - **WebAssembly**
+    - SIMD128
 
 - No Support
   - We **do not support** ARM SVE with dynamic size.

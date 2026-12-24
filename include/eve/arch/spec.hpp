@@ -21,6 +21,8 @@
 #    include <eve/arch/arm/neon/spec.hpp>
 #  elif defined(EVE_INCLUDE_RISCV_HEADER)
 #    include <eve/arch/riscv/spec.hpp>
+#  elif defined(EVE_INCLUDE_WASM_HEADER)
+#    include <eve/arch/wasm/spec.hpp>
 #  endif
 #endif
 

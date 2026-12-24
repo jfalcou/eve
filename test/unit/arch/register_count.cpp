@@ -27,6 +27,8 @@ TTS_CASE("register_count has the target architecture's general register count")
   TTS_CONSTEXPR_EQUAL(eve::register_count::general, std::size_t{16});
 #elif defined(SPY_ARCH_IS_RISCV)
   TTS_CONSTEXPR_EQUAL(eve::register_count::general, std::size_t{32});
+#elif defined(SPY_ARCH_IS_WASM)
+  TTS_CONSTEXPR_EQUAL(eve::register_count::general, std::size_t{16});
 #endif
 };
 
@@ -68,6 +70,9 @@ TTS_CASE("register_count has the target architecture's vector and predicate regi
     TTS_CONSTEXPR_EQUAL(eve::register_count::predicate, std::size_t{0});
 #elif defined(SPY_ARCH_IS_RISCV)
     TTS_CONSTEXPR_EQUAL(eve::register_count::simd, std::size_t{32});
+    TTS_CONSTEXPR_EQUAL(eve::register_count::predicate, std::size_t{0});
+#elif defined(SPY_SIMD_IS_WASM)
+    TTS_CONSTEXPR_EQUAL(eve::register_count::simd, std::size_t{16});
     TTS_CONSTEXPR_EQUAL(eve::register_count::predicate, std::size_t{0});
 #endif
   }
