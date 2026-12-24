@@ -64,10 +64,15 @@ jobs:
   ## PPC Tests on POWER7 and POWER9, under qemu
   ##################################################################################################
   ppc-isa:
-    needs: gate
+    if: >-
+      !github.event.pull_request.stack
+      || github.event.pull_request.stack.position == github.event.pull_request.stack.size
+      || contains(github.event.pull_request.labels.*.name, 'ci:full')
     name: ppc-isa (${{ matrix.cfg.comp }}, ${{ matrix.cfg.cpu }})
     runs-on: ubuntu-latest
-    container: ${{ needs.gate.outputs.run == 'true' && fromJSON('{"image":"ghcr.io/jfalcou/compilers:v10","options":"-u root"}') || '' }}
+    container:
+      image: ghcr.io/jfalcou/compilers:v10
+      options: -u root
     strategy:
       fail-fast: false
       matrix:
@@ -95,22 +100,18 @@ jobs:
             unit.core.shr.exe unit.core.sqrt.exe unit.core.sub.exe unit.core.trunc.exe
     steps:
       - name: Fetch current branch
-        if: needs.gate.outputs.run == 'true'
         uses: actions/checkout@v6
       - name: Prepare EVE with ${{ matrix.cfg.comp }} @ ${{ matrix.cfg.arch }} with ${{ matrix.cfg.opts }}
-        if: needs.gate.outputs.run == 'true'
         run:  |
           mkdir build
           cd build
           cmake ..  -G Ninja -DEVE_TEST_LOT=family -DEVE_OPTIONS="${{ matrix.cfg.opts }}" \
                     -DCMAKE_TOOLCHAIN_FILE=../cmake/toolchain/${{ matrix.cfg.comp }}.${{ matrix.cfg.arch }}.cmake
       - name: Compile the PPC units
-        if: needs.gate.outputs.run == 'true'
         run:  |
           cd build
           ninja $TARGETS -j 4
       - name: Run the PPC units
-        if: needs.gate.outputs.run == 'true'
         shell: bash
         run:  |
           cd build
@@ -171,7 +172,7 @@ jobs:
   ##################################################################################################
   result:
     name: ppc-riscv result
-    needs: [other-arch, riscv]
+    needs: [other-arch, ppc-isa, riscv]
     if: >-
       !cancelled()
       && (!github.event.pull_request.stack
