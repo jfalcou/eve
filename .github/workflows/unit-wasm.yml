@@ -96,6 +96,11 @@ jobs:
             unit.core.floor.exe
             unit.core.trunc.exe
             unit.core.nearest.exe
+            unit.core.min.exe
+            unit.core.max.exe
+            unit.core.abs.exe
+            unit.core.average.exe
+            unit.core.sqrt.exe
         run: |
           cd build
           ninja $TARGETS -j 4

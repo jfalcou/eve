@@ -123,3 +123,7 @@ EVE_NAMESPACE
 #if defined(EVE_INCLUDE_ARM_SVE_HEADER)
 #  include <eve/module/core/regular/impl/simd/arm/sve/min.hpp>
 #endif
+
+#if defined(EVE_INCLUDE_WASM_HEADER)
+#  include <eve/module/core/regular/impl/simd/wasm/min.hpp>
+#endif
