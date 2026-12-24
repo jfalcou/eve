@@ -79,7 +79,7 @@ EVE_NAMESPACE::_
     else
     {
       auto const            s = alternative(mask, v, as(to_logical(v)));
-      [[maybe_unused]] auto m = expand_mask(mask, as(v)).storage().value;
+      [[maybe_unused]] auto m = mask.mask(as(v)).storage().value;
       constexpr auto        c = categorize<wide<T, N>>();
       constexpr auto        f = to_integer(cmp_flt::ngt_uq);
 
