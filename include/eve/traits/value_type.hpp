@@ -16,28 +16,26 @@
 
 #include <type_traits>
 
-EVE_NAMESPACE
+EVE_NAMESPACE::_
 {
-namespace _
-{
-  template<typename T> constexpr auto value_type_impl()
-  {
-    if constexpr( requires { typename T::value_type; } )
-    {
-      return std::type_identity<typename T::value_type> {};
-    }
-    else if constexpr( std::input_or_output_iterator<T> )
-    {
-      return std::type_identity<typename std::iterator_traits<T>::value_type> {};
-    }
-    else if constexpr( range<T> )
-    {
-      using ref = std::add_lvalue_reference_t<T>;
-      return value_type_impl<decltype(std::begin(std::declval<ref>()))>();
-    }
-  }
+  template<typename>
+  extern undefined value_type;
+
+  template<typename T>
+  requires( requires { typename T::value_type; } )
+  extern typename T::value_type value_type<T>;
+
+  template<std::input_or_output_iterator T>
+  requires( !requires { typename T::value_type; } )
+  extern typename std::iterator_traits<T>::value_type value_type<T>;
+
+  template<range T>
+  requires( !requires { typename T::value_type; } && !std::input_or_output_iterator<T> )
+  extern decltype(_::value_type<decltype(std::begin(std::declval<std::add_lvalue_reference_t<T>>()))>) value_type<T>;
 }
 
+EVE_NAMESPACE
+{
   //================================================================================================
   //! @addtogroup eve_traits
   //! @{
@@ -62,8 +60,10 @@ namespace _
   //================================================================================================
 
   template<typename T>
-  requires(!value<T>)
-  using value_type_t = typename decltype(_::value_type_impl<T>())::type;
+  requires(  !value<T>
+          && (requires { typename T::value_type; } || std::input_or_output_iterator<T> || _::range<T>)
+          )
+  using value_type_t = decltype(_::value_type<T>);
 
   template<typename T>
   requires(!value<T>)

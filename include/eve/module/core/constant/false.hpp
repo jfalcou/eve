@@ -46,7 +46,7 @@ struct false_t : constant_callable<false_t, Options, lower_option, upper_option>
 //!   @code
 //!   namespace eve
 //!   {
-//!      template<eve::plain_value T> constexpr eve::as_logical<T> false_(as<T> x) noexcept;
+//!      template<eve::plain_value T> constexpr eve::as_logical_t<T> false_(as<T> x) noexcept;
 //!   }
 //!   @endcode
 //!

@@ -38,3 +38,12 @@ TTS_CASE_TPL("Check as_wide on wide", tts::arithmetic_types)
               , (wide<kumi::tuple<T,int,float>,4> )
               );
 };
+
+template<typename T>
+concept has_as_wide = requires { typename eve::as_wide_t<T, 4>; };
+
+TTS_CASE("eve::as_wide does not instantiate its result")
+{
+  TTS_CONSTEXPR_EXPECT(has_as_wide<float const>);
+  TTS_CONSTEXPR_EXPECT(has_as_wide<float>);
+};
