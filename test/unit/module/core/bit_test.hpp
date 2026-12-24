@@ -11,7 +11,9 @@
 
 #include <eve/module/core.hpp>
 
+#include <cstddef>
 #include <type_traits>
+#include <utility>
 
 using namespace eve;
 
@@ -284,4 +286,34 @@ void bit_test_simd(F fn, TruthFn truthFn, T a, T b, T c)
     bit_test_simd_inner_cx(fn, a, b, c, eve::ignore_extrema(width / 2, width / 2));
     bit_test_simd_inner_cx(fn, a, b, c, eve::ignore_extrema(width / 4, width / 4));
   }
+}
+
+template<typename T, std::size_t N, typename F, typename TruthFn>
+void bit_test_scalars(F fn, TruthFn truthFn)
+{
+  using u_t = eve::as_uinteger_t<T>;
+
+  [&]<std::size_t... I>(std::index_sequence<I...>)
+  {
+    const auto bits = [](std::size_t i)
+    {
+      return static_cast<u_t>((u_t{1} << (sizeof(u_t) * 8 - 1)) | (i + 1));
+    };
+
+    const auto expected = eve::bit_cast(truthFn(bits(I)...), eve::as<T>{});
+
+    TTS_BIT_EQUAL(fn(eve::bit_cast(bits(I), eve::as<T>{})...), expected);
+    TTS_BIT_EQUAL(fn(kumi::make_tuple(eve::bit_cast(bits(I), eve::as<T>{})...)), expected);
+  }(std::make_index_sequence<N>{});
+}
+
+template<typename T, typename F, typename TruthFn>
+void bit_test_scalar_register(F fn, TruthFn truthFn)
+{
+  constexpr std::size_t width = eve::expected_width_v<T>;
+
+  if constexpr(width > 2) bit_test_scalars<T, width - 1>(fn, truthFn);
+  bit_test_scalars<T, width>(fn, truthFn);
+  bit_test_scalars<T, width + 1>(fn, truthFn);
+  bit_test_scalars<T, 2 * width>(fn, truthFn);
 }
