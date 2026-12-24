@@ -159,20 +159,20 @@ EVE_NAMESPACE::_
         {
           return bit_cast(v0, as<wide<Out, N>>{});
         }
-        // Converting between integral of different signs is just a bit_cast away
-        if constexpr (std::signed_integral<in_e_t> && std::unsigned_integral<Out>)
+        if constexpr (O::contains(saturated))
         {
-          auto s_res = convert(maybe_saturate(v0), eve::as<std::make_signed_t<Out>> {});
+          return convert_saturated(EVE_TARGETS(current_api_type), v0, tgt);
+        }
+        // Converting between integral of different signs is just a bit_cast away
+        else if constexpr (std::signed_integral<in_e_t> && std::unsigned_integral<Out>)
+        {
+          auto s_res = convert(v0, eve::as<std::make_signed_t<Out>> {});
           return bit_cast(s_res, eve::as<wide<Out, N>> {});
         }
         else if constexpr (std::unsigned_integral<in_e_t> && std::signed_integral<Out>)
         {
-          auto u_res = convert(maybe_saturate(v0), eve::as<std::make_unsigned_t<Out>> {});
+          auto u_res = convert(v0, eve::as<std::make_unsigned_t<Out>> {});
           return bit_cast(u_res, eve::as<wide<Out, N>> {});
-        }
-        else if constexpr (O::contains(saturated))
-        {
-          return convert_saturated(EVE_TARGETS(current_api_type), v0, tgt);
         }
         else
         {

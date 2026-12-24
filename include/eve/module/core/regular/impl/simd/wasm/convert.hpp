@@ -104,13 +104,17 @@ EVE_NAMESPACE::_
 
   template<integral_scalar_value T, width_type N, integral_scalar_value U>
   wide<U, N> convert_saturated(EVE_REQUIRES(simd128_), wide<T, N> v, as<U> tgt) noexcept
-    requires wasm_abi<abi_t<U, N>>
   {
     using m_t = _::conditional_t<std::signed_integral<T>, std::int16_t, std::uint16_t>;
 
-    if constexpr( sizeof(T) == 8 || sizeof(U) >= sizeof(T) || std::signed_integral<T> != std::signed_integral<U> )
+    if constexpr( sizeof(T) == 8 || sizeof(U) >= sizeof(T) || (std::unsigned_integral<T> && std::signed_integral<U>) )
     {
       return convert_saturated(EVE_TARGETS(cpu_), v, tgt);
+    }
+    else if constexpr( aggregated_abi<abi_t<U, N>> )
+    {
+      auto [lo, hi] = v.slice();
+      return wide<U, N> {convert[saturated](lo, tgt), convert[saturated](hi, tgt)};
     }
     else if constexpr( sizeof(T) == 4 * sizeof(U) ) return convert[saturated](convert[saturated](v, as<m_t> {}), tgt);
     else
@@ -124,8 +128,10 @@ EVE_NAMESPACE::_
       }
       else a = b = v;
 
-      if      constexpr( sizeof(T) == 2 && std::signed_integral<T> ) return wasm_i8x16_narrow_i16x8(a, b);
-      else if constexpr( sizeof(T) == 4 && std::signed_integral<T> ) return wasm_i16x8_narrow_i32x4(a, b);
+      if      constexpr( sizeof(T) == 2 && std::signed_integral<U> ) return wasm_i8x16_narrow_i16x8(a, b);
+      else if constexpr( sizeof(T) == 4 && std::signed_integral<U> ) return wasm_i16x8_narrow_i32x4(a, b);
+      else if constexpr( sizeof(T) == 2 && std::signed_integral<T> ) return wasm_u8x16_narrow_i16x8(a, b);
+      else if constexpr( sizeof(T) == 4 && std::signed_integral<T> ) return wasm_u16x8_narrow_i32x4(a, b);
       else if constexpr( sizeof(T) == 2 )
       {
         auto const m = wasm_u16x8_splat(0xFF);
