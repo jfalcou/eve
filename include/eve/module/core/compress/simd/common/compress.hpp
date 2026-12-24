@@ -92,6 +92,19 @@ EVE_NAMESPACE::_
     {
       return kumi::map(compress_bits_to_logical<T>{}, compress[c](v.bits(), mask));
     }
+    else if constexpr( aggregated_abi<T> && aggregated_abi<L> )
+    {
+      if constexpr( !match_option<condition_key, O, ignore_none_> )
+      {
+        return compress(v, mask && c.mask(as(mask)));
+      }
+      else
+      {
+        auto [l, h]   = v.slice();
+        auto [ml, mh] = mask.slice();
+        return kumi::cat(compress(l, ml), compress(h, mh));
+      }
+    }
     else if constexpr( use_native ) return compress_using_native[c](v, mask);
     else if constexpr( use_bmi    ) return compress_using_bmi(v, top_bits {mask, c});
     else if constexpr( use_switch ) return compress_using_switch[c](v, mask);
