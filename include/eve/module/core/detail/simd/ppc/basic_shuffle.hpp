@@ -14,9 +14,10 @@
 
 EVE_NAMESPACE::_
 {
-template<typename T, width_type N, shuffle_pattern Pattern>
+template<typename T, width_type N, shuffle_pattern Pattern, callable_options O>
  auto
-basic_shuffle_(EVE_SUPPORTS(vmx_),
+basic_shuffle_(EVE_REQUIRES(vmx_),
+               O const&,
                wide<T, N> const& v,
                Pattern const&) requires ppc_abi<abi_t<T, N>>
 {

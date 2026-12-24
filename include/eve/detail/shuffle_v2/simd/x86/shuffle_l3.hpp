@@ -68,9 +68,9 @@ shuffle_l3_x86_permutex(P, lanes_t<G>, wide<T, N> x)
   }
 }
 
-template<typename P, arithmetic_scalar_value T, width_type N, std::ptrdiff_t G>
+template<typename P, arithmetic_scalar_value T, width_type N, std::ptrdiff_t G, callable_options O>
  auto
-shuffle_l3_(EVE_SUPPORTS(sse2_), P p, lanes_t<G> g, wide<T, N> x)
+shuffle_l3_(EVE_REQUIRES(sse2_), O const&, P p, lanes_t<G> g, wide<T, N> x)
 requires(P::out_reg_size == P::reg_size)
 {
   if constexpr( auto r = shuffle_l3_and_0(p, g, x); matched_shuffle<decltype(r)> ) return r;
@@ -134,9 +134,9 @@ shuffle_l3_x86_permutex2(P, lanes_t<G>, wide<T, N> x, wide<T, N> y)
   }
 }
 
-template<typename P, arithmetic_scalar_value T, width_type N, std::ptrdiff_t G>
+template<typename P, arithmetic_scalar_value T, width_type N, std::ptrdiff_t G, callable_options O>
  auto
-shuffle_l3_(EVE_SUPPORTS(sse2_), P p, lanes_t<G> g, wide<T, N> x, wide<T, N> y)
+shuffle_l3_(EVE_REQUIRES(sse2_), O const&, P p, lanes_t<G> g, wide<T, N> x, wide<T, N> y)
 requires(P::out_reg_size == P::reg_size)
 {
   if constexpr( auto r = shuffle_l3_x86_blendv(p, g, x, y); matched_shuffle<decltype(r)> ) return r;

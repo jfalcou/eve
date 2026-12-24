@@ -12,8 +12,9 @@
 EVE_NAMESPACE::_
 {
 
-  template<relative_conditional_expr C, typename T, typename U, width_type N>
-  auto compress_using_switch_(EVE_SUPPORTS(sse2_),
+  template<relative_conditional_expr C, typename T, typename U, width_type N, callable_options O>
+  auto compress_using_switch_(EVE_REQUIRES(sse2_),
+                                 O const&,
                                  C c,
                                  wide<T, N> v,
                                  logical<wide<U, N>> mask) noexcept

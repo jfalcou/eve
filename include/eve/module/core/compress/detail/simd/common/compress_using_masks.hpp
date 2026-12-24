@@ -110,8 +110,8 @@ EVE_NAMESPACE::_
   constexpr auto pattern_8_elements_bytes_v alignas(sizeof(T) * 8) =
     pattern_8_elements(idxs_bytes<T>);
 
-  template <typename T, width_type N>
-  auto compress_using_masks_shuffle_(EVE_SUPPORTS(cpu_), wide<T, N> v, std::ptrdiff_t num) noexcept
+  template <typename T, width_type N, callable_options O>
+  auto compress_using_masks_shuffle_(EVE_REQUIRES(cpu_), O const&, wide<T, N> v, std::ptrdiff_t num) noexcept
   {
     using u_t   = eve::as_integer_t<T, unsigned>;
     using bytes = typename wide<T, N>::template rebind<std::uint8_t, sizeof(T) * N>;
@@ -145,8 +145,8 @@ EVE_NAMESPACE::_
     }
   }
 
-  template <typename T, width_type N>
-  auto compress_using_masks_to_left_(EVE_SUPPORTS(cpu_), wide<T, N> v)
+  template <typename T, width_type N, callable_options O>
+  auto compress_using_masks_to_left_(EVE_REQUIRES(cpu_), O const&, wide<T, N> v)
   {
     return eve::slide_left(v, eve::index<1>);
   }
@@ -162,8 +162,9 @@ EVE_NAMESPACE::_
     else                                                        return true;
   }
 
-  template<relative_conditional_expr C, typename T, typename U, width_type N>
-  auto compress_using_masks_(EVE_SUPPORTS(cpu_),
+  template<relative_conditional_expr C, typename T, typename U, width_type N, callable_options O>
+  auto compress_using_masks_(EVE_REQUIRES(cpu_),
+                             O const& o,
                              C c,
                              wide<T, N> v,
                              logical<wide<U, N>> mask) noexcept
@@ -176,7 +177,7 @@ EVE_NAMESPACE::_
     if constexpr ( (treat_like_aggregate || N != 4) && !C::is_complete )
     {
       mask = mask && c.mask(as(mask));
-      return compress_using_masks_(EVE_RETARGET(cpu_), ignore_none, v, mask);
+      return compress_using_masks_(EVE_TARGETS(cpu_), o, ignore_none, v, mask);
     }
     else if constexpr ( treat_like_aggregate )
     {
@@ -203,7 +204,7 @@ EVE_NAMESPACE::_
     }
     else if constexpr ( N == 4 )
     {
-      auto [num, count] = compress_store_swizzle_mask_num[c](mask);
+      auto [num, count] = compress_store_swizzle_mask_num(c, mask);
       kumi::tuple cur { compress_using_masks_shuffle(v, num), static_cast<std::ptrdiff_t>(count) };
       return kumi::array{ cur };
     }

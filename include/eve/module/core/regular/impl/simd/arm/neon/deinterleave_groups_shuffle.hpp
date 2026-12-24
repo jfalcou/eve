@@ -13,9 +13,9 @@
 
 EVE_NAMESPACE::_
 {
-template<typename T, width_type N, std::ptrdiff_t G>
+template<typename T, width_type N, std::ptrdiff_t G, callable_options O>
      wide<T, N>
-    deinterleave_groups_shuffle_(EVE_SUPPORTS(neon128_), wide<T, N> v, lanes_t<G>) requires(N / G
+    deinterleave_groups_shuffle_(EVE_REQUIRES(neon128_), O const& o, wide<T, N> v, lanes_t<G>) requires(N / G
                                                                                           > 2)
     && arm_abi<abi_t<T, N>>
 {
@@ -38,7 +38,7 @@ template<typename T, width_type N, std::ptrdiff_t G>
   // Just always do a table lookup for arm-v7 and 4 chars
   else if constexpr( current_api < asimd || (sizeof(T) == 1 && N == 4) )
   {
-    return deinterleave_groups_shuffle_(EVE_RETARGET(cpu_), v, eve::lanes<G>);
+    return deinterleave_groups_shuffle.behavior(cpu_{}, o, v, eve::lanes<G>);
   }
   else if constexpr( G > 1 )
   {
@@ -68,9 +68,9 @@ template<typename T, width_type N, std::ptrdiff_t G>
   }
 }
 
-template<typename T, width_type N, std::ptrdiff_t G>
+template<typename T, width_type N, std::ptrdiff_t G, callable_options O>
      wide<T, N * 2>
-                    deinterleave_groups_shuffle_(EVE_SUPPORTS(neon128_),
+                    deinterleave_groups_shuffle_(EVE_REQUIRES(neon128_), O const& o,
                                                  wide<T, N> v0,
                                                  wide<T, N> v1,
                                                  lanes_t<G>) requires(G < N)
