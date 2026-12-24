@@ -108,7 +108,8 @@ jobs:
           ctest --output-on-failure -j 4 --timeout 3600 -R "${{ matrix.chunk.tests }}"
 
   ##################################################################################################
-  ## ARM ASIMD, on the ARM runners
+  ## ARM ASIMD, on the ARM runners. Do not drop the fp16 row: it is the one build of the NEON
+  ## float16 kernels on a pull request, since the macOS tests run on main alone.
   ##################################################################################################
   asimd:
     if: >-
@@ -122,6 +123,7 @@ jobs:
       matrix:
         cfg:
         - { comp: gcc, arch: aarch64, opts: -Wno-psabi -march=armv8-a }
+        - { comp: gcc, arch: aarch64-fp16, opts: -Wno-psabi -march=armv8.2-a+fp16 }
         chunk:
         - { name: core, targets: "unit.core.exe", tests: "^unit\\.core\\." }
         - { name: api , targets: "unit.api.exe unit.math.exe", tests: "^unit\\.api\\.|^unit\\.math\\." }
