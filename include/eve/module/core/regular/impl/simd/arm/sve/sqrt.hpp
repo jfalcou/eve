@@ -34,7 +34,7 @@ EVE_NAMESPACE::_
     }
     else
     {
-      auto m   = expand_mask(mask, as(v));
+      auto m   = mask.mask(as(v));
       return svsqrt_m(src, m, v);
     }
   }
@@ -50,7 +50,7 @@ EVE_NAMESPACE::_
       return sqrt.behavior(cpu_{}, opts, v);
     }
     else
-      return svsqrt_z(expand_mask(keep_first(N), as(v)), v);
+      return svsqrt_z(keep_first(N).mask(as(v)), v);
   }
 
 }

@@ -33,7 +33,7 @@ EVE_NAMESPACE::_
       return alt;
     else
     {
-      auto m = expand_mask(mask, as(v));
+      auto m = mask.mask(as(v));
       return svrbit_m(m, v);
     }
   }

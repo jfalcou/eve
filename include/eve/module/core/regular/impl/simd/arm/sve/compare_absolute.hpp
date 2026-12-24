@@ -44,7 +44,7 @@ EVE_NAMESPACE::_
     if constexpr( C::is_complete ) return alt;
     else if  constexpr (!C::has_alternative)
     {
-      auto m = expand_mask(mask, as(v));
+      auto m = mask.mask(as(v));
       if      constexpr(F{} ==  is_less_equal)   return svacle(m, v, w);
       else if constexpr(F{} == is_less)          return svaclt(m, v, w);
       else if constexpr(F{} == is_greater_equal) return svacge(m, v, w);

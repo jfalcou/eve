@@ -33,6 +33,6 @@ requires sve_abi<abi_t<T, N>>
   if constexpr( C::is_complete )
     return alt;
   else
-    return svcnt_m(alt, expand_mask(cond, as(v)), v);
+    return svcnt_m(alt, cond.mask(as(v)), v);
 }
 }

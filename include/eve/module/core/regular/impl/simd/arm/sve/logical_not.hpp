@@ -19,13 +19,13 @@ EVE_NAMESPACE::_
    logical<wide<T, N>> logical_not_(EVE_REQUIRES(sve_), O const&, logical<wide<T, N>> a) noexcept
     requires sve_abi<abi_t<T, N>>
   {
-    return svnot_z(expand_mask(keep_first(N), as(a)), a);
+    return svnot_z(keep_first(N).mask(as(a)), a);
   }
 
   template<callable_options O, conditional_expr C, typename T, width_type N>
    logical<wide<T, N>> logical_not_(EVE_REQUIRES(sve_), C const& cx, O const&, logical<wide<T, N>> a) noexcept
     requires(sve_abi<abi_t<T, N>>)
   {
-    return svnot_z(expand_mask(cx, as(a)), a);
+    return svnot_z(cx.mask(as(a)), a);
   }
 }

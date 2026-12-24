@@ -38,7 +38,7 @@ EVE_NAMESPACE::_
       // We don't care about PROMOTE as we only accept similar types.
       [[maybe_unused]] auto const alt = alternative(cond, a, as(a));
       if      constexpr( C::is_complete )       return alt;
-      else if constexpr( !C::has_alternative )  return svmad_m(expand_mask(cond, as(a)), a, b, c);
+      else if constexpr( !C::has_alternative )  return svmad_m(cond.mask(as(a)), a, b, c);
       else                                      return if_else(cond, eve::fma(a, b, c), alt);
     }
   }
