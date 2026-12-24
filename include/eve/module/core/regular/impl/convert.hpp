@@ -120,35 +120,32 @@ EVE_NAMESPACE::_
         using out_ae_t = as_arithmetic_t<Out>;
         using out_t = as_wide_as_t<Out, In>;
 
-        if constexpr (aggregated_abi<In> || aggregated_abi<out_t>)
+        if constexpr (emulated_abi<In> || emulated_abi<out_t>)
         {
-          // If input or output are aggregated, we slice and combine without lose of performance
+          return map([&](auto m) { return convert(m, tgt); }, v0);
+        }
+        else if constexpr (sizeof(out_ae_t) == sizeof(in_ea_t))
+        {
+          return bit_cast(v0, as<out_t> {});
+        }
+        else if constexpr (aggregated_abi<In> && aggregated_abi<out_t>)
+        {
+          // Both halves of the input map to the matching halves of the output
           return out_t {eve::convert(v0.slice(lower_), tgt), eve::convert(v0.slice(upper_), tgt)};
+        }
+        else if constexpr (std::is_unsigned_v<in_ea_t> || floating_scalar_value<in_ea_t>)
+        {
+          using i_t = as<logical<wide<as_integer_t<in_ea_t, signed>, In::size()>>>;
+          return convert(bit_cast(v0, i_t {}), tgt);
+        }
+        else if constexpr (std::is_unsigned_v<out_ae_t> || floating_scalar_value<out_ae_t>)
+        {
+          using i_t = as<logical<as_integer_t<out_ae_t, signed>>>;
+          return bit_cast(convert(v0, i_t {}), as<out_t> {});
         }
         else
         {
-          if constexpr (emulated_abi<In> || emulated_abi<out_t>)
-          {
-            return map([&](auto m) { return convert(m, tgt); }, v0);
-          }
-          else if constexpr (sizeof(out_ae_t) == sizeof(in_ea_t))
-          {
-            return bit_cast(v0, as<out_t> {});
-          }
-          else if constexpr (std::is_unsigned_v<in_ea_t> || floating_scalar_value<in_ea_t>)
-          {
-            using i_t = as<logical<wide<as_integer_t<in_ea_t, signed>, In::size()>>>;
-            return convert(bit_cast(v0, i_t {}), tgt);
-          }
-          else if constexpr (std::is_unsigned_v<out_ae_t> || floating_scalar_value<out_ae_t>)
-          {
-            using i_t = as<logical<as_integer_t<out_ae_t, signed>>>;
-            return bit_cast(convert(v0, i_t {}), as<out_t> {});
-          }
-          else
-          {
-            return convert_impl(EVE_TARGETS(current_api_type), v0, tgt);
-          }
+          return convert_impl(EVE_TARGETS(current_api_type), v0, tgt);
         }
       }
       else // wide

@@ -61,4 +61,10 @@ requires ppc_abi<abi_t<T, N>>
   else return map(convert, v, tgt); // fp16
 }
 
+template<signed_integral_scalar_value T, width_type N, signed_integral_scalar_value U>
+ logical<wide<U, N>> convert_impl(EVE_REQUIRES(vmx_), logical<wide<T, N>> v, as<logical<U>>) noexcept
+{
+  return bit_cast(convert(v.mask(), as<U> {}), as<logical<wide<U, N>>> {});
+}
+
 }

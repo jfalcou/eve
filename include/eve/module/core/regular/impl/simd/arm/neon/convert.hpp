@@ -268,4 +268,13 @@ template<floating_scalar_value In, width_type N, arithmetic_scalar_value Out>
     else return convert_slice(v, tgt);
   }
 
+//================================================================================================
+// convert: logical -> logical
+//================================================================================================
+  template<signed_integral_scalar_value T, width_type N, signed_integral_scalar_value U>
+   logical<wide<U, N>> convert_impl(EVE_REQUIRES(neon128_), logical<wide<T, N>> v, as<logical<U>>) noexcept
+  {
+    return bit_cast(convert(v.mask(), as<U> {}), as<logical<wide<U, N>>> {});
+  }
+
 }
