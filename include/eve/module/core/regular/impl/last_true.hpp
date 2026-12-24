@@ -67,7 +67,7 @@ template<callable_options O, logical_simd_value T>
     }
     else
     {
-      auto mask = expand_mask(cond, as(v));
+      auto mask = cond.mask(as(v));
 
       for (std::ptrdiff_t i = T::size(); i > 0; --i)
         if (v.get(i - 1) && mask.get(i - 1))
@@ -90,7 +90,7 @@ template<callable_options O, logical_simd_value T>
     }
     else
     {
-      return last_true(top_bits{v && expand_mask(cond, as(v))});
+      return last_true(top_bits{v && cond.mask(as(v))});
     }
   }
   else
@@ -102,7 +102,7 @@ template<callable_options O, logical_simd_value T>
     }
     else
     {
-      return last_true(top_bits{v && expand_mask(cond, as(v))});
+      return last_true(top_bits{v && cond.mask(as(v))});
     }
   }
 }
@@ -128,7 +128,7 @@ template<callable_options O, logical_simd_value Logical>
 {
   if constexpr (!match_option<condition_key, O, ignore_none_>)
   {
-    mmask &= top_bits{expand_mask(opts[condition_key], as<Logical>{})};
+    mmask &= top_bits{opts[condition_key].mask(as<Logical>{})};
   }
 
   if( !any(mmask) ) return {};

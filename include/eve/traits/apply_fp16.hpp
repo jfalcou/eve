@@ -51,13 +51,13 @@ EVE_NAMESPACE::_
     }
     else if constexpr (C::has_alternative)
     {
-      const auto nc = _::call_convert(expand_mask(cx, as(arg0)), as<logical<float>>{});
+      const auto nc = _::call_convert(cx.mask(as(arg0)), as<logical<float>>{});
       const auto na = _::call_convert(cx.alternative, as<float>{});
       return apply_fp16_as_fp32(f[if_(nc).else_(na)], arg0, args...);
     }
     else
     {
-      auto m = _::call_convert(expand_mask(cx, as(arg0)), as<logical<float>>{});
+      auto m = _::call_convert(cx.mask(as(arg0)), as<logical<float>>{});
       return apply_fp16_as_fp32(f[m], arg0, args...);
     }
   }

@@ -33,7 +33,7 @@ template<callable_options O, arithmetic_scalar_value T, width_type N>
     }
     else
     {
-      return last_true(convert(v0 && expand_mask(cond, as(v0)), as<logical<half_e_t>>{}));
+      return last_true(convert(v0 && cond.mask(as(v0)), as<logical<half_e_t>>{}));
     }
   }
   else return last_true.behavior(cpu_{}, opts, v0);

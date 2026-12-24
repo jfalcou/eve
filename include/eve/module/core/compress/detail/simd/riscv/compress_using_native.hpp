@@ -37,7 +37,7 @@ EVE_NAMESPACE::_
       logical<wide<T, N>> real_mask = convert(mask, as<logical<T>> {});
       if constexpr( !C::is_complete )
       {
-        auto c_mask = expand_mask(opts[condition_key], as<wide<T, N>> {});
+        auto c_mask = opts[condition_key].mask(as<wide<T, N>> {});
         real_mask   = __riscv_vmand(c_mask, real_mask, N);
       }
       wide<T, N>  compressed = __riscv_vcompress(v, real_mask, N);

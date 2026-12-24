@@ -31,7 +31,7 @@ EVE_NAMESPACE::_
       }
       else
       {
-        const auto cm = expand_mask(opts[condition_key], as(v));
+        const auto cm = opts[condition_key].mask(as(v));
         return static_cast<bool>(m.get(0)) && static_cast<bool>(cm.get(0));
       }
     }
