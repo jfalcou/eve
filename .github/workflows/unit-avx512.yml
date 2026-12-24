@@ -16,9 +16,13 @@ concurrency:
 
 jobs:
   ##################################################################################################
-  ## The native cardinal alone, compiled first: every other job of this file waits for it.
+  ## The three builds at 512 bits as the steps of one job: the native lot of each, then the extra
+  ## lots. Do not make each build a job: the runners take queued jobs in no order, so a run waits
+  ## as many turns as it has jobs. Every native lot runs whatever the others did, and the extra
+  ## lots stop at the first failure.
   ##################################################################################################
-  native-avx512:
+  zmm:
+    name: avx512 zmm
     if: >-
       !github.event.pull_request.stack
       || github.event.pull_request.stack.position == github.event.pull_request.stack.size
@@ -27,39 +31,76 @@ jobs:
     container:
       image: ghcr.io/jfalcou/compilers:v10
       options: -u root -v /home/falcou/sde:/opt/sde:ro
-    strategy:
-      fail-fast: false
-      matrix:
-        cfg:
-        - { comp: clang, arch: x86    , opts: "-march=skylake-avx512 -DEVE_AVX512_ENABLE_ZMM" }
-        - { comp: clang, arch: x86    , opts: "-march=skylake-avx512"                         }
-        - { comp: gcc  , arch: x86    , opts: "-march=skylake-avx512 -DEVE_AVX512_ENABLE_ZMM" }
-        - { comp: gcc  , arch: x86    , opts: "-march=skylake-avx512"                         }
-        - { comp: gcc  , arch: x86_gnr, opts: "-march=graniterapids -DEVE_AVX512_ENABLE_ZMM"  }
-        - { comp: gcc  , arch: x86_gnr, opts: "-march=graniterapids"                          }
-    steps:
+    env:
+      SKYLAKE: -march=skylake-avx512 -DEVE_AVX512_ENABLE_ZMM
+      GRANITE: -march=graniterapids -DEVE_AVX512_ENABLE_ZMM
+    steps: &builds
       - name: Fetch current branch
+        id: checkout
         uses: actions/checkout@v6
-      - name: Prepare EVE with ${{ matrix.cfg.comp }} @ ${{ matrix.cfg.arch }} with ${{ matrix.cfg.opts }}
-        run:  |
+      - name: Native lot of clang
+        run: |
+          rm -rf build
           mkdir build
           cd build
-          cmake ..  -G Ninja -DEVE_TEST_LOT=native -DEVE_OPTIONS="${{ matrix.cfg.opts }}" \
-                    -DCMAKE_TOOLCHAIN_FILE=../cmake/toolchain/${{ matrix.cfg.comp }}.${{ matrix.cfg.arch }}.cmake
-      - name: Compile
-        run:  |
-          cd build
+          cmake .. -G Ninja -DEVE_TEST_LOT=native -DEVE_OPTIONS="$SKYLAKE" \
+                   -DCMAKE_TOOLCHAIN_FILE=../cmake/toolchain/clang.x86.cmake
           ninja unit.exe -j 8
-      - name: Run
-        run:  |
+          PATH=/opt/sde:$PATH ctest --output-on-failure -j 4 --timeout 7200 -E ^doc.*.exe
+      - name: Native lot of gcc
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
+        run: |
+          rm -rf build
+          mkdir build
           cd build
+          cmake .. -G Ninja -DEVE_TEST_LOT=native -DEVE_OPTIONS="$SKYLAKE" \
+                   -DCMAKE_TOOLCHAIN_FILE=../cmake/toolchain/gcc.x86.cmake
+          ninja unit.exe -j 8
+          PATH=/opt/sde:$PATH ctest --output-on-failure -j 4 --timeout 7200 -E ^doc.*.exe
+      - name: Native lot of gcc for Granite Rapids
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
+        run: |
+          rm -rf build
+          mkdir build
+          cd build
+          cmake .. -G Ninja -DEVE_TEST_LOT=native -DEVE_OPTIONS="$GRANITE" \
+                   -DCMAKE_TOOLCHAIN_FILE=../cmake/toolchain/gcc.x86_gnr.cmake
+          ninja unit.exe -j 8
+          PATH=/opt/sde:$PATH ctest --output-on-failure -j 4 --timeout 7200 -E ^doc.*.exe
+      - name: Extra lot of clang
+        run: |
+          rm -rf build
+          mkdir build
+          cd build
+          cmake .. -G Ninja -DEVE_TEST_LOT=extra -DEVE_HEAVY_POOL=3 -DEVE_OPTIONS="$SKYLAKE" \
+                   -DCMAKE_TOOLCHAIN_FILE=../cmake/toolchain/clang.x86.cmake
+          ninja unit.exe -j 8
+          PATH=/opt/sde:$PATH ctest --output-on-failure -j 4 --timeout 7200 -E ^doc.*.exe
+      - name: Extra lot of gcc
+        run: |
+          rm -rf build
+          mkdir build
+          cd build
+          cmake .. -G Ninja -DEVE_TEST_LOT=extra -DEVE_HEAVY_POOL=3 -DEVE_OPTIONS="$SKYLAKE" \
+                   -DCMAKE_TOOLCHAIN_FILE=../cmake/toolchain/gcc.x86.cmake
+          ninja unit.exe -j 8
+          PATH=/opt/sde:$PATH ctest --output-on-failure -j 4 --timeout 7200 -E ^doc.*.exe
+      - name: Extra lot of gcc for Granite Rapids
+        run: |
+          rm -rf build
+          mkdir build
+          cd build
+          cmake .. -G Ninja -DEVE_TEST_LOT=extra -DEVE_HEAVY_POOL=3 -DEVE_OPTIONS="$GRANITE" \
+                   -DCMAKE_TOOLCHAIN_FILE=../cmake/toolchain/gcc.x86_gnr.cmake
+          ninja unit.exe -j 8
           PATH=/opt/sde:$PATH ctest --output-on-failure -j 4 --timeout 7200 -E ^doc.*.exe
 
   ##################################################################################################
-  ## Host 2 - Post-Skylake SIMD ISA, Granite Rapids under SDE
+  ## The same builds at 256 bits, the default size. Do not add needs: zmm: the two jobs then run
+  ## one after the other on the two runners, and a failed zmm job skips this one.
   ##################################################################################################
-  avx512:
-    needs: native-avx512
+  default:
+    name: avx512 default
     if: >-
       !github.event.pull_request.stack
       || github.event.pull_request.stack.position == github.event.pull_request.stack.size
@@ -68,27 +109,10 @@ jobs:
     container:
       image: ghcr.io/jfalcou/compilers:v10
       options: -u root -v /home/falcou/sde:/opt/sde:ro
-    strategy:
-      fail-fast: false
-      matrix:
-        cfg:
-        - { comp: clang , arch: x86     , opts: "-march=skylake-avx512 -DEVE_AVX512_ENABLE_ZMM" }
-        - { comp: clang , arch: x86     , opts: "-march=skylake-avx512"                         }
-        - { comp: gcc   , arch: x86     , opts: "-march=skylake-avx512 -DEVE_AVX512_ENABLE_ZMM" }
-        - { comp: gcc   , arch: x86     , opts: "-march=skylake-avx512"                         }
-        - { comp: gcc   , arch: x86_gnr , opts: "-march=graniterapids -DEVE_AVX512_ENABLE_ZMM"  }
-        - { comp: gcc   , arch: x86_gnr , opts: "-march=graniterapids"                          }
-    steps:
-      - name: Fetch current branch
-        uses: actions/checkout@v6
-      - name: Running CMake for ${{ matrix.cfg.comp }} on ${{ matrix.cfg.arch }} with ${{ matrix.cfg.opts }}
-        run: |
-          mkdir build && cd build
-          cmake .. -G Ninja -DEVE_TEST_LOT=extra -DEVE_OPTIONS="${{ matrix.cfg.opts }}" -DEVE_HEAVY_POOL=3 -DCMAKE_TOOLCHAIN_FILE=../cmake/toolchain/${{ matrix.cfg.comp }}.${{ matrix.cfg.arch }}.cmake
-      - name: Compiling Unit Tests
-        run:  cd build && ninja unit.exe -j 8
-      - name: Running Unit Tests
-        run:  cd build && PATH=/opt/sde:$PATH ctest --output-on-failure -j 4 --timeout 7200 -E ^doc.*.exe
+    env:
+      SKYLAKE: -march=skylake-avx512
+      GRANITE: -march=graniterapids
+    steps: *builds
 
   ##################################################################################################
   ## The protection of main requires this job alone in this file. Below the top of a stack, on a PR
@@ -100,7 +124,7 @@ jobs:
   ##################################################################################################
   result:
     name: avx512 result
-    needs: [native-avx512, avx512]
+    needs: [zmm, default]
     if: >-
       !cancelled()
       && (!github.event.pull_request.stack
@@ -114,8 +138,6 @@ jobs:
           NEEDS: ${{ toJSON(needs) }}
         run: echo "$NEEDS"
       - name: Fail when a job did not pass
-        if: >-
-          contains(needs.*.result, 'failure')
-          || contains(needs.*.result, 'cancelled')
-          || contains(needs.*.result, 'skipped')
-        run: exit 1
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: jq -e 'all(.[]; .result == "success")' <<< "$NEEDS"
