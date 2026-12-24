@@ -10,7 +10,6 @@
 #include <eve/concept/conditional.hpp>
 #include <eve/concept/value.hpp>
 #include <eve/detail/abi.hpp>
-#include <eve/detail/overload.hpp>
 #include <eve/module/core/regular/if_else.hpp>
 
 EVE_NAMESPACE
