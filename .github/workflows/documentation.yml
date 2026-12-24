@@ -20,27 +20,6 @@ jobs:
   #################################################################################################
   # DOCUMENTATION TESTS
   #################################################################################################
-  doc-macos:
-    if: >-
-      !github.event.pull_request.stack
-      || github.event.pull_request.stack.position == github.event.pull_request.stack.size
-      || contains(github.event.pull_request.labels.*.name, 'ci:full')
-    runs-on: macos-15
-    steps:
-      - name: Fetch current branch
-        uses: actions/checkout@v6
-      - name: Compile and run with clang
-        run:  |
-          cmake -S . -B build-clang -G Ninja -DCMAKE_TOOLCHAIN_FILE="$PWD/cmake/toolchain/clang.osx.cmake"
-          ninja -C build-clang doc.exe -j 2
-          ctest --test-dir build-clang --output-on-failure --no-tests=error -j 3 -R ^doc.*.exe
-      - name: Compile and run with gcc
-        if: ${{ !cancelled() }}
-        run:  |
-          cmake -S . -B build-gcc -G Ninja -DCMAKE_TOOLCHAIN_FILE="$PWD/cmake/toolchain/gcc.osx.cmake"
-          ninja -C build-gcc doc.exe -j 2
-          ctest --test-dir build-gcc --output-on-failure --no-tests=error -j 3 -R ^doc.*.exe
-
   doc-x86:
     if: >-
       !github.event.pull_request.stack
@@ -195,7 +174,7 @@ jobs:
   ##################################################################################################
   result:
     name: doc result
-    needs: [doc-macos, doc-x86, doc-qemu, doc-sve2]
+    needs: [doc-x86, doc-qemu, doc-sve2]
     if: >-
       !cancelled()
       && (!github.event.pull_request.stack

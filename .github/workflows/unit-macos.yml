@@ -42,7 +42,8 @@ jobs:
         run: cd build && ctest --output-on-failure -j 2 --timeout 3600 -E ^doc.*.exe
 
   ##################################################################################################
-  ## Mac OS X Targets
+  ## Mac OS X Targets, then the documentation tests. Do not move the documentation tests to a job of
+  ## their own: each job waits for a hosted macOS runner, and a job that none picks up fails the run.
   ##################################################################################################
   macosx:
     needs: native-macos
@@ -71,6 +72,18 @@ jobs:
         run:  cd build && ninja unit.exe -j 2
       - name: Running Unit Tests
         run: cd build && ctest --output-on-failure -j 2 --timeout 3600 -E ^doc.*.exe
+      - name: Compile and run the documentation tests with clang
+        if: ${{ !cancelled() }}
+        run:  |
+          cmake -S . -B build-clang -G Ninja -DCMAKE_TOOLCHAIN_FILE="$PWD/cmake/toolchain/clang.osx.cmake"
+          ninja -C build-clang doc.exe -j 2
+          ctest --test-dir build-clang --output-on-failure --no-tests=error -j 3 -R ^doc.*.exe
+      - name: Compile and run the documentation tests with gcc
+        if: ${{ !cancelled() }}
+        run:  |
+          cmake -S . -B build-gcc -G Ninja -DCMAKE_TOOLCHAIN_FILE="$PWD/cmake/toolchain/gcc.osx.cmake"
+          ninja -C build-gcc doc.exe -j 2
+          ctest --test-dir build-gcc --output-on-failure --no-tests=error -j 3 -R ^doc.*.exe
 
   ##################################################################################################
   ## The protection of main requires this job alone in this file. Below the top of a stack, on a PR
