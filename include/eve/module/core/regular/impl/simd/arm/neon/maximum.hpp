@@ -20,7 +20,7 @@ EVE_NAMESPACE::_
   {
     constexpr auto c = categorize<wide<T, N>>();
 
-    if (!match_option<condition_key, O, ignore_none_>)
+    if constexpr (!match_option<condition_key, O, ignore_none_>)
     {
       return maximum.behavior(cpu_{}, opts, v);
     }
