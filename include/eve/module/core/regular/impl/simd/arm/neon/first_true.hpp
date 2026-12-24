@@ -32,7 +32,7 @@ EVE_NAMESPACE::_
       {
         // When calling first_true with a non-relative mask, we need to expand the mask, convert it
         // then call first_true again with a full logical mask.
-        auto m = convert(expand_mask(cx, as(v)), as<logical<half_e_t>>{});
+        auto m = convert(cx.mask(as(v)), as<logical<half_e_t>>{});
         return first_true[m](halved);
       }
     }

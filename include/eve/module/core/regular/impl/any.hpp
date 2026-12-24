@@ -57,7 +57,7 @@ any_(EVE_REQUIRES(cpu_), O const& opts, T const& v) noexcept
     }
     else
     {
-      const auto mask = expand_mask(cond, as(v));
+      const auto mask = cond.mask(as(v));
       for (std::ptrdiff_t i = 0; i < v.size(); ++i)
         if (v.get(i) && mask.get(i))
           return true;
@@ -73,7 +73,7 @@ any_(EVE_REQUIRES(cpu_), O const& opts, T const& v) noexcept
     }
 
     if constexpr (relative_conditional_expr<C>) return eve::any(eve::top_bits {v, cond});
-    else                                        return eve::any(top_bits{ v && expand_mask(cond, as(v)) });
+    else                                        return eve::any(top_bits{ v && cond.mask(as(v)) });
   }
 }
 
@@ -101,7 +101,7 @@ any_(EVE_REQUIRES(cpu_), O const& opts, top_bits<Logical> mmask) noexcept
     auto cx = opts[condition_key];
 
     if constexpr (relative_conditional_expr<C>) mmask &= top_bits<Logical>{ cx };
-    else                                        mmask &= top_bits<Logical>{ expand_mask(cx, as<Logical>{}) };
+    else                                        mmask &= top_bits<Logical>{ cx.mask(as<Logical>{}) };
   }
 
   return (bool)mmask;

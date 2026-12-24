@@ -79,7 +79,7 @@ EVE_NAMESPACE::_
     {
       const auto cx = opts[condition_key];
 
-      if constexpr (scalar_value<T>) return expand_mask(cx, as(v)) ? v : zero(as(v));
+      if constexpr (scalar_value<T>) return cx.mask(as(v)) ? v : zero(as(v));
       else                           return sum(if_else(cx, v, zero(as(v))));
     }
   }
