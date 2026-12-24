@@ -66,6 +66,7 @@ TTS_CASE_TPL("Check slide_left, 1 arg, generic", eve::test::simd::all_types)
       (eve::current_api == eve::avx2) ||                                        //
       (eve::current_api >= eve::avx512 && (e_t_size >= 2 || reg_size <= 32)) || //
       (eve::current_api >= eve::neon) ||                                        //
+      (eve::current_api == eve::simd128) ||                                     //
       (eve::current_api >= eve::sve) )
   {
     shuffle_test::named_shuffle1_test<

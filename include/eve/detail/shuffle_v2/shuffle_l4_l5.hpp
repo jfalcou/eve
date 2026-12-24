@@ -39,3 +39,7 @@ EVE_CALLABLE_API(shuffle_l4_l5_, shuffle_l4_l5)
 #if defined(EVE_INCLUDE_ARM_SVE_HEADER)
 #  include <eve/detail/shuffle_v2/simd/arm/sve/shuffle_l4_l5.hpp>
 #endif
+
+#if defined(EVE_INCLUDE_WASM_HEADER)
+#  include <eve/detail/shuffle_v2/simd/wasm/shuffle_l4_l5.hpp>
+#endif

@@ -85,6 +85,13 @@ jobs:
             unit.api.regular.shift.exe
             unit.core.shl.exe
             unit.core.shr.exe
+            unit.core.add.exe
+            unit.core.mul.exe
+            unit.api.regular.shuffle.exe
+            unit.api.regular.shuffle_v2.exe
+            unit.api.regular.swizzle.exe
+            unit.api.regular.deinterleave_groups.exe
+            unit.core.lookup.exe
         run: |
           cd build
           ninja $TARGETS -j 4

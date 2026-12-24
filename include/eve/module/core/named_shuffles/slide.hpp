@@ -109,7 +109,7 @@ struct slide_left_impl_t
       return level(mask, g, s) + 4;
     }
     else if constexpr( current_api >= sve ) return 2;
-    else if constexpr( current_api >= neon )
+    else if constexpr( current_api >= neon || current_api == simd128 )
     {
       if( reg_size <= 8 ) return 2;
       return 3;
@@ -151,7 +151,7 @@ struct slide_left_impl_t
       auto mask = _::mask_type(tgt);
       return level(mask, mask, g, s) + 6;
     }
-    if constexpr( current_api >= neon || current_api >= sve ) return 2;
+    if constexpr( current_api >= neon || current_api >= sve || current_api == simd128 ) return 2;
     if( current_api >= avx512 )
     {
       if( is_shift_by_4 ) return 2;
