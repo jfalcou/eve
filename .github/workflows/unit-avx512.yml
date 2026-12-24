@@ -96,11 +96,11 @@ jobs:
           PATH=/opt/sde:$PATH ctest --output-on-failure -j 4 --timeout 7200 -E ^doc.*.exe
 
   ##################################################################################################
-  ## The same builds at 256 bits, the default size. A failed zmm job skips this one.
+  ## The same builds at 256 bits, the default size. Do not add needs: zmm: the two jobs then run
+  ## one after the other on the two runners, and a failed zmm job skips this one.
   ##################################################################################################
   default:
     name: avx512 default
-    needs: zmm
     if: >-
       !github.event.pull_request.stack
       || github.event.pull_request.stack.position == github.event.pull_request.stack.size
