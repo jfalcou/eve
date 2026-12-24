@@ -16,29 +16,17 @@ concurrency:
 
 jobs:
   ##################################################################################################
-  ## Below the top of a stack, on a PR without the ci:full label, every job starts bare on
-  ## ubuntu-latest and skips its steps. Do not skip a job by its if instead: a matrix job skipped
-  ## there reports under its unexpanded name.
-  ##################################################################################################
-  gate:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      run: ${{ steps.stack.outputs.run }}
-    steps:
-      - id: stack
-        run: >-
-          echo "run=${{ !github.event.pull_request.stack
-          || github.event.pull_request.stack.position == github.event.pull_request.stack.size
-          || contains(github.event.pull_request.labels.*.name, 'ci:full') }}" >> "$GITHUB_OUTPUT"
-
-  ##################################################################################################
   ## Special non-arch-specific tests
   ##################################################################################################
   special:
-    needs: gate
+    if: >-
+      !github.event.pull_request.stack
+      || github.event.pull_request.stack.position == github.event.pull_request.stack.size
+      || contains(github.event.pull_request.labels.*.name, 'ci:full')
     runs-on: ubuntu-latest
-    container: ${{ needs.gate.outputs.run == 'true' && fromJSON('{"image":"ghcr.io/jfalcou/compilers:v10","options":"-u root"}') || '' }}
+    container:
+      image: ghcr.io/jfalcou/compilers:v10
+      options: -u root
     strategy:
       fail-fast: false
       matrix:
@@ -46,28 +34,23 @@ jobs:
         - { comp: gcc  , arch: x86    , opts: "-march=native -O3 -DEVE_SPECIAL_TESTS" }
     steps:
       - name: Print Runner Info
-        if: needs.gate.outputs.run == 'true'
         run: |
           echo "CPU cores: $(nproc)"
           echo "Memory: $(free -h | grep '^Mem:' | awk '{print $2}')"
           echo "Available disk space: $(df -h / | tail -1 | awk '{print $4 "/" $2}')"
       - name: Fetch current branch
-        if: needs.gate.outputs.run == 'true'
         uses: actions/checkout@v6
       - name: Prepare EVE with ${{ matrix.cfg.comp }} @ ${{ matrix.cfg.arch }} with ${{ matrix.cfg.opts }}
-        if: needs.gate.outputs.run == 'true'
         run:  |
           mkdir build
           cd build
           cmake ..  -G Ninja -DEVE_TEST_LOT=family -DEVE_OPTIONS="${{ matrix.cfg.opts }}" -DEVE_USE_PCH=0 \
                     -DCMAKE_TOOLCHAIN_FILE=../cmake/toolchain/${{ matrix.cfg.comp }}.${{ matrix.cfg.arch }}.cmake
       - name: Compile Unit Tests
-        if: needs.gate.outputs.run == 'true'
         run:  |
           cd build
           ninja -j 4 unit.internals.float16.exe
       - name: Running Unit Tests
-        if: needs.gate.outputs.run == 'true'
         run:  |
           cd build
           ctest --output-on-failure -j 4 --timeout 3600 -R unit.internals.float16.exe
@@ -76,9 +59,14 @@ jobs:
   ## Check no PCH mode
   ##################################################################################################
   no_pch:
-    needs: gate
+    if: >-
+      !github.event.pull_request.stack
+      || github.event.pull_request.stack.position == github.event.pull_request.stack.size
+      || contains(github.event.pull_request.labels.*.name, 'ci:full')
     runs-on: ubuntu-latest
-    container: ${{ needs.gate.outputs.run == 'true' && fromJSON('{"image":"ghcr.io/jfalcou/compilers:v10","options":"-u root"}') || '' }}
+    container:
+      image: ghcr.io/jfalcou/compilers:v10
+      options: -u root
     strategy:
       fail-fast: false
       matrix:
@@ -87,60 +75,49 @@ jobs:
         - { comp: gcc  , arch: x86    , opts: "-msse2" }
     steps:
       - name: Print Runner Info
-        if: needs.gate.outputs.run == 'true'
         run: |
           echo "CPU cores: $(nproc)"
           echo "Memory: $(free -h | grep '^Mem:' | awk '{print $2}')"
           echo "Available disk space: $(df -h / | tail -1 | awk '{print $4 "/" $2}')"
       - name: Fetch current branch
-        if: needs.gate.outputs.run == 'true'
         uses: actions/checkout@v6
       - name: Prepare EVE with ${{ matrix.cfg.comp }} @ ${{ matrix.cfg.arch }} with ${{ matrix.cfg.opts }}
-        if: needs.gate.outputs.run == 'true'
         run:  |
           mkdir build
           cd build
           cmake ..  -G Ninja -DEVE_HEAVY_POOL=2 -DEVE_TEST_LOT=native -DEVE_OPTIONS="${{ matrix.cfg.opts }}" -DEVE_USE_PCH=0 \
                     -DCMAKE_TOOLCHAIN_FILE=../cmake/toolchain/${{ matrix.cfg.comp }}.${{ matrix.cfg.arch }}.cmake
       - name: "Chunk 1: Compile"
-        if: needs.gate.outputs.run == 'true'
         run:  |
           cd build
           ninja unit.core.exe -j 4
       - name: "Chunk 1: Run"
-        if: needs.gate.outputs.run == 'true'
         run:  |
           cd build
           ctest --output-on-failure -j 4 --timeout 3600 -R "^unit\.core\."
       - name: "Chunk 1: Cleanup"
-        if: needs.gate.outputs.run == 'true'
         run:  |
           cd build
           ninja clean
 
       - name: "Chunk 2: Compile"
-        if: needs.gate.outputs.run == 'true'
         run:  |
           cd build
           ninja unit.api.exe unit.math.exe -j 4
       - name: "Chunk 2: Run"
-        if: needs.gate.outputs.run == 'true'
         run:  |
           cd build
           ctest --output-on-failure -j 4 --timeout 3600 -R "^unit\.api\.|^unit\.math\."
       - name: "Chunk 2: Cleanup"
-        if: needs.gate.outputs.run == 'true'
         run:  |
           cd build
           ninja clean
 
       - name: "Chunk 3: Compile"
-        if: needs.gate.outputs.run == 'true'
         run:  |
           cd build
           ninja unit.arch.exe unit.config.exe unit.meta.exe unit.internals.exe unit.polynomial.exe unit.combinatorial.exe unit.bessel.exe unit.elliptic.exe unit.memory.exe unit.special.exe unit.algo.exe examples.exe -j 4
       - name: "Chunk 3: Run"
-        if: needs.gate.outputs.run == 'true'
         run:  |
           cd build
           ctest --output-on-failure -j 4 --timeout 3600 -R "^unit\.arch\.|^unit\.config\.|^unit\.meta\.|^unit\.internals\.|^unit\.polynomial\.|^unit\.combinatorial\.|^unit\.bessel\.|^unit\.elliptic\.|^unit\.memory\.|^unit\.special\.|^unit\.algo\.|^examples\."
@@ -149,9 +126,14 @@ jobs:
   ## Check External dependencies
   ##################################################################################################
   externals:
-    needs: gate
+    if: >-
+      !github.event.pull_request.stack
+      || github.event.pull_request.stack.position == github.event.pull_request.stack.size
+      || contains(github.event.pull_request.labels.*.name, 'ci:full')
     runs-on: ubuntu-latest
-    container: ${{ needs.gate.outputs.run == 'true' && fromJSON('{"image":"ghcr.io/jfalcou/compilers:v10","options":"-u root"}') || '' }}
+    container:
+      image: ghcr.io/jfalcou/compilers:v10
+      options: -u root
     strategy:
       fail-fast: false
       matrix:
@@ -160,13 +142,11 @@ jobs:
         - { comp: gcc  , arch: x86    , opts: "-msse2"        }
     steps:
       - name: Print Runner Info
-        if: needs.gate.outputs.run == 'true'
         run: |
           echo "CPU cores: $(nproc)"
           echo "Memory: $(free -h | grep '^Mem:' | awk '{print $2}')"
           echo "Available disk space: $(df -h / | tail -1 | awk '{print $4 "/" $2}')"
       - name: Install KUMI
-        if: needs.gate.outputs.run == 'true'
         run: |
           mkdir 3rdparty
           cd 3rdparty
@@ -175,7 +155,6 @@ jobs:
           cmake -B build -G Ninja -DKUMI_BUILD_TEST=OFF
           cmake --install build --prefix /usr
       - name: Install RABERU
-        if: needs.gate.outputs.run == 'true'
         run: |
           cd 3rdparty
           git clone https://github.com/jfalcou/raberu.git
@@ -183,7 +162,6 @@ jobs:
           cmake -B build -G Ninja -DRABERU_BUILD_TEST=OFF
           cmake --install build --prefix /usr
       - name: Install SPY 
-        if: needs.gate.outputs.run == 'true'
         run: |
           cd 3rdparty
           git clone https://github.com/jfalcou/spy.git
@@ -191,10 +169,8 @@ jobs:
           cmake -B build -G Ninja -DSPY_BUILD_TEST=OFF
           cmake --install build --prefix /usr
       - name: Fetch current branch
-        if: needs.gate.outputs.run == 'true'
         uses: actions/checkout@v6
       - name: Prepare EVE with ${{ matrix.cfg.comp }} @ ${{ matrix.cfg.arch }} with ${{ matrix.cfg.opts }}
-        if: needs.gate.outputs.run == 'true'
         run:  |
           mkdir build
           cd build
@@ -202,44 +178,36 @@ jobs:
                     -DCMAKE_TOOLCHAIN_FILE=../cmake/toolchain/${{ matrix.cfg.comp }}.${{ matrix.cfg.arch }}.cmake
 
       - name: "Chunk 1: Compile"
-        if: needs.gate.outputs.run == 'true'
         run:  |
           cd build
           ninja unit.core.exe -j 4
       - name: "Chunk 1: Run"
-        if: needs.gate.outputs.run == 'true'
         run:  |
           cd build
           ctest --output-on-failure -j 4 --timeout 3600 -R "^unit\.core\."
       - name: "Chunk 1: Cleanup"
-        if: needs.gate.outputs.run == 'true'
         run:  |
           cd build
           ninja clean
 
       - name: "Chunk 2: Compile"
-        if: needs.gate.outputs.run == 'true'
         run:  |
           cd build
           ninja unit.api.exe unit.math.exe -j 4
       - name: "Chunk 2: Run"
-        if: needs.gate.outputs.run == 'true'
         run:  |
           cd build
           ctest --output-on-failure -j 4 --timeout 3600 -R "^unit\.api\.|^unit\.math\."
       - name: "Chunk 2: Cleanup"
-        if: needs.gate.outputs.run == 'true'
         run:  |
           cd build
           ninja clean
 
       - name: "Chunk 3: Compile"
-        if: needs.gate.outputs.run == 'true'
         run:  |
           cd build
           ninja unit.arch.exe unit.config.exe unit.meta.exe unit.internals.exe unit.polynomial.exe unit.combinatorial.exe unit.bessel.exe unit.elliptic.exe unit.memory.exe unit.special.exe unit.algo.exe examples.exe -j 4
       - name: "Chunk 3: Run"
-        if: needs.gate.outputs.run == 'true'
         run:  |
           cd build
           ctest --output-on-failure -j 4 --timeout 3600 -R "^unit\.arch\.|^unit\.config\.|^unit\.meta\.|^unit\.internals\.|^unit\.polynomial\.|^unit\.combinatorial\.|^unit\.bessel\.|^unit\.elliptic\.|^unit\.memory\.|^unit\.special\.|^unit\.algo\.|^examples\."
@@ -248,9 +216,14 @@ jobs:
   ## Full emulation tests
   ##################################################################################################
   nosimd:
-    needs: gate
+    if: >-
+      !github.event.pull_request.stack
+      || github.event.pull_request.stack.position == github.event.pull_request.stack.size
+      || contains(github.event.pull_request.labels.*.name, 'ci:full')
     runs-on: ubuntu-latest
-    container: ${{ needs.gate.outputs.run == 'true' && fromJSON('{"image":"ghcr.io/jfalcou/compilers:v10","options":"-u root"}') || '' }}
+    container:
+      image: ghcr.io/jfalcou/compilers:v10
+      options: -u root
     strategy:
       fail-fast: false
       matrix:
@@ -260,58 +233,47 @@ jobs:
 
     steps:
       - name: Print Runner Info
-        if: needs.gate.outputs.run == 'true'
         run: |
           echo "CPU cores: $(nproc)"
           echo "Memory: $(free -h | grep '^Mem:' | awk '{print $2}')"
           echo "Available disk space: $(df -h / | tail -1 | awk '{print $4 "/" $2}')"
       - name: Fetch current branch
-        if: needs.gate.outputs.run == 'true'
         uses: actions/checkout@v6
       - name: Running CMake for ${{ matrix.cfg.comp }} on ${{ matrix.cfg.arch }} with ${{ matrix.cfg.opts }}
-        if: needs.gate.outputs.run == 'true'
         run: |
           mkdir build && cd build
           cmake .. -G Ninja -DEVE_HEAVY_POOL=2 -DEVE_TEST_LOT=native -DEVE_OPTIONS="${{ matrix.cfg.opts }}" -DCMAKE_TOOLCHAIN_FILE=../cmake/toolchain/${{ matrix.cfg.comp }}.${{ matrix.cfg.arch }}.cmake
       - name: "Chunk 1: Compile"
-        if: needs.gate.outputs.run == 'true'
         run:  |
           cd build
           ninja unit.core.exe -j 4
       - name: "Chunk 1: Run"
-        if: needs.gate.outputs.run == 'true'
         run:  |
           cd build
           ctest --output-on-failure -j 4 --timeout 3600 -R "^unit\.core\."
       - name: "Chunk 1: Cleanup"
-        if: needs.gate.outputs.run == 'true'
         run:  |
           cd build
           ninja clean
 
       - name: "Chunk 2: Compile"
-        if: needs.gate.outputs.run == 'true'
         run:  |
           cd build
           ninja unit.api.exe unit.math.exe -j 4
       - name: "Chunk 2: Run"
-        if: needs.gate.outputs.run == 'true'
         run:  |
           cd build
           ctest --output-on-failure -j 4 --timeout 3600 -R "^unit\.api\.|^unit\.math\."
       - name: "Chunk 2: Cleanup"
-        if: needs.gate.outputs.run == 'true'
         run:  |
           cd build
           ninja clean
 
       - name: "Chunk 3: Compile"
-        if: needs.gate.outputs.run == 'true'
         run:  |
           cd build
           ninja unit.arch.exe unit.config.exe unit.meta.exe unit.internals.exe unit.polynomial.exe unit.combinatorial.exe unit.bessel.exe unit.elliptic.exe unit.memory.exe unit.special.exe unit.algo.exe examples.exe -j 4
       - name: "Chunk 3: Run"
-        if: needs.gate.outputs.run == 'true'
         run:  |
           cd build
           ctest --output-on-failure -j 4 --timeout 3600 -R "^unit\.arch\.|^unit\.config\.|^unit\.meta\.|^unit\.internals\.|^unit\.polynomial\.|^unit\.combinatorial\.|^unit\.bessel\.|^unit\.elliptic\.|^unit\.memory\.|^unit\.special\.|^unit\.algo\.|^examples\."
@@ -320,9 +282,14 @@ jobs:
   ## C++26 preemptive test
   ##################################################################################################
   preemptive:
-    needs: gate
+    if: >-
+      !github.event.pull_request.stack
+      || github.event.pull_request.stack.position == github.event.pull_request.stack.size
+      || contains(github.event.pull_request.labels.*.name, 'ci:full')
     runs-on: ubuntu-latest
-    container: ${{ needs.gate.outputs.run == 'true' && fromJSON('{"image":"ghcr.io/jfalcou/compilers:v10","options":"-u root"}') || '' }}
+    container:
+      image: ghcr.io/jfalcou/compilers:v10
+      options: -u root
     strategy:
       fail-fast: false
       matrix:
@@ -332,52 +299,73 @@ jobs:
         - { comp: gcc    , arch: x86    , opts: "-std=c++26"  }
     steps:
       - name: Fetch current branch
-        if: needs.gate.outputs.run == 'true'
         uses: actions/checkout@v6
       - name: Prepare EVE with ${{ matrix.cfg.comp }} @ ${{ matrix.cfg.arch }} with ${{ matrix.cfg.opts }}
-        if: needs.gate.outputs.run == 'true'
         run:  |
           mkdir build
           cd build
           cmake ..  -G Ninja -DEVE_HEAVY_POOL=2 -DEVE_TEST_LOT=native -DEVE_OPTIONS="${{ matrix.cfg.opts }}" -DCMAKE_TOOLCHAIN_FILE=../cmake/toolchain/${{ matrix.cfg.comp }}.${{ matrix.cfg.arch }}.cmake
       - name: "Chunk 1: Compile"
-        if: needs.gate.outputs.run == 'true'
         run:  |
           cd build
           ninja unit.core.exe -j 4
       - name: "Chunk 1: Run"
-        if: needs.gate.outputs.run == 'true'
         run:  |
           cd build
           ctest --output-on-failure -j 4 --timeout 3600 -R "^unit\.core\."
       - name: "Chunk 1: Cleanup"
-        if: needs.gate.outputs.run == 'true'
         run:  |
           cd build
           ninja clean
 
       - name: "Chunk 2: Compile"
-        if: needs.gate.outputs.run == 'true'
         run:  |
           cd build
           ninja unit.api.exe unit.math.exe -j 4
       - name: "Chunk 2: Run"
-        if: needs.gate.outputs.run == 'true'
         run:  |
           cd build
           ctest --output-on-failure -j 4 --timeout 3600 -R "^unit\.api\.|^unit\.math\."
       - name: "Chunk 2: Cleanup"
-        if: needs.gate.outputs.run == 'true'
         run:  |
           cd build
           ninja clean
       - name: "Chunk 3: Compile"
-        if: needs.gate.outputs.run == 'true'
         run:  |
           cd build
           ninja unit.arch.exe unit.config.exe unit.meta.exe unit.internals.exe unit.polynomial.exe unit.combinatorial.exe unit.bessel.exe unit.elliptic.exe unit.memory.exe unit.special.exe unit.algo.exe examples.exe -j 4
       - name: "Chunk 3: Run"
-        if: needs.gate.outputs.run == 'true'
         run:  |
           cd build
           ctest --output-on-failure -j 4 --timeout 3600 -R "^unit\.arch\.|^unit\.config\.|^unit\.meta\.|^unit\.internals\.|^unit\.polynomial\.|^unit\.combinatorial\.|^unit\.bessel\.|^unit\.elliptic\.|^unit\.memory\.|^unit\.special\.|^unit\.algo\.|^examples\."
+
+  ##################################################################################################
+  ## The protection of main requires this job alone in this file. Below the top of a stack, on a PR
+  ## without the ci:full label, the if of every job skips it before a runner starts, and a skipped
+  ## job passes a required check. Do not require a matrix job: skipped, it reports under its
+  ## unexpanded name. Do not drop !cancelled(): without it, a failed job skips this one, which
+  ## passes. Do not write always() in its place: in a canceled run, this job would wait for a
+  ## runner, and the run that replaces the canceled one would wait for this job.
+  ## Do not add special or preemptive to its needs: neither blocks a merge.
+  ##################################################################################################
+  result:
+    name: modes result
+    needs: [no_pch, externals, nosimd]
+    if: >-
+      !cancelled()
+      && (!github.event.pull_request.stack
+      || github.event.pull_request.stack.position == github.event.pull_request.stack.size
+      || contains(github.event.pull_request.labels.*.name, 'ci:full'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: List the result of each job
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: echo "$NEEDS"
+      - name: Fail when a job did not pass
+        if: >-
+          contains(needs.*.result, 'failure')
+          || contains(needs.*.result, 'cancelled')
+          || contains(needs.*.result, 'skipped')
+        run: exit 1

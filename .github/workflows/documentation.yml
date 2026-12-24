@@ -17,102 +17,90 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  ##################################################################################################
-  ## Below the top of a stack, on a PR without the ci:full label, every job starts bare on
-  ## ubuntu-latest and skips its steps. Do not skip a job by its if instead: a matrix job skipped
-  ## there reports under its unexpanded name.
-  ##################################################################################################
-  gate:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      run: ${{ steps.stack.outputs.run }}
-    steps:
-      - id: stack
-        run: >-
-          echo "run=${{ !github.event.pull_request.stack
-          || github.event.pull_request.stack.position == github.event.pull_request.stack.size
-          || contains(github.event.pull_request.labels.*.name, 'ci:full') }}" >> "$GITHUB_OUTPUT"
-
   #################################################################################################
   # DOCUMENTATION TESTS
   #################################################################################################
   doc-macos:
-    needs: gate
-    runs-on: ${{ needs.gate.outputs.run == 'true' && 'macos-15' || 'ubuntu-latest' }}
+    if: >-
+      !github.event.pull_request.stack
+      || github.event.pull_request.stack.position == github.event.pull_request.stack.size
+      || contains(github.event.pull_request.labels.*.name, 'ci:full')
+    runs-on: macos-15
     steps:
       - name: Fetch current branch
-        if: needs.gate.outputs.run == 'true'
         uses: actions/checkout@v6
       - name: Compile and run with clang
-        if: needs.gate.outputs.run == 'true'
         run:  |
           cmake -S . -B build-clang -G Ninja -DCMAKE_TOOLCHAIN_FILE="$PWD/cmake/toolchain/clang.osx.cmake"
           ninja -C build-clang doc.exe -j 2
           ctest --test-dir build-clang --output-on-failure --no-tests=error -j 3 -R ^doc.*.exe
       - name: Compile and run with gcc
-        if: ${{ !cancelled() && needs.gate.outputs.run == 'true' }}
+        if: ${{ !cancelled() }}
         run:  |
           cmake -S . -B build-gcc -G Ninja -DCMAKE_TOOLCHAIN_FILE="$PWD/cmake/toolchain/gcc.osx.cmake"
           ninja -C build-gcc doc.exe -j 2
           ctest --test-dir build-gcc --output-on-failure --no-tests=error -j 3 -R ^doc.*.exe
 
   doc-x86:
-    needs: gate
+    if: >-
+      !github.event.pull_request.stack
+      || github.event.pull_request.stack.position == github.event.pull_request.stack.size
+      || contains(github.event.pull_request.labels.*.name, 'ci:full')
     runs-on: ubuntu-latest
-    container: ${{ needs.gate.outputs.run == 'true' && 'ghcr.io/jfalcou/compilers:v10' || '' }}
+    container:
+      image: ghcr.io/jfalcou/compilers:v10
     steps:
       - name: Fetch current branch
-        if: needs.gate.outputs.run == 'true'
         uses: actions/checkout@v6
       - name: Compile and run with clang for AVX2
-        if: needs.gate.outputs.run == 'true'
         run:  |
           cmake -S . -B build-avx2 -G Ninja -DEVE_OPTIONS="-mavx2" -DCMAKE_TOOLCHAIN_FILE="$PWD/cmake/toolchain/clang.x86.cmake"
           ninja -C build-avx2 doc.exe
           ctest --test-dir build-avx2 --output-on-failure --no-tests=error -j 4 -R ^doc.*.exe
       - name: Compile and run with gcc for SSE2
-        if: ${{ !cancelled() && needs.gate.outputs.run == 'true' }}
+        if: ${{ !cancelled() }}
         run:  |
           cmake -S . -B build-sse2 -G Ninja -DEVE_OPTIONS="-msse2" -DCMAKE_TOOLCHAIN_FILE="$PWD/cmake/toolchain/gcc.x86.cmake"
           ninja -C build-sse2 doc.exe
           ctest --test-dir build-sse2 --output-on-failure --no-tests=error -j 4 -R ^doc.*.exe
 
   doc-qemu:
-    needs: gate
+    if: >-
+      !github.event.pull_request.stack
+      || github.event.pull_request.stack.position == github.event.pull_request.stack.size
+      || contains(github.event.pull_request.labels.*.name, 'ci:full')
     runs-on: ubuntu-latest
-    container: ${{ needs.gate.outputs.run == 'true' && 'ghcr.io/jfalcou/compilers:v10' || '' }}
+    container:
+      image: ghcr.io/jfalcou/compilers:v10
     steps:
       - name: Fetch current branch
-        if: needs.gate.outputs.run == 'true'
         uses: actions/checkout@v6
       - name: Compile and run with clang for ARMv7
-        if: needs.gate.outputs.run == 'true'
         run:  |
           cmake -S . -B build-arm -G Ninja -DEVE_OPTIONS="-Wno-psabi" -DCMAKE_TOOLCHAIN_FILE="$PWD/cmake/toolchain/clang.arm.cmake"
           ninja -C build-arm doc.exe
           ctest --test-dir build-arm --output-on-failure --no-tests=error -j 4 -R ^doc.*.exe
       - name: Compile and run with gcc for PowerPC
-        if: ${{ !cancelled() && needs.gate.outputs.run == 'true' }}
+        if: ${{ !cancelled() }}
         run:  |
           cmake -S . -B build-ppc64 -G Ninja -DEVE_OPTIONS="-Wno-psabi" -DCMAKE_TOOLCHAIN_FILE="$PWD/cmake/toolchain/gcc.ppc64.cmake"
           ninja -C build-ppc64 doc.exe
           ctest --test-dir build-ppc64 --output-on-failure --no-tests=error -j 4 -R ^doc.*.exe
 
   doc-sve2:
-    needs: gate
-    runs-on: ${{ needs.gate.outputs.run == 'true' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    if: >-
+      !github.event.pull_request.stack
+      || github.event.pull_request.stack.position == github.event.pull_request.stack.size
+      || contains(github.event.pull_request.labels.*.name, 'ci:full')
+    runs-on: ubuntu-24.04-arm
     steps:
       - name: Fetch current branch
-        if: needs.gate.outputs.run == 'true'
         uses: actions/checkout@v6
       - name: Install the compiler
-        if: needs.gate.outputs.run == 'true'
         run:  |
           sudo apt-get update
           sudo apt-get install -y g++-14 ninja-build
       - name: Compile and run with gcc for SVE2
-        if: needs.gate.outputs.run == 'true'
         run:  |
           cmake -S . -B build-sve2 -G Ninja -DCMAKE_CXX_COMPILER=g++-14 \
                 -DCMAKE_CXX_FLAGS="-Wno-psabi -march=armv8-a+sve2 -msve-vector-bits=128"
@@ -126,8 +114,10 @@ jobs:
   # generated documentation lost something on the way.
   #################################################################################################
   doc-doxygen:
-    needs: gate
-    if: needs.gate.outputs.run == 'true'
+    if: >-
+      !github.event.pull_request.stack
+      || github.event.pull_request.stack.position == github.event.pull_request.stack.size
+      || contains(github.event.pull_request.labels.*.name, 'ci:full')
     runs-on: ubuntu-latest
     container:
       image: ghcr.io/jfalcou/compilers:v10
@@ -193,3 +183,34 @@ jobs:
             build/warnings.txt
           if-no-files-found: warn
           retention-days: 7
+
+  ##################################################################################################
+  ## The protection of main requires this job alone in this file. Below the top of a stack, on a PR
+  ## without the ci:full label, the if of every job skips it before a runner starts, and a skipped
+  ## job passes a required check. Do not require a matrix job: skipped, it reports under its
+  ## unexpanded name. Do not drop !cancelled(): without it, a failed job skips this one, which
+  ## passes. Do not write always() in its place: in a canceled run, this job would wait for a
+  ## runner, and the run that replaces the canceled one would wait for this job.
+  ## Do not add doc-doxygen to its needs: a Doxygen warning never blocks a merge.
+  ##################################################################################################
+  result:
+    name: doc result
+    needs: [doc-macos, doc-x86, doc-qemu, doc-sve2]
+    if: >-
+      !cancelled()
+      && (!github.event.pull_request.stack
+      || github.event.pull_request.stack.position == github.event.pull_request.stack.size
+      || contains(github.event.pull_request.labels.*.name, 'ci:full'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: List the result of each job
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: echo "$NEEDS"
+      - name: Fail when a job did not pass
+        if: >-
+          contains(needs.*.result, 'failure')
+          || contains(needs.*.result, 'cancelled')
+          || contains(needs.*.result, 'skipped')
+        run: exit 1
