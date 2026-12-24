@@ -162,23 +162,33 @@ EVE_NAMESPACE
           }
           else
           {
-            return inc[expand_mask(cond, as<m_t>{}) && (a != valmax(eve::as(a)))](a);
+            return inc[cond.mask(as<m_t>{}) && (a != valmax(eve::as(a)))](a);
           }
         }
         else if constexpr(integral_value<T> && iwl)
         {
-          auto m = cond.mask(as<m_t>{});
-
-          if constexpr (C::has_alternative)
+          using e_t = element_type_t<T>;
+          constexpr bool scalar_cond = []
           {
-            auto alt = alternative(cond, a, as<T>{});
-            if constexpr (simd_value<decltype(m)>) return if_else(m, a - convert(m.bits(), as_element<T>{}), alt);
-            else                                   return if_else(m, a - bit_cast(m.mask(), int_from<decltype(m.mask())>{}), alt);
+            if constexpr( relative_conditional_expr<C> ) return false;
+            else return scalar_value<decltype(std::declval<C>().mask(as<e_t>{}))>;
+          }();
+
+          if constexpr( scalar_cond )
+          {
+            auto m = cond.mask(as<std::uint8_t>{});
+            auto d = bit_cast(m.mask(), as<std::int8_t>{});
+
+            if constexpr (C::has_alternative) return if_else(m, a - d, alternative(cond, a, as(a)));
+            else                              return a - d;
           }
           else
           {
-            if constexpr (simd_value<decltype(m)>) return a - convert(m.bits(), as_element<T>{});
-            else                                   return a - bit_cast(m.mask(), int_from<decltype(m.mask())>{});
+            auto m = cond.mask(as<m_t>{});
+            auto d = convert(m.bits(), as_element<T>{});
+
+            if constexpr (C::has_alternative) return if_else(m, a - d, alternative(cond, a, as(a)));
+            else                              return a - d;
           }
         }
         else                                       return add[o][cond](a,one(eve::as(a)));
