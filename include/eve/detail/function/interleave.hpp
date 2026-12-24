@@ -45,3 +45,7 @@ EVE_NAMESPACE
 #if defined(EVE_INCLUDE_ARM_NEON_HEADER)
 #  include <eve/detail/function/simd/arm/neon/interleave.hpp>
 #endif
+
+#if defined(EVE_INCLUDE_WASM_HEADER)
+#  include <eve/detail/function/simd/wasm/interleave.hpp>
+#endif
