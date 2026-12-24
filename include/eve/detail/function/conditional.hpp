@@ -41,16 +41,6 @@ EVE_NAMESPACE::_
   }
 
   //================================================================================================
-  // Turn a conditional into a mask
-  //================================================================================================
-  template<conditional_expr C, typename Target>
-   auto expand_mask(C const& c, as<Target> const&)
-  {
-    auto msk = c.mask( as<Target>{} );
-    return as_logical_t<Target>(msk);
-  }
-
-  //================================================================================================
   // Handle the basic if/if_else cases
   //================================================================================================
   template<conditional_expr C, typename Op, typename Arg0, typename... Args>
