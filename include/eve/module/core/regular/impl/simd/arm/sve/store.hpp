@@ -21,6 +21,6 @@ EVE_NAMESPACE::_
   {
     if constexpr (C::has_alternative) store_common(cpu_{}, cx, v, p);
     else if constexpr (C::is_complete && !C::is_inverted) return;
-    else svst1(expand_mask(cx, as<wide<T, N>>{}), arm_ptr_downcast(unalign(p)), v);
+    else svst1(cx.mask(as<wide<T, N>>{}), arm_ptr_downcast(unalign(p)), v);
   }
 }

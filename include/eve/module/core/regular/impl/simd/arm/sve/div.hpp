@@ -64,7 +64,7 @@ EVE_NAMESPACE::_
         {
           if constexpr( !C::has_alternative)
           {
-            auto m = expand_mask(cx, as<wide<T, N>> {});
+            auto m = cx.mask(as<wide<T, N>> {});
             return svdiv_m(m, a, b);
           }
           else return div[opts][cx].retarget(cpu_{}, a, b);
