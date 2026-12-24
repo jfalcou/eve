@@ -156,7 +156,9 @@ EVE_NAMESPACE::_
   {
     constexpr std::size_t reg_size = sizeof(T) * N;
 
-         if constexpr ( N > 8                                 ) return true;
+         if constexpr ( N == 16 && current_api >= avx         ) return sizeof(T) > 2;
+    else if constexpr ( N == 16 && current_api >= ssse3       ) return sizeof(T) > 1;
+    else if constexpr ( N > 8                                 ) return true;
     else if constexpr ( reg_size <= 16                        ) return false;
     else if constexpr ( reg_size <= 32 && current_api == avx2 ) return false;
     else                                                        return true;
@@ -172,11 +174,19 @@ EVE_NAMESPACE::_
 
     static_assert(!C::is_complete || C::is_inverted, "compress_using_masks: ignore_all has to be handled by the caller");
 
+    if constexpr ( !treat_like_aggregate && aggregated_abi<wide<U, N>> )
+    {
+      return compress_using_masks(c, v, convert(mask, as<logical<T>>{}));
+    }
     // In all of these cases we should remove ignore
-    if constexpr ( (treat_like_aggregate || N != 4) && !C::is_complete )
+    else if constexpr ( (treat_like_aggregate || N != 4) && !C::is_complete )
     {
       mask = mask && c.mask(as(mask));
-      return compress_using_masks_(EVE_RETARGET(cpu_), ignore_none, v, mask);
+      return compress_using_masks(ignore_none, v, mask);
+    }
+    else if constexpr ( treat_like_aggregate && max_native_width_v<T> == 2 && sizeof(U) != sizeof(T) )
+    {
+      return compress_using_masks(ignore_none, v, convert(mask, as<logical<T>>{}));
     }
     else if constexpr ( treat_like_aggregate )
     {

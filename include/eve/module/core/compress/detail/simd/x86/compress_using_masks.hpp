@@ -150,19 +150,15 @@ EVE_NAMESPACE::_
 
 
   template <typename T, width_type N, typename U>
-  auto compress_using_masks_(EVE_SUPPORTS(ssse3_), ignore_none_ c, wide<T, N> v, logical<wide<U, N>> mask)
-    requires ( N == 16 ) && (sizeof(T) <= 2)
+  auto compress_using_masks_(EVE_SUPPORTS(ssse3_), ignore_none_, wide<T, N> v, logical<wide<U, N>> mask)
+    requires ( N == 16 ) && (!compress_using_masks_should_aggregate<T, N, U>()) && x86_abi<abi_t<U, N>>
   {
-    if constexpr ( sizeof(T) == 2 && current_api < avx ) return compress_using_masks_(EVE_RETARGET(cpu_), c, v, mask);
-    else
-    {
-      v = eve::if_else(mask, v, compress_using_masks_to_left( v ) );
-      auto [lo_idx, lo_count, hi_idx, hi_count] = compress_store_swizzle_mask_num(mask);
+    v = eve::if_else(mask, v, compress_using_masks_to_left( v ) );
+    auto [lo_idx, lo_count, hi_idx, hi_count] = compress_store_swizzle_mask_num(mask);
 
-      auto [shuffled_lo, shuffled_hi] = compress_using_masks_shuffle_16{lo_idx, hi_idx}(v);
+    auto [shuffled_lo, shuffled_hi] = compress_using_masks_shuffle_16{lo_idx, hi_idx}(v);
 
-      return kumi::array{ kumi::tuple{shuffled_lo, static_cast<std::ptrdiff_t>(lo_count)}, kumi::tuple{ shuffled_hi, static_cast<std::ptrdiff_t>(hi_count) } };
-    }
+    return kumi::array{ kumi::tuple{shuffled_lo, static_cast<std::ptrdiff_t>(lo_count)}, kumi::tuple{ shuffled_hi, static_cast<std::ptrdiff_t>(hi_count) } };
   }
 
 }
