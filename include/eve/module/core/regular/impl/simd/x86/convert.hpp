@@ -296,6 +296,21 @@ template<arithmetic_scalar_value U, width_type N>
   else if constexpr( c_i == category::float32x4  && c_o == category::uint32x4 && a512 ) return _mm_cvttps_epu32(v);
   else if constexpr( c_i == category::float32x8  && c_o == category::uint32x8 && a512 ) return _mm256_cvttps_epu32(v);
   else if constexpr( c_i == category::float32x16 && c_o == category::uint32x16        ) return _mm512_cvttps_epu32(v);
+  else if constexpr( c_i == category::float32x4  && c_o == category::uint32x4         )
+  {
+    auto const bias = _mm_set1_ps(0x1p31f);
+    auto const big  = _mm_cmpge_ps(v, bias);
+    auto const r    = _mm_cvttps_epi32(_mm_sub_ps(v, _mm_and_ps(big, bias)));
+    return _mm_xor_si128(r, _mm_slli_epi32(_mm_castps_si128(big), 31));
+  }
+  else if constexpr( c_i == category::float32x8  && c_o == category::uint32x8         )
+  {
+    auto const bias = _mm256_set1_ps(0x1p31f);
+    auto const big  = _mm256_cmp_ps(v, bias, _CMP_GE_OQ);
+    auto const r    = _mm256_cvttps_epi32(_mm256_sub_ps(v, _mm256_and_ps(big, bias)));
+    auto const sign = _mm256_and_ps(big, _mm256_set1_ps(-0.f));
+    return _mm256_castps_si256(_mm256_xor_ps(_mm256_castsi256_ps(r), sign));
+  }
   else if constexpr (std::same_as<U, eve::float16_t>)
   {
     if constexpr (eve::_::supports_fp16_vector_ops)

@@ -9,6 +9,7 @@
 
 #include <eve/module/core.hpp>
 
+#include <cmath>
 #include <type_traits>
 
 //==================================================================================================
@@ -87,6 +88,24 @@ TTS_CASE_TPL("Check eve::convert logical behavior", eve::test::simd::all_types_w
   t_t             ref([](auto i, auto) { return i % 2 == 0; });
 
   TTS_EQUAL(eve::convert(mixed, tgt), ref);
+};
+
+TTS_CASE_TPL("Check eve::convert of float above 2^31", eve::test::wides_t<tts::types<float>>)
+<typename T>(tts::type<T>)
+{
+  using u_t          = eve::as_wide_as_t<std::uint32_t, T>;
+  constexpr auto tgt = eve::as<std::uint32_t>();
+
+  for( int k = 0; k < 256; k += T::size() )
+  {
+    T x {[k](auto i, auto) { return std::ldexp(k + i + 0.5f, 24); }};
+    TTS_EQUAL(eve::convert(x, tgt),
+              tts::map([](auto e) { return static_cast<std::uint32_t>(e); }, x));
+  }
+
+  TTS_EQUAL(eve::convert(T(0x1.fffffep30f), tgt), u_t(0x7FFFFF80U));
+  TTS_EQUAL(eve::convert(T(0x1p31f), tgt), u_t(0x80000000U));
+  TTS_EQUAL(eve::convert(T(0x1.fffffep31f), tgt), u_t(0xFFFFFF00U));
 };
 
 //==================================================================================================
