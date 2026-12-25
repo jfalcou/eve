@@ -39,7 +39,7 @@ EVE_NAMESPACE::_
       }
       else
       {
-        return wide<T, N> { wide<T> { count_true(logical_and(v, expand_mask(cx, as(v)))) } } == zero_splat;
+        return wide<T, N> { wide<T> { count_true(logical_and(v, cx.mask(as(v)))) } } == zero_splat;
       }
     }
     else

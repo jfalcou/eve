@@ -60,14 +60,14 @@ EVE_NAMESPACE::_
       using u_t = make_integer_t<sizeof(T)>;
       using w_t = make_integer_t<lane>;
 
-      auto m = convert(expand_mask(opts[condition_key], as<wide<u_t, N>>{}), as<logical<w_t>>{});
+      auto m = convert(opts[condition_key].mask(as<wide<u_t, N>>{}), as<logical<w_t>>{});
       auto d = convert(bit_cast(v, as<wide<u_t, N>>{}), as<w_t>{});
       auto i = convert(idx, as<make_integer_t<lane, s_t>>{});
       sve_scatter_truncated(reinterpret_cast<u_t*>(unalign(ptr)), m, d, i);
     }
     else
     {
-      auto m = expand_mask(opts[condition_key], as<wide<T, N>>{});
+      auto m = opts[condition_key].mask(as<wide<T, N>>{});
       svst1_scatter_index(m, unalign(ptr), convert(idx, as<make_integer_t<lane, s_t>>{}), v);
     }
   }

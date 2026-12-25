@@ -21,7 +21,7 @@ EVE_NAMESPACE::_
     // no svand_x for floating point types
     using i_t = wide<as_integer_t<T, signed>, N>;
     constexpr auto tgt = as<i_t>();
-    return bit_cast(i_t(svand_x(expand_mask(keep_first(N), tgt), bit_cast(a, tgt), bit_cast(b, tgt))), as(a));
+    return bit_cast(i_t(svand_x(keep_first(N).mask(tgt), bit_cast(a, tgt), bit_cast(b, tgt))), as(a));
   }
 
   template<callable_options O, conditional_expr C, typename T, width_type N>
@@ -31,6 +31,6 @@ EVE_NAMESPACE::_
     // no svand_m for floating point types
     using i_t = wide<as_integer_t<T, signed>, N>;
     constexpr auto tgt = as<i_t>();
-    return bit_cast(i_t(svand_m(expand_mask(cx, tgt), bit_cast(a, tgt), bit_cast(b, tgt))), as(a));
+    return bit_cast(i_t(svand_m(cx.mask(tgt), bit_cast(a, tgt), bit_cast(b, tgt))), as(a));
   }
 }

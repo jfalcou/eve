@@ -38,7 +38,7 @@ EVE_NAMESPACE::_
       }
       else
       {
-        return wide<T, N> { wide<T> { count_true(logical_ornot(v, expand_mask(cx, as(v)))) } } == size_splat;
+        return wide<T, N> { wide<T> { count_true(logical_ornot(v, cx.mask(as(v)))) } } == size_splat;
       }
     }
     else
@@ -51,7 +51,7 @@ EVE_NAMESPACE::_
       else
       {
         if constexpr (relative_conditional_expr<C>) return count_true[cx](v) == cx.count(as(v));
-        else                                        return count_true(logical_ornot(v, expand_mask(cx, as(v)))) == N;
+        else                                        return count_true(logical_ornot(v, cx.mask(as(v)))) == N;
       }
     }
   }
