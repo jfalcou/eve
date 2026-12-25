@@ -19,7 +19,7 @@ EVE_NAMESPACE
   struct register_count
   {
     static constexpr std::size_t general   = _::general_register_count;
-    static constexpr std::size_t simd      = (spy::simd_instruction_set == spy::vmx_) ? 32 : 64;
+    static constexpr std::size_t simd      = !(spy::simd_instruction_set >= spy::vsx_) ? 32 : 64;
     static constexpr std::size_t predicate = 0;
   };
 }
