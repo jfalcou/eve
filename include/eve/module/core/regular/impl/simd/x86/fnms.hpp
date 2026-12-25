@@ -103,7 +103,7 @@ EVE_NAMESPACE::_
     {
       constexpr auto              cx = categorize<wide<T, N>>();
       auto src = alternative(mask, a, as<wide<T, N>> {});
-      [[maybe_unused]] auto const m  = expand_mask(mask, as(a)).storage().value;
+      [[maybe_unused]] auto const m  = mask.mask(as(a)).storage().value;
 
       // Integral don't do anything special ----
       if constexpr( std::integral<T> ) return fnms[opts][mask].retarget(cpu_{}, a, b, c);

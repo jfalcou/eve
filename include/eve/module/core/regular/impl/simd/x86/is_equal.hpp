@@ -168,7 +168,7 @@ EVE_NAMESPACE::_
     else
     {
       auto const            s = alternative(mask, v, as(to_logical(v)));
-      [[maybe_unused]] auto m = expand_mask(mask, as<wide<T, N>> {}).storage().value;
+      [[maybe_unused]] auto m = mask.mask(as<wide<T, N>> {}).storage().value;
       constexpr auto        f = to_integer(cmp_flt::eq_oq);
 
       if      constexpr( C::is_complete )            return s;
