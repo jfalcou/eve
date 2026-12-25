@@ -31,7 +31,13 @@ any_(EVE_REQUIRES(cpu_), O const& opts, T const& v) noexcept
   using C = rbr::result::fetch_t<condition_key, O>;
   auto cond = opts[condition_key];
   if constexpr( C::is_complete && !C::is_inverted ) return false;
-  else if (C::is_complete) return eve::any(eve::top_bits { v });
+  else if constexpr( aggregated_abi<T> && C::is_complete && !(current_api >= avx512)
+                     && !(current_api >= rvv) )
+  {
+    auto [l, h] = v.slice();
+    return eve::any[ignore_none](l || h);
+  }
+  else if constexpr( C::is_complete ) return eve::any(eve::top_bits { v });
   else if constexpr( emulated_abi<T> )
   {
     if constexpr (relative_conditional_expr<C>)
@@ -58,11 +64,6 @@ any_(EVE_REQUIRES(cpu_), O const& opts, T const& v) noexcept
 
       return false;
     }
-  }
-  else if constexpr( aggregated_abi<T> && C::is_complete )
-  {
-    auto [l, h] = v.slice();
-    return eve::any[ignore_none](l || h);
   }
   else
   {
