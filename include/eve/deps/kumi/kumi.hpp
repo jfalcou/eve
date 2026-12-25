@@ -1034,7 +1034,7 @@ namespace kumi
       { kumi::builder<T>::make(KUMI_FWD(vs)...) } -> kumi::concepts::sized_product_type<sizeof...(Vs)>;
     };
     template<typename T, typename... Us>
-    concept has_to = requires { typename kumi::builder<T>::template to<Us...>; };
+    concept has_to = requires { typename kumi::builder_make_t<T, Us...>; };
     template<typename T, typename... Vs>
     concept accepts = requires(Vs&&... vs) {
       { T{KUMI_FWD(vs)...} } -> kumi::concepts::sized_product_type<sizeof...(Vs)>;

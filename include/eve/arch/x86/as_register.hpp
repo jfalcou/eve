@@ -23,7 +23,9 @@ EVE_NAMESPACE::_
 
   template<std::same_as<double> T>                                                extern __m128d x86_128_register<T>;
   template<std::same_as<float> T>                                                 extern __m128  x86_128_register<T>;
+# if defined(SPY_SUPPORTS_FP16_VECTOR_OPS)
   template<std::same_as<eve::float16_t> T> requires( _::supports_fp16_vector_ops) extern __m128h x86_128_register<T>;
+# endif
   template<std::same_as<eve::float16_t> T> requires(!_::supports_fp16_vector_ops) extern __m128i x86_128_register<T>;
   template<std::integral T>                                                       extern __m128i x86_128_register<T>;
 
@@ -36,7 +38,9 @@ EVE_NAMESPACE::_
 
   template<std::same_as<double> T>                                                extern __m256d x86_256_register<T>;
   template<std::same_as<float> T>                                                 extern __m256  x86_256_register<T>;
+# if defined(SPY_SUPPORTS_FP16_VECTOR_OPS)
   template<std::same_as<eve::float16_t> T> requires( _::supports_fp16_vector_ops) extern __m256h x86_256_register<T>;
+# endif
   template<std::same_as<eve::float16_t> T> requires(!_::supports_fp16_vector_ops) extern __m256i x86_256_register<T>;
   template<std::integral T>                                                       extern __m256i x86_256_register<T>;
 
@@ -49,7 +53,9 @@ EVE_NAMESPACE::_
 
   template<std::same_as<double> T>                                                extern __m512d x86_512_register<T>;
   template<std::same_as<float> T>                                                 extern __m512  x86_512_register<T>;
+# if defined(SPY_SUPPORTS_FP16_VECTOR_OPS)
   template<std::same_as<eve::float16_t> T> requires( _::supports_fp16_vector_ops) extern __m512h x86_512_register<T>;
+# endif
   template<std::same_as<eve::float16_t> T> requires(!_::supports_fp16_vector_ops) extern __m512i x86_512_register<T>;
   template<std::integral T>                                                       extern __m512i x86_512_register<T>;
 
