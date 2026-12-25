@@ -113,6 +113,20 @@ TTS_CASE_WITH("Check behavior of dec(wide) and dec[mask](wide) on unsigned types
   TTS_EQUAL(eve::dec[eve::saturated][eve::if_(m).else_(102)](a0), tts::map([](auto e, auto me) -> v_t { return me ? static_cast<v_t>(e - 1) : v_t{ 102 }; }, a0, m));
 };
 
+TTS_CASE_WITH("dec[mask] decrements the lanes a mask of another element size selects",
+              eve::test::simd::integers,
+              tts::randoms(1, 100))
+<typename T>(T const& a0)
+{
+  using v_t = eve::element_type_t<T>;
+  using m_e = eve::_::conditional_t<sizeof(v_t) == 2, std::int32_t, std::int16_t>;
+  using l_t = eve::logical<eve::as_wide_as_t<m_e, T>>;
+  l_t m = [](auto i, auto) { return i % 2 == 0; };
+
+  TTS_EQUAL(eve::dec[m](a0), tts::map([](auto e, auto me) -> v_t { return me ? static_cast<v_t>(e - 1) : e; }, a0, m));
+  TTS_EQUAL(eve::dec[eve::if_(m).else_(102)](a0), tts::map([](auto e, auto me) -> v_t { return me ? static_cast<v_t>(e - 1) : v_t{ 102 }; }, a0, m));
+};
+
 TTS_CASE_TPL("Check corner-cases behavior of dec(wide) and dec[mask](wide)", eve::test::simd::all_types_wf16)
 <typename T>(tts::type<T> tgt)
 {
