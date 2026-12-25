@@ -149,9 +149,9 @@ EVE_NAMESPACE::_
   };
 
 
-  template <typename T, width_type N, typename U>
-  auto compress_using_masks_(EVE_SUPPORTS(ssse3_), ignore_none_, wide<T, N> v, logical<wide<U, N>> mask)
-    requires ( N == 16 ) && (!compress_using_masks_should_aggregate<T, N, U>()) && x86_abi<abi_t<U, N>>
+  template <typename T, typename U>
+  auto compress_using_masks_(EVE_SUPPORTS(ssse3_), ignore_none_, wide<T, 16> v, logical<wide<U, 16>> mask)
+    requires x86_abi<abi_t<T, 16>> && x86_abi<abi_t<U, 16>>
   {
     v = eve::if_else(mask, v, compress_using_masks_to_left( v ) );
     auto [lo_idx, lo_count, hi_idx, hi_count] = compress_store_swizzle_mask_num(mask);
