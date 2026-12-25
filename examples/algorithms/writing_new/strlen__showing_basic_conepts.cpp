@@ -26,7 +26,7 @@
 // reading from an ALIGNED address will always result in all data being OK to read.
 // Details in StackOverflow and a YouTube viedoe mentioned.
 
-#include <eve/conditional.hpp>
+#include <eve/utility/conditional.hpp>
 #include <eve/module/core.hpp>
 
 std::size_t strlen_(const char* s_) {

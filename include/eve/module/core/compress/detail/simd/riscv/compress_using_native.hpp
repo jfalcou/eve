@@ -6,7 +6,7 @@
 */
 //==================================================================================================
 #pragma once
-#include <eve/conditional.hpp>
+#include <eve/utility/conditional.hpp>
 #include <eve/module/core/regular/count_true.hpp>
 #include <eve/module/core/regular/simd_cast.hpp>
 EVE_NAMESPACE::_

@@ -13,7 +13,7 @@
 #include <eve/concept/invocable.hpp>
 #include <eve/types/wide.hpp>
 #include <eve/types/logical.hpp>
-#include <eve/conditional.hpp>
+#include <eve/utility/conditional.hpp>
 #include <eve/concept/memory.hpp>
 #include <eve/concept/range.hpp>
 #include <eve/detail/abi.hpp>
@@ -25,6 +25,7 @@
 #include <eve/detail/function/make.hpp>
 #include <eve/detail/function/slice.hpp>
 #include <eve/detail/function/subscript.hpp>
+#include <eve/traits/as_integer.hpp>
 #include <eve/module/core/regular/logical_and.hpp>
 #include <eve/module/core/regular/logical_or.hpp>
 #include <eve/module/core/regular/is_equal.hpp>

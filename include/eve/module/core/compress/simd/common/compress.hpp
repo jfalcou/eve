@@ -15,7 +15,7 @@
 #include <eve/module/core/constant/zero.hpp>
 #include <eve/module/core/regular/bit_cast.hpp>
 #include <eve/module/core/regular/convert.hpp>
-#include <eve/traits/as_translation.hpp>
+#include <eve/utility/as_translation.hpp>
 #include <eve/types/top_bits.hpp>
 
 EVE_NAMESPACE::_

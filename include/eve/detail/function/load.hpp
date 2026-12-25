@@ -10,7 +10,7 @@
 #include <eve/arch.hpp>
 #include <eve/module/core/decorator/core.hpp>
 #include <eve/detail/overload.hpp>
-#include <eve/conditional.hpp>
+#include <eve/utility/conditional.hpp>
 #include <eve/memory/pointer.hpp>
 
 EVE_NAMESPACE
