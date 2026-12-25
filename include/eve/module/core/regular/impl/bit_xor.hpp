@@ -54,8 +54,10 @@ EVE_NAMESPACE::_
                                 bit_cast(a1, as<r_t>{}),
                                 bit_cast(args, as<r_t>{})...);
 
-      auto s = bit_xor(head);
-      return _::call_butterfly_reduction(s, bit_xor).get(0);
+      if constexpr(kumi::size_v<decltype(head)> == 1)
+        return _::call_butterfly_reduction(get<0>(head), bit_xor).get(0);
+      else
+        return _::call_butterfly_reduction(bit_xor(head), bit_xor).get(0);
     }
     else
     {
