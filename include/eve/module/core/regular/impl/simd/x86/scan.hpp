@@ -10,7 +10,7 @@
 #include <eve/detail/implementation.hpp>
 #include <eve/module/core/constant/as_value.hpp>
 #include <eve/module/core/constant/true.hpp>
-#include <eve/module/core/regular/broadcast.hpp>
+#include <eve/module/core/named_shuffles/broadcast_lane.hpp>
 #include <eve/module/core/regular/slide_right.hpp>
 
 EVE_NAMESPACE::_
@@ -90,7 +90,7 @@ template<callable_options O, typename T, width_type N, typename Op, typename Zer
     wide<T, N> z = as_value(z_, eve::as<wide<T, N>> {});
 
     v = scan_in_lanes<size / 2>(v, op, z);
-    wide<T, N> left_sum = broadcast(v, index<size / 2 - 1>);
+    wide<T, N> left_sum = broadcast_lane(v, index<size / 2 - 1>);
     return op(v, slide_right(z, left_sum, index<size / 2>));
   }
   else return scan.behavior(cpu_{}, opts, v, op, z_);
