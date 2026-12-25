@@ -67,7 +67,7 @@ all_(EVE_REQUIRES(neon128_),
     }
     else
     {
-      auto m = expand_mask(cond, as(v0));
+      auto m = cond.mask(as(v0));
       return all(convert(logical_ornot(v0, m), as<logical<half_e_t>>{}));
     }
   }

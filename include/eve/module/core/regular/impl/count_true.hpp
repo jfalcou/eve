@@ -58,7 +58,7 @@ EVE_NAMESPACE::_
       }
       else
       {
-        auto mask = expand_mask(cx, as(v));
+        auto mask = cx.mask(as(v));
         for (std::ptrdiff_t i = 0; i < v.size(); ++i)
         {
           count += (v.get(i) && mask.get(i));
@@ -92,7 +92,7 @@ EVE_NAMESPACE::_
 
       if constexpr (top_bits<Logical>::is_aggregated)
       {
-        auto [cx_l, cx_h] = expand_mask(cx, as<Logical>()).slice();
+        auto [cx_l, cx_h] = cx.mask(as<Logical>()).slice();
         return count_true[cx_l](mmask.storage[0]) + count_true[cx_h](mmask.storage[1]);
       }
       else
@@ -100,7 +100,7 @@ EVE_NAMESPACE::_
         auto vm = mmask.as_int();
 
         if constexpr (relative_conditional_expr<C>) vm &= top_bits<Logical>{cx}.as_int();
-        else                                        vm &= top_bits{expand_mask(cx, as<Logical>())}.as_int();
+        else                                        vm &= top_bits{cx.mask(as<Logical>())}.as_int();
 
         return std::popcount(vm) / top_bits<Logical>::bits_per_element;
       }

@@ -63,7 +63,7 @@ any_(EVE_REQUIRES(neon128_),
     }
     else
     {
-      return any(convert(v0 && expand_mask(cond, as(v0)), as<logical<half_e_t>>{}));
+      return any(convert(v0 && cond.mask(as(v0)), as<logical<half_e_t>>{}));
     }
   }
   else if constexpr( !C::is_complete ) return any.behavior(cpu_{}, opts, v0);

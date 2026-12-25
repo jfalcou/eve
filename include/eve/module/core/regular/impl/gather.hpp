@@ -35,7 +35,7 @@ EVE_NAMESPACE::_
       }
       else
       {
-        auto m = expand_mask(cx, as<wide<U, N>>{});
+        auto m = cx.mask(as<wide<U, N>>{});
         return wide<U, N>{ [=](auto i) { return m.get(i) ? ptr[v.get(i)] : src.get(i); } };
       }
     }
@@ -61,7 +61,7 @@ EVE_NAMESPACE::_
     {
       const auto cx = opts[condition_key];
       const auto src = alternative(cx, U{}, as<U>{});
-      return expand_mask(cx, as<U>{}) ? ptr[v] : src;
+      return cx.mask(as<U>{}) ? ptr[v] : src;
     }
   }
 

@@ -20,7 +20,7 @@ compress_using_native_(EVE_REQUIRES(rvv_),
                        logical<wide<U, N>> mask) noexcept
 requires rvv_abi<abi_t<T, N>>
 {
-  auto                c_mask        = expand_mask(opts[condition_key], as<wide<T, N>> {});
+  auto                c_mask        = opts[condition_key].mask(as<wide<T, N>> {});
   auto                formated_mask = simd_cast(mask, as<logical<wide<T, N>>> {});
   logical<wide<T, N>> real_mask     = __riscv_vmand(c_mask, formated_mask, N);
   wide<T, N>          init {0};
