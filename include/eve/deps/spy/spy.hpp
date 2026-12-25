@@ -1,6 +1,6 @@
 //======================================================================================================================
 /*
-  SPY - C++ Informations Broker
+  SPY - C++ Information Broker
   Copyright : SPY Project Contributors
   SPDX-License-Identifier: BSL-1.0
 */
@@ -36,6 +36,8 @@ namespace spy::_
   }
   template<char... c> constexpr int parse(int i0, int i1)
   {
+    static_assert(((c == '\'' || (c >= '0' && c <= '9')) && ...),
+                  "[SPY] - A version is written with digits separated by '");
     char arr[] = {c...};
     int  value = 0;
     while(i0 < i1 && arr[ i0 ] != '\'') value = value * 10 + (arr[ i0++ ] - 48);
@@ -43,6 +45,7 @@ namespace spy::_
   }
   template<template<int, int, int> class Wrapper, char... c> constexpr auto literal_wrap()
   {
+    static_assert(((c == '\'' ? 1 : 0) + ... + 0) <= 2, "[SPY] - A version has at most 3 numbers");
     constexpr int b0 = 0;
     constexpr int e0 = find<c...>(0);
     constexpr int b1 = e0 + 1;
@@ -277,7 +280,8 @@ namespace spy
   using arch_type = _::arch_info<_::archs::ppc_>;
 #define SPY_ARCH_IS_PPC
 #elif defined(__arm__) || defined(__arm64) || defined(__thumb__) || defined(__TARGET_ARCH_ARM) ||  \
-    defined(__TARGET_ARCH_THUMB) || defined(_M_ARM) || defined(__ARM_ARCH_ISA_A64)
+    defined(__TARGET_ARCH_THUMB) || defined(_M_ARM) || defined(_M_ARM64) ||                        \
+    defined(__ARM_ARCH_ISA_A64)
   using arch_type = _::arch_info<_::archs::arm_>;
 #define SPY_ARCH_IS_ARM
 #elif defined(__wasm__)
@@ -301,12 +305,12 @@ namespace spy::_
 }
 namespace spy
 {
-  constexpr inline auto x86_   = _::arch_info<_::archs::x86_> {};
   constexpr inline auto amd64_ = _::arch_info<_::archs::amd64_> {};
-  constexpr inline auto ppc_   = _::arch_info<_::archs::ppc_> {};
   constexpr inline auto arm_   = _::arch_info<_::archs::arm_> {};
-  constexpr inline auto wasm_  = _::arch_info<_::archs::wasm_> {};
+  constexpr inline auto ppc_   = _::arch_info<_::archs::ppc_> {};
   constexpr inline auto riscv_ = _::arch_info<_::archs::riscv_> {};
+  constexpr inline auto wasm_  = _::arch_info<_::archs::wasm_> {};
+  constexpr inline auto x86_   = _::arch_info<_::archs::x86_> {};
 }
 #include <compare>
 #if defined __has_include
@@ -360,7 +364,7 @@ namespace spy::_
       if(Compiler == clang_) return os << "clang " << version;
       if(Compiler == gcc_) return os << "g++ " << version;
       if(Compiler == emscripten_) return os << "Emscripten " << version;
-      if(Compiler == clangcl_) return os << "Clang with MSVC-like command-line" << version;
+      if(Compiler == clangcl_) return os << "Clang with MSVC-like command-line " << version;
       if(Compiler == mingw32_) return os << "MINGW32 g++ " << version;
       if(Compiler == mingw64_) return os << "MINGW64 g++ " << version;
       return os << "Undefined " << version;
@@ -428,7 +432,7 @@ namespace spy
   using compiler_type = _::gcc_t<__GNUC__, __GNUC_MINOR__, __GNUC_PATCHLEVEL__>;
 #else
 #define SPY_COMPILER_IS_UNKNOWN
-  using compiler_type = _::compilers_info<compilers::undefined_, -1, 0, 0>;
+  using compiler_type = _::compilers_info<_::compilers::undefined_, -1, 0, 0>;
 #endif
   constexpr inline compiler_type compiler;
 }
@@ -442,17 +446,17 @@ namespace spy::_
 }
 namespace spy
 {
-  constexpr inline auto nvcc_       = _::nvcc_t<-1, 0, 0> {};
-  constexpr inline auto nvhpc_      = _::nvhpc_t<-1, 0, 0> {};
-  constexpr inline auto msvc_       = _::msvc_t<-1, 0, 0> {};
-  constexpr inline auto intel_      = _::intel_t<-1, 0, 0> {};
-  constexpr inline auto dpcpp_      = _::dpcpp_t<-1, 0, 0> {};
   constexpr inline auto clang_      = _::clang_t<-1, 0, 0> {};
-  constexpr inline auto gcc_        = _::gcc_t<-1, 0, 0> {};
-  constexpr inline auto emscripten_ = _::emscripten_t<-1, 0, 0> {};
   constexpr inline auto clangcl_    = _::clangcl_t<-1, 0, 0> {};
+  constexpr inline auto dpcpp_      = _::dpcpp_t<-1, 0, 0> {};
+  constexpr inline auto emscripten_ = _::emscripten_t<-1, 0, 0> {};
+  constexpr inline auto gcc_        = _::gcc_t<-1, 0, 0> {};
+  constexpr inline auto intel_      = _::intel_t<-1, 0, 0> {};
   constexpr inline auto mingw32_    = _::mingw32_t<-1, 0, 0> {};
   constexpr inline auto mingw64_    = _::mingw64_t<-1, 0, 0> {};
+  constexpr inline auto msvc_       = _::msvc_t<-1, 0, 0> {};
+  constexpr inline auto nvcc_       = _::nvcc_t<-1, 0, 0> {};
+  constexpr inline auto nvhpc_      = _::nvhpc_t<-1, 0, 0> {};
 }
 namespace spy::literal
 {
@@ -683,9 +687,9 @@ namespace spy::_
       if(OpSys == android_) return os << "Android";
       if(OpSys == bsd_) return os << "BSD";
       if(OpSys == cygwin_) return os << "Cygwin";
-      if(OpSys == ios_) return os << "iOs";
+      if(OpSys == ios_) return os << "iOS";
       if(OpSys == linux_) return os << "Linux";
-      if(OpSys == macos_) return os << "MacOs";
+      if(OpSys == macos_) return os << "macOS";
       if(OpSys == unix_) return os << "UNIX";
       if(OpSys == windows_) return os << "Windows";
       return os << "Undefined Operating System";
@@ -829,44 +833,18 @@ namespace spy::supports
 #if !defined(__ARM_FEATURE_SVE_BITS) || (__ARM_FEATURE_SVE_BITS == 0)
 #define SPY_SIMD_IS_ARM_FLEXIBLE_SVE2
 #define SPY_SIMD_DETECTED ::spy::_::simd_version::sve2_
-#elif defined(__ARM_FEATURE_SVE_BITS)
-#if (__ARM_FEATURE_SVE_BITS == 128)
-#define SPY_SIMD_IS_ARM_FIXED_SVE2
-#define SPY_SIMD_DETECTED ::spy::_::simd_version::fixed_sve2_
-#elif (__ARM_FEATURE_SVE_BITS == 256)
-#define SPY_SIMD_IS_ARM_FIXED_SVE2
-#define SPY_SIMD_DETECTED ::spy::_::simd_version::fixed_sve2_
-#elif (__ARM_FEATURE_SVE_BITS == 512)
-#define SPY_SIMD_IS_ARM_FIXED_SVE2
-#define SPY_SIMD_DETECTED ::spy::_::simd_version::fixed_sve2_
-#elif (__ARM_FEATURE_SVE_BITS == 1024)
-#define SPY_SIMD_IS_ARM_FIXED_SVE2
-#define SPY_SIMD_DETECTED ::spy::_::simd_version::fixed_sve2_
 #else
-#error "[SPY] - No support for non-power of 2 SVE-2 cardinals"
-#endif
+#define SPY_SIMD_IS_ARM_FIXED_SVE2
+#define SPY_SIMD_DETECTED ::spy::_::simd_version::fixed_sve2_
 #endif
 #endif
 #if !defined(SPY_SIMD_DETECTED) && defined(__ARM_FEATURE_SVE)
 #if !defined(__ARM_FEATURE_SVE_BITS) || (__ARM_FEATURE_SVE_BITS == 0)
 #define SPY_SIMD_IS_ARM_FLEXIBLE_SVE
 #define SPY_SIMD_DETECTED ::spy::_::simd_version::sve_
-#elif defined(__ARM_FEATURE_SVE_BITS)
-#if (__ARM_FEATURE_SVE_BITS == 128)
-#define SPY_SIMD_IS_ARM_FIXED_SVE
-#define SPY_SIMD_DETECTED ::spy::_::simd_version::fixed_sve_
-#elif (__ARM_FEATURE_SVE_BITS == 256)
-#define SPY_SIMD_IS_ARM_FIXED_SVE
-#define SPY_SIMD_DETECTED ::spy::_::simd_version::fixed_sve_
-#elif (__ARM_FEATURE_SVE_BITS == 512)
-#define SPY_SIMD_IS_ARM_FIXED_SVE
-#define SPY_SIMD_DETECTED ::spy::_::simd_version::fixed_sve_
-#elif (__ARM_FEATURE_SVE_BITS == 1024)
-#define SPY_SIMD_IS_ARM_FIXED_SVE
-#define SPY_SIMD_DETECTED ::spy::_::simd_version::fixed_sve_
 #else
-#error "[SPY] - No support for non-power of 2 SVE cardinals"
-#endif
+#define SPY_SIMD_IS_ARM_FIXED_SVE
+#define SPY_SIMD_DETECTED ::spy::_::simd_version::fixed_sve_
 #endif
 #endif
 #if defined(__ARM_FEATURE_SVE2)
@@ -876,7 +854,8 @@ namespace spy::supports
 #define SPY_SIMD_IS_ARM_SVE
 #define SPY_SIMD_VENDOR ::spy::_::simd_isa::arm_sve_
 #endif
-#if !defined(SPY_SIMD_DETECTED) && defined(__aarch64__) && defined(__ARM_NEON)
+#if !defined(SPY_SIMD_DETECTED) &&                                                                 \
+    ((defined(__aarch64__) && defined(__ARM_NEON)) || defined(_M_ARM64))
 #define SPY_SIMD_IS_ARM_ASIMD
 #define SPY_SIMD_DETECTED ::spy::_::simd_version::asimd_
 #endif
@@ -894,38 +873,50 @@ namespace spy::supports
 #if defined(SPY_SIMD_SUPPORTS_SVE2) || defined(SPY_SIMD_IS_ARM_SVE)
 #define SPY_SIMD_SUPPORTS_SVE
 #endif
-#if defined(__aarch64__) && defined(__ARM_NEON)
+#if (defined(__aarch64__) && defined(__ARM_NEON)) || defined(_M_ARM64)
 #define SPY_SIMD_SUPPORTS_ASIMD
 #endif
 #if defined(SPY_SIMD_SUPPORTS_ASIMD) || defined(SPY_SIMD_SUPPORTS_SVE) ||                          \
     defined(SPY_SIMD_IS_ARM_NEON)
 #define SPY_SIMD_SUPPORTS_NEON
 #endif
+namespace spy::supports::arm
+{
+#if defined(__ARM_FEATURE_BF16) || defined(__ARM_FEATURE_BF16_VECTOR_ARITHMETIC)
+#define SPY_SIMD_SUPPORTS_ARM_BF16
+  constexpr inline bool bf16_ = true;
+#elif defined(SPY_DOXYGEN_INVOKED)
+  constexpr inline bool bf16_ = _::implementation_defined {};
+#else
+  constexpr inline bool bf16_ = false;
+#endif
+}
 #if !defined(SPY_SIMD_DETECTED) && defined(__VSX__)
 #define SPY_SIMD_IS_PPC_VSX
-#if defined(_ARCH_PWR10)
+#if defined(__POWER10_VECTOR__) ||                                                                 \
+    (defined(_ARCH_PWR10) && defined(__POWER9_VECTOR__) && !defined(__clang__))
 #define SPY_SIMD_IS_PPC_VSX_3_01
 #define SPY_SIMD_DETECTED ::spy::_::simd_version::vsx_3_01_
-#elif defined(_ARCH_PWR9)
+#elif defined(__POWER9_VECTOR__)
 #define SPY_SIMD_IS_PPC_VSX_3_00
 #define SPY_SIMD_DETECTED ::spy::_::simd_version::vsx_3_00_
-#elif defined(_ARCH_PWR8)
+#elif defined(__POWER8_VECTOR__)
 #define SPY_SIMD_IS_PPC_VSX_2_07
 #define SPY_SIMD_DETECTED ::spy::_::simd_version::vsx_2_07_
-#elif defined(_ARCH_PWR7)
+#else
 #define SPY_SIMD_IS_PPC_VSX_2_06
 #define SPY_SIMD_DETECTED ::spy::_::simd_version::vsx_2_06_
 #endif
 #endif
 #if !defined(SPY_SIMD_DETECTED) && (defined(__ALTIVEC__) || defined(__VEC__))
 #define SPY_SIMD_IS_PPC_VMX
-#if defined(_ARCH_PWR10)
+#if defined(__POWER10_VECTOR__)
 #define SPY_SIMD_IS_PPC_VMX_3_01
 #define SPY_SIMD_DETECTED ::spy::_::simd_version::vmx_3_01_
-#elif defined(_ARCH_PWR9)
+#elif defined(__POWER9_VECTOR__)
 #define SPY_SIMD_IS_PPC_VMX_3_00
 #define SPY_SIMD_DETECTED ::spy::_::simd_version::vmx_3_00_
-#elif defined(_ARCH_PWR8)
+#elif defined(__POWER8_VECTOR__)
 #define SPY_SIMD_IS_PPC_VMX_2_07
 #define SPY_SIMD_DETECTED ::spy::_::simd_version::vmx_2_07_
 #elif defined(_ARCH_PWR7)
@@ -937,8 +928,9 @@ namespace spy::supports
 #elif defined(_ARCH_PWR5)
 #define SPY_SIMD_IS_PPC_VMX_2_03
 #define SPY_SIMD_DETECTED ::spy::_::simd_version::vmx_2_03_
-#endif
+#else
 #define SPY_SIMD_DETECTED ::spy::_::simd_version::vmx_
+#endif
 #endif
 #if defined(SPY_SIMD_DETECTED) && !defined(SPY_SIMD_VENDOR)
 #define SPY_SIMD_IS_PPC
@@ -1154,6 +1146,38 @@ namespace spy::supports
 #else
   constexpr inline bool f16c_ = false;
 #endif
+#if defined(__AVXVNNI__)
+#define SPY_SIMD_SUPPORTS_AVXVNNI
+  constexpr inline bool avxvnni_ = true;
+#elif defined(SPY_DOXYGEN_INVOKED)
+  constexpr inline bool avxvnni_ = _::implementation_defined {};
+#else
+  constexpr inline bool avxvnni_ = false;
+#endif
+#if defined(__GFNI__)
+#define SPY_SIMD_SUPPORTS_GFNI
+  constexpr inline bool gfni_ = true;
+#elif defined(SPY_DOXYGEN_INVOKED)
+  constexpr inline bool gfni_ = _::implementation_defined {};
+#else
+  constexpr inline bool gfni_ = false;
+#endif
+#if defined(__VAES__)
+#define SPY_SIMD_SUPPORTS_VAES
+  constexpr inline bool vaes_ = true;
+#elif defined(SPY_DOXYGEN_INVOKED)
+  constexpr inline bool vaes_ = _::implementation_defined {};
+#else
+  constexpr inline bool vaes_ = false;
+#endif
+#if defined(__VPCLMULQDQ__)
+#define SPY_SIMD_SUPPORTS_VPCLMULQDQ
+  constexpr inline bool vpclmulqdq_ = true;
+#elif defined(SPY_DOXYGEN_INVOKED)
+  constexpr inline bool vpclmulqdq_ = _::implementation_defined {};
+#else
+  constexpr inline bool vpclmulqdq_ = false;
+#endif
   namespace avx512
   {
 #if defined(__AVX512BW__)
@@ -1286,6 +1310,9 @@ namespace spy::supports
 #endif
   }
 }
+#if !defined(SPY_SIMD_DETECTED)
+#define SPY_SIMD_IS_UNKNOWN
+#endif
 namespace spy::_
 {
   enum class simd_isa
@@ -1336,8 +1363,7 @@ namespace spy::_
   {
     using enum simd_version;
     if constexpr(Version == simd128_ || (Version >= sse1_ && Version <= sse42_) ||
-                 Version == neon_ || Version == asimd_ ||
-                 (Version >= vmx_2_03_ && Version <= vsx_3_01_))
+                 Version == neon_ || Version == asimd_ || (Version >= vmx_ && Version <= vsx_3_01_))
       return 128;
     else if constexpr(Version == avx_ || Version == avx2_) return 256;
     else if constexpr(Version == avx512_) return 512;
@@ -1372,6 +1398,24 @@ namespace spy::_
   {
     if constexpr(Version == simd_version::vsx_) return 206;
     else return static_cast<int>(Version) % 1000;
+  }
+  template<simd_version Version, _::stream OS> void print_power_isa_level(OS& os)
+  {
+    if constexpr(Version != simd_version::vmx_ && Version != simd_version::vsx_)
+    {
+      constexpr int level = power_isa_level<Version>();
+      os << " with ISA v" << level / 100 << (level < 300 ? ".0" : ".") << level % 100;
+    }
+  }
+  template<simd_isa InsSetArch, _::stream OS> void print_family(OS& os)
+  {
+    if constexpr(InsSetArch == simd_isa::x86_) os << "X86 SIMD";
+    else if constexpr(InsSetArch == simd_isa::ppc_) os << "PPC SIMD";
+    else if constexpr(InsSetArch == simd_isa::arm_) os << "ARM SIMD";
+    else if constexpr(InsSetArch == simd_isa::arm_sve_) os << "ARM SVE";
+    else if constexpr(InsSetArch == simd_isa::wasm_) os << "WASM SIMD";
+    else if constexpr(InsSetArch == simd_isa::riscv_) os << "RISC-V SIMD";
+    else os << "Undefined SIMD instruction set";
   }
   template<_::stream OS> void print_supplemental_sets(OS& os)
   {
@@ -1430,26 +1474,26 @@ namespace spy::_
       else if constexpr(Version == avx_) os << "X86 AVX";
       else if constexpr(Version == avx2_) os << "X86 AVX2";
       else if constexpr(Version == avx512_) os << "X86 AVX512";
-      else if constexpr(Version >= vmx_2_03_ && Version <= vmx_3_01_)
+      else if constexpr(Version >= vmx_ && Version <= vmx_3_01_)
       {
-        constexpr auto v = static_cast<int>(Version);
-        os << "PPC VMX with ISA v" << ((v - 2000) / 100.);
+        os << "PPC VMX";
+        _::print_power_isa_level<Version>(os);
       }
-      else if constexpr(Version >= vsx_2_06_ && Version <= vsx_3_01_)
+      else if constexpr(is_vsx<Version>())
       {
-        constexpr auto v = static_cast<int>(Version);
-        os << "PPC VSX with ISA v" << ((v - 3000) / 100.);
+        os << "PPC VSX";
+        _::print_power_isa_level<Version>(os);
       }
       else if constexpr(Version == neon_) os << "ARM NEON";
       else if constexpr(Version == asimd_) os << "ARM ASIMD";
-      else if constexpr(Version == sve_) os << "ARM SVE (dyn.)";
+      else if constexpr(Version == sve_) os << "ARM SVE (scalable)";
       else if constexpr(Version == fixed_sve_) os << "ARM SVE (" << simd_info::width << " bits)";
-      else if constexpr(Version == sve2_) os << "ARM SVE2 (dyn.)";
+      else if constexpr(Version == sve2_) os << "ARM SVE2 (scalable)";
       else if constexpr(Version == fixed_sve2_) os << "ARM SVE2 (" << simd_info::width << " bits)";
-      else if constexpr(Version == rvv_) os << "RISC-V RVV (dyn.)";
+      else if constexpr(Version == rvv_) os << "RISC-V RVV (scalable)";
       else if constexpr(Version == fixed_rvv_) os << "RISC-V RVV (" << simd_info::width << " bits)";
-      else return os << "Undefined SIMD instructions set";
-      _::print_supplemental_sets(os);
+      else _::print_family<InsSetArch>(os);
+      if constexpr(Version >= sse1_ && Version <= avx512_) _::print_supplemental_sets(os);
       return os;
     }
   };
@@ -1465,30 +1509,30 @@ namespace spy
   template<_::simd_version V = _::simd_version::undefined_>
   using wasm_simd_info             = _::simd_info<_::simd_isa::wasm_, V>;
   constexpr inline auto wasm_simd_ = wasm_simd_info<> {};
-  constexpr inline auto simd128_   = wasm_simd_info<_::simd_version::simd128_> {};
+  constexpr inline auto simd128_ = wasm_simd_info<_::simd_version::simd128_> {};
   template<_::simd_version V = _::simd_version::undefined_>
   using x86_simd_info             = _::simd_info<_::simd_isa::x86_, V>;
   constexpr inline auto x86_simd_ = x86_simd_info<> {};
-  constexpr inline auto sse1_     = x86_simd_info<_::simd_version::sse1_> {};
-  constexpr inline auto sse2_     = x86_simd_info<_::simd_version::sse2_> {};
-  constexpr inline auto sse3_     = x86_simd_info<_::simd_version::sse3_> {};
-  constexpr inline auto ssse3_    = x86_simd_info<_::simd_version::ssse3_> {};
-  constexpr inline auto sse41_    = x86_simd_info<_::simd_version::sse41_> {};
-  constexpr inline auto sse42_    = x86_simd_info<_::simd_version::sse42_> {};
-  constexpr inline auto avx_      = x86_simd_info<_::simd_version::avx_> {};
-  constexpr inline auto avx2_     = x86_simd_info<_::simd_version::avx2_> {};
-  constexpr inline auto avx512_   = x86_simd_info<_::simd_version::avx512_> {};
+  constexpr inline auto sse1_ = x86_simd_info<_::simd_version::sse1_> {};
+  constexpr inline auto sse2_ = x86_simd_info<_::simd_version::sse2_> {};
+  constexpr inline auto sse3_ = x86_simd_info<_::simd_version::sse3_> {};
+  constexpr inline auto ssse3_ = x86_simd_info<_::simd_version::ssse3_> {};
+  constexpr inline auto sse41_ = x86_simd_info<_::simd_version::sse41_> {};
+  constexpr inline auto sse42_ = x86_simd_info<_::simd_version::sse42_> {};
+  constexpr inline auto avx_ = x86_simd_info<_::simd_version::avx_> {};
+  constexpr inline auto avx2_ = x86_simd_info<_::simd_version::avx2_> {};
+  constexpr inline auto avx512_ = x86_simd_info<_::simd_version::avx512_> {};
   template<_::simd_version V = _::simd_version::undefined_>
   using ppc_simd_info             = _::simd_info<_::simd_isa::ppc_, V>;
   constexpr inline auto ppc_simd_ = ppc_simd_info<> {};
-  constexpr inline auto vmx_      = ppc_simd_info<_::simd_version::vmx_> {};
+  constexpr inline auto vmx_ = ppc_simd_info<_::simd_version::vmx_> {};
   constexpr inline auto vmx_2_03_ = ppc_simd_info<_::simd_version::vmx_2_03_> {};
   constexpr inline auto vmx_2_05_ = ppc_simd_info<_::simd_version::vmx_2_05_> {};
   constexpr inline auto vmx_2_06_ = ppc_simd_info<_::simd_version::vmx_2_06_> {};
   constexpr inline auto vmx_2_07_ = ppc_simd_info<_::simd_version::vmx_2_07_> {};
   constexpr inline auto vmx_3_00_ = ppc_simd_info<_::simd_version::vmx_3_00_> {};
   constexpr inline auto vmx_3_01_ = ppc_simd_info<_::simd_version::vmx_3_01_> {};
-  constexpr inline auto vsx_      = ppc_simd_info<_::simd_version::vsx_> {};
+  constexpr inline auto vsx_ = ppc_simd_info<_::simd_version::vsx_> {};
   constexpr inline auto vsx_2_06_ = ppc_simd_info<_::simd_version::vsx_2_06_> {};
   constexpr inline auto vsx_2_07_ = ppc_simd_info<_::simd_version::vsx_2_07_> {};
   constexpr inline auto vsx_3_00_ = ppc_simd_info<_::simd_version::vsx_3_00_> {};
@@ -1497,18 +1541,19 @@ namespace spy
   using arm_simd_info = _::simd_info<_::simd_isa::arm_, V>;
   template<_::simd_version V = _::simd_version::undefined_>
   using sve_simd_info               = _::simd_info<_::simd_isa::arm_sve_, V>;
-  constexpr inline auto arm_simd_   = arm_simd_info<> {};
-  constexpr inline auto neon_       = arm_simd_info<_::simd_version::neon_> {};
-  constexpr inline auto asimd_      = arm_simd_info<_::simd_version::asimd_> {};
-  constexpr inline auto sve_        = sve_simd_info<_::simd_version::sve_> {};
-  constexpr inline auto fixed_sve_  = sve_simd_info<_::simd_version::fixed_sve_> {};
-  constexpr inline auto sve2_       = sve_simd_info<_::simd_version::sve2_> {};
+  constexpr inline auto arm_simd_ = arm_simd_info<> {};
+  constexpr inline auto neon_ = arm_simd_info<_::simd_version::neon_> {};
+  constexpr inline auto asimd_ = arm_simd_info<_::simd_version::asimd_> {};
+  constexpr inline auto sve_simd_ = sve_simd_info<> {};
+  constexpr inline auto sve_ = sve_simd_info<_::simd_version::sve_> {};
+  constexpr inline auto fixed_sve_ = sve_simd_info<_::simd_version::fixed_sve_> {};
+  constexpr inline auto sve2_ = sve_simd_info<_::simd_version::sve2_> {};
   constexpr inline auto fixed_sve2_ = sve_simd_info<_::simd_version::fixed_sve2_> {};
   template<_::simd_version V = _::simd_version::undefined_>
   using riscv_simd_info             = _::simd_info<_::simd_isa::riscv_, V>;
   constexpr inline auto riscv_simd_ = riscv_simd_info<> {};
-  constexpr inline auto rvv_        = riscv_simd_info<_::simd_version::rvv_> {};
-  constexpr inline auto fixed_rvv_  = riscv_simd_info<_::simd_version::fixed_rvv_> {};
+  constexpr inline auto rvv_ = riscv_simd_info<_::simd_version::rvv_> {};
+  constexpr inline auto fixed_rvv_ = riscv_simd_info<_::simd_version::fixed_rvv_> {};
 }
 #include <compare>
 #include <cstddef>
@@ -1602,7 +1647,12 @@ namespace spy
 {
 #if defined(_LIBCPP_VERSION)
 #define SPY_STDLIB_IS_LIBCPP
-  using stdlib_type = _::libcpp_t<(_LIBCPP_VERSION / 1000) % 10, 0, _LIBCPP_VERSION % 1000>;
+#if _LIBCPP_VERSION >= 160000
+  using stdlib_type =
+      _::libcpp_t<_LIBCPP_VERSION / 10000, (_LIBCPP_VERSION / 100) % 100, _LIBCPP_VERSION % 100>;
+#else
+  using stdlib_type = _::libcpp_t<_LIBCPP_VERSION / 1000, 0, 0>;
+#endif
 #elif defined(__GLIBCXX__)
 #define SPY_STDLIB_IS_GLIBCXX
 #define SPY0 (__GLIBCXX__ / 100)
@@ -1640,32 +1690,36 @@ namespace spy::literal
 }
 #if defined(SPY_ARCH_IS_ARM)
 #if defined(__ARM_FP16_FORMAT_IEEE) && __ARM_FP16_FORMAT_IEEE == 1 &&                              \
-    (!defined(__ARM_FP16_FORMAT_ALTERNATIVE) || __ARM_FP16_FORMAT_ALTERNATIVE == 0)
+    (!defined(__ARM_FP16_FORMAT_ALTERNATIVE) || __ARM_FP16_FORMAT_ALTERNATIVE == 0) &&             \
+    (!defined(__GNUC__) || defined(__clang__) || __GNUC__ >= 13)
 #define SPY_SUPPORTS_FP16_TYPE
 #if defined(__ARM_FEATURE_FP16_SCALAR_ARITHMETIC)
 #define SPY_SUPPORTS_FP16_SCALAR_OPS
 #endif
-#if defined(__ARM_FEATURE_FP16_VECTOR_ARITHMETIC)
+#if defined(__ARM_FEATURE_FP16_VECTOR_ARITHMETIC) ||                                               \
+    (defined(__ARM_FEATURE_MVE) && (__ARM_FEATURE_MVE & 2) != 0)
 #define SPY_SUPPORTS_FP16_VECTOR_OPS
 #define SPY_SUPPORTS_FP16_VECTOR_CONVERSION
-#elif defined(__aarch64__)
+#elif (defined(__aarch64__) && defined(__ARM_NEON)) ||                                             \
+    (defined(__ARM_NEON_FP) && (__ARM_NEON_FP & 2) != 0)
 #define SPY_SUPPORTS_FP16_VECTOR_CONVERSION
 #endif
 #endif
-#elif defined(SPY_ARCH_IS_X86)
-#define SPY_SUPPORTS_FP16_TYPE
-#elif defined(SPY_ARCH_IS_AMD64)
+#elif defined(SPY_ARCH_IS_X86) || defined(SPY_ARCH_IS_AMD64)
+#if defined(__SSE2__) && defined(__FLT16_MANT_DIG__)
 #define SPY_SUPPORTS_FP16_TYPE
 #if defined(__AVX512FP16__)
 #define SPY_SUPPORTS_FP16_SCALAR_OPS
 #define SPY_SUPPORTS_FP16_VECTOR_OPS
 #define SPY_SUPPORTS_FP16_VECTOR_CONVERSION
-#elif defined(__F16C__)
+#elif defined(__F16C__) || defined(__AVX512F__)
 #define SPY_SUPPORTS_FP16_VECTOR_CONVERSION
 #endif
+#endif
 #elif defined(SPY_ARCH_IS_RISCV)
+#if defined(__FLT16_MANT_DIG__)
 #define SPY_SUPPORTS_FP16_TYPE
-#if defined(__riscv_zfh)
+#if defined(__riscv_zfh) || defined(__riscv_zhinx)
 #define SPY_SUPPORTS_FP16_SCALAR_OPS
 #endif
 #if defined(__riscv_zvfh)
@@ -1673,6 +1727,14 @@ namespace spy::literal
 #define SPY_SUPPORTS_FP16_VECTOR_CONVERSION
 #elif defined(__riscv_zvfhmin)
 #define SPY_SUPPORTS_FP16_VECTOR_CONVERSION
+#endif
+#endif
+#elif defined(SPY_ARCH_IS_PPC)
+#if defined(__FLT16_MANT_DIG__)
+#define SPY_SUPPORTS_FP16_TYPE
+#if defined(__POWER9_VECTOR__)
+#define SPY_SUPPORTS_FP16_VECTOR_CONVERSION
+#endif
 #endif
 #endif
 namespace spy::supports::fp16
