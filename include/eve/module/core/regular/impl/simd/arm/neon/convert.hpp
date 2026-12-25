@@ -95,8 +95,8 @@ template<floating_scalar_value In, width_type N, arithmetic_scalar_value Out>
       else if constexpr( c_o == category::uint32x2           ) return vcvt_u32_f32(v);
       else if constexpr( std::same_as<U, eve::float16_t> )
       {
-        if constexpr (_::supports_fp16_vector_conversion && (N == 2)) return vcvt_f16_f32(simd_cast(v, as<wide<float>>{}));
-        else                                                                 return map(convert, v, tgt);
+        if constexpr (arm_abi<abi_t<U, N>> && (N == 2)) return vcvt_f16_f32(simd_cast(v, as<wide<float>>{}));
+        else                                            return map(convert, v, tgt);
       }
       else if constexpr( sizeof(U) == 8                      ) return map(convert, v, tgt);
       else if constexpr( match(c_o, category::signed_   )    ) return convert(convert(v, t_i32), tgt);
@@ -111,8 +111,8 @@ template<floating_scalar_value In, width_type N, arithmetic_scalar_value Out>
       else if constexpr( c_o == category::uint32x4 ) return vcvtq_u32_f32(v);
       else if constexpr( std::same_as<U, eve::float16_t> )
       {
-        if constexpr (_::supports_fp16_vector_conversion) return vcvt_f16_f32(v);
-        else                                                   return map(convert, v, tgt);
+        if constexpr (arm_abi<abi_t<U, N>>) return vcvt_f16_f32(v);
+        else                                return map(convert, v, tgt);
       }
       else if constexpr( c_o == category::int16x4  ) return convert(convert(v, t_i32), tgt);
       else if constexpr( c_o == category::uint16x4 ) return convert(convert(v, t_u32), tgt);
