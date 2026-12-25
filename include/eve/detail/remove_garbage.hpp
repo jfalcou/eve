@@ -61,8 +61,7 @@ EVE_NAMESPACE::_
   template<conditional_expr C, typename Target>
    auto expand_mask_no_garbage(C const& c, as<Target> const&)
   {
-    auto msk = c.mask(as<Target>{});
-    if constexpr (relative_conditional_expr<C>) return as_logical_t<Target>(msk);
-    else                                        return remove_garbage(as_logical_t<Target>(msk));
+    if constexpr (relative_conditional_expr<C>) return c.mask(as<Target>{});
+    else                                        return remove_garbage(c.mask(as<Target>{}));
   }
 }
