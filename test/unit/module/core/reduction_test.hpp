@@ -20,7 +20,7 @@ auto invoke_truth_fn(T v, C mask)
   }
   else if constexpr (eve::conditional_expr<C>)
   {
-    return Impl{}(v, eve::_::expand_mask(mask, eve::as(v)));
+    return Impl{}(v, mask.mask(eve::as(v)));
   }
   else
   {
@@ -162,6 +162,9 @@ void reduction_test_case(Callable callable, T v, Runner runner)
     using LT = eve::as_logical_t<T>;
     LT m = tts::poison(LT{ [](auto i, auto) { return i % 2 == 0; } });
     runner.call_cx(callable, v, m);
+
+    eve::logical<eve::wide<double, width>> md { [](auto i, auto) { return i % 2 == 0; } };
+    runner.call_cx(callable, v, md);
 
     runner.call_cx(callable, v, eve::ignore_all);
     runner.call_cx(callable, v, eve::keep_first(0));
