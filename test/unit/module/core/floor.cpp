@@ -104,6 +104,15 @@ TTS_CASE_TPL("Check  with particular values", eve::test::simd::ieee_reals_wf16)
   }
 };
 
+TTS_CASE_TPL("floor returns a scalar of magnitude maxflint or more unchanged",
+             eve::test::scalar::ieee_reals)
+<typename T>(tts::type<T>)
+{
+  TTS_EQUAL(eve::floor(eve::valmax(eve::as<T>())), eve::valmax(eve::as<T>()));
+  TTS_EQUAL(eve::floor(eve::valmin(eve::as<T>())), eve::valmin(eve::as<T>()));
+  TTS_EQUAL(eve::floor(-eve::maxflint(eve::as<T>())), -eve::maxflint(eve::as<T>()));
+};
+
 //==================================================================================================
 // floor(simd)  tests
 //==================================================================================================

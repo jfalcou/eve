@@ -74,8 +74,9 @@ EVE_NAMESPACE::_
       }
       else
       {
-        const auto finite_mask = is_finite(a0);
-        return if_else(finite_mask, floor[raw](if_else(finite_mask, a0, zero(as(a0)))), a0);
+        auto not_already_integral = !is_not_less_equal(eve::abs(a0), maxflint(eve::as<T>()));
+        auto a                    = if_else(not_already_integral, a0, zero);
+        return if_else(not_already_integral, floor[raw](a), a0);
       }
     }
   }
