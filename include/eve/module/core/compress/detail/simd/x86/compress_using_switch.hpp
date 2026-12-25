@@ -18,38 +18,24 @@
 
 EVE_NAMESPACE::_
 {
-  template<relative_conditional_expr C, typename T, typename U, width_type N>
-  auto compress_using_switch_(EVE_SUPPORTS(cpu_),
-                              C c,
-                              wide<T, N> v,
-                              logical<wide<U, N>> mask) noexcept
+  template<typename T, typename U, width_type N>
+  auto compress_using_switch_impl(wide<T, N> v, top_bits<logical<wide<U, N>>> mask) noexcept
   {
-    constexpr bool like_aggregate = aggregated_abi<wide<T, N>> || N > 8;
-
-    static_assert(!C::is_complete || C::is_inverted, "compress_using_switch: ignore_all has to be handled by the caller");
-
-    if constexpr ( like_aggregate && !C::is_complete )
-    {
-      mask = mask && c.mask(as(mask));
-
-      return compress_using_switch(ignore_none, v, mask);
-    }
-    else if constexpr ( like_aggregate )
+    if constexpr ( aggregated_abi<wide<T, N>> || N > 8 )
     {
       auto [l, h] = v.slice();
       auto [ml, mh] = mask.slice();
 
-      auto lr = compress_using_switch(ignore_none, l, ml);
-      auto hr = compress_using_switch(ignore_none, h, mh);
+      auto lr = compress_using_switch_impl(l, ml);
+      auto hr = compress_using_switch_impl(h, mh);
 
       return kumi::cat(lr, hr);
     }
     else
     {
-      using l_t = logical<wide<U, N>>;
-      static_assert(top_bits<l_t>::bits_per_element == 1);
+      static_assert(top_bits<logical<wide<U, N>>>::bits_per_element == 1);
 
-      const int mmask = top_bits{mask, c}.as_int();
+      const int mmask = mask.as_int();
 
       if constexpr ( N == 1 )
       {
@@ -141,12 +127,23 @@ EVE_NAMESPACE::_
 
   template<relative_conditional_expr C, typename T, typename U, width_type N>
   auto compress_using_switch_(EVE_SUPPORTS(sse2_),
-                                 C c,
-                                 wide<T, N> v,
-                                 logical<wide<U, N>> mask) noexcept
-    requires (sizeof(U) == 2)
+                              C c,
+                              wide<T, N> v,
+                              logical<wide<U, N>> mask) noexcept
   {
-    // make 1 bit top bits
-    return compress_using_switch(c, v, convert(mask, as<logical<std::uint8_t>>{}));
+    static_assert(!C::is_complete || C::is_inverted, "compress_using_switch: ignore_all has to be handled by the caller");
+
+    constexpr bool is_aggregated = aggregated_abi<wide<U, N>>;
+
+    // shorts are 2 bits per element in top_bits
+    if constexpr ( sizeof(U) == 2 || (is_aggregated && N > 8) )
+    {
+      return compress_using_switch_impl(v, top_bits{convert(mask, as<logical<std::uint8_t>>{}), c});
+    }
+    else if constexpr ( is_aggregated )
+    {
+      return compress_using_switch_impl(v, top_bits{convert(mask, as<logical<std::uint32_t>>{}), c});
+    }
+    else return compress_using_switch_impl(v, top_bits{mask, c});
   }
 }
