@@ -151,17 +151,14 @@ EVE_NAMESPACE::_
     return eve::slide_left(v, eve::index<1>);
   }
 
-  template <typename T, width_type N, typename U>
-  constexpr bool compress_using_masks_should_aggregate()
+  template <typename T>
+  constexpr width_type compress_using_masks_max_len()
   {
-    constexpr std::size_t reg_size = sizeof(T) * N;
-
-         if constexpr ( aggregated_abi<wide<T, N>>            ) return true;
-    else if constexpr ( current_api >= avx2 && reg_size == 32 ) return sizeof(T) == 1;
+    if ( current_api >= avx2  ) return sizeof(T) == 1 ? 16 : 32 / sizeof(T);
     // on avx we could support 8 ints similar to how we do 16 shorts but it's not implemented.
-    else if constexpr ( current_api >= avx && reg_size == 32  ) return sizeof(T) != 2;
-    else if constexpr ( current_api >= ssse3                  ) return false;
-    else                                                        return N > 8;
+    if ( current_api >= avx   ) return sizeof(T) == 2 ? 16 : 16 / sizeof(T);
+    if ( current_api >= ssse3 ) return 16 / sizeof(T);
+    return sizeof(T) == 1 ? 8 : 16 / sizeof(T);
   }
 
   template<relative_conditional_expr C, typename T, typename U, width_type N>
@@ -175,7 +172,7 @@ EVE_NAMESPACE::_
     // for 2 elements, compress is just if_else and it pays to convert before splitting.
     // for > 2 elements, splitting as is proves better (even if it's converted later -
     // less dependencies).
-    else if constexpr ( max_native_width_v<T> == 2 && sizeof(U) != sizeof(T) )
+    else if constexpr ( compress_using_masks_max_len<T>() == 2 && sizeof(U) != sizeof(T) )
     {
       return compress_using_masks_aggregation(ignore_none, v, convert(mask, as<logical<T>>{}));
     }
@@ -199,7 +196,7 @@ EVE_NAMESPACE::_
   {
     static_assert(!C::is_complete || C::is_inverted, "compress_using_masks: ignore_all has to be handled by the caller");
 
-    if constexpr ( compress_using_masks_should_aggregate<T, N, U>() )
+    if constexpr ( compress_using_masks_max_len<T>() < N )
     {
       return compress_using_masks_aggregation(c, v, mask);
     }
