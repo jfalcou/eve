@@ -29,8 +29,6 @@ EVE_NAMESPACE::_
   inline constexpr auto compress_using_native = functor<compress_using_native_t>;
 }
 
-#include <eve/module/core/compress/detail/simd/common/compress_using_native.hpp>
-
 #if defined(EVE_INCLUDE_X86_HEADER)
 #  include <eve/module/core/compress/detail/simd/x86/compress_using_native.hpp>
 #endif

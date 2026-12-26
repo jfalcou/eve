@@ -62,18 +62,16 @@ EVE_NAMESPACE::_
 
     auto c = opts[condition_key];
 
-    constexpr bool use_native = current_api >= avx512 || current_api >= sve || current_api >= rvv;
+    constexpr bool has_native = current_api >= avx512 || current_api >= sve || current_api >= rvv;
+    constexpr bool prefer_bmi_over_native =
+      current_api >= avx512 && !x86_use_zmm && sizeof(e_t) == 1 && T::size() >= 16;
+    constexpr bool use_native = has_native && !prefer_bmi_over_native;
     constexpr bool use_bmi    = T::size() >= 4 && x86_supports_bmi_well;
     constexpr bool use_switch = current_api < ssse3;
 
     if constexpr( has_plain_translation<element_type_t<T>> )
     {
-      auto translate_back = [](auto chunk)
-      {
-        auto [part, count] = chunk;
-        return kumi::tuple{translate_into(part, as<compress_wide_for<T>>{}), count};
-      };
-      return kumi::map(translate_back, compress[c](translate(v), mask));
+      return compress_bit_cast_elements(compress[c](translate(v), mask), as(v));
     }
     else if constexpr( C::is_complete && !C::is_inverted )
     {
@@ -88,16 +86,24 @@ EVE_NAMESPACE::_
     }
     else if constexpr( std::signed_integral<e_t> )
     {
-      auto to_signed = [](auto chunk)
-      {
-        auto [part, count] = chunk;
-        return kumi::tuple{bit_cast(part, as<as_wide_t<e_t, decltype(part)::size()>>{}), count};
-      };
-      return kumi::map(to_signed, compress[c](bit_cast(v, as<as_uinteger_t<T>>{}), mask));
+      return compress_bit_cast_elements(compress[c](bit_cast(v, as<as_uinteger_t<T>>{}), mask), as(v));
     }
     else if constexpr( logical_simd_value<T> )
     {
       return kumi::map(compress_bits_to_logical<T>{}, compress[c](v.bits(), mask));
+    }
+    else if constexpr( aggregated_abi<T> && aggregated_abi<L> )
+    {
+      if constexpr( !match_option<condition_key, O, ignore_none_> )
+      {
+        return compress(v, mask && c.mask(as(mask)));
+      }
+      else
+      {
+        auto [l, h]   = v.slice();
+        auto [ml, mh] = mask.slice();
+        return kumi::cat(compress(l, ml), compress(h, mh));
+      }
     }
     else if constexpr( use_native ) return compress_using_native[c](v, mask);
     else if constexpr( use_bmi    ) return compress_using_bmi(v, top_bits {mask, c});
