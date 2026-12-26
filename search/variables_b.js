@@ -34,7 +34,7 @@ var searchData=
   ['logeps_31',['logeps',['../group__eve__core__constants.html#ga9bd28cd479c5b123576e291079c92252',1,'eve']]],
   ['logical_5fand_32',['logical_and',['https://jfalcou.github.io/kumi/group__kumi__function__logical__and.html#ga86dcf3df7faafa4f80e5363f56485d99',1,'kumi::function::logical_and'],['../group__eve__core__logical.html#gac4b0a0de4e227615b5514f739e478a50',1,'eve::logical_and']]],
   ['logical_5fandnot_33',['logical_andnot',['../group__eve__core__logical.html#gaa46d435f0a6b06b058e106e37cc1cb29',1,'eve']]],
-  ['logical_5fnot_34',['logical_not',['../group__eve__core__logical.html#ga5da44a758a10d4d4419fd3df1a4f90e6',1,'eve']]],
+  ['logical_5fnot_34',['logical_not',['https://jfalcou.github.io/kumi/group__kumi__function__logical__not.html#ga4f625f549a9fe4ffb26f1225259f0ed0',1,'kumi::function::logical_not'],['../group__eve__core__logical.html#ga5da44a758a10d4d4419fd3df1a4f90e6',1,'eve::logical_not']]],
   ['logical_5fnotand_35',['logical_notand',['../group__eve__core__logical.html#gadaf632f20d2d6fc4e406459acbf53bb2',1,'eve']]],
   ['logical_5fnotor_36',['logical_notor',['../group__eve__core__logical.html#ga0a6fef84dca69e378253433e2b31f647',1,'eve']]],
   ['logical_5for_37',['logical_or',['https://jfalcou.github.io/kumi/group__kumi__function__logical__or.html#ga8094682001a2f392aca0ca074d93b22a',1,'kumi::function::logical_or'],['../group__eve__core__logical.html#ga4a287385b8f9c1d91c1523bc36ef35a6',1,'eve::logical_or']]],

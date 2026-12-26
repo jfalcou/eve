@@ -50,11 +50,12 @@ var searchData=
   ['minmag_47',['minmag',['../group__eve__core__arithmetic.html#ga92cce254fcde7c4d9a7a55d320b6b3e9',1,'eve']]],
   ['minmax_48',['minmax',['../group__eve__core__arithmetic.html#gab5afa8e5630450ad2ab117f96535356e',1,'eve']]],
   ['minorant_49',['minorant',['../group__eve__core__constants.html#gaf7260a29fbb85cf0cfd97ad1d130c07c',1,'eve']]],
-  ['minus_50',['minus',['../group__eve__core__arithmetic.html#gaa004cbbf6432872f8d26ee2efe3dab9a',1,'eve']]],
+  ['minus_50',['minus',['https://jfalcou.github.io/kumi/group__kumi__function__minus.html#ga6d830e542b6760b67c128802b73f907e',1,'kumi::function::minus'],['../group__eve__core__arithmetic.html#gaa004cbbf6432872f8d26ee2efe3dab9a',1,'eve::minus']]],
   ['mismatch_51',['mismatch',['../group__eve__algos.html#ga83414209854f04c4511902262483fc84',1,'eve::algo']]],
   ['modf_52',['modf',['../group__eve__core__arithmetic.html#gaec55902ec0dd1ce8ec09bcda822dac81',1,'eve']]],
-  ['mone_53',['mone',['../group__eve__core__constants.html#ga5628ae5a0568eaa5e4672e3e63b6db35',1,'eve']]],
-  ['mul_54',['mul',['../group__eve__core__arithmetic.html#ga19c1e5e8e7a04678ee99fdc2bbff0e7b',1,'eve']]],
-  ['multiplies_55',['multiplies',['https://jfalcou.github.io/kumi/group__kumi__function__multiplies.html#gadcb7f72c2a20d42543aa3b38a867e6f6',1,'kumi::function']]],
-  ['mzero_56',['mzero',['../group__eve__core__constants.html#ga5551a5df5e64f90f6c9f498cc34f2b48',1,'eve']]]
+  ['modulus_53',['modulus',['https://jfalcou.github.io/kumi/group__kumi__function__modulus.html#gab166d73cd3811336280e37bbe74e23c9',1,'kumi::function']]],
+  ['mone_54',['mone',['../group__eve__core__constants.html#ga5628ae5a0568eaa5e4672e3e63b6db35',1,'eve']]],
+  ['mul_55',['mul',['../group__eve__core__arithmetic.html#ga19c1e5e8e7a04678ee99fdc2bbff0e7b',1,'eve']]],
+  ['multiplies_56',['multiplies',['https://jfalcou.github.io/kumi/group__kumi__function__multiplies.html#gadcb7f72c2a20d42543aa3b38a867e6f6',1,'kumi::function']]],
+  ['mzero_57',['mzero',['../group__eve__core__constants.html#ga5551a5df5e64f90f6c9f498cc34f2b48',1,'eve']]]
 ];

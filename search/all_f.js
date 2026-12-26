@@ -57,7 +57,7 @@ var searchData=
   ['logical_5fand_54',['logical_and',['https://jfalcou.github.io/kumi/group__kumi__function__logical__and.html#ga86dcf3df7faafa4f80e5363f56485d99',1,'kumi::function::logical_and'],['../group__eve__core__logical.html#gac4b0a0de4e227615b5514f739e478a50',1,'eve::logical_and']]],
   ['logical_5fand_5ft_55',['logical_and_t',['https://jfalcou.github.io/kumi/structkumi_1_1function_1_1logical__and__t.html',1,'kumi::function']]],
   ['logical_5fandnot_56',['logical_andnot',['../group__eve__core__logical.html#gaa46d435f0a6b06b058e106e37cc1cb29',1,'eve']]],
-  ['logical_5fnot_57',['logical_not',['../group__eve__core__logical.html#ga5da44a758a10d4d4419fd3df1a4f90e6',1,'eve']]],
+  ['logical_5fnot_57',['logical_not',['https://jfalcou.github.io/kumi/group__kumi__function__logical__not.html#ga4f625f549a9fe4ffb26f1225259f0ed0',1,'kumi::function::logical_not'],['../group__eve__core__logical.html#ga5da44a758a10d4d4419fd3df1a4f90e6',1,'eve::logical_not']]],
   ['logical_5fnot_5ft_58',['logical_not_t',['https://jfalcou.github.io/kumi/structkumi_1_1function_1_1logical__not__t.html',1,'kumi::function']]],
   ['logical_5fnotand_59',['logical_notand',['../group__eve__core__logical.html#gadaf632f20d2d6fc4e406459acbf53bb2',1,'eve']]],
   ['logical_5fnotor_60',['logical_notor',['../group__eve__core__logical.html#ga0a6fef84dca69e378253433e2b31f647',1,'eve']]],

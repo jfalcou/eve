@@ -16,8 +16,9 @@ var searchData=
   ['dist_13',['dist',['../group__eve__core__arithmetic.html#ga0278a079dfdeb50fcb31e27b3ac191f9',1,'eve']]],
   ['div_14',['div',['../group__eve__core__arithmetic.html#gaf14eacd69db8a64fecf63346475c37fb',1,'eve']]],
   ['div_5f180_15',['div_180',['../group__eve__math__trig.html#gae38f095b02721ec8d4e23bf613a3ddba',1,'eve']]],
-  ['divisible_5fby_5fwidth_16',['divisible_by_width',['../group__eve__algo__divisible__by__cardinal.html#gad013da968fe0044508d75c9e9df33dde',1,'eve::algo']]],
-  ['dot_17',['dot',['../group__eve__core__arithmetic.html#ga9629bc8a3ce2a95e45bd49e118605156',1,'eve']]],
-  ['double_5ffactorial_18',['double_factorial',['../group__eve__special.html#gaedc2bffc2e3f263e52f980f82a74d5cb',1,'eve']]],
-  ['downward_19',['downward',['../group__eve__core__decorators.html#ga8e43b606df3ea6bfb3d00a9951f3e5a2',1,'eve']]]
+  ['divides_16',['divides',['https://jfalcou.github.io/kumi/group__kumi__function__divides.html#gac5c29e7fba20615f81511a63503a92b2',1,'kumi::function']]],
+  ['divisible_5fby_5fwidth_17',['divisible_by_width',['../group__eve__algo__divisible__by__cardinal.html#gad013da968fe0044508d75c9e9df33dde',1,'eve::algo']]],
+  ['dot_18',['dot',['../group__eve__core__arithmetic.html#ga9629bc8a3ce2a95e45bd49e118605156',1,'eve']]],
+  ['double_5ffactorial_19',['double_factorial',['../group__eve__special.html#gaedc2bffc2e3f263e52f980f82a74d5cb',1,'eve']]],
+  ['downward_20',['downward',['../group__eve__core__decorators.html#ga8e43b606df3ea6bfb3d00a9951f3e5a2',1,'eve']]]
 ];

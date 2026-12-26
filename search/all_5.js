@@ -33,7 +33,7 @@ var searchData=
   ['bit_5fflip_30',['bit_flip',['../group__eve__core__bitops.html#ga1f7c7ed9d58b598d960e7299c06d5e75',1,'eve']]],
   ['bit_5ffloor_31',['bit_floor',['../group__eve__core__bitops.html#gafc377f8e75a726776f8d9976767a7334',1,'eve']]],
   ['bit_5fmask_32',['bit_mask',['../group__eve__core__bitops.html#ga7f9fd1df011b15b9c45ea99d9a628386',1,'eve']]],
-  ['bit_5fnot_33',['bit_not',['../group__eve__core__bitops.html#ga8e445eb95a6a531251dc42c0af01d630',1,'eve']]],
+  ['bit_5fnot_33',['bit_not',['https://jfalcou.github.io/kumi/group__kumi__function__bit__not.html#gae07143cadf47145714bf37c7bff15137',1,'kumi::function::bit_not'],['../group__eve__core__bitops.html#ga8e445eb95a6a531251dc42c0af01d630',1,'eve::bit_not']]],
   ['bit_5fnot_5ft_34',['bit_not_t',['https://jfalcou.github.io/kumi/structkumi_1_1function_1_1bit__not__t.html',1,'kumi::function']]],
   ['bit_5fnotand_35',['bit_notand',['../group__eve__core__bitops.html#ga286a27cb5dcd6b825c07c93b4261f348',1,'eve']]],
   ['bit_5fnotor_36',['bit_notor',['../group__eve__core__bitops.html#gae31ad364665fdbdd1cac042a7a6d86f2',1,'eve']]],

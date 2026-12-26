@@ -18,7 +18,7 @@ var searchData=
   ['helper_20type_15',['Helper type',['../structeve_1_1underlying__type.html#autotoc_md23',1,'']]],
   ['helper_20types_16',['Helper types',['../structeve_1_1common__compatible.html#autotoc_md18',1,'Helper types'],['../structeve_1_1element__type.html#autotoc_md21',1,'Helper types']]],
   ['helper_20variable_20template_17',['Helper variable template',['../structeve_1_1supports__ordering.html#autotoc_md22',1,'']]],
-  ['helpers_18',['Helpers',['../group__eve__arch.html',1,'Architecture related Types and Helpers'],['https://jfalcou.github.io/kumi/group__kumi__functional.html',1,'Functional Helpers'],['https://jfalcou.github.io/kumi/group__kumi__details.html',1,'Internal Implementation Helpers']]],
+  ['helpers_18',['Helpers',['../group__eve__arch.html',1,'Architecture related Types and Helpers'],['https://jfalcou.github.io/kumi/group__kumi__functional.html',1,'Functional Helpers']]],
   ['helpers_19',['Accuracy helpers',['../group__eve__core__accuracy.html',1,'']]],
   ['hermite_20',['hermite',['../group__eve__polynomial.html#ga6cb61eb743e4ac43c44bd0b330f8a8c9',1,'eve']]],
   ['heuman_5flambda_21',['heuman_lambda',['../group__eve__elliptic.html#ga24d1bc66420e69358ebd2eb5ff39bff2',1,'eve']]],

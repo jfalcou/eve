@@ -30,7 +30,7 @@ var searchData=
   ['registers_27',['Tuple of SIMD registers',['../intro-03.html#autotoc_md99',1,'']]],
   ['registers_20as_20type_20x_20width_28',['SIMD registers as Type x Width',['../design_rationale.html#rationale-simd',1,'']]],
   ['reindex_29',['reindex',['https://jfalcou.github.io/kumi/group__kumi__reindex.html#ga3594f15dbfba2f6fda0afc8d1542c449',1,'kumi::reindex'],['https://jfalcou.github.io/kumi/group__kumi__reindex.html#ga3594f15dbfba2f6fda0afc8d1542c449',1,'kumi::reindex']]],
-  ['related_20traits_30',['Related Traits',['https://jfalcou.github.io/kumi/group__kumi__record__traits.html',1,'Record Related Traits'],['https://jfalcou.github.io/kumi/group__kumi__tuple__traits.html',1,'Tuple Related Traits']]],
+  ['related_20traits_30',['Record Related Traits',['https://jfalcou.github.io/kumi/group__kumi__record__traits.html',1,'']]],
   ['related_20types_31',['SIMD related types',['../group__eve__simd__types.html',1,'']]],
   ['related_20types_20and_20helpers_32',['Architecture related Types and Helpers',['../group__eve__arch.html',1,'']]],
   ['relative_5fconditional_5fadvance_5foption_33',['relative_conditional_advance_option',['../structeve_1_1relative__conditional__advance__option.html',1,'eve']]],
