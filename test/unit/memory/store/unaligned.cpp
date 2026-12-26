@@ -50,6 +50,28 @@ TTS_CASE_WITH ( "Check store behavior with unaligned pointers"
 };
 
 //==================================================================================================
+// Stored logicals have to be visible through logical elements in optimized builds (strict aliasing)
+//==================================================================================================
+template<typename L>
+int store_and_count(L m)
+{
+  std::array<eve::element_type_t<L>, L::size()> target;
+  eve::store(m, target.data());
+
+  int count = 0;
+  for( auto e : target ) count += e.value();
+  return count;
+}
+
+TTS_CASE_TPL("Check stored logicals can be read back as elements", eve::test::simd::all_types_wf16)
+<typename T>(tts::type<T>)
+{
+  using L = eve::logical<T>;
+  TTS_EQUAL(store_and_count(L {true}), int(T::size()));
+  TTS_EQUAL(store_and_count(L {false}), 0);
+};
+
+//==================================================================================================
 // A pointer to const is refused at the signature
 //==================================================================================================
 TTS_CASE_TPL("Check store refuses a pointer to const", eve::test::simd::all_types_wf16)
