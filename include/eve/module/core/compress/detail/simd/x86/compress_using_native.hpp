@@ -10,6 +10,7 @@
 #include <eve/module/core/regular/bit_cast.hpp>
 #include <eve/module/core/regular/convert.hpp>
 #include <eve/module/core/regular/count_true.hpp>
+#include <eve/module/core/regular/logical_and.hpp>
 
 #include <eve/types/top_bits.hpp>
 
@@ -57,29 +58,34 @@ EVE_NAMESPACE::_
     return N > 16;
   }
 
-  template<typename T, typename U, width_type N>
-  auto compress_avx512_impl(wide<T, N> v, top_bits<logical<wide<U, N>>> mask) noexcept
-  {
-    if constexpr ( compress_avx512_should_split<T, N>() )
-    {
-      auto [l, h]   = v.slice();
-      auto [ml, mh] = mask.slice();
-      return kumi::cat(compress_avx512_impl(l, ml), compress_avx512_impl(h, mh));
-    }
-    else
-    {
-      kumi::tuple cur {do_compress_avx512(v, mask), count_true(mask)};
-      return kumi::array{ cur };
-    }
-  }
-
-  template<callable_options O, typename T, width_type N>
+  template<callable_options O, typename T, typename U, width_type N>
   auto compress_using_native_(EVE_REQUIRES(avx512_),
                               O const& opts,
                               wide<T, N> v,
-                              logical<wide<T, N>> mask) noexcept
-    requires x86_abi<abi_t<T, N>>
+                              logical<wide<U, N>> mask) noexcept
   {
-    return compress_avx512_impl(v, top_bits {mask, opts[condition_key]});
+    using C = rbr::result::fetch_t<condition_key, O>;
+    static_assert(!C::is_complete || C::is_inverted, "compress_using_native: ignore_all has to be handled by the caller");
+
+    auto c = opts[condition_key];
+
+    if constexpr( aggregated_abi<wide<U, N>> )
+    {
+      return compress_using_native[c](v, convert(mask, as<logical<T>> {}));
+    }
+    else if constexpr( compress_avx512_should_split<T, N>() )
+    {
+      if constexpr( !C::is_complete ) mask = mask && c.mask(as(mask));
+
+      auto [l, h]   = v.slice();
+      auto [ml, mh] = mask.slice();
+      return kumi::cat(compress_using_native(l, ml), compress_using_native(h, mh));
+    }
+    else
+    {
+      top_bits    bits {mask, c};
+      kumi::tuple cur {do_compress_avx512(v, bits), count_true(bits)};
+      return kumi::array {cur};
+    }
   }
 }
