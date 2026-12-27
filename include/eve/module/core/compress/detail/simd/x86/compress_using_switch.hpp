@@ -9,7 +9,6 @@
 
 #include <eve/concept/value.hpp>
 #include <eve/module/core/regular/convert.hpp>
-#include <eve/module/core/regular/slide_left.hpp>
 #include <eve/module/core/regular/count_true.hpp>
 #include <eve/module/core/regular/unalign.hpp>
 #include <eve/module/core/regular/shuffle.hpp>
@@ -37,15 +36,7 @@ EVE_NAMESPACE::_
 
       const int mmask = mask.as_int();
 
-      if constexpr ( N == 2 )
-      {
-        if (mmask == 2) v = eve::slide_left( v, eve::index<1> );
-        std::ptrdiff_t count = mmask & 1;
-        count += (mmask & 2) >> 1;
-        kumi::tuple cur { v, count };
-        return kumi::array{ cur };
-      }
-      else if constexpr ( N == 4 )
+      if constexpr ( N == 4 )
       {
         const int  num       = mmask & 7;
         const bool last_set  = (bool) (mmask & 8);
