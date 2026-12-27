@@ -7,6 +7,7 @@
 //==================================================================================================
 #pragma once
 
+#include <eve/deps/kumi.hpp>
 #include <eve/module/core/compress/detail/compress_callable.hpp>
 #include <eve/module/core/regular/none.hpp>
 #include <eve/module/core/regular/read.hpp>
@@ -19,8 +20,8 @@ EVE_NAMESPACE::_
 
 template<typename I, typename O> struct copy_by_one_checking_each_lambda_unsafe
 {
-  I& f;
-  O& o;
+  I f;
+  O o;
 
   bool operator()(bool v)
   {
@@ -36,8 +37,8 @@ copy_by_one_checking_each_lambda_unsafe(Args...)
 
 template<typename I, typename O> struct copy_by_one_checking_each_lambda_safe
 {
-  I& f;
-  O& o;
+  I f;
+  O o;
 
   bool operator()(bool v)
   {
@@ -52,9 +53,9 @@ copy_by_one_checking_each_lambda_safe(Args...) -> copy_by_one_checking_each_lamb
 
 template<typename I, typename O> struct copy_by_one_checking_each_lambda_checked
 {
-  I& f;
-  O& o;
-  O  limit;
+  I f;
+  O o;
+  O limit;
 
   bool operator()(bool v)
   {
@@ -72,15 +73,24 @@ template<typename I, typename O>
 copy_by_one_checking_each_lambda_checked(I, O, O)
     -> copy_by_one_checking_each_lambda_checked<I, O>;
 
-template<typename M>
-bool
-for_each_until_m(M m, auto op)
+template<typename M, typename Op>
+kumi::tuple<bool, Op>
+for_each_until_m(M m, Op op)
 {
-  if constexpr( M::size() == 1 ) return op(m.get(0));
-  if constexpr( M::size() == 2 ) return op(m.get(0)) || op(m.get(1));
+  if constexpr( M::size() == 1 )
+  {
+    bool stopped = op(m.get(0));
+    return {stopped, op};
+  }
+  if constexpr( M::size() == 2 )
+  {
+    bool stopped = op(m.get(0)) || op(m.get(1));
+    return {stopped, op};
+  }
   if constexpr( M::size() == 4 )
   {
-    return op(m.get(0)) || op(m.get(1)) || op(m.get(2)) || op(m.get(3));
+    bool stopped = op(m.get(0)) || op(m.get(1)) || op(m.get(2)) || op(m.get(3));
+    return {stopped, op};
   }
   if constexpr( M::size() > 4 )
   {
@@ -88,13 +98,13 @@ for_each_until_m(M m, auto op)
     int i = 0;
     while( i != M::size() )
     {
-      if( op(m.get(i)) ) return true;
-      if( op(m.get(i + 1)) ) return true;
-      if( op(m.get(i + 2)) ) return true;
-      if( op(m.get(i + 3)) ) return true;
+      if( op(m.get(i)) ) return {true, op};
+      if( op(m.get(i + 1)) ) return {true, op};
+      if( op(m.get(i + 2)) ) return {true, op};
+      if( op(m.get(i + 3)) ) return {true, op};
       i += 4;
     }
-    return false;
+    return {false, op};
   }
 }
 
@@ -107,21 +117,19 @@ copy_by_one_checking_each(Settings settings, I f, M m, O o) -> O
 
   if constexpr( OC::is_complete && Settings::is_safe )
   {
-    for_each_until_m(m, copy_by_one_checking_each_lambda_safe {f, o});
+    return get<1>(for_each_until_m(m, copy_by_one_checking_each_lambda_safe {f, o})).o;
   }
   else if constexpr( OC::is_complete )
   {
-    for_each_until_m(m, copy_by_one_checking_each_lambda_unsafe {f, o});
+    return get<1>(for_each_until_m(m, copy_by_one_checking_each_lambda_unsafe {f, o})).o;
   }
   else
   {
     o += settings.c_out.offset(eve::as(m));
     O limit = o + settings.c_out.count(eve::as(m));
 
-    for_each_until_m(m, copy_by_one_checking_each_lambda_checked {f, o, limit});
+    return get<1>(for_each_until_m(m, copy_by_one_checking_each_lambda_checked {f, o, limit})).o;
   }
-
-  return o;
 }
 
 template<typename I, typename L, typename O>
