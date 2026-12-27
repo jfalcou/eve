@@ -37,12 +37,7 @@ EVE_NAMESPACE::_
 
       const int mmask = mask.as_int();
 
-      if constexpr ( N == 1 )
-      {
-        kumi::tuple cur{ v, static_cast<std::ptrdiff_t>(mmask & 1) };
-        return kumi::array{ cur };
-      }
-      else if constexpr ( N == 2 )
+      if constexpr ( N == 2 )
       {
         if (mmask == 2) v = eve::slide_left( v, eve::index<1> );
         std::ptrdiff_t count = mmask & 1;

@@ -8,9 +8,12 @@
 #pragma once
 
 #include <eve/arch.hpp>
+#include <eve/deps/kumi.hpp>
 #include <eve/detail/implementation.hpp>
 
-// compress_store_swizzle_mask_num
+#include <cstddef>
+
+// compress_swizzle_mask_num
 //
 // The idea from: https://gist.github.com/aqrit/6e73ca6ff52f72a2b121d584745f89f3#file-despace-cpp-L141
 // Was shown to me by: @aqrit
@@ -19,8 +22,10 @@
 // For compress stores implemented as a swizzle, extracted logic
 // to compute a number of the mask.
 //
-// Depending on the number of elements, this is a different number
-// and a different extra information.
+// Takes the mask and how many elements are shuffled at a time: lanes<4> or lanes<8>.
+// Returns a kumi::array of {num, count}: one for each chunk of that many elements.
+//
+// Depending on the number of elements, this is a different number.
 //
 // 4 elements
 // ================
@@ -57,20 +62,24 @@
 // 16 elements
 // ==================
 // 16 elements are twice 8 but sometimes we can do them faster.
-// Returns {num, count} twice for both halves.
 //
 
 EVE_NAMESPACE
 {
-  EVE_REGISTER_CALLABLE(compress_store_swizzle_mask_num_)
-  EVE_DECLARE_CALLABLE(compress_store_swizzle_mask_num_, compress_store_swizzle_mask_num)
+  EVE_REGISTER_CALLABLE(compress_swizzle_mask_num_)
+  EVE_DECLARE_CALLABLE(compress_swizzle_mask_num_, compress_swizzle_mask_num)
 
   namespace _
   {
-    EVE_ALIAS_CALLABLE(compress_store_swizzle_mask_num_, compress_store_swizzle_mask_num);
+    using compress_swizzle_mask_chunk_res = kumi::tuple<int, std::ptrdiff_t>;
+
+    template<std::size_t Chunks>
+    using compress_swizzle_mask_res = kumi::array<compress_swizzle_mask_chunk_res, Chunks>;
+
+    EVE_ALIAS_CALLABLE(compress_swizzle_mask_num_, compress_swizzle_mask_num);
   }
 
-  EVE_CALLABLE_API(compress_store_swizzle_mask_num_, compress_store_swizzle_mask_num)
+  EVE_CALLABLE_API(compress_swizzle_mask_num_, compress_swizzle_mask_num)
 }
 
 #include <eve/module/core/compress/detail/simd/common/compress_mask_num.hpp>

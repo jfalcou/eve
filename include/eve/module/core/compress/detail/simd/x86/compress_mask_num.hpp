@@ -12,18 +12,18 @@
 EVE_NAMESPACE::_
 {
   template<eve::relative_conditional_expr C, typename T>
-  std::pair<int, int>
-  compress_store_swizzle_mask_num_(EVE_SUPPORTS(sse2_), C c, logical<wide<T, 4>> mask)
+  compress_swizzle_mask_res<1>
+  compress_swizzle_mask_num_(EVE_SUPPORTS(sse2_), C c, logical<wide<T, 4>> mask, lanes_t<4> g)
     requires (current_api < avx512) && (sizeof(T) <= 4)
   {
     if constexpr (sizeof(T) == 4 && eve::current_api >= sse4_1)
     {
-      return compress_store_swizzle_mask_num_(EVE_RETARGET(cpu_), c, mask);
+      return compress_swizzle_mask_num_(EVE_RETARGET(cpu_), c, mask, g);
     }
     else if constexpr (sizeof(T) == 4)
     {
       // Alternativatly we can add shorts in scalar but this a very cheap conversion
-      return compress_store_swizzle_mask_num(c, convert(mask, eve::as<logical<std::uint16_t>>{}));
+      return compress_swizzle_mask_num(c, convert(mask, eve::as<logical<std::uint16_t>>{}), g);
     }
     else
     {
@@ -37,13 +37,13 @@ EVE_NAMESPACE::_
       int num      = desc & 0xf;
       int popcount = desc >> 7;
 
-      return {num, popcount};
+      return {compress_swizzle_mask_chunk_res{num, popcount}};
     }
   }
 
   template<typename T>
-  std::pair<int, int>
-  compress_store_swizzle_mask_num_(EVE_SUPPORTS(sse2_), logical<wide<T, 8>> mask)
+  compress_swizzle_mask_res<1>
+  compress_swizzle_mask_num_(EVE_SUPPORTS(sse2_), logical<wide<T, 8>> mask, lanes_t<8> g)
     requires (current_api < avx512)
   {
     // aggregated
@@ -51,7 +51,7 @@ EVE_NAMESPACE::_
     {
       using half_t = make_integer_t<sizeof(T) / 2, unsigned>;
       auto half = eve::convert(mask, eve::as<logical<half_t>>{});
-      return compress_store_swizzle_mask_num(half);
+      return compress_swizzle_mask_num(half, g);
     }
     else if constexpr ( sizeof(T) == 4 )
     {
@@ -75,7 +75,7 @@ EVE_NAMESPACE::_
 
       idx_base_3 += extra_mask;
 
-      return {(int)idx_base_3, std::popcount(mmask) / 4};
+      return {compress_swizzle_mask_chunk_res{(int)idx_base_3, std::popcount(mmask) / 4}};
     }
     else if constexpr ( sizeof(T) == 2 )
     {
@@ -83,7 +83,7 @@ EVE_NAMESPACE::_
       // But that implies using _mm_extract_epi16 which has latency 3
       // as oppose to latency 1 for _mm_packs_epi16
       auto to_bytes = eve::convert(mask, eve::as<eve::logical<std::uint8_t>>{});
-      return compress_store_swizzle_mask_num(to_bytes);
+      return compress_swizzle_mask_num(to_bytes, g);
     }
     else if constexpr ( sizeof(T) == 1 )
     {
@@ -99,20 +99,20 @@ EVE_NAMESPACE::_
       int desc     = _mm_cvtsi128_si32(su);
       int num      = desc & 0x1f;
       int popcount = desc >> 7;
-      return {num, popcount};
+      return {compress_swizzle_mask_chunk_res{num, popcount}};
     }
   }
 
   template<typename T>
-  auto
-  compress_store_swizzle_mask_num_(EVE_SUPPORTS(sse2_), logical<wide<T, 16>> mask)
+  compress_swizzle_mask_res<2>
+  compress_swizzle_mask_num_(EVE_SUPPORTS(sse2_), logical<wide<T, 16>> mask, lanes_t<8> g)
     requires (current_api < avx512) && x86_abi<abi_t<T, 16>> // For aggregated 16 elements
   // just do the base case.
   {
     if constexpr ( sizeof(T) == 2 )
     {
       auto to_bytes = eve::convert(mask, eve::as<eve::logical<std::uint8_t>>{});
-      return compress_store_swizzle_mask_num(to_bytes);
+      return compress_swizzle_mask_num(to_bytes, g);
     }
     else if constexpr ( sizeof(T) == 1 )
     {
@@ -122,19 +122,8 @@ EVE_NAMESPACE::_
       int desc_lo = _mm_cvtsi128_si32(su);
       int desc_hi = _mm_extract_epi16(su, 4);
 
-      struct res {
-        int l_num;
-        int l_count;
-        int h_num;
-        int h_count;
-      };
-
-      return res {
-        desc_lo  & 0x1f,
-          desc_lo >> 7,
-          desc_hi & 0x1f,
-          desc_hi >> 7
-          };
+      return {compress_swizzle_mask_chunk_res{desc_lo & 0x1f, desc_lo >> 7},
+              compress_swizzle_mask_chunk_res{desc_hi & 0x1f, desc_hi >> 7}};
     }
   }
 

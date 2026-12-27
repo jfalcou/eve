@@ -12,12 +12,12 @@
 EVE_NAMESPACE::_
 {
   template<eve::relative_conditional_expr C, typename T>
-  std::pair<int, int>
-  compress_store_swizzle_mask_num_(EVE_SUPPORTS(vmx_), C c, logical<wide<T, 4>> mask)
+  compress_swizzle_mask_res<1>
+  compress_swizzle_mask_num_(EVE_SUPPORTS(vmx_), C c, logical<wide<T, 4>> mask, lanes_t<4> g)
     requires (sizeof(T) == 4)
   {
-         if constexpr ( C::is_complete && !C::is_inverted ) return {0, 0};
-    else if constexpr ( !C::is_complete                   ) return compress_store_swizzle_mask_num(ignore_none, mask && c.mask(as(mask)));
+         if constexpr ( C::is_complete && !C::is_inverted ) return {compress_swizzle_mask_chunk_res{0, 0}};
+    else if constexpr ( !C::is_complete                   ) return compress_swizzle_mask_num(ignore_none, mask && c.mask(as(mask)), g);
     else
     {
       using l_t = logical<wide<T, 4>>;
@@ -33,7 +33,7 @@ EVE_NAMESPACE::_
       int desc     = sbits_type{vec_sums(sbits.storage(), sbits_type{0}.storage())}.get(3);
       int num      = desc & 0xf;
       int popcount = desc >> 4;
-      return {num, popcount};
+      return {compress_swizzle_mask_chunk_res{num, popcount}};
     }
   }
 }

@@ -17,7 +17,7 @@ TTS_CASE("compress_store helpers")
 
 #include <bit>
 #include <random>
-TTS_CASE_TPL("compress_store_swizzle_mask_num 4 elements",eve::test::scalar::all_types)
+TTS_CASE_TPL("compress_swizzle_mask_num 4 elements",eve::test::scalar::all_types)
 <typename T>(tts::type<T>)
 {
   using mask_t = eve::logical<eve::wide<T, 4>>;
@@ -43,7 +43,7 @@ TTS_CASE_TPL("compress_store_swizzle_mask_num 4 elements",eve::test::scalar::all
 
             // complete
             {
-              auto [actual_num, actual_count] = eve::_::compress_store_swizzle_mask_num(ignore, mask);
+              auto [actual_num, actual_count] = get<0>(eve::_::compress_swizzle_mask_num(ignore, mask, eve::lanes<4>));
               TTS_EQUAL(expected_num, actual_num);
 
               std::ptrdiff_t expected_count = eve::count_true(mask_with_ignore);
@@ -63,7 +63,7 @@ TTS_CASE_TPL("compress_store_swizzle_mask_num 4 elements",eve::test::scalar::all
   run(eve::ignore_last(2));
 };
 
-TTS_CASE_TPL("compress_store_swizzle_mask_num 8 elements",eve::test::scalar::all_types)
+TTS_CASE_TPL("compress_swizzle_mask_num 8 elements",eve::test::scalar::all_types)
 <typename T>(tts::type<T>)
 {
   using mask_t = eve::logical<eve::wide<T, 8>>;
@@ -87,7 +87,7 @@ TTS_CASE_TPL("compress_store_swizzle_mask_num 8 elements",eve::test::scalar::all
     }
 
     {
-      auto [actual_num, actual_count] = eve::_::compress_store_swizzle_mask_num(l);
+      auto [actual_num, actual_count] = get<0>(eve::_::compress_swizzle_mask_num(l, eve::lanes<8>));
       TTS_EQUAL(num, actual_num);
       TTS_EQUAL(count, actual_count);
     }
@@ -96,7 +96,7 @@ TTS_CASE_TPL("compress_store_swizzle_mask_num 8 elements",eve::test::scalar::all
 
     {
       l.set(6, true);
-      auto [actual_num, actual_count] = eve::_::compress_store_swizzle_mask_num(l);
+      auto [actual_num, actual_count] = get<0>(eve::_::compress_swizzle_mask_num(l, eve::lanes<8>));
       TTS_EQUAL(num, actual_num);
       TTS_EQUAL(count, actual_count);
       l.set(6, false);
@@ -104,7 +104,7 @@ TTS_CASE_TPL("compress_store_swizzle_mask_num 8 elements",eve::test::scalar::all
 
     {
       l.set(7, true);
-      auto [actual_num, actual_count] = eve::_::compress_store_swizzle_mask_num(l);
+      auto [actual_num, actual_count] = get<0>(eve::_::compress_swizzle_mask_num(l, eve::lanes<8>));
       TTS_EQUAL(num, actual_num);
       TTS_EQUAL(count, actual_count);
       l.set(7, false);
@@ -115,14 +115,14 @@ TTS_CASE_TPL("compress_store_swizzle_mask_num 8 elements",eve::test::scalar::all
     {
       l.set(6, true);
       l.set(7, true);
-      auto [actual_num, actual_count] = eve::_::compress_store_swizzle_mask_num(l);
+      auto [actual_num, actual_count] = get<0>(eve::_::compress_swizzle_mask_num(l, eve::lanes<8>));
       TTS_EQUAL(num, actual_num);
       TTS_EQUAL(count, actual_count);
     }
   }
 };
 
-TTS_CASE_TPL("compress_store_swizzle_mask_num 16 elements",eve::test::scalar::all_types)
+TTS_CASE_TPL("compress_swizzle_mask_num 16 elements",eve::test::scalar::all_types)
 <typename T>(tts::type<T>)
 {
   using mask_t = eve::logical<eve::wide<T, 16>>;
@@ -150,11 +150,13 @@ TTS_CASE_TPL("compress_store_swizzle_mask_num 16 elements",eve::test::scalar::al
     // For basic case a little bit testing itself but this is what we expect
     // and if there is an actual problem it will pop up in a upper layer test.
 
-    auto [num1, count1, num2, count2] = eve::_::compress_store_swizzle_mask_num(l);
+    auto [chunk1, chunk2] = eve::_::compress_swizzle_mask_num(l, eve::lanes<8>);
+    auto [num1, count1] = chunk1;
+    auto [num2, count2] = chunk2;
 
     auto [lo, hi] = l.slice();
-    auto [expected_num1, expected_count1] = eve::_::compress_store_swizzle_mask_num(lo);
-    auto [expected_num2, expected_count2] = eve::_::compress_store_swizzle_mask_num(hi);
+    auto [expected_num1, expected_count1] = get<0>(eve::_::compress_swizzle_mask_num(lo, eve::lanes<8>));
+    auto [expected_num2, expected_count2] = get<0>(eve::_::compress_swizzle_mask_num(hi, eve::lanes<8>));
 
     TTS_EQUAL(expected_num1,     num1);
     TTS_EQUAL(expected_num2,     num2);

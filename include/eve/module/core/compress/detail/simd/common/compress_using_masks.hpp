@@ -15,6 +15,7 @@
 #include <eve/module/core/regular/slide_left.hpp>
 #include <eve/module/core/regular/zip.hpp>
 
+#include <algorithm>
 #include <bit>
 
 EVE_NAMESPACE::_
@@ -148,43 +149,65 @@ EVE_NAMESPACE::_
   template <typename T, width_type N>
   auto compress_using_masks_to_left_(EVE_SUPPORTS(cpu_), wide<T, N> v)
   {
-    return eve::slide_left(v, eve::index<1>);
+    if constexpr ( aggregated_abi<wide<T, N>> )
+    {
+      auto [l, h] = v.slice();
+      return wide<T, N>{compress_using_masks_to_left(l), compress_using_masks_to_left(h)};
+    }
+    else return eve::slide_left(v, eve::index<1>);
   }
 
   template <typename T>
   constexpr width_type compress_using_masks_max_len()
   {
-    if ( current_api >= avx2  ) return sizeof(T) == 1 ? 16 : 32 / sizeof(T);
-    // on avx we could support 8 ints similar to how we do 16 shorts but it's not implemented.
-    if ( current_api >= avx   ) return sizeof(T) == 2 ? 16 : 16 / sizeof(T);
-    if ( current_api >= ssse3 ) return 16 / sizeof(T);
-    return sizeof(T) == 1 ? 8 : 16 / sizeof(T);
+    constexpr width_type register_bytes = current_api >= avx2 ? 32 : 16;
+    return std::min<width_type>(8, register_bytes / sizeof(T));
   }
 
-  template<relative_conditional_expr C, typename T, typename U, width_type N>
-  auto compress_using_masks_aggregation(C c, wide<T, N> v, logical<wide<U, N>> mask) noexcept
+  template <typename T, width_type N, std::size_t Chunks>
+  auto compress_using_masks_shuffle_all(wide<T, N> v, compress_swizzle_mask_res<Chunks> nums) noexcept
   {
-    if constexpr ( !C::is_complete )
+    if constexpr ( Chunks == 1 )
     {
-      mask = mask && c.mask(as(mask));
-      return compress_using_masks_aggregation(ignore_none, v, mask);
-    }
-    // for 2 elements, compress is just if_else and it pays to convert before splitting.
-    // for > 2 elements, splitting as is proves better (even if it's converted later -
-    // less dependencies).
-    else if constexpr ( compress_using_masks_max_len<T>() == 2 && sizeof(U) != sizeof(T) )
-    {
-      return compress_using_masks_aggregation(ignore_none, v, convert(mask, as<logical<T>>{}));
+      auto [num, count] = get<0>(nums);
+      kumi::tuple cur{ compress_using_masks_shuffle(v, num), count };
+      return kumi::array{ cur };
     }
     else
     {
-      auto [l, h] = v.slice();
+      using half = compress_swizzle_mask_res<Chunks / 2>;
+      auto [l, h]   = v.slice();
+      auto [nl, nh] = kumi::split(nums, kumi::index<Chunks / 2>);
+      return kumi::cat(compress_using_masks_shuffle_all(l, half{nl}),
+                       compress_using_masks_shuffle_all(h, half{nh}));
+    }
+  }
+
+  template<relative_conditional_expr C, typename T, typename U, width_type N>
+  auto compress_using_masks_2_elements(C c, wide<T, N> v, logical<wide<U, N>> mask) noexcept
+  {
+    if constexpr ( !C::is_complete )
+    {
+      return compress_using_masks_2_elements(ignore_none, v, mask && c.mask(as(mask)));
+    }
+    else if constexpr ( N == 2 )
+    {
+      auto to_left    = eve::slide_left(v, eve::index<1>);
+      auto compressed = eve::if_else(mask, v, to_left);
+
+      kumi::tuple cur{ compressed, eve::count_true(mask) };
+      return kumi::array{ cur };
+    }
+    else if constexpr ( sizeof(U) != sizeof(T) )
+    {
+      return compress_using_masks_2_elements(c, v, convert(mask, as<logical<T>>{}));
+    }
+    else
+    {
+      auto [l, h]   = v.slice();
       auto [ml, mh] = mask.slice();
-
-      auto lr = compress_using_masks(ignore_none, l, ml);
-      auto hr = compress_using_masks(ignore_none, h, mh);
-
-      return kumi::cat(lr, hr);
+      return kumi::cat(compress_using_masks_2_elements(c, l, ml),
+                       compress_using_masks_2_elements(c, h, mh));
     }
   }
 
@@ -196,48 +219,26 @@ EVE_NAMESPACE::_
   {
     static_assert(!C::is_complete || C::is_inverted, "compress_using_masks: ignore_all has to be handled by the caller");
 
-    if constexpr ( compress_using_masks_max_len<T>() < N )
-    {
-      return compress_using_masks_aggregation(c, v, mask);
-    }
+    constexpr width_type len = std::min(N, compress_using_masks_max_len<T>());
+
+    if constexpr ( len == 2 ) return compress_using_masks_2_elements(c, v, mask);
     else if constexpr ( aggregated_abi<wide<U, N>> )
     {
       return compress_using_masks(c, v, convert(mask, as<logical<T>>{}));
     }
-    // In all of these cases we should remove ignore
-    else if constexpr ( N != 4 && !C::is_complete )
+    else if constexpr ( len == 4 )
     {
-      mask = mask && c.mask(as(mask));
-      return compress_using_masks(ignore_none, v, mask);
+      return compress_using_masks_shuffle_all(v, compress_swizzle_mask_num[c](mask, lanes<4>));
     }
-    else if constexpr ( N == 1 )
+    else
     {
-      kumi::tuple cur{ v, static_cast<std::ptrdiff_t>(mask.get(0)) };
-      return kumi::array{ cur };
-    }
-    else if constexpr ( N == 2 )
-    {
-      auto to_left     = eve::slide_left( v, eve::index<1> );
-      auto compressed  = eve::if_else(mask, v, to_left );
+      if constexpr ( !C::is_complete ) mask = mask && c.mask(as(mask));
 
-      kumi::tuple cur{ compressed, eve::count_true(mask) };
-      return kumi::array{ cur };
-    }
-    else if constexpr ( N == 4 )
-    {
-      auto [num, count] = compress_store_swizzle_mask_num[c](mask);
-      kumi::tuple cur { compress_using_masks_shuffle(v, num), static_cast<std::ptrdiff_t>(count) };
-      return kumi::array{ cur };
-    }
-    else if constexpr ( N == 8 )
-    {
       // Reduce variations: in each pair from 4 to 3. 10 and 01 become the same.
       // Two last elements don't matter.
-      v = eve::if_else(mask, v, compress_using_masks_to_left( v ) );
+      v = eve::if_else(mask, v, compress_using_masks_to_left(v));
 
-      auto [num, count] = compress_store_swizzle_mask_num(mask);
-      kumi::tuple cur { compress_using_masks_shuffle(v, num), static_cast<std::ptrdiff_t>(count) };
-      return kumi::array{ cur };
+      return compress_using_masks_shuffle_all(v, compress_swizzle_mask_num(mask, lanes<8>));
     }
   }
 }
