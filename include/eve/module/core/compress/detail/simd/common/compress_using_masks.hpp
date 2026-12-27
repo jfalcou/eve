@@ -210,11 +210,6 @@ EVE_NAMESPACE::_
       mask = mask && c.mask(as(mask));
       return compress_using_masks(ignore_none, v, mask);
     }
-    else if constexpr ( N == 1 )
-    {
-      kumi::tuple cur{ v, static_cast<std::ptrdiff_t>(mask.get(0)) };
-      return kumi::array{ cur };
-    }
     else if constexpr ( N == 2 )
     {
       auto to_left     = eve::slide_left( v, eve::index<1> );
