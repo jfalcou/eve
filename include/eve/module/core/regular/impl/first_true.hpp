@@ -70,7 +70,7 @@ EVE_NAMESPACE::_
       }
       else
       {
-        auto mask = expand_mask(cond, as(v));
+        auto mask = cond.mask(as(v));
 
         for (std::ptrdiff_t i = 0; i < v.size(); ++i)
           if (v.get(i) && mask.get(i))
@@ -117,7 +117,7 @@ EVE_NAMESPACE::_
   {
     if constexpr (!match_option<condition_key, O, ignore_none_>)
     {
-      mmask &= top_bits{expand_mask(opts[condition_key], as<Logical>{})};
+      mmask &= top_bits{opts[condition_key].mask(as<Logical>{})};
     }
 
     return any(mmask) ? std::make_optional(first_true_guaranteed(mmask)) : std::nullopt;

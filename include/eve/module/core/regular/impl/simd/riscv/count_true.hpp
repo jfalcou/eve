@@ -26,7 +26,7 @@ EVE_NAMESPACE::_
     }
     else
     {
-      const auto m = expand_mask(opts[condition_key], as<wide<T, N>>{});
+      const auto m = opts[condition_key].mask(as<wide<T, N>>{});
       return __riscv_vcpop(m, v, N);
     }
   }
