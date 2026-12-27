@@ -10,7 +10,7 @@ var searchData=
   ['identity_5ft_7',['identity_t',['https://jfalcou.github.io/kumi/structkumi_1_1function_1_1identity__t.html',1,'kumi::function']]],
   ['ieee_20operations_8',['IEEE operations',['../group__eve__core__internal.html',1,'']]],
   ['if_20i_20know_20there_20is_20a_20match_9',['if I know there is a match',['../group__eve__core__reduction.html#autotoc_md12',1,'What if I know there is a match?'],['../group__eve__core__reduction.html#autotoc_md14',1,'What if I know there is a match?']]],
-  ['if_5f_10',['if_',['../structeve_1_1if__.html',1,'eve::if_&lt; C &gt;'],['../structeve_1_1if__.html#a1dd72a0565bcd14b0fa5320d511f39a9',1,'eve::if_::if_()'],['https://jfalcou.github.io/kumi/group__kumi__if__.html#gacadc026868e6654e80c57432643c804a',1,'kumi::if_'],['https://jfalcou.github.io/kumi/group__kumi__if__.html#gacadc026868e6654e80c57432643c804a',1,'kumi::if_']]],
+  ['if_5f_10',['if_',['../structeve_1_1if__.html',1,'eve::if_&lt; C &gt;'],['../structeve_1_1if__.html#a1af6d5cc1889cc5129eb4cf7b3c50fe6',1,'eve::if_::if_()'],['https://jfalcou.github.io/kumi/group__kumi__if__.html#gacadc026868e6654e80c57432643c804a',1,'kumi::if_'],['https://jfalcou.github.io/kumi/group__kumi__if__.html#gacadc026868e6654e80c57432643c804a',1,'kumi::if_']]],
   ['if_5felse_11',['if_else',['../group__eve__core__logical.html#ga4883faa71d1b0e8eaea97fe7cc00b0a8',1,'eve']]],
   ['ifrexp_12',['ifrexp',['../group__eve__core__internal.html#ga6b68a3922d5bb6703692878a71fbcba8',1,'eve']]],
   ['ignore_5fall_13',['ignore_all',['../group__eve__conditional.html#ga6ce7ac450593ee98fe8ca0d9cf65e4b4',1,'eve']]],
