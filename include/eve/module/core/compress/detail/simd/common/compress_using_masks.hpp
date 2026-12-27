@@ -151,34 +151,32 @@ EVE_NAMESPACE::_
     return eve::slide_left(v, eve::index<1>);
   }
 
-  template <typename T, width_type N, typename U>
-  constexpr bool compress_using_masks_should_aggregate()
+  template <typename T>
+  constexpr width_type compress_using_masks_max_len()
   {
-    constexpr std::size_t reg_size = sizeof(T) * N;
-
-         if constexpr ( N > 8                                 ) return true;
-    else if constexpr ( reg_size <= 16                        ) return false;
-    else if constexpr ( reg_size <= 32 && current_api == avx2 ) return false;
-    else                                                        return true;
+    if ( current_api >= avx2  ) return sizeof(T) == 1 ? 16 : 32 / sizeof(T);
+    // on avx we could support 8 ints similar to how we do 16 shorts but it's not implemented.
+    if ( current_api >= avx   ) return sizeof(T) == 2 ? 16 : 16 / sizeof(T);
+    if ( current_api >= ssse3 ) return 16 / sizeof(T);
+    return sizeof(T) == 1 ? 8 : 16 / sizeof(T);
   }
 
   template<relative_conditional_expr C, typename T, typename U, width_type N>
-  auto compress_using_masks_(EVE_SUPPORTS(cpu_),
-                             C c,
-                             wide<T, N> v,
-                             logical<wide<U, N>> mask) noexcept
+  auto compress_using_masks_aggregation(C c, wide<T, N> v, logical<wide<U, N>> mask) noexcept
   {
-    constexpr bool treat_like_aggregate = compress_using_masks_should_aggregate<T, N, U>();
-
-    static_assert(!C::is_complete || C::is_inverted, "compress_using_masks: ignore_all has to be handled by the caller");
-
-    // In all of these cases we should remove ignore
-    if constexpr ( (treat_like_aggregate || N != 4) && !C::is_complete )
+    if constexpr ( !C::is_complete )
     {
       mask = mask && c.mask(as(mask));
-      return compress_using_masks_(EVE_RETARGET(cpu_), ignore_none, v, mask);
+      return compress_using_masks_aggregation(ignore_none, v, mask);
     }
-    else if constexpr ( treat_like_aggregate )
+    // for 2 elements, compress is just if_else and it pays to convert before splitting.
+    // for > 2 elements, splitting as is proves better (even if it's converted later -
+    // less dependencies).
+    else if constexpr ( compress_using_masks_max_len<T>() == 2 && sizeof(U) != sizeof(T) )
+    {
+      return compress_using_masks_aggregation(ignore_none, v, convert(mask, as<logical<T>>{}));
+    }
+    else
     {
       auto [l, h] = v.slice();
       auto [ml, mh] = mask.slice();
@@ -187,6 +185,30 @@ EVE_NAMESPACE::_
       auto hr = compress_using_masks(ignore_none, h, mh);
 
       return kumi::cat(lr, hr);
+    }
+  }
+
+  template<relative_conditional_expr C, typename T, typename U, width_type N>
+  auto compress_using_masks_(EVE_SUPPORTS(cpu_),
+                             C c,
+                             wide<T, N> v,
+                             logical<wide<U, N>> mask) noexcept
+  {
+    static_assert(!C::is_complete || C::is_inverted, "compress_using_masks: ignore_all has to be handled by the caller");
+
+    if constexpr ( compress_using_masks_max_len<T>() < N )
+    {
+      return compress_using_masks_aggregation(c, v, mask);
+    }
+    else if constexpr ( aggregated_abi<wide<U, N>> )
+    {
+      return compress_using_masks(c, v, convert(mask, as<logical<T>>{}));
+    }
+    // In all of these cases we should remove ignore
+    else if constexpr ( N != 4 && !C::is_complete )
+    {
+      mask = mask && c.mask(as(mask));
+      return compress_using_masks(ignore_none, v, mask);
     }
     else if constexpr ( N == 1 )
     {
