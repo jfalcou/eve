@@ -163,6 +163,17 @@ TTS_CASE_WITH("Check behavior of div with a mask and an alternative",
   using eve::div;
   using eve::if_;
   TTS_ULP_EQUAL(div[if_(mask).else_(42)](a0, a1), eve::if_else(mask, div(a0, a1), T(42)), 0.5);
+
+  if constexpr (eve::floating_value<T>)
+  {
+    using eve::lower;
+    using eve::upper;
+    using eve::strict;
+    TTS_IEEE_EQUAL(div[mask][lower](a0, a1), eve::if_else(mask, div[lower](a0, a1), a0));
+    TTS_IEEE_EQUAL(div[mask][upper](a0, a1), eve::if_else(mask, div[upper](a0, a1), a0));
+    TTS_IEEE_EQUAL(div[mask][strict][lower](a0, a1), eve::if_else(mask, div[strict][lower](a0, a1), a0));
+    TTS_IEEE_EQUAL(div[if_(mask).else_(42)][upper](a0, a1), eve::if_else(mask, div[upper](a0, a1), T(42)));
+  }
 };
 
 //==================================================================================================
