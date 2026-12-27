@@ -39,7 +39,7 @@ EVE_NAMESPACE::_
   requires x86_abi<abi_t<T, N>>
   {
     auto const            src = alternative(mask, v, as(v));
-    [[maybe_unused]] auto m = expand_mask(mask, as(v)).storage().value;
+    [[maybe_unused]] auto m = mask.mask(as(v)).storage().value;
 
     if constexpr( C::is_complete ) return src;
     else if  constexpr(O::contains(raw)) return ilogb[o][mask](v);

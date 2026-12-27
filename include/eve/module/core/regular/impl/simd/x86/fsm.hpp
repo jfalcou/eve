@@ -33,7 +33,7 @@ EVE_NAMESPACE::_
     else if constexpr( !C::has_alternative )
     {
       constexpr auto              c = categorize<wide<T, N>>();
-      [[maybe_unused]] auto const m = expand_mask(mask, as(v)).storage().value;
+      [[maybe_unused]] auto const m = mask.mask(as(v)).storage().value;
       if ((O::contains(lower) || O::contains(upper))&& floating_value<T>) return if_else(mask, eve::fsm[opts](v, w, x), v);
       else if constexpr( c == category::float32x16) return _mm512_mask3_fmsub_ps(w, x, v, m);
       else if constexpr( c == category::float64x8 ) return _mm512_mask3_fmsub_pd(w, x, v, m);

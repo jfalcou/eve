@@ -48,7 +48,7 @@ EVE_NAMESPACE::_
     if constexpr( C::is_complete) return src;
     else
     {
-      auto m   = expand_mask(cx, as<wide<T, N>> {}).storage().value;
+      auto m   = cx.mask(as<wide<T, N>> {}).storage().value;
 
       if constexpr(O::contains(lower) || O::contains(upper)) return sqrt[opts][cx].retarget(cpu_{}, a0);
       else if constexpr( c == category::float32x16) return _mm512_mask_sqrt_ps(src, m, a0);

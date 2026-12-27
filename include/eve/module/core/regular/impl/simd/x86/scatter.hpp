@@ -47,7 +47,7 @@ EVE_NAMESPACE::_
       else
       {
         // Use masked intrinsics
-        [[maybe_unused]] auto m = expand_mask(opts[condition_key], as(idx)).storage().value;
+        [[maybe_unused]] auto m = opts[condition_key].mask(as(idx)).storage().value;
 
         if      constexpr(match(ci, category::int64x8 , category::uint64x8 ))
         {

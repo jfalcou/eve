@@ -76,7 +76,7 @@ EVE_NAMESPACE::_
   abs_(EVE_REQUIRES(avx512_), C const& mask, O const& opts,  wide<T, N> const& v) noexcept requires x86_abi<abi_t<T, N>>
   {
     auto const            s = alternative(mask, v, as(v));
-    [[maybe_unused]] auto m = expand_mask(mask, as(v)).storage().value;
+    [[maybe_unused]] auto m = mask.mask(as(v)).storage().value;
     constexpr auto        c = categorize<wide<T, N>>();
 
     if      constexpr( C::is_complete )               return s;

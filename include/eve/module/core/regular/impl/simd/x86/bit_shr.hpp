@@ -21,7 +21,7 @@ EVE_NAMESPACE::_
   {
       constexpr auto c = categorize<wide<T, N>>();
       auto src = alternative(cx, v, as<wide<T, N>> {});
-      auto m   = expand_mask(cx, as<wide<T, N>> {}).storage().value;
+      auto m   = cx.mask(as<wide<T, N>> {}).storage().value;
 
       // perform a logical shift right for the ints, arithmetic shift is defined in eve::shr[mask]
       if      constexpr( c == category::int16x32 ) return _mm512_mask_srlv_epi16 (src, m, v, s);
@@ -56,7 +56,7 @@ EVE_NAMESPACE::_
   {
       constexpr auto c = categorize<wide<T, N>>();
       auto src = alternative(cx, v, as<wide<T, N>> {});
-      auto m   = expand_mask(cx, as<wide<T, N>> {}).storage().value;
+      auto m   = cx.mask(as<wide<T, N>> {}).storage().value;
 
       if      constexpr( c == category::int16x32 ) return _mm512_mask_srli_epi16 (src, m, v, s);
       else if constexpr( c == category::int16x16 ) return _mm256_mask_srli_epi16 (src, m, v, s);

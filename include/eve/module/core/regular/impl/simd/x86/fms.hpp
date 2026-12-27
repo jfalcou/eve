@@ -105,7 +105,7 @@ EVE_NAMESPACE::_
     {
       constexpr auto              cx = categorize<wide<T, N>>();
       auto src = alternative(mask, v, as<wide<T, N>> {});
-      [[maybe_unused]] auto const m = expand_mask(mask, as(v)).storage().value;
+      [[maybe_unused]] auto const m = mask.mask(as(v)).storage().value;
 
 
       // Integral don't do anything special ----

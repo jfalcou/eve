@@ -72,7 +72,7 @@ EVE_NAMESPACE::_
   {
     constexpr auto c = categorize<wide<T, N>>();
     auto src = alternative(cx, a0, as<wide<T, N>> {});
-    auto m   = expand_mask(cx, as<wide<T, N>> {}).storage().value;
+    auto m   = cx.mask(as<wide<T, N>> {}).storage().value;
 
     if constexpr( C::is_complete)                return src;
     else if constexpr( c == category::uint64x8 ) return r_t(_mm512_mask_lzcnt_epi64(src, m, a0));

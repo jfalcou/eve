@@ -53,7 +53,7 @@ EVE_NAMESPACE::_
       const bool masked = !C::is_complete; // ingore_none
 
       auto s = alternative(cx, out_t{}, as<out_t> {});
-      auto m = expand_mask(cx, as<out_t> {}).storage().value;
+      auto m = cx.mask(as<out_t> {}).storage().value;
 
       if      constexpr(i_32x8  && d_i64x8)
       {
@@ -117,7 +117,7 @@ EVE_NAMESPACE::_
       using pl_t = long long const*;
       using pi_t = int const*;
       auto s = alternative(cx, out_t{}, as<out_t> {});
-      auto m = expand_mask(cx, as<out_t> {});
+      auto m = cx.mask(as<out_t> {});
 
       if      constexpr (i_32x4 && d_i64x2                 ) return _mm_mask_i32gather_epi64   (s,pl_t(p),v,m,8);
       else if constexpr (i_64x2 && d_i64x2                 ) return _mm_mask_i64gather_epi64   (s,pl_t(p),v,m,8);

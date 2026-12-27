@@ -136,7 +136,7 @@ EVE_NAMESPACE::_
     constexpr auto c = categorize<wide<T, N>>();
 
     auto src = alternative(cx, v, as<wide<T, N>> {});
-    auto m   = expand_mask(cx, as<wide<T, N>> {}).storage().value;
+    auto m   = cx.mask(as<wide<T, N>> {}).storage().value;
 
     if constexpr (floating_value<T> && O::contains(to_nearest_odd))
     {

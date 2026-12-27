@@ -53,7 +53,7 @@ EVE_NAMESPACE::_
   {
     constexpr auto c = categorize<wide<T, N>>();
     auto src = alternative(cx, a, as<wide<T, N>> {});
-    auto m   = expand_mask(cx, as<wide<T, N>> {}).storage().value;
+    auto m   = cx.mask(as<wide<T, N>> {}).storage().value;
 
          if constexpr( c == category::float32x16 ) return _mm512_mask_xor_ps(src, m, a, b);
     else if constexpr( c == category::float64x8  ) return _mm512_mask_xor_pd(src, m, a, b);

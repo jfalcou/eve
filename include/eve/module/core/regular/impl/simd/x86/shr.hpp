@@ -79,7 +79,7 @@ EVE_NAMESPACE::_
   {
       constexpr auto c = categorize<wide<T, N>>();
       auto src         = alternative(cx, v, as<wide<T, N>> {});
-      auto m           = expand_mask(cx, as<wide<T, N>> {}).storage().value;
+      auto m           = cx.mask(as<wide<T, N>> {}).storage().value;
       auto sc          = convert(s, as<element_type_t<T>>{});
 
       // perform an arithmetic shift right for the ints
@@ -116,7 +116,7 @@ EVE_NAMESPACE::_
   {
       constexpr auto c = categorize<wide<T, N>>();
       auto src = alternative(cx, v, as<wide<T, N>> {});
-      auto m   = expand_mask(cx, as<wide<T, N>> {}).storage().value;
+      auto m   = cx.mask(as<wide<T, N>> {}).storage().value;
 
       // perform an arithmetic shift right for the uints to preserve the sign bit
       if      constexpr( c == category::int16x32 ) return _mm512_mask_srai_epi16 (src, m, v, s);

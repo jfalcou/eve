@@ -56,7 +56,7 @@ EVE_NAMESPACE::_
     else
     {
       auto          src = alternative(mask, a0, as<wide<T, N>> {});
-      auto          m   = expand_mask(mask, as<wide<T, N>> {}).storage().value;
+      auto          m   = mask.mask(as<wide<T, N>> {}).storage().value;
       constexpr int spv = ((S) << 4) + (eve::rounding_mode<O>(eve::to_nearest) & 3);
 
       constexpr auto c = categorize<wide<T, N>>();
