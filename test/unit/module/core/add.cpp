@@ -211,7 +211,7 @@ TTS_CASE_WITH("Check behavior of add on signed types",
 //== Tests for masked add
 //==================================================================================================
 TTS_CASE_WITH("Check behavior of eve::add[mask](eve::wide)",
-              eve::test::simd::ieee_reals_wf16,
+              eve::test::simd::all_types_wf16,
               tts::randoms(eve::valmin, eve::valmax),
                             tts::randoms(eve::valmin, eve::valmax),
               tts::logicals(0, 3))
@@ -219,10 +219,20 @@ TTS_CASE_WITH("Check behavior of eve::add[mask](eve::wide)",
                          T const& a1,
                          M const& mask)
 {
-  TTS_IEEE_EQUAL(eve::add[mask](a0, a1),
-            eve::if_else(mask, eve::add(a0, a1), a0));
-  TTS_IEEE_EQUAL(eve::add[mask][eve::lower](a0, a1),
-                 eve::if_else(mask, eve::add[eve::lower](a0, a1), a0));
+  auto check = [&](auto m)
+  {
+    TTS_IEEE_EQUAL(eve::add[m](a0, a1), eve::if_else(mask, eve::add(a0, a1), a0));
+    TTS_IEEE_EQUAL(eve::add[eve::if_(m).else_(42)](a0, a1), eve::if_else(mask, eve::add(a0, a1), T(42)));
+  };
+
+  check(mask);
+  check(eve::convert(mask, eve::as<eve::logical<std::int8_t>> {}));
+  check(eve::convert(mask, eve::as<eve::logical<double>> {}));
+
+  if constexpr( eve::floating_value<T> )
+  {
+    TTS_IEEE_EQUAL(eve::add[mask][eve::lower](a0, a1),
+                   eve::if_else(mask, eve::add[eve::lower](a0, a1), a0));
 
     using eve::lower;
     using eve::if_;
@@ -234,7 +244,7 @@ TTS_CASE_WITH("Check behavior of eve::add[mask](eve::wide)",
     T w0(1);
     T h(eve::eps(eve::as<T>()) / 4);
     TTS_IEEE_EQUAL(eve::add[mask][eve::to_nearest_odd](w0, h), eve::if_else(mask, eve::next(w0), w0));
-
+  }
 };
 
 

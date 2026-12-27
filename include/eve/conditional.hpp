@@ -113,8 +113,8 @@ EVE_NAMESPACE
     static constexpr bool is_inverted     = false;
     static constexpr bool is_complete     = false;
 
-    //! Constructs a conditional expression from a eve::logical value
-    if_(C c) : condition_(c) {}
+    //! Constructs a conditional expression from an eve::logical value or a `bool`
+    if_(C c) requires(std::same_as<C, bool> || logical_value<C>) : condition_(c) {}
 
     //==============================================================================================
     //! @brief Extends a conditional expression with an alternative value
@@ -122,8 +122,14 @@ EVE_NAMESPACE
     //==============================================================================================
     template<typename V> EVE_ABI auto else_(V const& v) const  {  return or_(*this,v);  }
 
-    //! Computes the eve::logical_value associated to the current conditional
-    template<typename T> EVE_ABI auto mask(eve::as<T> const&)  const { return condition_; }
+    //! Computes the eve::logical_value of the current conditional for values of type `T`
+    template<typename T> EVE_ABI auto mask(eve::as<T> const&) const
+    {
+      using l_t = as_logical_t<T>;
+
+      if constexpr( logical_simd_value<C> ) return _::call_convert(condition_, as<element_type_t<l_t>> {});
+      else                                  return l_t(condition_);
+    }
 
     //! Inserts a eve::if_ conditional expression into a output stream
     template<typename Ch, typename Ct>

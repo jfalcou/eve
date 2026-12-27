@@ -111,6 +111,9 @@ TTS_CASE_WITH("Check behavior of eve::ceil[mask](eve::wide)",
 <typename T, typename M>(T const& a0,
                          M const& mask)
 {
-  TTS_IEEE_EQUAL(eve::ceil[mask](a0),
-            eve::if_else(mask, eve::ceil(a0), a0));
+  auto check = [&](auto m) { TTS_IEEE_EQUAL(eve::ceil[m](a0), eve::if_else(mask, eve::ceil(a0), a0)); };
+
+  check(mask);
+  check(eve::convert(mask, eve::as<eve::logical<std::int8_t>> {}));
+  check(eve::convert(mask, eve::as<eve::logical<double>> {}));
 };

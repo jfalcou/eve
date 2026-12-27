@@ -115,6 +115,9 @@ TTS_CASE_WITH("Check behavior of eve::masked(eve::trunc)(eve::wide)",
 <typename T, typename M>(T const& a0,
                          M const& mask)
 {
-  TTS_IEEE_EQUAL(eve::trunc[mask](a0),
-            eve::if_else(mask, eve::trunc(a0), a0));
+  auto check = [&](auto m) { TTS_IEEE_EQUAL(eve::trunc[m](a0), eve::if_else(mask, eve::trunc(a0), a0)); };
+
+  check(mask);
+  check(eve::convert(mask, eve::as<eve::logical<std::int8_t>> {}));
+  check(eve::convert(mask, eve::as<eve::logical<double>> {}));
 };
