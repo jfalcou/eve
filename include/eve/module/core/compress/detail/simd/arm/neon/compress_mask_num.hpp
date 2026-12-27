@@ -90,11 +90,11 @@ EVE_NAMESPACE::_
   }
 
   template<eve::relative_conditional_expr C, typename T>
-  std::pair<int, int>
-  compress_store_swizzle_mask_num_(EVE_SUPPORTS(neon128_), C c, logical<wide<T, 4>> mask)
+  compress_swizzle_mask_res<1>
+  compress_swizzle_mask_num_(EVE_SUPPORTS(neon128_), C c, logical<wide<T, 4>> mask, lanes_t<4> g)
   {
-         if constexpr ( C::is_complete && !C::is_inverted ) return {0, 0};
-    else if constexpr ( !C::is_complete                   ) return compress_store_swizzle_mask_num(ignore_none, mask && c.mask(as(mask)));
+         if constexpr ( C::is_complete && !C::is_inverted ) return {compress_swizzle_mask_chunk_res{0, 0}};
+    else if constexpr ( !C::is_complete                   ) return compress_swizzle_mask_num(ignore_none, mask && c.mask(as(mask)), g);
     else
     {
       using l_t = logical<wide<T, 4>>;
@@ -107,13 +107,13 @@ EVE_NAMESPACE::_
       int desc     = sum4(bits);
       int num      = desc & 0xf;
       int popcount = desc >> 4;
-      return {num, popcount};
+      return {compress_swizzle_mask_chunk_res{num, popcount}};
     }
   }
 
   template<typename T>
-  std::pair<int, int>
-  compress_store_swizzle_mask_num_(EVE_SUPPORTS(neon128_), logical<wide<T, 8>> mask)
+  compress_swizzle_mask_res<1>
+  compress_swizzle_mask_num_(EVE_SUPPORTS(neon128_), logical<wide<T, 8>> mask, lanes_t<8>)
   {
     // the sums we do won't fit into a char - needs to be converted to short
     using l_t = logical<wide<T, 8>>;
@@ -130,6 +130,6 @@ EVE_NAMESPACE::_
 
     int num      = desc & 0x1f;
     int popcount = desc >> 7;
-    return {num, popcount};
+    return {compress_swizzle_mask_chunk_res{num, popcount}};
   }
 }
