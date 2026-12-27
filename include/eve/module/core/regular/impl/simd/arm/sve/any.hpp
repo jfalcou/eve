@@ -25,7 +25,7 @@ requires sve_abi<abi_t<T, N>>
     return logical<wide<T, N>> { logical<wide<T>> { any.behavior(current_api, opts.drop(splat), v) } };
   }
   else if constexpr(C::is_complete && ! C::is_inverted) return false;
-  else if constexpr (!relative_conditional_expr<C>)     return svptest_any(remove_garbage(expand_mask(cond, as(v))), v);
+  else if constexpr (!relative_conditional_expr<C>)     return svptest_any(remove_garbage(cond.mask(as(v))), v);
   else                                                  return svptest_any(sve_true(cond, as(v)) , v);
 }
 }

@@ -29,7 +29,7 @@ EVE_NAMESPACE::_
    as_logical_t<W> is_not_equal_(EVE_REQUIRES(sve_), C const& cx, O const& opts, W a, W b) noexcept
     requires sve_abi<typename W::abi_type>
   {
-    const auto mask = expand_mask(cx, as(a));
+    const auto mask = cx.mask(as(a));
 
     if      constexpr (logical_simd_value<W>)                return sveor_z(mask, a, b);
     else if constexpr (O::contains_any(definitely, numeric)) return is_not_equal[opts][cx].retarget(cpu_{}, a, b);

@@ -39,7 +39,7 @@ EVE_NAMESPACE::_
     else
     {
       auto s = alternative(cx, out_t{}, as<out_t> {});
-      auto m = expand_mask(cx, as<out_t> {});
+      auto m = cx.mask(as<out_t> {});
 
       // Fix up offset
       v *= sizeof(U);

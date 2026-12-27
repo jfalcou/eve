@@ -36,7 +36,7 @@ EVE_NAMESPACE::_
       //  If not, we can mask if there is no alternative value
       else  if  constexpr( !C::has_alternative )
       {
-        auto m = expand_mask(mask, as{a});
+        auto m = mask.mask(as{a});
         return wide<T, N>(svsub_m(m, a, b));
       }
       // If not, we delegate to the automasking

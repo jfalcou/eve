@@ -26,7 +26,7 @@ EVE_NAMESPACE::_
     //  If not, we can mask if there is no alternative value
     if  constexpr (!C::has_alternative)
     {
-      auto m = expand_mask(mask, as(v));
+      auto m = mask.mask(as(v));
       return svcmpuo(m,v,w);
     }
     // If not, we delegate to the automasking
@@ -41,6 +41,6 @@ EVE_NAMESPACE::_
                                  wide<T, N> v, wide<T, N> w) noexcept
   requires (sve_abi<abi_t<T, N>>)
   {
-    return svcmpuo(expand_mask(keep_first(N), as(v)), v, w);
+    return svcmpuo(keep_first(N).mask(as(v)), v, w);
   }
 }

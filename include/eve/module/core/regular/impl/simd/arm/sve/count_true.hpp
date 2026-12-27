@@ -22,7 +22,7 @@ EVE_NAMESPACE::_
 
     logical<wide<T, N>> m;
     if constexpr (relative_conditional_expr<C>) m = sve_true(cx, as(m));
-    else                                        m = remove_garbage(expand_mask(cx, as(m)));
+    else                                        m = remove_garbage(cx.mask(as(m)));
 
     if      constexpr (sizeof(T) == 1) return svcntp_b8(m, v);
     else if constexpr (sizeof(T) == 2) return svcntp_b16(m, v);

@@ -32,6 +32,6 @@ EVE_NAMESPACE::_
     if constexpr( C::is_complete)
       return alt;
     else
-      return svclz_m( alt, expand_mask(mask,as(v)), svrbit_x(sve_true<T>(),v));
+      return svclz_m( alt, mask.mask(as(v)), svrbit_x(sve_true<T>(),v));
   }
 }

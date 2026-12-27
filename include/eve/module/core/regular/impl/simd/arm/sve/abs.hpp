@@ -28,7 +28,7 @@ EVE_NAMESPACE::_
     if      constexpr( C::is_complete )                 return src;
     else if constexpr( match(c, category::unsigned_) )  return if_else(mask, v, src);
     else if constexpr( O::contains(saturated) )         return if_else(mask, abs.behavior(cpu_{}, opts, v), src);
-    else                                                return svabs_m(src,expand_mask(mask, as(v)),v);
+    else                                                return svabs_m(src,mask.mask(as(v)),v);
   }
 
   template<arithmetic_scalar_value T, width_type N, callable_options O>
