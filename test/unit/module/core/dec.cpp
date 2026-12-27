@@ -111,6 +111,9 @@ TTS_CASE_WITH("Check behavior of dec(wide) and dec[mask](wide) on unsigned types
 
   TTS_EQUAL(eve::dec[eve::if_(m).else_(102)](a0), tts::map([](auto e, auto me) -> v_t { return me ? static_cast<v_t>(e - 1) : v_t{ 102 }; }, a0, m));
   TTS_EQUAL(eve::dec[eve::saturated][eve::if_(m).else_(102)](a0), tts::map([](auto e, auto me) -> v_t { return me ? static_cast<v_t>(e - 1) : v_t{ 102 }; }, a0, m));
+
+  TTS_EQUAL(eve::dec[eve::convert(m, eve::as<eve::logical<std::int8_t>> {})](a0), eve::dec[m](a0));
+  TTS_EQUAL(eve::dec[eve::if_(true).else_(102)](a0), eve::dec(a0));
 };
 
 TTS_CASE_TPL("Check corner-cases behavior of dec(wide) and dec[mask](wide)", eve::test::simd::all_types_wf16)

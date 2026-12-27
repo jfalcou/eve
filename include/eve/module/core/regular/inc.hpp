@@ -162,24 +162,16 @@ EVE_NAMESPACE
           }
           else
           {
-            return inc[expand_mask(cond, as<m_t>{}) && (a != valmax(eve::as(a)))](a);
+            return inc[cond.mask(as<m_t>{}) && (a != valmax(eve::as(a)))](a);
           }
         }
         else if constexpr(integral_value<T> && iwl)
         {
           auto m = cond.mask(as<m_t>{});
+          auto r = a - m.mask();
 
-          if constexpr (C::has_alternative)
-          {
-            auto alt = alternative(cond, a, as<T>{});
-            if constexpr (simd_value<decltype(m)>) return if_else(m, a - convert(m.bits(), as_element<T>{}), alt);
-            else                                   return if_else(m, a - bit_cast(m.mask(), int_from<decltype(m.mask())>{}), alt);
-          }
-          else
-          {
-            if constexpr (simd_value<decltype(m)>) return a - convert(m.bits(), as_element<T>{});
-            else                                   return a - bit_cast(m.mask(), int_from<decltype(m.mask())>{});
-          }
+          if constexpr (C::has_alternative) return if_else(m, r, alternative(cond, a, as(a)));
+          else                              return r;
         }
         else                                       return add[o][cond](a,one(eve::as(a)));
       }
