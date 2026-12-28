@@ -10,11 +10,9 @@
 #include <eve/arch.hpp>
 #include <eve/detail/shuffle_v2/shuffle_v2_fwd.hpp>
 #include <eve/module/core/compress/compress_meta.hpp>
-#include <eve/module/core/regular/convert.hpp>
-#include <eve/module/core/regular/count_true.hpp>
+#include <eve/module/core/regular/count_true_in_groups.hpp>
 #include <eve/module/core/regular/if_else.hpp>
 #include <eve/module/core/regular/logical_and.hpp>
-#include <eve/types/top_bits.hpp>
 
 EVE_NAMESPACE::_
 {
@@ -34,21 +32,14 @@ EVE_NAMESPACE::_
 
   inline constexpr auto compress_2_elements = functor<compress_2_elements_t>;
 
-  template<typename T, typename U, width_type N>
-  auto
-  compress_2_elements_compute_counts(wide<T, N> compressed, top_bits<logical<wide<U, N>>> mask) noexcept
+  template<typename T, width_type N>
+  auto compress_2_elements_split_to_pairs(wide<T, N> v) noexcept
   {
-    if constexpr( N > 2 )
-    {
-      auto [l, h]   = compressed.slice();
-      auto [ml, mh] = mask.slice();
-      return kumi::cat(compress_2_elements_compute_counts(l, ml),
-                       compress_2_elements_compute_counts(h, mh));
-    }
+    if constexpr( N == 2 ) return kumi::array {v};
     else
     {
-      kumi::tuple cur {compressed, count_true(mask)};
-      return kumi::array {cur};
+      auto [l, h] = v.slice();
+      return kumi::cat(compress_2_elements_split_to_pairs(l), compress_2_elements_split_to_pairs(h));
     }
   }
 
@@ -58,28 +49,11 @@ EVE_NAMESPACE::_
                             wide<T, N> v,
                             logical<wide<U, N>> mask) noexcept
   {
-    using C = rbr::result::fetch_t<condition_key, O>;
-    static_assert(!C::is_complete || C::is_inverted, "compress_2_elements: ignore_all has to be handled by the caller");
+    mask = mask && opts[condition_key].mask(as(mask));
 
-    [[maybe_unused]] auto c = opts[condition_key];
-
-    if constexpr( aggregated_abi<wide<U, N>> && sizeof(U) != sizeof(T) )
-    {
-      return compress_2_elements[c](v, convert(mask, as<logical<T>> {}));
-    }
-    else if constexpr( !C::is_complete )
-    {
-      return compress_2_elements(v, mask && c.mask(as(mask)));
-    }
-    else if constexpr( sizeof(U) != sizeof(T) )
-    {
-      return compress_2_elements(v, convert(mask, as<logical<T>> {}));
-    }
-    else
-    {
-      auto to_left    = shuffle_v2(v, [](int i, int) { return i % 2 == 0 ? i + 1 : we_; });
-      auto compressed = if_else(mask, v, to_left);
-      return compress_2_elements_compute_counts(compressed, top_bits {mask});
-    }
+    auto to_left    = shuffle_v2(v, [](int i, int) { return i % 2 == 0 ? i + 1 : we_; });
+    auto compressed = if_else(mask, v, to_left);
+    auto pairs      = compress_2_elements_split_to_pairs(compressed);
+    return kumi::to_array(kumi::zip(pairs, count_true_in_groups(mask, lanes<2>)));
   }
 }
