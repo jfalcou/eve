@@ -97,6 +97,10 @@ EVE_NAMESPACE
 #  include <eve/module/core/regular/impl/simd/x86/count_true_in_groups.hpp>
 #endif
 
+#if defined(EVE_INCLUDE_POWERPC_HEADER)
+#  include <eve/module/core/regular/impl/simd/ppc/count_true_in_groups.hpp>
+#endif
+
 #if defined(EVE_INCLUDE_ARM_NEON_HEADER)
 #  include <eve/module/core/regular/impl/simd/arm/neon/count_true_in_groups.hpp>
 #endif
