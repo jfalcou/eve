@@ -139,7 +139,7 @@ TTS_CASE_WITH("Check behavior of mul on wide",
 };
 
 TTS_CASE_WITH("Check behavior of mul widen on wide",
-              eve::test::simd::all_types,
+              eve::test::simd::all_types_wf16,
               tts::randoms(eve::valmin, eve::valmax),
                             tts::randoms(eve::valmin, eve::valmax),
                             tts::randoms(eve::valmin, eve::valmax))
@@ -241,6 +241,12 @@ TTS_CASE_WITH("Check behavior of eve::mul[mask](eve::wide)",
   TTS_IEEE_EQUAL(eve::mul[mask](a0, a1),
                  eve::if_else(mask, eve::mul(a0, a1), a0));
   TTS_IEEE_EQUAL(eve::mul[eve::if_(mask).else_(100)](a0, a1), eve::if_else(mask, eve::mul(a0, a1), T(100)));
+  TTS_IEEE_EQUAL(eve::mul[mask][eve::lower](a0, a1), eve::if_else(mask, eve::mul[eve::lower](a0, a1), a0));
+  TTS_IEEE_EQUAL(eve::mul[eve::if_(mask).else_(100)][eve::upper](a0, a1), eve::if_else(mask, eve::mul[eve::upper](a0, a1), T(100)));
+
+  T n = eve::next(T(1));
+  TTS_IEEE_EQUAL(eve::mul[eve::lower](n, n), eve::next(n));
+  TTS_IEEE_EQUAL(eve::mul[eve::upper](n, n), eve::next(eve::next(n)));
 };
 
 TTS_CASE_WITH("Check behavior of mul kahan on wide",

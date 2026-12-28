@@ -28,9 +28,18 @@ EVE_NAMESPACE::_
     {
       return div[opts.drop(left)](b, a);
     }
-    else if constexpr ((O::contains(saturated) && std::integral<T>) || (O::contains_any(upper, lower) && floating_value<T>))
+    else if constexpr (O::contains(saturated) && std::integral<T>)
     {
       return div.behavior(cpu_{}, opts, a, b);
+    }
+    else if constexpr (O::contains_any(lower, upper) && floating_value<T>)
+    {
+      if constexpr (O::contains(strict)) return div.behavior(cpu_{}, opts, a, b);
+      else
+      {
+        constexpr auto frm = O::contains(lower) ? __RISCV_FRM_RDN : __RISCV_FRM_RUP;
+        return wide<T, N>(__riscv_vfdiv(a, b, frm, N));
+      }
     }
     else if constexpr (O::contains_any(toward_zero, upward, downward, to_nearest))
     {
@@ -51,7 +60,7 @@ EVE_NAMESPACE::_
     if constexpr (C::is_complete) return alternative(cx, a, as(a));
     else if constexpr (  O::contains_any(left, toward_zero, upward, downward, to_nearest)
                       || (O::contains(saturated) && std::integral<T>)
-                      || (O::contains_any(upper, lower) && floating_value<T>)
+                      || (O::contains(strict) && floating_value<T>)
                       || (match(c, category::float16) && !_::supports_fp16_vector_ops))
     {
       return div[opts][cx].retarget(cpu_{}, a, b);
@@ -61,7 +70,12 @@ EVE_NAMESPACE::_
       wide<T, N> src = alternative(cx, a, as(a));
       auto       m   = cx.mask(as(a));
 
-      if      constexpr (match(c, category::int_))  return wide<T, N>(__riscv_vdiv_mu(m, src, a, b, N));
+      if constexpr (O::contains_any(lower, upper) && floating_value<T>)
+      {
+        constexpr auto frm = O::contains(lower) ? __RISCV_FRM_RDN : __RISCV_FRM_RUP;
+        return wide<T, N>(__riscv_vfdiv_mu(m, src, a, b, frm, N));
+      }
+      else if constexpr (match(c, category::int_))  return wide<T, N>(__riscv_vdiv_mu(m, src, a, b, N));
       else if constexpr (match(c, category::uint_)) return wide<T, N>(__riscv_vdivu_mu(m, src, a, b, N));
       else                                          return wide<T, N>(__riscv_vfdiv_mu(m, src, a, b, N));
     }

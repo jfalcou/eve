@@ -134,7 +134,7 @@ TTS_CASE_TPL("Check behavior of add saturated on wide", eve::test::simd::integer
 };
 
 TTS_CASE_WITH("Check behavior of add widen on wide",
-              eve::test::simd::all_types,
+              eve::test::simd::all_types_wf16,
               tts::randoms(eve::valmin, eve::valmax),
                             tts::randoms(eve::valmin, eve::valmax),
                             tts::randoms(eve::valmin, eve::valmax))
@@ -244,6 +244,9 @@ TTS_CASE_WITH("Check behavior of eve::add[mask](eve::wide)",
     T w0(1);
     T h(eve::eps(eve::as<T>()) / 4);
     TTS_IEEE_EQUAL(eve::add[mask][eve::to_nearest_odd](w0, h), eve::if_else(mask, eve::next(w0), w0));
+    TTS_IEEE_EQUAL(eve::add[lower](w0, h), w0);
+    TTS_IEEE_EQUAL(eve::add[eve::upper](w0, h), eve::next(w0));
+    TTS_IEEE_EQUAL(eve::add[mask][eve::upper](w0, h), eve::if_else(mask, eve::next(w0), w0));
   }
 };
 

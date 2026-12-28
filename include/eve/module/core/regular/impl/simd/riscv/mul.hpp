@@ -24,10 +24,37 @@ EVE_NAMESPACE::_
       if constexpr (O::contains_any(lower, upper)) return _::map(mul[opts], a, b);
       else                                         return apply_fp16_as_fp32(mul[opts], a, b);
     }
-    else if constexpr (  O::contains(widen) || (O::contains_any(lower, upper) && floating_value<T>)
-                      || (O::contains(saturated) && std::integral<T>))
+    else if constexpr (O::contains(widen))
+    {
+      using w_t = upgrade_t<wide<T, N>>;
+
+      if constexpr (  sizeof(T) == 8 || O::contains_any(saturated, lower, upper)
+                   || (match(c, category::float16) && !_::supports_fp16_vector_ops))
+      {
+        return mul.behavior(cpu_{}, opts, a, b);
+      }
+      else if constexpr (!rvv_abi<typename w_t::abi_type>)
+      {
+        auto [al, ah] = a.slice();
+        auto [bl, bh] = b.slice();
+        return w_t(mul[opts](al, bl), mul[opts](ah, bh));
+      }
+      else if constexpr (match(c, category::float_)) return w_t(__riscv_vfwmul(a, b, N));
+      else if constexpr (match(c, category::int_))   return w_t(__riscv_vwmul(a, b, N));
+      else                                           return w_t(__riscv_vwmulu(a, b, N));
+    }
+    else if constexpr (O::contains(saturated) && std::integral<T>)
     {
       return mul.behavior(cpu_{}, opts, a, b);
+    }
+    else if constexpr (O::contains_any(lower, upper) && floating_value<T>)
+    {
+      if constexpr (O::contains(strict)) return mul.behavior(cpu_{}, opts, a, b);
+      else
+      {
+        constexpr auto frm = O::contains(lower) ? __RISCV_FRM_RDN : __RISCV_FRM_RUP;
+        return wide<T, N>(__riscv_vfmul(a, b, frm, N));
+      }
     }
     else if constexpr (match(c, category::float_)) return wide<T, N>(__riscv_vfmul(a, b, N));
     else                                           return wide<T, N>(__riscv_vmul(a, b, N));
@@ -41,7 +68,7 @@ EVE_NAMESPACE::_
 
     if constexpr (O::contains(widen)) return mul[opts][cx].retarget(cpu_{}, a, b);
     else if constexpr (C::is_complete) return alternative(cx, a, as(a));
-    else if constexpr (  (O::contains_any(lower, upper) && floating_value<T>)
+    else if constexpr (  (O::contains(strict) && floating_value<T>)
                       || (O::contains(saturated) && std::integral<T>)
                       || (match(c, category::float16) && !_::supports_fp16_vector_ops))
     {
@@ -52,8 +79,13 @@ EVE_NAMESPACE::_
       wide<T, N> src = alternative(cx, a, as(a));
       auto       m   = cx.mask(as(a));
 
-      if constexpr (match(c, category::float_)) return wide<T, N>(__riscv_vfmul_mu(m, src, a, b, N));
-      else                                      return wide<T, N>(__riscv_vmul_mu(m, src, a, b, N));
+      if constexpr (O::contains_any(lower, upper) && floating_value<T>)
+      {
+        constexpr auto frm = O::contains(lower) ? __RISCV_FRM_RDN : __RISCV_FRM_RUP;
+        return wide<T, N>(__riscv_vfmul_mu(m, src, a, b, frm, N));
+      }
+      else if constexpr (match(c, category::float_)) return wide<T, N>(__riscv_vfmul_mu(m, src, a, b, N));
+      else                                           return wide<T, N>(__riscv_vmul_mu(m, src, a, b, N));
     }
   }
 }
