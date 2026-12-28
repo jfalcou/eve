@@ -37,6 +37,17 @@ TTS_CASE("Check eve::count_true return type (edge cases)")
   TTS_EXPR_IS((eve::count_true[true](bool{})), std::ptrdiff_t);
 };
 
+TTS_CASE_TPL("Check eve::count_true rejects else_", eve::test::simd::all_types)
+<typename T>(tts::type<T>)
+{
+  const eve::logical<T> m{};
+  const auto logical_else  = eve::if_(m).else_(1);
+  const auto relative_else = eve::ignore_first(1).else_(1);
+
+  TTS_EXPECT_NOT_COMPILES(m, logical_else, { eve::count_true[logical_else](m); });
+  TTS_EXPECT_NOT_COMPILES(m, relative_else, { eve::count_true[relative_else](m); });
+};
+
 struct ManualCountTrue
 {
   template<typename T, typename C>

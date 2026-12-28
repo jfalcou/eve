@@ -12,7 +12,7 @@
 EVE_NAMESPACE
 {
   template<typename Options>
-  struct count_true_t : conditional_callable<count_true_t, Options>
+  struct count_true_t : callable<count_true_t, Options, conditional_no_alternative_option>
   {
     template<relaxed_logical_value L>
     EVE_ABI std::ptrdiff_t operator()(L v) const noexcept

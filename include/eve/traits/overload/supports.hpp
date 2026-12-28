@@ -329,6 +329,16 @@ EVE_NAMESPACE
     }
   };
 
+  struct conditional_no_alternative_option : conditional_option
+  {
+    template<typename Opt>
+    EVE_ABI constexpr auto process(auto const& base, Opt opt) const
+    requires( !requires { requires Opt::has_alternative; } && requires { conditional_option{}.process(base, opt); } )
+    {
+      return conditional_option::process(base, opt);
+    }
+  };
+
   struct relative_conditional_no_alternative_option
   {
     template<relative_conditional_expr Opt>

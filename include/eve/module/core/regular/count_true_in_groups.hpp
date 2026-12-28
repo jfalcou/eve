@@ -13,7 +13,7 @@
 EVE_NAMESPACE
 {
   template<typename Options>
-  struct count_true_in_groups_t : conditional_callable<count_true_in_groups_t, Options>
+  struct count_true_in_groups_t : callable<count_true_in_groups_t, Options, conditional_no_alternative_option>
   {
     template<logical_simd_value L, std::ptrdiff_t G>
     requires(G > 0 && L::size() % G == 0)
@@ -92,3 +92,7 @@ EVE_NAMESPACE
 }
 
 #include <eve/module/core/regular/impl/count_true_in_groups.hpp>
+
+#if defined(EVE_INCLUDE_ARM_NEON_HEADER)
+#  include <eve/module/core/regular/impl/simd/arm/neon/count_true_in_groups.hpp>
+#endif
