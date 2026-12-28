@@ -70,9 +70,9 @@ EVE_NAMESPACE::_
     constexpr bool use_native = has_native && !prefer_bmi_over_native;
     constexpr bool prefer_native_for_2_elements =
       current_api >= rvv || (current_api >= sve && sizeof(e_t) >= 4);
-    constexpr bool only_2_elements_at_a_time = sizeof(e_t) == 8 && !(current_api >= avx2);
-    constexpr bool use_2_elements =
-      (T::size() == 2 || only_2_elements_at_a_time) && !prefer_native_for_2_elements;
+    constexpr bool only_2_elements_at_a_time =
+      T::size() == 2 || max_native_width_v<e_t> == 2 || (current_api == avx && sizeof(e_t) == 8);
+    constexpr bool use_2_elements = only_2_elements_at_a_time && !prefer_native_for_2_elements;
     constexpr bool use_bmi    = T::size() >= 4 && x86_supports_bmi_well;
     constexpr bool use_switch = current_api < ssse3;
 
