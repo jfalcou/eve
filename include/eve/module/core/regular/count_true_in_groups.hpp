@@ -108,3 +108,7 @@ EVE_NAMESPACE
 #if defined(EVE_INCLUDE_ARM_NEON_HEADER)
 #  include <eve/module/core/regular/impl/simd/arm/neon/count_true_in_groups.hpp>
 #endif
+
+#if defined(EVE_INCLUDE_ARM_SVE_HEADER)
+#  include <eve/module/core/regular/impl/simd/arm/sve/count_true_in_groups.hpp>
+#endif
