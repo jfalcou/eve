@@ -40,27 +40,8 @@ EVE is considered **operational**: it's usable and has a large feature set for a
 
 ### Current roster of supported Instruction Sets
 
-In terms of SIMD extension sets, we actively support (ie code is optimised and regularly tested) the following:
-
-Full support with tests:
-  - **Intel**
-    - SSE2, SSSE3, SSE3, SSE4.1, SSE4.2
-    - AVX, AVX2, FMA3
-    - AVX512 in Skylake-AVX512 mode (F, CD, VL, DQ, BW)
-  - **ARM**
-    - NEON A32 (64 & 128 bits)
-    - NEON A64 (64 & 128 bits)
-    - ASIMD
-    - SVE with fixed sizes of 128, 256 and 512 bits registers.
-
-Partial/In-progress support with minimal checks:
-  - **PowerPC**
-    - VMX
-    - VSX
-  - **WebAssembly**
-    - SIMD128
-
-We **do not support** ARM SVE with **dynamic size** or GPGPU; this is the job of another tool.
+**EVE** supports SIMD instruction sets from the **x86**, **ARM**, **PowerPC**, **RISC-V**, and **WebAssembly** families, with
+a [level of support](https://jfalcou.github.io/eve/setup.html#supported_hardware) that depends on the instruction set.
 
 ### Current roster of supported compilers
 
