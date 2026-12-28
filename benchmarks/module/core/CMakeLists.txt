@@ -39,6 +39,7 @@ make_all_benchs(ROOT bench.core NAME ceil                  TYPES ${all_types}   
 make_all_benchs(ROOT bench.core NAME clamp                 TYPES ${all_types}     )
 make_all_benchs(ROOT bench.core NAME convert               TYPES ${all_types}     )
 make_all_benchs(ROOT bench.core NAME copysign              TYPES ${real_types}    )
+make_all_benchs(ROOT bench.core NAME count_true_in_groups  TYPES ${all_types}     )
 make_all_benchs(ROOT bench.core NAME countl_one            TYPES ${uint_types}    )
 make_all_benchs(ROOT bench.core NAME countl_zero           TYPES ${uint_types}    )
 make_all_benchs(ROOT bench.core NAME countr_one            TYPES ${uint_types}    )

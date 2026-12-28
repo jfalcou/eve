@@ -16,6 +16,7 @@
 #include <eve/types/top_bits.hpp>
 
 #include <array>
+#include <bit>
 #include <concepts>
 #include <cstdint>
 #include <type_traits>
@@ -39,27 +40,30 @@ EVE_NAMESPACE::_
     }
     else
     {
-      auto mask = expand_mask(cx, as(m));
+      auto mask = cx.mask(as(m));
       for( std::ptrdiff_t i = 0; i < L::size(); ++i ) res[i / G] += (m.get(i) && mask.get(i));
     }
 
     return kumi::to_array(res);
   }
 
-  template<std::ptrdiff_t BitsPerElement, std::ptrdiff_t From, std::ptrdiff_t To, std::unsigned_integral Bits>
-  constexpr Bits add_adjacent_counts(Bits x) noexcept
+  // The classic parallel bit count, stopped at the size of a group.
+  // Henry S. Warren, Hacker's Delight, "Counting 1-Bits"
+  // https://graphics.stanford.edu/~seander/bithacks.html#CountBitsSetParallel
+  template<std::ptrdiff_t GroupSize, std::unsigned_integral Bits>
+  constexpr Bits reduce_bit_count(Bits x) noexcept
   {
-    if constexpr( From == To ) return x;
+    if constexpr( GroupSize == 1 ) return x;
     else
     {
-      constexpr Bits mask     = ~Bits {0} / ((Bits {1} << From) + 1);
-      constexpr bool sum_fits = 2 * From / BitsPerElement < (std::ptrdiff_t {1} << From);
+      constexpr std::ptrdiff_t half = GroupSize / 2;
+      constexpr Bits           mask = ~Bits {0} / ((Bits {1} << half) + 1);
 
-      if constexpr( From == 1 ) x = x - ((x >> 1) & mask);
-      else if constexpr( sum_fits ) x = (x + (x >> From)) & mask;
-      else x = (x & mask) + ((x >> From) & mask);
+      x = reduce_bit_count<half>(x);
 
-      return add_adjacent_counts<BitsPerElement, 2 * From, To>(x);
+      if      constexpr( half == 1 ) return x - ((x >> 1) & mask);
+      else if constexpr( half == 2 ) return (x & mask) + ((x >> 2) & mask);
+      else                           return (x + (x >> half)) & mask;
     }
   }
 
@@ -78,11 +82,10 @@ EVE_NAMESPACE::_
     else if constexpr( aggregated_abi<L> )
     {
       auto [l, h]   = m.slice();
-      auto [cl, ch] = expand_mask(opts[condition_key], as(m)).slice();
+      auto [cl, ch] = opts[condition_key].mask(as(m)).slice();
       return kumi::cat(count_true_in_groups[cl](l, g), count_true_in_groups[ch](h, g));
     }
-    else if constexpr( top_bits<L>::is_cheap ) return count_true_in_groups[opts](top_bits {m}, g);
-    else return count_true_in_groups(m && expand_mask(opts[condition_key], as(m)), g);
+    else return count_true_in_groups(m && opts[condition_key].mask(as(m)), g);
   }
 
   template<callable_options O, logical_simd_value L, std::ptrdiff_t G>
@@ -97,7 +100,7 @@ EVE_NAMESPACE::_
     }
     else if constexpr( !C::is_complete || !C::is_inverted )
     {
-      return count_true_in_groups(m & top_bits {expand_mask(opts[condition_key], as<L> {})}, g);
+      return count_true_in_groups(m & top_bits {opts[condition_key].mask(as<L> {})}, g);
     }
     else if constexpr( top_bits<L>::static_bits_size > 64 || top_bits<L>::is_aggregated )
     {
@@ -109,17 +112,28 @@ EVE_NAMESPACE::_
       constexpr std::ptrdiff_t bits_per_element = top_bits<L>::bits_per_element;
       constexpr std::ptrdiff_t bits_per_group   = bits_per_element * G;
 
-      using bits_t = std::conditional_t<(top_bits<L>::static_bits_size > 32), std::uint64_t, std::uint32_t>;
+      using bits_t = _::conditional_t<(top_bits<L>::static_bits_size > 32), std::uint64_t, std::uint32_t>;
+
+      constexpr bits_t one_group       = (bits_t {1} << bits_per_group) - 1;
+      constexpr bits_t one_per_element = ~bits_t {0} / ((bits_t {1} << bits_per_element) - 1);
 
       bits_t bits = m.as_int();
-      if constexpr( bits_per_element > 1 ) bits &= ~bits_t {0} / ((bits_t {1} << bits_per_element) - 1);
-
-      bits = add_adjacent_counts<bits_per_element, bits_per_element, bits_per_group>(bits);
 
       std::array<std::ptrdiff_t, L::size() / G> res;
-      for( std::ptrdiff_t i = 0; i != L::size() / G; ++i )
+      if constexpr( eve::platform::supports_hardware_popcount && (G >= 4 || (G == 2 && L::size() == 4)) )
       {
-        res[i] = (bits >> (i * bits_per_group)) & ((bits_t {1} << bits_per_group) - 1);
+        for( std::ptrdiff_t i = 0; i != L::size() / G; ++i )
+        {
+          res[i] = std::popcount((bits >> (i * bits_per_group)) & one_group) / bits_per_element;
+        }
+      }
+      else
+      {
+        bits = reduce_bit_count<bits_per_group>(bits & one_per_element);
+        for( std::ptrdiff_t i = 0; i != L::size() / G; ++i )
+        {
+          res[i] = (bits >> (i * bits_per_group)) & one_group;
+        }
       }
       return kumi::to_array(res);
     }
