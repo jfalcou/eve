@@ -9,7 +9,6 @@
 
 #include <eve/concept/value.hpp>
 #include <eve/detail/implementation.hpp>
-#include <eve/module/core/regular/popcount.hpp>
 #include <eve/types/top_bits.hpp>
 
 #include <array>
@@ -29,7 +28,7 @@ EVE_NAMESPACE::_
       using bits_t   = typename logical<wide<T, N>>::bits_type;
       using groups_t = wide<make_integer_t<sizeof(T) * G, unsigned>, N / G>;
 
-      auto counts = popcount(bit_cast(m.bits() & bits_t {1}, as<groups_t> {}));
+      groups_t counts = vec_popcnt(bit_cast(m.bits() & bits_t {1}, as<groups_t> {}).storage());
 
       std::array<std::ptrdiff_t, N / G> res;
       for( std::ptrdiff_t i = 0; i != N / G; ++i ) res[i] = counts.get(i);
