@@ -15,7 +15,7 @@
 EVE_NAMESPACE::_
 {
   template<callable_options O, integral_scalar_value T, width_type N, integral_scalar_value U>
-  wide<T, N> shr_(EVE_REQUIRES(vmx_), O const& opts, wide<T, N> v, wide<U, N> s) noexcept
+  wide<T, N> shr_(EVE_REQUIRES(vsx_), O const& opts, wide<T, N> v, wide<U, N> s) noexcept
   requires ppc_abi<abi_t<T, N>>
   {
     if constexpr( sizeof(T) == 8 && !(current_api >= vsx_2_07) )
@@ -30,7 +30,7 @@ EVE_NAMESPACE::_
   }
 
   template<callable_options O, integral_scalar_value T, width_type N, integral_scalar_value U>
-   wide<T, N> shr_(EVE_REQUIRES(vmx_), O const& opts, wide<T,N> v, U s) noexcept
+   wide<T, N> shr_(EVE_REQUIRES(vsx_), O const& opts, wide<T,N> v, U s) noexcept
     requires ppc_abi<abi_t<T, N>>
   {
     return shr.behavior(current_api, opts, v, wide<as_integer_t<T, unsigned>, N>{s});

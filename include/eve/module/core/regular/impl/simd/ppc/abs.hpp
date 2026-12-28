@@ -16,7 +16,7 @@ EVE_NAMESPACE::_
 {
   template<arithmetic_scalar_value T, width_type N, callable_options O>
    wide<T, N>
-  abs_(EVE_REQUIRES(vmx_), O const& opts, wide<T, N> const& v) noexcept requires ppc_abi<abi_t<T, N>>
+  abs_(EVE_REQUIRES(vsx_), O const& opts, wide<T, N> const& v) noexcept requires ppc_abi<abi_t<T, N>>
   {
     constexpr auto cat = categorize<wide<T, N>>();
 

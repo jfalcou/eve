@@ -15,7 +15,7 @@
 EVE_NAMESPACE::_
 {
   template<callable_options O, arithmetic_scalar_value T, width_type N>
-   wide<T, N> bit_and_(EVE_REQUIRES(vmx_), O const&, wide<T, N> a, wide<T, N> b) noexcept
+   wide<T, N> bit_and_(EVE_REQUIRES(vsx_), O const&, wide<T, N> a, wide<T, N> b) noexcept
     requires ppc_abi<abi_t<T, N>>
   {
     return vec_and(a.storage(), b.storage());

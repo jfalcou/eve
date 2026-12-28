@@ -13,7 +13,7 @@ EVE_NAMESPACE::_
 {
   template<typename T, width_type N>
    wide<T, N * 2>
-  combine(vmx_ const &, wide<T, N> const &l, wide<T, N> const &h) noexcept
+  combine(vsx_ const &, wide<T, N> const &l, wide<T, N> const &h) noexcept
     requires ppc_abi<abi_t<T, N>>
   {
     using that_t = wide<T, N * 2>;

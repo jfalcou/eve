@@ -96,7 +96,7 @@ struct reverse_t
       return 4;
     }
 
-    if( current_api >= vmx ) return 3;
+    if( current_api >= vsx ) return 3;
 
     if( current_api == avx512 && logical_value<T> ) { return level(_::mask_type(tgt), g) + 4; }
 

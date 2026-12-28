@@ -13,7 +13,7 @@ EVE_NAMESPACE::_
 {
   template<eve::relative_conditional_expr C, typename T>
   std::pair<int, int>
-  compress_store_swizzle_mask_num_(EVE_SUPPORTS(vmx_), C c, logical<wide<T, 4>> mask)
+  compress_store_swizzle_mask_num_(EVE_SUPPORTS(vsx_), C c, logical<wide<T, 4>> mask)
     requires (sizeof(T) == 4)
   {
          if constexpr ( C::is_complete && !C::is_inverted ) return {0, 0};

@@ -33,7 +33,7 @@ def populate_file_cache():
 def check_arch_tags():
   specs = { 'sse2_': 'x86', 'ssse3_': 'x86', 'sse4.1_': 'x86',
           'sse4.2_': 'x86', 'avx_': 'x86',  'avx2_': 'x86',
-          'avx512_': 'x86', 'neon128': 'arm/neon', 'sve_': 'arm/sve', 'vmx_':'ppc' }
+          'avx512_': 'x86', 'neon128': 'arm/neon', 'sve_': 'arm/sve', 'vsx_':'ppc' }
 
   archs = [ 'arm/neon', 'arm/sve', 'ppc', 'riscv', 'x86' ]
 

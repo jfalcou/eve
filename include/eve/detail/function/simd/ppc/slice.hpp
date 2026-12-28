@@ -13,7 +13,7 @@
 EVE_NAMESPACE::_
 {
   template<callable_options O, typename T, width_type N, typename Slice>
-   auto slice_(EVE_REQUIRES(vmx_), O const&, wide<T, N> a, Slice) noexcept
+   auto slice_(EVE_REQUIRES(vsx_), O const&, wide<T, N> a, Slice) noexcept
     requires ppc_abi<abi_t<T, N>>
   {
     if constexpr( Slice::value )
@@ -37,7 +37,7 @@ EVE_NAMESPACE::_
   }
 
   template<callable_options O, typename T, width_type N>
-   auto slice_(EVE_REQUIRES(vmx_), O const&, wide<T, N> a) noexcept
+   auto slice_(EVE_REQUIRES(vsx_), O const&, wide<T, N> a) noexcept
     requires ppc_abi<abi_t<T, N>>
   {
     std::array<wide<T, N / 2>, 2> that{slice(a, lower_), slice(a, upper_)};

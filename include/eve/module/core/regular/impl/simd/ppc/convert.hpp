@@ -28,7 +28,7 @@ requires ppc_abi<abi_t<double, N>>
 }
 
 template<arithmetic_scalar_value U, width_type N>
- wide<U, N> convert_impl(EVE_REQUIRES(vmx_), wide<float, N> v, as<U> tgt) noexcept
+ wide<U, N> convert_impl(EVE_REQUIRES(vsx_), wide<float, N> v, as<U> tgt) noexcept
 requires ppc_abi<abi_t<float, N>>
 {
   constexpr auto c_o = categorize<wide<U, N>>();
@@ -40,7 +40,7 @@ requires ppc_abi<abi_t<float, N>>
 }
 
 template<integral_scalar_value T, width_type N, arithmetic_scalar_value U>
- wide<U, N> convert_impl(EVE_REQUIRES(vmx_), wide<T, N> v, as<U> tgt) noexcept
+ wide<U, N> convert_impl(EVE_REQUIRES(vsx_), wide<T, N> v, as<U> tgt) noexcept
 requires ppc_abi<abi_t<T, N>>
 {
   if constexpr( std::is_floating_point_v<U> )
@@ -62,7 +62,7 @@ requires ppc_abi<abi_t<T, N>>
 }
 
 template<signed_integral_scalar_value T, width_type N, signed_integral_scalar_value U>
- logical<wide<U, N>> convert_impl(EVE_REQUIRES(vmx_), logical<wide<T, N>> v, as<logical<U>>) noexcept
+ logical<wide<U, N>> convert_impl(EVE_REQUIRES(vsx_), logical<wide<T, N>> v, as<logical<U>>) noexcept
 {
   return bit_cast(convert(v.mask(), as<U> {}), as<logical<wide<U, N>>> {});
 }

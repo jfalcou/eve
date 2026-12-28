@@ -14,7 +14,7 @@
 EVE_NAMESPACE::_
 {
   template<callable_options O, arithmetic_scalar_value T, width_type N>
-   logical<wide<T, N>> is_not_equal_(EVE_REQUIRES(vmx_), O const& opts, wide<T, N> a, wide<T, N> b) noexcept
+   logical<wide<T, N>> is_not_equal_(EVE_REQUIRES(vsx_), O const& opts, wide<T, N> a, wide<T, N> b) noexcept
     requires ppc_abi<abi_t<T, N>>
   {
     if constexpr (O::contains_any(definitely, numeric)) return is_not_equal.behavior(cpu_{}, opts, a, b);

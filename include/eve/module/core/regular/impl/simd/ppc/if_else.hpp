@@ -14,7 +14,7 @@ EVE_NAMESPACE::_
 {
 template<typename T, width_type N, callable_options O>
  constexpr wide<T,N>
-if_else_(EVE_REQUIRES(vmx_), O, logical<wide<T,N>> m, wide<T,N> v0, wide<T,N> v1) noexcept
+if_else_(EVE_REQUIRES(vsx_), O, logical<wide<T,N>> m, wide<T,N> v0, wide<T,N> v1) noexcept
 requires ppc_abi<abi_t<T,N>>
 {
   return vec_sel(v1.storage(), v0.storage(), m.storage());
