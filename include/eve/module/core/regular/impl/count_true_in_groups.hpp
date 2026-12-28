@@ -47,6 +47,11 @@ EVE_NAMESPACE::_
     return kumi::to_array(res);
   }
 
+  constexpr bool count_true_in_groups_popcount_is_faster() noexcept
+  {
+    return current_api >= sse4_2 || current_api >= vsx || current_api == simd128;
+  }
+
   // The classic parallel bit count, stopped at the size of a group.
   // Henry S. Warren, Hacker's Delight, "Counting 1-Bits"
   // https://graphics.stanford.edu/~seander/bithacks.html#CountBitsSetParallel
@@ -120,7 +125,7 @@ EVE_NAMESPACE::_
       bits_t bits = m.as_int();
 
       std::array<std::ptrdiff_t, L::size() / G> res;
-      if constexpr( eve::platform::supports_hardware_popcount && (G >= 4 || (G == 2 && L::size() == 4)) )
+      if constexpr( count_true_in_groups_popcount_is_faster() && (G >= 4 || (G == 2 && L::size() == 4)) )
       {
         for( std::ptrdiff_t i = 0; i != L::size() / G; ++i )
         {

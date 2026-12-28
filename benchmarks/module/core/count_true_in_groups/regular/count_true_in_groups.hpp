@@ -11,10 +11,7 @@
 #include <string>
 #include <vector>
 
-// Every count moves an output pointer that is written to, like in compress.
-// Without it the counts can stay in a simd register and extracting them is not measured.
-
-struct count_each_group
+struct count_true_for_each_group
 {
   template<typename L, std::ptrdiff_t G>
   auto operator()(eve::top_bits<L> m, eve::lanes_t<G> g) const
@@ -60,7 +57,7 @@ void bench_group(eve::lanes_t<G> g)
 
     run("logical        ", eve::count_true_in_groups);
     run("top_bits       ", [](auto m, auto g) { return eve::count_true_in_groups(eve::top_bits {m}, g); });
-    run("count_true each", [](auto m, auto g) { return count_each_group {}(eve::top_bits {m}, g); });
+    run("count_true each", [](auto m, auto g) { return count_true_for_each_group {}(eve::top_bits {m}, g); });
   }
 }
 

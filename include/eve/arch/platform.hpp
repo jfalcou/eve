@@ -32,14 +32,6 @@ EVE_PLATFORM_NAMESPACE
   inline constexpr bool supports_hardware_fma = false;
 #endif
 
-  //! @brief Indicates if current platform has an instruction to count bits in a scalar integer
-  //! If this value evaluates to `false`, `std::popcount` is a sequence of several instructions.
-#if defined(__POPCNT__) || defined(_ARCH_PWR7) || defined(__riscv_zbb) || defined(__wasm__)
-  inline constexpr bool supports_hardware_popcount = true;
-#else
-  inline constexpr bool supports_hardware_popcount = false;
-#endif
-
   //! @brief Indicates if current platform supports simd operations
   //! If this value evaluates to `false`, implementation of functions will emulate simd operations using arrays.    
   //! By default, it evaluates to `true`. This can be changed by using `-DEVE_NO_SIMD`.
