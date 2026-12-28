@@ -36,7 +36,7 @@ TTS_CASE_WITH("Check behavior of eve::bit_xor",
 };
 
 TTS_CASE_TPL("eve::bit_xor computes the bitwise XOR of fewer scalars than a register has lanes, of as many, and of more",
-             eve::test::scalar::all_types_wf16)
+             bit_test_scalar_types)
 <typename T>(tts::type<T>)
 {
   bit_test_scalar_register<T>(eve::bit_xor, [](auto e, auto f, auto... g) -> decltype(e) { return ((e ^ f) ^ ... ^ g); });
