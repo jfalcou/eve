@@ -10,7 +10,7 @@
 
 TTS_CASE("Check eve::current_api selection")
 {
-# if defined(EVE_NO_SIMD)
+# if !defined(EVE_SUPPORTS_NATIVE_SIMD)
   TTS_EQUAL     ( eve::current_api  , eve::undefined_simd );
   TTS_EXPECT_NOT( eve::platform::supports_simd            );
 # else
