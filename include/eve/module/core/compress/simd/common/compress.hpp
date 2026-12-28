@@ -15,6 +15,7 @@
 #include <eve/module/core/constant/zero.hpp>
 #include <eve/module/core/regular/bit_cast.hpp>
 #include <eve/module/core/regular/convert.hpp>
+#include <eve/module/core/regular/count_true.hpp>
 #include <eve/traits/as_translation.hpp>
 #include <eve/types/top_bits.hpp>
 
@@ -78,6 +79,11 @@ EVE_NAMESPACE::_
       using r_t     = compress_result_for<T>;
       using chunk_t = kumi::element_t<0, r_t>;
       return kumi::fill<kumi::size_v<r_t>>(chunk_t{zero(as<kumi::element_t<0, chunk_t>>{}), 0});
+    }
+    else if constexpr( T::size() == 1 )
+    {
+      kumi::tuple cur {v, count_true[c](mask)};
+      return kumi::array {cur};
     }
     else if constexpr( emulated_abi<T> ) return compress_emulated(c, v, mask);
     else if constexpr( emulated_abi<L> )
