@@ -61,7 +61,7 @@ jobs:
           ctest --output-on-failure -j 4 --timeout 3600 -R "${{ matrix.chunk.tests }}"
 
   ##################################################################################################
-  ## PPC Tests on POWER7 and POWER9, under qemu
+  ## PPC Tests on POWER7, POWER9, and POWER10, under qemu
   ##################################################################################################
   ppc-isa:
     if: >-
@@ -79,6 +79,7 @@ jobs:
         cfg:
         - { comp: gcc, arch: ppc64, cpu: power7, opts: -Wno-psabi -mcpu=power7 }
         - { comp: gcc, arch: ppc64, cpu: power9, opts: -Wno-psabi -mcpu=power9 }
+        - { comp: gcc, arch: ppc64, cpu: power10, opts: -Wno-psabi -mcpu=power10 }
     env:
       QEMU_CPU: ${{ matrix.cfg.cpu }}
       TARGETS: >-
