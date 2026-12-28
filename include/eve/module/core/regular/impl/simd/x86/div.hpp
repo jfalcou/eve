@@ -109,7 +109,7 @@ EVE_NAMESPACE::_
     {
       if constexpr (O::contains(strict) || !x86_use_zmm)
       {
-        return div.behavior(cpu_{}, o, v, w);
+        return div[o][cx].retarget(cpu_{}, v, w);
       }
       else
       {
@@ -120,15 +120,15 @@ EVE_NAMESPACE::_
         else if constexpr ( c == category::float16x32 && fp16s ) return _mm512_mask_div_round_ph(src, m, v, w, dir);
         else if constexpr (match(c, category::float32 | category::float64) || (match(c, category::float16) && fp16s))
         {
-          auto vv = combine(v, v);
-          auto ww = combine(w, w);
+          auto vv = eve::combine(v, v);
+          auto ww = eve::combine(w, w);
           auto vvpww = div[o](vv, ww);
           auto s = slice(vvpww, eve::upper_);
           return if_else(cx, s, src);
         }
         else
         {
-          return div.behavior(cpu_{}, o, v, w);
+          return div[o][cx].retarget(cpu_{}, v, w);
         }
       }
     }
