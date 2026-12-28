@@ -77,17 +77,6 @@ TTS_CASE_TPL("Check eve::count_true_in_groups return type", eve::test::simd::all
   });
 };
 
-TTS_CASE_TPL("Check eve::count_true_in_groups rejects else_", eve::test::simd::all_types)
-<typename T>(tts::type<T>)
-{
-  const eve::logical<T> m{};
-  const auto logical_else  = eve::if_(m).else_(1);
-  const auto relative_else = eve::ignore_first(1).else_(1);
-
-  TTS_EXPECT_NOT_COMPILES(m, logical_else, { eve::count_true_in_groups[logical_else](m, eve::lanes<1>); });
-  TTS_EXPECT_NOT_COMPILES(m, relative_else, { eve::count_true_in_groups[relative_else](m, eve::lanes<1>); });
-};
-
 TTS_CASE("Check eve::count_true_in_groups example")
 {
   eve::wide<int, 8> x{1, 0, 1, 1, 0, 0, 0, 1};

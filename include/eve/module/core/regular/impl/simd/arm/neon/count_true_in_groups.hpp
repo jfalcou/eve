@@ -10,14 +10,13 @@
 #include <eve/concept/value.hpp>
 #include <eve/detail/category.hpp>
 #include <eve/detail/implementation.hpp>
-#include <eve/module/core/regular/minus.hpp>
 
 #include <array>
 
 EVE_NAMESPACE::_
 {
   template<signed_integral_scalar_value T, width_type N, std::ptrdiff_t G>
-  auto add_groups_neon(wide<T, N> v, lanes_t<G>) noexcept
+  auto count_true_in_groups_add_neon(wide<T, N> v, lanes_t<G>) noexcept
   {
     if constexpr( G == 1 ) return v;
     else
@@ -31,10 +30,10 @@ EVE_NAMESPACE::_
       else if constexpr( c == category::int8x16 ) res = vpaddlq_s8(v);
       else if constexpr( c == category::int16x4 ) res = vpaddl_s16(v);
       else if constexpr( c == category::int16x8 ) res = vpaddlq_s16(v);
-      else if constexpr( c == category::int32x2 ) res = vpaddl_s32(v);
+      // else if constexpr( c == category::int32x2 ) res = vpaddl_s32(v);
       else if constexpr( c == category::int32x4 ) res = vpaddlq_s32(v);
 
-      return add_groups_neon(res, lanes<G / 2>);
+      return count_true_in_groups_add_neon(res, lanes<G / 2>);
     }
   }
 
@@ -49,10 +48,10 @@ EVE_NAMESPACE::_
     {
       using i_t = wide<as_integer_t<T, signed>, N>;
 
-      auto counts = -add_groups_neon(bit_cast(m, as<i_t> {}), g);
+      auto sums = count_true_in_groups_add_neon(bit_cast(m, as<i_t> {}), g);
 
       std::array<std::ptrdiff_t, N / G> res;
-      for( std::ptrdiff_t i = 0; i != N / G; ++i ) res[i] = counts.get(i);
+      for( std::ptrdiff_t i = 0; i != N / G; ++i ) res[i] = -static_cast<std::ptrdiff_t>(sums.get(i));
       return kumi::to_array(res);
     }
   }

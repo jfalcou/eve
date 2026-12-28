@@ -10,21 +10,27 @@
 #include <eve/concept/value.hpp>
 #include <eve/detail/category.hpp>
 #include <eve/detail/implementation.hpp>
+#include <eve/module/core/regular/shr.hpp>
 #include <eve/types/top_bits.hpp>
 
 #include <array>
 
 EVE_NAMESPACE::_
 {
+  template<unsigned_scalar_value T, width_type N>
+  wide<T, N> count_true_in_groups_mask_to_1_bit(wide<T, N> v) noexcept
+  {
+    if constexpr( sizeof(T) == 1 ) return v & wide<T, N> {1};
+    else                           return shr(v, index<sizeof(T) * 8 - 1>);
+  }
+
   template<unsigned_scalar_value T, width_type N, std::ptrdiff_t G>
-  auto add_groups_x86(wide<T, N> v, lanes_t<G>) noexcept
+  auto count_true_in_groups_add_x86(wide<T, N> v, lanes_t<G>) noexcept
     requires (sizeof(T) * G <= 8)
   {
-    using w_t = wide<T, N>;
+    constexpr auto c = categorize<wide<T, N>>();
 
-    constexpr auto c = categorize<w_t>();
-
-    if constexpr( G == 1 ) return v & w_t {1};
+    if constexpr( G == 1 ) return count_true_in_groups_mask_to_1_bit(v);
     else if constexpr( G == 2 && sizeof(T) == 1 )
     {
       wide<std::uint16_t, N / G> res;
@@ -53,8 +59,8 @@ EVE_NAMESPACE::_
     {
       static_assert(sizeof(T) * G == 8);
       wide<std::uint64_t, N / G> res;
-      if constexpr( std::same_as<abi_t<T, N>, x86_256_> ) res = _mm256_sad_epu8(v & w_t {1}, _mm256_setzero_si256());
-      else                                                res = _mm_sad_epu8(v & w_t {1}, _mm_setzero_si128());
+      if constexpr( std::same_as<abi_t<T, N>, x86_256_> ) res = _mm256_sad_epu8(count_true_in_groups_mask_to_1_bit(v), _mm256_setzero_si256());
+      else                                                res = _mm_sad_epu8(count_true_in_groups_mask_to_1_bit(v), _mm_setzero_si128());
       return res;
     }
   }
@@ -72,13 +78,13 @@ EVE_NAMESPACE::_
     else if constexpr( needs_ssse3 && current_api < ssse3 ) return count_true_in_groups(top_bits {m}, g);
     else if constexpr( sizeof(T) * G > 8 || (current_api == avx && std::same_as<abi_t<T, N>, x86_256_>) )
     {
-      // benchmarks show that even for 4 elements it's better to split.
+      // benchmarks show that even for 4 elements it's better to split than to go to top bits.
       auto [l, h] = m.slice();
       return kumi::cat(count_true_in_groups(l, g), count_true_in_groups(h, g));
     }
     else
     {
-      auto counts = add_groups_x86(m.bits(), g);
+      auto counts = count_true_in_groups_add_x86(m.bits(), g);
 
       std::array<std::ptrdiff_t, N / G> res;
       for( std::ptrdiff_t i = 0; i != N / G; ++i ) res[i] = counts.get(i);

@@ -6,7 +6,6 @@
 */
 //==================================================================================================
 #pragma once
-#pragma once
 
 #include <eve/concept/value.hpp>
 #include <eve/detail/implementation.hpp>

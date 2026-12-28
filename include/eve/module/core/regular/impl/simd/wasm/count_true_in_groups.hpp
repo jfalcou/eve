@@ -15,7 +15,7 @@
 EVE_NAMESPACE::_
 {
   template<unsigned_scalar_value T, width_type N, std::ptrdiff_t G>
-  auto add_groups_wasm(wide<T, N> v, lanes_t<G>) noexcept
+  auto count_true_in_groups_add_wasm(wide<T, N> v, lanes_t<G>) noexcept
     requires(sizeof(T) * G <= 8)
   {
     if constexpr( G == 1 ) return v;
@@ -28,12 +28,11 @@ EVE_NAMESPACE::_
       {
         static_assert(sizeof(T) == 4);
 
-        // NOTE: this leaves some garbage at the top bits,
-        //       but we just drop it when getting elements.
+        // NOTE: this leaves some garbage at the top bits, but we just drop it when getting elements.
         res = wasm_i64x2_add(v, wasm_u64x2_shr(v, 32));
       }
 
-      return add_groups_wasm(res, lanes<G / 2>);
+      return count_true_in_groups_add_wasm(res, lanes<G / 2>);
     }
   }
 
@@ -48,7 +47,7 @@ EVE_NAMESPACE::_
     {
       using bits_t = typename logical<wide<T, N>>::bits_type;
 
-      auto counts = add_groups_wasm(m.bits() & bits_t {1}, g);
+      auto counts = count_true_in_groups_add_wasm(m.bits() & bits_t {1}, g);
 
       std::array<std::ptrdiff_t, N / G> res;
       for( std::ptrdiff_t i = 0; i != N / G; ++i ) res[i] = static_cast<std::uint32_t>(counts.get(i));

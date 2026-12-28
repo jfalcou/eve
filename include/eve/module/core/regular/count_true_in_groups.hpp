@@ -16,14 +16,14 @@ EVE_NAMESPACE
   struct count_true_in_groups_t : callable<count_true_in_groups_t, Options, conditional_no_alternative_option>
   {
     template<logical_simd_value L, std::ptrdiff_t G>
-    requires(G > 0 && L::size() % G == 0)
+    requires(G <= L::size())
     EVE_ABI kumi::array<std::ptrdiff_t, L::size() / G> operator()(L m, lanes_t<G> g) const noexcept
     {
       return EVE_DISPATCH_CALL(m, g);
     }
 
     template<logical_simd_value L, std::ptrdiff_t G>
-    requires(G > 0 && L::size() % G == 0)
+    requires(G <= L::size())
     EVE_ABI kumi::array<std::ptrdiff_t, L::size() / G> operator()(top_bits<L> m, lanes_t<G> g) const noexcept
     {
       return EVE_DISPATCH_CALL(m, g);

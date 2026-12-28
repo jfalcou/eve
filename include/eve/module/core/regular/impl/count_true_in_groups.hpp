@@ -56,7 +56,7 @@ EVE_NAMESPACE::_
   // Henry S. Warren, Hacker's Delight, "Counting 1-Bits"
   // https://graphics.stanford.edu/~seander/bithacks.html#CountBitsSetParallel
   template<std::ptrdiff_t GroupSize, std::unsigned_integral Bits>
-  constexpr Bits reduce_bit_count(Bits x) noexcept
+  constexpr Bits count_true_in_groups_reduce_bit_count(Bits x) noexcept
   {
     if constexpr( GroupSize == 1 ) return x;
     else
@@ -64,7 +64,7 @@ EVE_NAMESPACE::_
       constexpr std::ptrdiff_t half = GroupSize / 2;
       constexpr Bits           mask = ~Bits {0} / ((Bits {1} << half) + 1);
 
-      x = reduce_bit_count<half>(x);
+      x = count_true_in_groups_reduce_bit_count<half>(x);
 
       if      constexpr( half == 1 ) return x - ((x >> 1) & mask);
       else if constexpr( half == 2 ) return (x & mask) + ((x >> 2) & mask);
@@ -77,20 +77,20 @@ EVE_NAMESPACE::_
   {
     using C = rbr::result::fetch_t<condition_key, O>;
 
-    if constexpr( G == L::size() ) return kumi::array<std::ptrdiff_t, 1> {count_true[opts](m)};
+         if constexpr( C::is_complete && !C::is_inverted ) return kumi::array<std::ptrdiff_t, L::size() / G> {};
+    else if constexpr( G == L::size() ) return kumi::array<std::ptrdiff_t, 1> {count_true[opts](m)};
     else if constexpr( emulated_abi<L> ) return count_true_in_groups_emulated(m, opts[condition_key], g);
-    else if constexpr( aggregated_abi<L> && C::is_complete && C::is_inverted )
+    else if constexpr( !C::is_complete || !C::is_inverted )
     {
+      return count_true_in_groups(m && opts[condition_key].mask(as(m)), g);
+    }
+    else
+    {
+      static_assert(aggregated_abi<L>);
+
       auto [l, h] = m.slice();
       return kumi::cat(count_true_in_groups(l, g), count_true_in_groups(h, g));
     }
-    else if constexpr( aggregated_abi<L> )
-    {
-      auto [l, h]   = m.slice();
-      auto [cl, ch] = opts[condition_key].mask(as(m)).slice();
-      return kumi::cat(count_true_in_groups[cl](l, g), count_true_in_groups[ch](h, g));
-    }
-    else return count_true_in_groups(m && opts[condition_key].mask(as(m)), g);
   }
 
   template<callable_options O, logical_simd_value L, std::ptrdiff_t G>
@@ -98,7 +98,8 @@ EVE_NAMESPACE::_
   {
     using C = rbr::result::fetch_t<condition_key, O>;
 
-    if constexpr( G == L::size() ) return kumi::array<std::ptrdiff_t, 1> {count_true[opts](m)};
+         if constexpr( C::is_complete && !C::is_inverted ) return kumi::array<std::ptrdiff_t, L::size() / G> {};
+    else if constexpr( G == L::size() ) return kumi::array<std::ptrdiff_t, 1> {count_true[opts](m)};
     else if constexpr( !C::is_complete && relative_conditional_expr<C> )
     {
       return count_true_in_groups(m & top_bits<L> {opts[condition_key]}, g);
@@ -107,13 +108,15 @@ EVE_NAMESPACE::_
     {
       return count_true_in_groups(m & top_bits {opts[condition_key].mask(as<L> {})}, g);
     }
-    else if constexpr( top_bits<L>::static_bits_size > 64 || top_bits<L>::is_aggregated )
+    else if constexpr( top_bits<L>::is_aggregated )
     {
       auto [l, h] = m.slice();
       return kumi::cat(count_true_in_groups(l, g), count_true_in_groups(h, g));
     }
     else
     {
+      static_assert(top_bits<L>::static_bits_size <= 64);
+
       constexpr std::ptrdiff_t bits_per_element = top_bits<L>::bits_per_element;
       constexpr std::ptrdiff_t bits_per_group   = bits_per_element * G;
 
@@ -134,7 +137,7 @@ EVE_NAMESPACE::_
       }
       else
       {
-        bits = reduce_bit_count<bits_per_group>(bits & one_per_element);
+        bits = count_true_in_groups_reduce_bit_count<bits_per_group>(bits & one_per_element);
         for( std::ptrdiff_t i = 0; i != L::size() / G; ++i )
         {
           res[i] = (bits >> (i * bits_per_group)) & one_group;
