@@ -110,6 +110,10 @@ EVE_NAMESPACE
 #  include <eve/module/core/regular/impl/simd/arm/sve/bit_xor.hpp>
 #endif
 
+#if defined(EVE_INCLUDE_RISCV_HEADER)
+#  include <eve/module/core/regular/impl/simd/riscv/bit_xor.hpp>
+#endif
+
 #if defined(EVE_INCLUDE_WASM_HEADER)
 #  include <eve/module/core/regular/impl/simd/wasm/bit_xor.hpp>
 #endif
