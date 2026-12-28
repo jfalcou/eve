@@ -12,6 +12,7 @@
 #include <eve/detail/implementation.hpp>
 #include <eve/detail/intrinsic_wrappers/arm/sve/sve_true.hpp>
 #include <eve/module/core/regular/count_true.hpp>
+#include <eve/types/top_bits.hpp>
 
 #include <array>
 
@@ -24,7 +25,7 @@ EVE_NAMESPACE::_
     using C = rbr::result::fetch_t<condition_key, O>;
 
     if      constexpr( !C::is_complete || !C::is_inverted ) return count_true_in_groups.behavior(cpu_{}, opts, m, g);
-    else if constexpr( sizeof(T) * G > 8                  )
+    else if constexpr( N / G <= 4 || sizeof(T) * G > 8    )
     {
       std::array<std::ptrdiff_t, N / G> res;
       for( std::ptrdiff_t i = 0; i != N / G; ++i ) res[i] = count_true[keep_between(i * G, (i + 1) * G)](m);
@@ -47,5 +48,12 @@ EVE_NAMESPACE::_
       for( std::ptrdiff_t i = 0; i != N / G; ++i ) res[i] = counts.get(i);
       return kumi::to_array(res);
     }
+  }
+
+  template<callable_options O, arithmetic_scalar_value T, width_type N, std::ptrdiff_t G>
+  auto count_true_in_groups_(EVE_REQUIRES(sve_), O const& opts, top_bits<logical<wide<T, N>>> m, lanes_t<G> g) noexcept
+    requires(sve_abi<abi_t<T, N>> && G < N)
+  {
+    return count_true_in_groups[opts](bit_cast(m.storage, as<logical<wide<T, N>>> {}), g);
   }
 }
