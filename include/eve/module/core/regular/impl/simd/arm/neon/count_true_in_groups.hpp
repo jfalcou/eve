@@ -30,7 +30,7 @@ EVE_NAMESPACE::_
       else if constexpr( c == category::int8x16 ) res = vpaddlq_s8(v);
       else if constexpr( c == category::int16x4 ) res = vpaddl_s16(v);
       else if constexpr( c == category::int16x8 ) res = vpaddlq_s16(v);
-      // else if constexpr( c == category::int32x2 ) res = vpaddl_s32(v);
+      // category::int32x2 is not needed
       else if constexpr( c == category::int32x4 ) res = vpaddlq_s32(v);
 
       return count_true_in_groups_add_neon(res, lanes<G / 2>);
