@@ -31,14 +31,14 @@ convert_impl(EVE_REQUIRES(rvv_), logical<In> v, as<logical<Out>> tgt) noexcept
     using h_t = logical<wide<element_type_t<In>, width_v<In> / 2>>;
     auto b    = rvv_simd_cast(v, as<b_t> {});
     auto lo   = rvv_simd_cast(b, as<h_t> {});
-    auto hi   = rvv_simd_cast(b_t {__riscv_vslidedown(b, shift, b_t::size())}, as<h_t> {});
+    auto hi   = rvv_simd_cast(b_t {__riscv_vslidedown(b, shift, __riscv_v_fixed_vlen / 8)}, as<h_t> {});
     return out_t {convert(lo, tgt), convert(hi, tgt)};
   }
   else if constexpr( aggregated_abi<In> )
   {
     auto lo = rvv_simd_cast(convert(v.slice(lower_), tgt), as<b_t> {});
     auto hi = rvv_simd_cast(convert(v.slice(upper_), tgt), as<b_t> {});
-    return rvv_simd_cast(b_t {__riscv_vslideup(lo, hi, shift, b_t::size())}, as<out_t> {});
+    return rvv_simd_cast(b_t {__riscv_vslideup(lo, hi, shift, __riscv_v_fixed_vlen / 8)}, as<out_t> {});
   }
   else return simd_cast(v, as<out_t> {});
 }
