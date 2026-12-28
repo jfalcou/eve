@@ -38,31 +38,18 @@ EVE_NAMESPACE
   }
 
   //================================================================================================
-  // Dispatching tag for V*X SIMD implementation
+  // Dispatching tag for VSX SIMD implementation
   //================================================================================================
-  struct  vmx_      : simd_api<simd_    , spy::vmx_     > { using is_ppc = void; };
-  struct  vmx_2_03_ : simd_api<vmx_     , spy::vmx_2_03_> { using is_ppc = void; };
-  struct  vmx_2_05_ : simd_api<vmx_2_03_, spy::vmx_2_05_> { using is_ppc = void; };
-  struct  vmx_2_06_ : simd_api<vmx_2_05_, spy::vmx_2_06_> { using is_ppc = void; };
-  struct  vmx_2_07_ : simd_api<vmx_2_06_, spy::vmx_2_07_> { using is_ppc = void; };
-  struct  vmx_3_00_ : simd_api<vmx_2_07_, spy::vmx_3_00_> { using is_ppc = void; };
-  struct  vmx_3_01_ : simd_api<vmx_3_00_, spy::vmx_3_01_> { using is_ppc = void; };
-  struct  vsx_      : simd_api<vmx_3_01_, spy::vsx_     > { using is_ppc = void; };
-  struct  vsx_2_06_ : simd_api<vsx_     , spy::vsx_2_06_> { using is_ppc = void; };
+  struct  vsx_2_06_ : simd_api<simd_    , spy::vsx_2_06_> { using is_ppc = void; };
   struct  vsx_2_07_ : simd_api<vsx_2_06_, spy::vsx_2_07_> { using is_ppc = void; };
   struct  vsx_3_00_ : simd_api<vsx_2_07_, spy::vsx_3_00_> { using is_ppc = void; };
   struct  vsx_3_01_ : simd_api<vsx_3_00_, spy::vsx_3_01_> { using is_ppc = void; };
 
-//================================================================================================
-  //  V*X extension tag objects
+  using vsx_ = vsx_2_06_;
+
   //================================================================================================
-  inline constexpr vmx_       vmx       = {};
-  inline constexpr vmx_2_03_  vmx_2_03  = {};
-  inline constexpr vmx_2_05_  vmx_2_05  = {};
-  inline constexpr vmx_2_06_  vmx_2_06  = {};
-  inline constexpr vmx_2_07_  vmx_2_07  = {};
-  inline constexpr vmx_3_00_  vmx_3_00  = {};
-  inline constexpr vmx_3_01_  vmx_3_01  = {};
+  //  VSX extension tag objects
+  //================================================================================================
   inline constexpr vsx_       vsx       = {};
   inline constexpr vsx_2_06_  vsx_2_06  = {};
   inline constexpr vsx_2_07_  vsx_2_07  = {};

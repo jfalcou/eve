@@ -17,7 +17,7 @@ EVE_NAMESPACE::_
   // Interleave pairs of wides
   //================================================================================================
   template<callable_options OO, scalar_value T, width_type N>
-   auto interleave_(EVE_REQUIRES(vmx_), OO const & o, wide<T,N> v0, wide<T,N> v1) noexcept
+   auto interleave_(EVE_REQUIRES(vsx_), OO const &, wide<T,N> v0, wide<T,N> v1) noexcept
   requires (N > 1) && ppc_abi<abi_t<T, N>>
   {
     using type = wide<T,N>;
@@ -35,21 +35,14 @@ EVE_NAMESPACE::_
       return v;
     };
 
-    if constexpr( current_api >= vsx || sizeof(T) < 8)
-    {
-      __vector unsigned char const sl = ptn ( std::integral_constant<int,0>{}
-                                            , std::make_index_sequence<16>{}
-                                            );
-      __vector unsigned char const sh = ptn ( std::integral_constant<int,(N*sizeof(T))/2>{}
-                                            , std::make_index_sequence<16>{}
-                                            );
-      return kumi::make_tuple ( type(vec_perm(v0.storage(),v1.storage(),sl))
-                              , type(vec_perm(v0.storage(),v1.storage(),sh))
-                              );
-    }
-    else
-    {
-      return interleave.behavior(cpu_{},o,v0,v1);
-    }
+    __vector unsigned char const sl = ptn ( std::integral_constant<int,0>{}
+                                          , std::make_index_sequence<16>{}
+                                          );
+    __vector unsigned char const sh = ptn ( std::integral_constant<int,(N*sizeof(T))/2>{}
+                                          , std::make_index_sequence<16>{}
+                                          );
+    return kumi::make_tuple ( type(vec_perm(v0.storage(),v1.storage(),sl))
+                            , type(vec_perm(v0.storage(),v1.storage(),sh))
+                            );
   }
 }
