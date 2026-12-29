@@ -8,6 +8,7 @@
 #pragma once
 
 #include <eve/module/core/compress/compress_meta.hpp>
+#include <eve/module/core/compress/detail/compress_2_elements.hpp>
 #include <eve/module/core/compress/detail/compress_using_bmi.hpp>
 #include <eve/module/core/compress/detail/compress_using_masks.hpp>
 #include <eve/module/core/compress/detail/compress_using_native.hpp>
@@ -67,6 +68,11 @@ EVE_NAMESPACE::_
     constexpr bool prefer_bmi_over_native =
       current_api >= avx512 && !x86_use_zmm && sizeof(e_t) == 1 && T::size() >= 16;
     constexpr bool use_native = has_native && !prefer_bmi_over_native;
+    constexpr bool prefer_native_for_2_elements =
+      current_api >= rvv || (current_api >= sve && sizeof(e_t) >= 4);
+    constexpr bool only_2_elements_at_a_time =
+      T::size() == 2 || max_native_width_v<e_t> == 2 || (current_api == avx && sizeof(e_t) == 8);
+    constexpr bool use_2_elements = only_2_elements_at_a_time && !prefer_native_for_2_elements;
     constexpr bool use_bmi    = T::size() >= 4 && x86_supports_bmi_well;
     constexpr bool use_switch = current_api < ssse3;
 
@@ -111,6 +117,7 @@ EVE_NAMESPACE::_
         return kumi::cat(compress(l, ml), compress(h, mh));
       }
     }
+    else if constexpr( use_2_elements ) return compress_2_elements[c](v, mask);
     else if constexpr( use_native ) return compress_using_native[c](v, mask);
     else if constexpr( use_bmi    ) return compress_using_bmi(v, top_bits {mask, c});
     else if constexpr( use_switch ) return compress_using_switch[c](v, mask);

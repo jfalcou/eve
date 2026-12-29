@@ -10,7 +10,6 @@
 #include <eve/module/core/compress/detail/compress_mask_num.hpp>
 #include <eve/detail/function/byte_16_runtime_shuffle.hpp>
 
-#include <eve/module/core/regular/count_true.hpp>
 #include <eve/module/core/regular/if_else.hpp>
 #include <eve/module/core/regular/slide_left.hpp>
 #include <eve/module/core/regular/zip.hpp>
@@ -169,15 +168,10 @@ EVE_NAMESPACE::_
       mask = mask && c.mask(as(mask));
       return compress_using_masks_aggregation(ignore_none, v, mask);
     }
-    // for 2 elements, compress is just if_else and it pays to convert before splitting.
-    // for > 2 elements, splitting as is proves better (even if it's converted later -
-    // less dependencies).
-    else if constexpr ( compress_using_masks_max_len<T>() == 2 && sizeof(U) != sizeof(T) )
-    {
-      return compress_using_masks_aggregation(ignore_none, v, convert(mask, as<logical<T>>{}));
-    }
     else
     {
+      // splitting as is proves better than converting first
+      // (even if it's converted later - less dependencies).
       auto [l, h] = v.slice();
       auto [ml, mh] = mask.slice();
 
@@ -209,14 +203,6 @@ EVE_NAMESPACE::_
     {
       mask = mask && c.mask(as(mask));
       return compress_using_masks(ignore_none, v, mask);
-    }
-    else if constexpr ( N == 2 )
-    {
-      auto to_left     = eve::slide_left( v, eve::index<1> );
-      auto compressed  = eve::if_else(mask, v, to_left );
-
-      kumi::tuple cur{ compressed, eve::count_true(mask) };
-      return kumi::array{ cur };
     }
     else if constexpr ( N == 4 )
     {
