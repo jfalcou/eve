@@ -12,7 +12,6 @@
 #include <eve/module/core/compress/detail/compress_using_bmi.hpp>
 #include <eve/module/core/compress/detail/compress_using_masks.hpp>
 #include <eve/module/core/compress/detail/compress_using_native.hpp>
-#include <eve/module/core/compress/detail/compress_using_switch.hpp>
 #include <eve/module/core/constant/zero.hpp>
 #include <eve/module/core/regular/bit_cast.hpp>
 #include <eve/module/core/regular/convert.hpp>
@@ -71,10 +70,10 @@ EVE_NAMESPACE::_
     constexpr bool prefer_native_for_2_elements =
       current_api >= rvv || (current_api >= sve && sizeof(e_t) >= 4);
     constexpr bool only_2_elements_at_a_time =
-      T::size() == 2 || max_native_width_v<e_t> == 2 || (current_api == avx && sizeof(e_t) == 8);
+      T::size() == 2 || max_native_width_v<e_t> == 2 || current_api < ssse3
+      || (current_api == avx && sizeof(e_t) == 8);
     constexpr bool use_2_elements = only_2_elements_at_a_time && !prefer_native_for_2_elements;
     constexpr bool use_bmi    = T::size() >= 4 && x86_supports_bmi_well;
-    constexpr bool use_switch = current_api < ssse3;
 
     if constexpr( has_plain_translation<element_type_t<T>> )
     {
@@ -120,7 +119,6 @@ EVE_NAMESPACE::_
     else if constexpr( use_2_elements ) return compress_2_elements[c](v, mask);
     else if constexpr( use_native ) return compress_using_native[c](v, mask);
     else if constexpr( use_bmi    ) return compress_using_bmi(v, top_bits {mask, c});
-    else if constexpr( use_switch ) return compress_using_switch[c](v, mask);
     else                            return compress_using_masks[c](v, mask);
   }
 
