@@ -5241,6 +5241,13 @@
     </member>
     <member kind="variable">
       <type>constexpr auto</type>
+      <name>count_true_in_groups</name>
+      <anchorfile>group__eve__core__reduction.html</anchorfile>
+      <anchor>gaf4a602a9de2c80d4911bb4d9c50b52c0</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>constexpr auto</type>
       <name>countl_one</name>
       <anchorfile>group__eve__core__bitops.html</anchorfile>
       <anchor>ga987af1c5145d33608dbbac832278d990</anchor>
@@ -12305,6 +12312,13 @@
       <name>eve::count_true</name>
       <anchorfile>group__eve__core__reduction.html</anchorfile>
       <anchor>gaee97bf40ee1dcb8f3cd2477faec994cc</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>constexpr auto</type>
+      <name>eve::count_true_in_groups</name>
+      <anchorfile>group__eve__core__reduction.html</anchorfile>
+      <anchor>gaf4a602a9de2c80d4911bb4d9c50b52c0</anchor>
       <arglist></arglist>
     </member>
     <member kind="variable">

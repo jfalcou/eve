@@ -137,6 +137,8 @@ Variables</h2></td></tr>
 <tr class="memdesc:ga668c3edce7062da8ba1f66504d149f88"><td class="mdescLeft">&#160;</td><td class="mdescRight">Computes a bool value which is true if and only if one or more elements of <span class="tt">x</span> evaluates to true.  <br /></td></tr>
 <tr class="memitem:gaee97bf40ee1dcb8f3cd2477faec994cc" id="r_gaee97bf40ee1dcb8f3cd2477faec994cc"><td class="memItemLeft">constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#gaee97bf40ee1dcb8f3cd2477faec994cc">eve::count_true</a> = <a class="el" href="group__eve__extensions.html#ga406269d77123b31f9bc18b38b78c8e25">functor</a>&lt;count_true_t&gt;</td></tr>
 <tr class="memdesc:gaee97bf40ee1dcb8f3cd2477faec994cc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Computes the number of elements of the input which evaluates to <span class="tt">true</span>.  <br /></td></tr>
+<tr class="memitem:gaf4a602a9de2c80d4911bb4d9c50b52c0" id="r_gaf4a602a9de2c80d4911bb4d9c50b52c0"><td class="memItemLeft">constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#gaf4a602a9de2c80d4911bb4d9c50b52c0">eve::count_true_in_groups</a> = <a class="el" href="group__eve__extensions.html#ga406269d77123b31f9bc18b38b78c8e25">functor</a>&lt;count_true_in_groups_t&gt;</td></tr>
+<tr class="memdesc:gaf4a602a9de2c80d4911bb4d9c50b52c0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Computes the number of elements which evaluate to <span class="tt">true</span> in each group of <span class="tt">G</span> contiguous elements.  <br /></td></tr>
 <tr class="memitem:ga146ea89681f9d926afcc7b3bf968f40d" id="r_ga146ea89681f9d926afcc7b3bf968f40d"><td class="memItemLeft">constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#ga146ea89681f9d926afcc7b3bf968f40d">eve::first_true</a> = <a class="el" href="group__eve__extensions.html#ga406269d77123b31f9bc18b38b78c8e25">functor</a>&lt;first_true_t&gt;</td></tr>
 <tr class="memdesc:ga146ea89681f9d926afcc7b3bf968f40d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the index of the first element in the input which evaluates to <span class="tt">true</span>, if there is one.  <br /></td></tr>
 <tr class="memitem:gabc10fff649535870a897cef2a1e1673e" id="r_gabc10fff649535870a897cef2a1e1673e"><td class="memItemLeft">constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#gabc10fff649535870a897cef2a1e1673e">eve::last_true</a> = <a class="el" href="group__eve__extensions.html#ga406269d77123b31f9bc18b38b78c8e25">functor</a>&lt;last_true_t&gt;</td></tr>
@@ -370,6 +372,82 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="gaf4a602a9de2c80d4911bb4d9c50b52c0" name="gaf4a602a9de2c80d4911bb4d9c50b52c0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaf4a602a9de2c80d4911bb4d9c50b52c0">&#9670;&#160;</a></span>count_true_in_groups</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">auto eve::count_true_in_groups = <a class="el" href="group__eve__extensions.html#ga406269d77123b31f9bc18b38b78c8e25">functor</a>&lt;count_true_in_groups_t&gt;</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Computes the number of elements which evaluate to <span class="tt">true</span> in each group of <span class="tt">G</span> contiguous elements. </p>
+<h2 class="groupheader">Header file </h2>
+<div class="fragment"><div class="line"><span class="preprocessor">#include &lt;eve/module/core.hpp&gt;</span></div>
+</div><!-- fragment --><h2 class="groupheader">Callable Signatures </h2>
+<div class="fragment"><div class="line"><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceeve.html">eve</a></div>
+<div class="line">{</div>
+<div class="line">   <span class="comment">// Regular overloads</span></div>
+<div class="line">   <span class="keyword">template</span>&lt;logical_simd_value L, std::ptrdiff_t G&gt;</div>
+<div class="line">   <a class="code hl_structRef" href="https://jfalcou.github.io/kumi/structkumi_1_1array.html">kumi::array</a>&lt;std::ptrdiff_t, L::size() / G&gt;</div>
+<div class="line">   <a class="code hl_variable" href="#gaf4a602a9de2c80d4911bb4d9c50b52c0">count_true_in_groups</a>(L x, <a class="code hl_struct" href="structeve_1_1lanes__t.html">lanes_t&lt;G&gt;</a> g)                                                <span class="keyword">noexcept</span>; <span class="comment">// 1</span></div>
+<div class="line"> </div>
+<div class="line">   <span class="keyword">template</span>&lt;logical_simd_value L, std::ptrdiff_t G&gt;</div>
+<div class="line">   <a class="code hl_structRef" href="https://jfalcou.github.io/kumi/structkumi_1_1array.html">kumi::array</a>&lt;std::ptrdiff_t, L::size() / G&gt;</div>
+<div class="line">   <a class="code hl_variable" href="#gaf4a602a9de2c80d4911bb4d9c50b52c0">count_true_in_groups</a>(<a class="code hl_struct" href="structeve_1_1top__bits.html">top_bits&lt;L&gt;</a> t, <a class="code hl_struct" href="structeve_1_1lanes__t.html">lanes_t&lt;G&gt;</a> g)                                      <span class="keyword">noexcept</span>; <span class="comment">// 1</span></div>
+<div class="line"> </div>
+<div class="line">   <span class="comment">// Lanes masking</span></div>
+<div class="line">   <span class="keyword">auto</span> <a class="code hl_variable" href="#gaf4a602a9de2c80d4911bb4d9c50b52c0">count_true_in_groups</a>[<a class="code hl_concept" href="concepteve_1_1conditional__expr.html">conditional_expr</a> <span class="keyword">auto</span> c](<span class="comment">/* any of the above overloads */</span>)   <span class="keyword">noexcept</span>; <span class="comment">// 2</span></div>
+<div class="line">   <span class="keyword">auto</span> <a class="code hl_variable" href="#gaf4a602a9de2c80d4911bb4d9c50b52c0">count_true_in_groups</a>[<a class="code hl_concept" href="concepteve_1_1logical__value.html">logical_value</a> <span class="keyword">auto</span> m](<span class="comment">/* any of the above overloads */</span>)      <span class="keyword">noexcept</span>; <span class="comment">// 2</span></div>
+<div class="line">}</div>
+<div class="ttc" id="agroup__eve__core__reduction_html_gaf4a602a9de2c80d4911bb4d9c50b52c0"><div class="ttname"><a href="#gaf4a602a9de2c80d4911bb4d9c50b52c0">eve::count_true_in_groups</a></div><div class="ttdeci">constexpr auto count_true_in_groups</div><div class="ttdoc">Computes the number of elements which evaluate to true in each group of G contiguous elements.</div><div class="ttdef"><b>Definition</b> count_true_in_groups.hpp:88</div></div>
+<div class="ttc" id="astructeve_1_1lanes__t_html"><div class="ttname"><a href="structeve_1_1lanes__t.html">eve::lanes_t</a></div><div class="ttdoc">SIMD register width type.</div><div class="ttdef"><b>Definition</b> width.hpp:50</div></div>
+<div class="ttc" id="astructkumi_1_1array_html"><div class="ttname"><a href="https://jfalcou.github.io/kumi/structkumi_1_1array.html">kumi::array</a></div></div>
+</div><!-- fragment --><p><b>Parameters</b></p>
+<ul>
+<li><span class="tt">x</span>: <a class="el" href="concepteve_1_1logical__simd__value.html" title="eve::logical_simd_value">argument</a>.</li>
+<li><span class="tt">t</span>: <a class="el" href="structeve_1_1top__bits.html" title="top_bits">top bits</a>.</li>
+<li><span class="tt">g</span>: number of elements in a group. Has to divide the number of elements in <span class="tt">x</span>.</li>
+<li><span class="tt">c</span>: <a class="el" href="concepteve_1_1conditional__expr.html" title="eve::conditional_expr">Conditional expression</a> masking the operation.</li>
+<li><span class="tt">m</span>: <a class="el" href="concepteve_1_1logical__value.html" title="eve::logical_value">Logical value</a> masking the operation.</li>
+</ul>
+<p><b>Return value</b></p>
+<ol type="1">
+<li>An array where the element <span class="tt">i</span> is the number of <span class="tt">true</span> elements in the group <span class="tt">i</span>.</li>
+<li>The masked version which only counts non-masked true elements.</li>
+</ol>
+<dl class="section note"><dt>Note</dt><dd>with <span class="tt">G == L::size()</span> the only element is the same as <a class="el" href="#gaee97bf40ee1dcb8f3cd2477faec994cc" title="Computes the number of elements of the input which evaluates to true.">eve::count_true</a>.</dd></dl>
+<h2 class="groupheader">Example </h2>
+<div class="fragment"><div class="line"><span class="comment">// revision 0</span></div>
+<div class="line"><span class="preprocessor">#include &lt;eve/module/core.hpp&gt;</span></div>
+<div class="line"><span class="preprocessor">#include &lt;iostream&gt;</span></div>
+<div class="line"> </div>
+<div class="line"><span class="keywordtype">int</span> main()</div>
+<div class="line">{</div>
+<div class="line">  <a class="code hl_struct" href="structeve_1_1wide.html">eve::wide&lt;int, 8&gt;</a> x {1, 0, 1, 1, 0, 0, 0, 1};</div>
+<div class="line">  <span class="keyword">auto</span> m = x == 1;</div>
+<div class="line"> </div>
+<div class="line">  std::cout &lt;&lt; <span class="stringliteral">&quot;&lt;- m                                                 = &quot;</span> &lt;&lt; m &lt;&lt; <span class="stringliteral">&quot;\n&quot;</span>;</div>
+<div class="line"> </div>
+<div class="line">  std::cout &lt;&lt; <span class="stringliteral">&quot;-&gt; count_true_in_groups(m, lanes&lt;2&gt;)                 = &quot;</span> &lt;&lt; <a class="code hl_variable" href="#gaf4a602a9de2c80d4911bb4d9c50b52c0">eve::count_true_in_groups</a>(m, eve::lanes&lt;2&gt;) &lt;&lt; <span class="stringliteral">&quot;\n&quot;</span>;</div>
+<div class="line">  std::cout &lt;&lt; <span class="stringliteral">&quot;-&gt; count_true_in_groups(m, lanes&lt;4&gt;)                 = &quot;</span> &lt;&lt; <a class="code hl_variable" href="#gaf4a602a9de2c80d4911bb4d9c50b52c0">eve::count_true_in_groups</a>(m, eve::lanes&lt;4&gt;) &lt;&lt; <span class="stringliteral">&quot;\n&quot;</span>;</div>
+<div class="line">  std::cout &lt;&lt; <span class="stringliteral">&quot;-&gt; count_true_in_groups[ignore_first(1)](m, lanes&lt;2&gt;) = &quot;</span> &lt;&lt; <a class="code hl_variable" href="#gaf4a602a9de2c80d4911bb4d9c50b52c0">eve::count_true_in_groups</a>[<a class="code hl_struct" href="structeve_1_1ignore__first.html">eve::ignore_first</a>(1)](m, eve::lanes&lt;2&gt;) &lt;&lt; <span class="stringliteral">&quot;\n&quot;</span>;</div>
+<div class="line">}</div>
+<div class="ttc" id="astructeve_1_1ignore__first_html"><div class="ttname"><a href="structeve_1_1ignore__first.html">eve::ignore_first</a></div><div class="ttdoc">Conditional expression ignoring the k first lanes from a eve::simd_value.</div><div class="ttdef"><b>Definition</b> conditional.hpp:522</div></div>
+</div><!-- fragment --> 
+</div>
+</div>
 <a id="ga146ea89681f9d926afcc7b3bf968f40d" name="ga146ea89681f9d926afcc7b3bf968f40d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ga146ea89681f9d926afcc7b3bf968f40d">&#9670;&#160;</a></span>first_true</h2>
 
@@ -432,7 +510,6 @@ What if I know there is a match?</h2>
 <div class="line">  std::cout &lt;&lt; <span class="stringliteral">&quot;-&gt; first_true(wu0 &gt;= maximum(wu0)/2)                        = &quot;</span> &lt;&lt; *<a class="code hl_variable" href="#ga146ea89681f9d926afcc7b3bf968f40d">eve::first_true</a>(wu0 &gt;= <a class="code hl_variable" href="#gaf7f045ef2ed35833e8c3dc0228de48b8">eve::maximum</a>(wu0)/2) &lt;&lt; <span class="stringliteral">&quot;\n&quot;</span>;</div>
 <div class="line">  std::cout &lt;&lt; <span class="stringliteral">&quot;-&gt; first_true[ignore_first(4)](wu0 &lt;= maximum(wu0)/2 &gt;  1u) = &quot;</span> &lt;&lt; *<a class="code hl_variable" href="#ga146ea89681f9d926afcc7b3bf968f40d">eve::first_true</a>[<a class="code hl_struct" href="structeve_1_1ignore__first.html">eve::ignore_first</a>(4)](wu0 &gt; 1u) &lt;&lt; <span class="stringliteral">&quot;\n&quot;</span>;</div>
 <div class="line">}</div>
-<div class="ttc" id="astructeve_1_1ignore__first_html"><div class="ttname"><a href="structeve_1_1ignore__first.html">eve::ignore_first</a></div><div class="ttdoc">Conditional expression ignoring the k first lanes from a eve::simd_value.</div><div class="ttdef"><b>Definition</b> conditional.hpp:522</div></div>
 </div><!-- fragment --> 
 </div>
 </div>
