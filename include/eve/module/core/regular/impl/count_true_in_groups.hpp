@@ -133,19 +133,19 @@ EVE_NAMESPACE::_
       constexpr bits_t one_group       = (bits_t {1} << bits_per_group) - 1;
       constexpr bits_t one_per_element = ~bits_t {0} / ((bits_t {1} << bits_per_element) - 1);
 
-      bits_t bits = m.as_int();
+      bits_t bits = m.as_int() & one_per_element;
 
       std::array<std::ptrdiff_t, L::size() / G> res;
       if constexpr( count_true_in_groups_popcount_is_faster() && (G >= 4 || (G == 2 && L::size() == 4)) )
       {
         for( std::ptrdiff_t i = 0; i != L::size() / G; ++i )
         {
-          res[i] = std::popcount((bits >> (i * bits_per_group)) & one_group) / bits_per_element;
+          res[i] = std::popcount((bits >> (i * bits_per_group)) & one_group);
         }
       }
       else
       {
-        bits = count_true_in_groups_reduce_bit_count<bits_per_group>(bits & one_per_element);
+        bits = count_true_in_groups_reduce_bit_count<bits_per_group>(bits);
         for( std::ptrdiff_t i = 0; i != L::size() / G; ++i )
         {
           res[i] = (bits >> (i * bits_per_group)) & one_group;
