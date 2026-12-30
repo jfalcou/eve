@@ -16,7 +16,7 @@
 EVE_NAMESPACE::_
 {
   template<callable_options O, arithmetic_scalar_value T, width_type N>
-   auto sub_(EVE_REQUIRES(vmx_), O const& opts, wide<T, N> a, wide<T, N> b) noexcept
+   auto sub_(EVE_REQUIRES(vsx_), O const& opts, wide<T, N> a, wide<T, N> b) noexcept
   requires (ppc_abi<abi_t<T, N>> && !O::contains(mod))
   {
     if constexpr(O::contains(left))

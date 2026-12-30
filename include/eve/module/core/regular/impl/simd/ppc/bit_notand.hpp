@@ -15,7 +15,7 @@
 EVE_NAMESPACE::_
 {
   template<arithmetic_scalar_value T, width_type N, callable_options O>
-   wide<T, N> bit_notand_(EVE_REQUIRES(vmx_),
+   wide<T, N> bit_notand_(EVE_REQUIRES(vsx_),
                                          O const          &,
                                          wide<T, N> const &v0,
                                          wide<T, N> const &v1) noexcept

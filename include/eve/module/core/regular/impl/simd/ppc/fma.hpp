@@ -16,7 +16,7 @@ EVE_NAMESPACE::_
 {
   template<typename T, width_type N, callable_options O>
    wide<T, N>
-  fma_(EVE_REQUIRES(vmx_), O const& opts, wide<T, N> const& a, wide<T, N> const& b, wide<T, N> const& c) noexcept
+  fma_(EVE_REQUIRES(vsx_), O const& opts, wide<T, N> const& a, wide<T, N> const& b, wide<T, N> const& c) noexcept
   requires ppc_abi<abi_t<T, N>>
   {
     // REGULAR ---

@@ -824,10 +824,10 @@ TTS_CASE("svext(x, y)")
 
 TTS_CASE("vec_splat")
 {
-  run<eve::vmx, std::uint8_t, 16>([](int, int) { return 3; });
-  run<eve::vmx, std::uint16_t, 8>([](int, int) { return 4; });
-  run<eve::vmx, std::uint32_t, 4>([](int, int) { return 0; });
-  run<eve::vmx, std::uint64_t, 2>([](int, int) { return 1; });
+  run<eve::vsx, std::uint8_t, 16>([](int, int) { return 3; });
+  run<eve::vsx, std::uint16_t, 8>([](int, int) { return 4; });
+  run<eve::vsx, std::uint32_t, 4>([](int, int) { return 0; });
+  run<eve::vsx, std::uint64_t, 2>([](int, int) { return 1; });
 };
 
 // wasm -----------------------------------------------

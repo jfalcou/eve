@@ -105,7 +105,7 @@ struct reverse_in_subgroups_t
       return level(_::mask_type(tgt), g, sub_g) + 4;
     }
 
-    if( current_api >= vmx ) return 3;
+    if( current_api >= vsx ) return 3;
     if( current_api >= neon ) return 2;
 
     if( current_api == avx512 && logical_value<T> )

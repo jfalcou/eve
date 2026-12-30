@@ -15,7 +15,7 @@
 EVE_NAMESPACE::_
 {
   template<callable_options O, arithmetic_scalar_value T, width_type N>
-   auto any_(EVE_REQUIRES(vmx_), O const& opts, logical<wide<T, N>> v) noexcept
+   auto any_(EVE_REQUIRES(vsx_), O const& opts, logical<wide<T, N>> v) noexcept
     requires ppc_abi<abi_t<T, N>>
   {
     auto m = v.bits();

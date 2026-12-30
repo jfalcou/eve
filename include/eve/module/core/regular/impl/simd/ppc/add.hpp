@@ -16,7 +16,7 @@
 EVE_NAMESPACE::_
 {
   template<callable_options O, typename T, width_type N>
-   auto add_(EVE_REQUIRES(vmx_), O const& opts,
+   auto add_(EVE_REQUIRES(vsx_), O const& opts,
                             wide<T, N> a, wide<T, N> b)
     requires (ppc_abi<abi_t<T, N>> && !O::contains(mod))
   {

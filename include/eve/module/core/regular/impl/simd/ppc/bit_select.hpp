@@ -15,7 +15,7 @@
 EVE_NAMESPACE::_
 {
   template<typename T, typename U, width_type N, callable_options O>
-   wide<T, N> bit_select_(EVE_REQUIRES(vmx_),
+   wide<T, N> bit_select_(EVE_REQUIRES(vsx_),
                                          O const          &,
                                          wide<U, N> const &m,
                                          wide<T, N> const &v0,

@@ -20,7 +20,7 @@
 EVE_NAMESPACE::_
 {
   template<callable_options O, integral_scalar_value T, width_type N, integral_scalar_value S>
-  auto bit_shr_(EVE_REQUIRES(vmx_), O const& opts, wide<T, N> v, wide<S, N> s) noexcept
+  auto bit_shr_(EVE_REQUIRES(vsx_), O const& opts, wide<T, N> v, wide<S, N> s) noexcept
   requires ppc_abi<abi_t<T, N>>
   {
     if constexpr( sizeof(T) == 8 && !(current_api >= vsx_2_07) )
@@ -29,7 +29,7 @@ EVE_NAMESPACE::_
   }
 
   template<callable_options O, integral_scalar_value T, width_type N, integral_scalar_value S>
-   auto bit_shr_(EVE_REQUIRES(vmx_), O const&, wide<T, N> v, S s) noexcept
+   auto bit_shr_(EVE_REQUIRES(vsx_), O const&, wide<T, N> v, S s) noexcept
     requires ppc_abi<abi_t<T, N>>
   {
     using i_t = wide<as_integer_t<T, unsigned>, N>;

@@ -100,7 +100,7 @@ struct blend_t
 
     if( current_api >= sve ) return logical_simd_value<T> ? 6 : 2;
     if( current_api >= avx512 ) return logical_simd_value<T> ? 6 : 2;
-    if( current_api >= vmx ) return 3;
+    if( current_api >= vsx ) return 3;
 
     const std::ptrdiff_t g_size       = sizeof(element_type_t<T>) * G;
     const std::size_t    reg_size     = sizeof(element_type_t<T>) * T::size();

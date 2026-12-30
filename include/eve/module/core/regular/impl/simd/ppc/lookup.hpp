@@ -15,7 +15,7 @@ EVE_NAMESPACE::_
 {
   template<callable_options O, typename T, typename I, width_type N>
    wide<T, N>
-  lookup_(EVE_REQUIRES(vmx_), O const&, wide<T, N> a, wide<I, N> idx) noexcept
+  lookup_(EVE_REQUIRES(vsx_), O const&, wide<T, N> a, wide<I, N> idx) noexcept
   requires ppc_abi<abi_t<T, N>>
   {
     using type = wide<T, N>;
