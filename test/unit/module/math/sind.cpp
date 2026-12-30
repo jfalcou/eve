@@ -38,12 +38,18 @@ TTS_CASE_WITH("Check behavior of sind on wide",
 
   using eve::deginrad;
   using v_t = eve::element_type_t<T>;
-  auto ref  = [](auto e) -> v_t { return eve::sinpi(double(e / 180.0l)); };
+  auto ref  = [](auto e) -> v_t
+  {
+    int  q;
+    auto r = std::remquo(double(e), 180.0, &q);
+    auto s = eve::sinpi(r / 180.0);
+    return static_cast<v_t>(q % 2 ? -s : s);
+  };
 
   TTS_ULP_EQUAL(sind[eve::quarter_circle](a0), tts::map(ref, a0), 2);
   TTS_ULP_EQUAL(sind(a0), tts::map(ref, a0), 2);
-  TTS_ULP_EQUAL(sind(a1), tts::map(ref, a1), 30);
-  TTS_ULP_EQUAL(sind(a2), tts::map(ref, a2), 1024);
+  TTS_ULP_EQUAL(sind(a1), tts::map(ref, a1), 2);
+  TTS_ULP_EQUAL(sind(a2), tts::map(ref, a2), 2);
 };
 
 TTS_CASE_TPL("Check return types of sind", eve::test::simd::ieee_reals)
