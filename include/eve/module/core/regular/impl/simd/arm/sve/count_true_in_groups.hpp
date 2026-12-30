@@ -43,9 +43,7 @@ EVE_NAMESPACE::_
 
       wide<group_t, N / G> counts = svcnt_x(sve_true<T>(), bit_cast(ones, as<wide<group_t, N / G>> {}));
 
-      std::array<std::ptrdiff_t, N / G> res;
-      for( std::ptrdiff_t i = 0; i != N / G; ++i ) res[i] = counts.get(i);
-      return kumi::to_array(res);
+      return count_true_in_groups_wide_to_array(counts);
     }
   }
 

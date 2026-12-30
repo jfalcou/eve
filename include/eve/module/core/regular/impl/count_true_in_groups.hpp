@@ -47,6 +47,14 @@ EVE_NAMESPACE::_
     return kumi::to_array(res);
   }
 
+  template<typename T, width_type N>
+  auto count_true_in_groups_wide_to_array(wide<T, N> counts) noexcept
+  {
+    std::array<std::ptrdiff_t, N> res;
+    for( std::ptrdiff_t i = 0; i != N; ++i ) res[i] = counts.get(i);
+    return kumi::to_array(res);
+  }
+
   constexpr bool count_true_in_groups_popcount_is_faster() noexcept
   {
     return current_api >= sse4_2 || current_api >= vsx || current_api == simd128;
