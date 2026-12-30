@@ -12,6 +12,7 @@
 #include <eve/detail/abi.hpp>
 #include <eve/config.hpp>
 #include <eve/detail/implementation.hpp>
+#include <eve/detail/meta.hpp>
 #include <eve/detail/function/conditional.hpp>
 #include <eve/memory/aligned_ptr.hpp>
 #include <eve/memory/pointer.hpp>
@@ -246,6 +247,20 @@ EVE_NAMESPACE::_
     }
   };
 
+  template<typename DS> inline constexpr bool any_aligned_ptr_v = false;
+
+  template<template<typename...> class S, typename... Ptrs>
+  inline constexpr bool any_aligned_ptr_v<S<Ptrs...>> = (is_aligned_ptr_v<Ptrs> || ...);
+
+  template<typename Part, typename O, typename C, typename Src, typename Alt>
+  Part load_bundle_part(O const& opts, C mask, Src src, Alt alt) noexcept
+  {
+    // A condition is always present here. Only merge if there are other options to preserve.
+    auto part_opts = options {condition_key = mask.else_(alt)};
+    if constexpr (O::size() == 1) return load.behavior(current_api, part_opts, src, as<Part> {});
+    else                          return load.behavior(current_api, merge_prefer_first(opts, part_opts), src, as<Part> {});
+  }
+
   template<callable_options O, _::data_source DS, typename Wide>
   Wide load_bundle_(O const& opts, DS src, as<Wide>) noexcept
   {
@@ -254,14 +269,37 @@ EVE_NAMESPACE::_
 
     auto loader = load_bundle_parts<O, Wide> {opts};
 
+    // Fields are loaded directly, without going through the load callable, except on RVV, for never_empty loads
+    // from unaligned pointers and for scalar alternatives of mixed bundles, where it generates worse code.
     if constexpr (C::has_alternative)
     {
       auto const& alt = opts[condition_key].alternative;
-      return storage_t {kumi::to_tuple(kumi::map_index(loader, src, alt))};
+
+      constexpr bool mixed_scalar = !simd_value<typename C::alternative_type> && !homogeneous_product_type<storage_t>;
+      if constexpr (current_api >= rvv || mixed_scalar || (is_never_empty<C> && !any_aligned_ptr_v<DS>))
+      {
+        return storage_t {kumi::to_tuple(kumi::map_index(loader, src, alt))};
+      }
+      else
+      {
+        auto mask = opts[condition_key].drop_alternative();
+        return apply<kumi::size_v<storage_t>>([&]<std::size_t... I>(std::integral_constant<std::size_t, I>...) -> Wide
+        {
+          return kumi::make_tuple(
+              load_bundle_part<kumi::element_t<I, storage_t>>(opts, mask, get<I>(src), get<I>(alt))...);
+        });
+      }
+    }
+    else if constexpr (current_api >= rvv)
+    {
+      return storage_t {kumi::to_tuple(kumi::map_index(loader, src))};
     }
     else
     {
-      return storage_t {kumi::to_tuple(kumi::map_index(loader, src))};
+      return apply<kumi::size_v<storage_t>>([&]<std::size_t... I>(std::integral_constant<std::size_t, I>...) -> Wide
+      {
+        return kumi::make_tuple(load.behavior(current_api, opts, get<I>(src), as<kumi::element_t<I, storage_t>> {})...);
+      });
     }
   }
 
