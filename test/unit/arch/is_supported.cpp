@@ -138,6 +138,13 @@ TTS_CASE("Dynamic detections of API - PPC")
 {
   TTS_EXPECT(implies(eve::current_api >= eve::vmx, eve::is_supported(eve::vmx)));
   TTS_EXPECT(implies(eve::current_api >= eve::vsx, eve::is_supported(eve::vsx)));
+  TTS_EXPECT(implies(eve::current_api >= eve::vsx_2_07, eve::is_supported(eve::vsx_2_07)));
+  TTS_EXPECT(implies(eve::current_api >= eve::vsx_3_00, eve::is_supported(eve::vsx_3_00)));
+  TTS_EXPECT(implies(eve::current_api >= eve::vsx_3_01, eve::is_supported(eve::vsx_3_01)));
+
+  TTS_EXPECT(implies(eve::is_supported(eve::vsx_3_01), eve::is_supported(eve::vsx_3_00)));
+  TTS_EXPECT(implies(eve::is_supported(eve::vsx_3_00), eve::is_supported(eve::vsx_2_07)));
+  TTS_EXPECT(implies(eve::is_supported(eve::vsx_2_07), eve::is_supported(eve::vsx_2_06)));
 };
 
 TTS_CASE("Dynamic detections of API - ARM")
