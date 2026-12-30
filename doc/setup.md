@@ -11,30 +11,48 @@ Installation & Quick Start {#setup}
 | clang++        | 16  or above           | 19  or above           |
 | Visual Studio  | 19.44 or above         | 19.44 or above         |
 
-In term of SIMD extension sets, the supports status are as follows:
+# Supported hardware {#supported_hardware}
 
-- Active Support  (ie code is optimized and regularly tested)
+A chip usually supports the same instruction sets as the older chips in its family. However, Intel removed AVX-512 from
+its consumer chips with Alder Lake, in 2021. AMD processors have supported it since Zen 4, in 2022.
 
-  - **Intel**
-    - SSE2, SSSE3, SSE3, SSE4.1, SSE4.2
-    - AVX, AVX2, FMA3
-    - AVX512 in SKylake-AVX512 mode (F, CD, VL, DQ, BW)
-  - **ARM**
-    - NEON A32 (64 & 128 bits)
-    - NEON A64 (64 & 128 bits)
-    - ASIMD
-    - SVE with fixed sizes of 128, 256 and 512 bits registers.
+The code for the following instruction sets is optimized and regularly tested:
 
-- Partial/In-progress support with minimal checks:
-  - **PowerPC**
-    - Altivec for Power7 to 9
-    - VSX for Power9
-  - **WebAssembly**
-    - SIMD128
+| Instruction set             | Oldest chips                               | Example machines and platforms              |
+| --------------------------- | ------------------------------------------ | ------------------------------------------- |
+| **x86** SSE2                | First 64-bit x86 chips (2003)              | Any 64-bit PC                               |
+| **x86** SSE3, SSSE3         | Intel Core 2 (2006)                        | Mac Pro 2006                                |
+| **x86** SSE4.1, SSE4.2      | Intel Core i7 "Nehalem" (2008)             | Mac Pro 2009                                |
+| **x86** AVX                 | Intel Core 2nd gen "Sandy Bridge" (2011)   | MacBook Pro 2011                            |
+| **x86** AVX2, FMA3          | Intel Core 4th gen "Haswell" (2013)        | MacBook Air 2013, any AMD Ryzen PC          |
+| **x86** AVX-512             | Intel "Skylake-X" (2017), AMD Zen 4 (2022) | Xeon Scalable servers, Ryzen 7000 PCs       |
+| **ARM** 32-bit NEON         | Cortex-A7, Cortex-A15                      | Raspberry Pi 2                              |
+| **ARM** 64-bit NEON (ASIMD) | Cortex-A53, Apple A7 (2013)                | Raspberry Pi 3, iPhone 5s, any M-series Mac |
+| **ARM** SVE, 512 bits       | Fujitsu A64FX                              | Fugaku supercomputer                        |
+| **ARM** SVE, 256 bits       | Neoverse V1                                | AWS Graviton3 instances                     |
+| **ARM** SVE2, 128 bits      | Cortex-X2, Neoverse N2                     | AWS Graviton4 instances, NVIDIA Grace       |
 
-- No Support
-  - We **do not support** ARM SVE with dynamic size.
-  - We **do not support** GPGPU, this is the job for another tool.
+Support for the following instruction sets is partial or in progress, with fewer tests and optimizations:
+
+| Instruction set              | Oldest chips         | Example machines and platforms        |
+| ---------------------------- | -------------------- | ------------------------------------- |
+| **PowerPC** VSX, ISA 2.06    | IBM POWER7 (2010)    | IBM Power 750, as used by Watson      |
+| **PowerPC** VSX, ISA 2.07    | IBM POWER8 (2014)    | IBM Power S822LC                      |
+| **PowerPC** VSX, ISA 3.0     | IBM POWER9 (2017)    | Summit supercomputer, Raptor Talos II |
+| **PowerPC** VSX, ISA 3.1     | IBM POWER10 (2021)   | IBM Power E1080                       |
+| **RISC-V** RVV 1.0, 128 bits | Kendryte K230 (2023) | CanMV-K230 board                      |
+| **RISC-V** RVV 1.0, 256 bits | SpacemiT K1 (2024)   | Banana Pi BPI-F3                      |
+| **WebAssembly** SIMD128      | -                    | Chrome 91, Firefox 89, Safari 16.4    |
+
+**EVE** has additional requirements for some instruction sets:
+
+- On AVX-512, **EVE** requires the F, CD, VL, DQ, and BW subsets.
+- 32-bit NEON is tested with VFPv4 only, which the Cortex-A8 and the Cortex-A9 do not have.
+- On SVE and RVV, **EVE** requires a register size fixed at compile time, with an option such as
+  `-msve-vector-bits=256` or `-mrvv-vector-bits=256`.
+
+**EVE** emulates SIMD on PowerPC chips with AltiVec but no VSX, like the G4 and G5. It supports neither ARM SVE with a
+dynamic size nor GPGPU.
 
 # Retrieving the source
 
