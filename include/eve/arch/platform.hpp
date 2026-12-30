@@ -33,12 +33,13 @@ EVE_PLATFORM_NAMESPACE
 #endif
 
   //! @brief Indicates if current platform supports simd operations
-  //! If this value evaluates to `false`, implementation of functions will emulate simd operations using arrays.    
-  //! By default, it evaluates to `true`. This can be changed by using `-DEVE_NO_SIMD`.
-# if defined(EVE_NO_SIMD)
-  inline constexpr bool supports_simd = false;
-# else
+  //! If this value evaluates to `false`, implementation of functions will emulate simd operations using arrays.
+  //! It evaluates to `true` when **EVE** supports the instruction set selected by the compiler options.
+  //! This can be changed by using `-DEVE_NO_SIMD`.
+#if defined(EVE_SUPPORTS_NATIVE_SIMD)
   inline constexpr bool supports_simd = true;
+#else
+  inline constexpr bool supports_simd = false;
 #endif
 
   inline constexpr std::ptrdiff_t min_page_size =
