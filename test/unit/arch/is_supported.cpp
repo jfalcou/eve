@@ -62,22 +62,13 @@ TTS_CASE("Static detections of API - x86 - AVX512 extensions")
 
 TTS_CASE("Static detections of API - PPC")
 {
-  TTS_CONSTEXPR_EXPECT(implies(eve::current_api >= eve::vmx_3_01, eve::current_api >= eve::vmx_3_00));
-  TTS_CONSTEXPR_EXPECT(implies(eve::current_api >= eve::vmx_3_00, eve::current_api >= eve::vmx_2_07));
-  TTS_CONSTEXPR_EXPECT(implies(eve::current_api >= eve::vmx_2_07, eve::current_api >= eve::vmx_2_06));
-  TTS_CONSTEXPR_EXPECT(implies(eve::current_api >= eve::vmx_2_06, eve::current_api >= eve::vmx_2_05));
-  TTS_CONSTEXPR_EXPECT(implies(eve::current_api >= eve::vmx_2_05, eve::current_api >= eve::vmx_2_03));
-  TTS_CONSTEXPR_EXPECT(implies(eve::current_api >= eve::vmx_2_03, eve::current_api >= eve::vmx     ));
-
   TTS_CONSTEXPR_EXPECT(implies(eve::current_api >= eve::vsx_3_01, eve::current_api >= eve::vsx_3_00));
   TTS_CONSTEXPR_EXPECT(implies(eve::current_api >= eve::vsx_3_00, eve::current_api >= eve::vsx_2_07));
   TTS_CONSTEXPR_EXPECT(implies(eve::current_api >= eve::vsx_2_07, eve::current_api >= eve::vsx_2_06));
   TTS_CONSTEXPR_EXPECT(implies(eve::current_api >= eve::vsx_2_06, eve::current_api >= eve::vsx     ));
-
-  TTS_CONSTEXPR_EXPECT(implies(eve::current_api >= eve::vsx, eve::current_api >= eve::vmx));
+  TTS_CONSTEXPR_EXPECT(implies(eve::current_api >= eve::vsx     , eve::current_api >= eve::vsx_2_06));
 
 #if !defined(SPY_ARCH_IS_PPC)
-  TTS_CONSTEXPR_EXPECT_NOT(eve::current_api >= eve::vmx);
   TTS_CONSTEXPR_EXPECT_NOT(eve::current_api >= eve::vsx);
 #endif
 };
@@ -136,7 +127,6 @@ TTS_CASE("Dynamic detections of API - X86")
 
 TTS_CASE("Dynamic detections of API - PPC")
 {
-  TTS_EXPECT(implies(eve::current_api >= eve::vmx, eve::is_supported(eve::vmx)));
   TTS_EXPECT(implies(eve::current_api >= eve::vsx, eve::is_supported(eve::vsx)));
   TTS_EXPECT(implies(eve::current_api >= eve::vsx_2_07, eve::is_supported(eve::vsx_2_07)));
   TTS_EXPECT(implies(eve::current_api >= eve::vsx_3_00, eve::is_supported(eve::vsx_3_00)));

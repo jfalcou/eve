@@ -40,7 +40,7 @@ TTS_CASE_TPL( "Check that wide<T,N> does not satisfy native_simd_for_abi with ot
   TTS_EXPECT_NOT((eve::native_simd_for_abi<logical<wide<T>> , eve::arm_64_ , eve::arm_128_> ));
   TTS_EXPECT_NOT((eve::native_simd_for_abi<logical<wide<T>> , eve::ppc_> ));
 };
-#elif defined(SPY_SIMD_IS_PPC)
+#elif defined(SPY_SIMD_IS_PPC_VSX)
 TTS_CASE_TPL( "Check that wide<T,N,ppc*> satisfies native_simd_for_abi with any PPC ABI"
             , ::tts::arithmetic_types
             )

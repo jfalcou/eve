@@ -62,11 +62,8 @@ TTS_CASE("register_count has the target architecture's vector and predicate regi
 #elif defined(SPY_ARCH_IS_ARM)
     TTS_CONSTEXPR_EQUAL(eve::register_count::simd, std::size_t{16});
     TTS_CONSTEXPR_EQUAL(eve::register_count::predicate, std::size_t{0});
-#elif defined(SPY_SIMD_IS_PPC_VSX)
-    TTS_CONSTEXPR_EQUAL(eve::register_count::simd, std::size_t{64});
-    TTS_CONSTEXPR_EQUAL(eve::register_count::predicate, std::size_t{0});
 #elif defined(SPY_ARCH_IS_PPC)
-    TTS_CONSTEXPR_EQUAL(eve::register_count::simd, std::size_t{32});
+    TTS_CONSTEXPR_EQUAL(eve::register_count::simd, std::size_t{64});
     TTS_CONSTEXPR_EQUAL(eve::register_count::predicate, std::size_t{0});
 #elif defined(SPY_ARCH_IS_RISCV)
     TTS_CONSTEXPR_EQUAL(eve::register_count::simd, std::size_t{32});

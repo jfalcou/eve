@@ -17,26 +17,19 @@
 EVE_NAMESPACE::_
 {
   template<typename T, width_type N, simd_compatible_ptr<wide<T, N>> Ptr>
-   wide<T, N> load_plain(vmx_, Ptr ptr, as<wide<T, N>>) noexcept
+   wide<T, N> load_plain(vsx_, Ptr ptr, as<wide<T, N>>) noexcept
     requires ppc_abi<abi_t<T, N>>
   {
     if constexpr( N * sizeof(T) >= ppc_::bytes )
     {
-      if constexpr( current_api >= eve::vsx )
+      if constexpr( std::is_integral_v<T> )
       {
-        if constexpr( std::is_integral_v<T> )
-        {
-          using type = typename wide<T, N>::storage_type*;
-          return vec_vsx_ld(0, type(ptr));
-        }
-        else
-        {
-          return vec_vsx_ld(0, ptr);
-        }
+        using type = typename wide<T, N>::storage_type*;
+        return vec_vsx_ld(0, type(ptr));
       }
-      else if constexpr( current_api >= eve::vmx )
+      else
       {
-        return vec_perm(vec_ld(0, ptr), vec_ld(16, ptr), vec_lvsl(0, ptr));
+        return vec_vsx_ld(0, ptr);
       }
     }
     else
@@ -48,30 +41,19 @@ EVE_NAMESPACE::_
   }
 
   template<typename T, typename U, width_type N, std::ptrdiff_t Lanes>
-   wide<T, N> load_plain(vmx_, aligned_ptr<U, Lanes> ptr, as<wide<T, N>> tgt) noexcept
+   wide<T, N> load_plain(vsx_, aligned_ptr<U, Lanes> ptr, as<wide<T, N>>) noexcept
     requires ppc_abi<abi_t<T, N>> && simd_compatible_ptr<aligned_ptr<U, Lanes>, wide<T, N>>
   {
     if constexpr( N * sizeof(T) >= ppc_::bytes )
     {
-      if constexpr( current_api >= eve::vsx )
+      if constexpr( std::is_integral_v<T> )
       {
-        if constexpr( std::is_integral_v<T> )
-        {
-          using type = typename wide<T, N>::storage_type *;
-          return vec_vsx_ld(0, type(ptr.get()));
-        }
-        else
-        {
-          return vec_vsx_ld(0, ptr.get());
-        }
+        using type = typename wide<T, N>::storage_type *;
+        return vec_vsx_ld(0, type(ptr.get()));
       }
-      else if constexpr( current_api >= eve::vmx )
+      else
       {
-        if constexpr( sizeof(T) <= 8 )
-        {
-          if constexpr( aligned_ptr<T, Lanes>::alignment() >= 16 ) return vec_ld(0, ptr.get());
-          else                                                     return load_plain(current_api, ptr.get(), tgt);
-        }
+        return vec_vsx_ld(0, ptr.get());
       }
     }
     else

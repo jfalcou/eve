@@ -35,19 +35,10 @@ EVE_NAMESPACE
                                   &&  __builtin_cpu_supports( "arch_2_07" ) != 0;
       return detected;
     }
-    else if constexpr( API::version >= spy::vsx_ )
-    {
-      static const bool detected = (__builtin_cpu_supports( "vsx" ) != 0);
-      return detected;
-    }
-    else if constexpr( API::version >= spy::vmx_ )
-    {
-      static const bool detected = (__builtin_cpu_supports( "altivec" ) != 0);
-      return detected;
-    }
     else
     {
-      return false;
+      static const bool detected = __builtin_cpu_supports( "vsx" ) != 0;
+      return detected;
     }
     #else
       return false;
