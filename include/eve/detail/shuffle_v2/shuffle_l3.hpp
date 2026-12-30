@@ -41,6 +41,10 @@ EVE_CALLABLE_API(shuffle_l3_, shuffle_l3)
 #  include <eve/detail/shuffle_v2/simd/ppc/shuffle_l3.hpp>
 #endif
 
+#if defined(EVE_INCLUDE_RISCV_HEADER)
+#  include <eve/detail/shuffle_v2/simd/riscv/shuffle_l3.hpp>
+#endif
+
 #if defined(EVE_INCLUDE_WASM_HEADER)
 #  include <eve/detail/shuffle_v2/simd/wasm/shuffle_l3.hpp>
 #endif
