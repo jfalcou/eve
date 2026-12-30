@@ -98,6 +98,7 @@ TTS_CASE_WITH("Check behavior of div on wide",
     TTS_EXPECT(eve::all((div[lower](a0, a1) <= ref) || eve::is_not_finite(ref)));
     TTS_EXPECT(eve::all((div[strict][upper](a0, a1) >= ref) || eve::is_not_finite(ref)));
     TTS_EXPECT(eve::all((div[strict][lower](a0, a1) <= ref) || eve::is_not_finite(ref)));
+    TTS_IEEE_EQUAL(div[upper](T(1), T(3)), eve::next(div[lower](T(1), T(3))));
   }
 };
 
