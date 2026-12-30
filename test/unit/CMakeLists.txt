@@ -56,6 +56,7 @@ set(abi_independent_link unit.config.abi_independent_link.exe)
 add_executable( ${abi_independent_link}
                 ${unit_root}/config/abi_independent/scalar.cpp
                 ${unit_root}/config/abi_independent/native.cpp
+                ${unit_root}/config/abi_independent/wide_header.cpp
               )
 set_source_files_properties ( ${unit_root}/config/abi_independent/scalar.cpp
                               PROPERTIES COMPILE_DEFINITIONS EVE_NO_SIMD
