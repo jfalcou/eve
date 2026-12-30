@@ -11,6 +11,7 @@
 #include <eve/traits/overload.hpp>
 #include <eve/module/core/decorator/core.hpp>
 #include <eve/module/core.hpp>
+#include <iostream>
 
 EVE_NAMESPACE
 {
@@ -137,7 +138,8 @@ EVE_NAMESPACE
         else
         {
           auto expo = [&](auto x){return if_else(is_nan(x), zero, exponent(r_t(x))); };
-          auto e  = -max(expo(r0), expo(r1), expo(rs)...);
+          auto e  = max(expo(r0), expo(r1), expo(rs)...);
+          e  = -eve::if_else(e <=  eve::minexponent(eve::as<r_t>()), eve::minexponent(eve::as<r_t>()), e);
           auto s2 = sum_of_squares[o](ldexp[o](r_t(r0), e), ldexp[o](r_t(r1), e), ldexp[o](r_t(rs), e)...);
           return ldexp[o](sqrt(s2), -e);
         }

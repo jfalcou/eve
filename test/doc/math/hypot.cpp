@@ -62,4 +62,41 @@ int main()
   std::cout << "-> hypot[pedantic](n, n)           = " << eve::hypot[eve::pedantic](n, n)<< "\n";
   std::cout << "-> hypot[pedantic](i, n)           = " << eve::hypot[eve::pedantic](n, n)<< "\n";
   std::cout << "-> hypot[pedantic](n, i)           = " << eve::hypot[eve::pedantic](n, n)<< "\n";
+
+  {
+    double a = 4*eve::mindenormal(eve::as<double>());
+    std::cout  << "a " << a << "\n";
+    std::cout  << "eve::hypot[eve::pedantic](a, a) "<< eve::hypot[eve::pedantic](a, a)<< "\n";
+    std::cout  << "eve::hypot               (a, a) "<< eve::hypot               (a, a)<< "\n";
+    float f = 4*eve::mindenormal(eve::as<float>());
+    std::cout  << "f " << f << "\n";
+    std::cout  << "eve::hypot[eve::pedantic](f, f) "<< eve::hypot[eve::pedantic](f, f)<< "\n";
+    std::cout  << "eve::hypot               (f, f) "<< eve::hypot               (f, f)<< "\n";
+  }
+  
+  {
+    double a = eve::smallestposval(eve::as<double>())/4;
+    std::cout  << "a " << a << "\n";
+    std::cout  << "eve::hypot[eve::pedantic](a, a) "<< eve::hypot[eve::pedantic](a, a)<< "\n";
+    std::cout  << "eve::hypot               (a, a) "<< eve::hypot               (a, a)<< "\n";
+    std::cout  << "eve::hypot[eve::raw]     (a, a) "<< eve::hypot[eve::raw]     (a, a)<< "\n";
+    float f = eve::smallestposval(eve::as<float>())/4;
+    std::cout  << "f " << f << "\n";
+    std::cout  << "eve::hypot[eve::pedantic](f, f) "<< eve::hypot[eve::pedantic](f, f)<< "\n";
+    std::cout  << "eve::hypot               (f, f) "<< eve::hypot               (f, f)<< "\n";
+    std::cout  << "eve::hypot[eve::raw]     (f, f) "<< eve::hypot[eve::raw]     (f, f)<< "\n";
+  }
+  {
+    double a = eve::smallestposval(eve::as<double>());
+    std::cout  << "a " << a << "\n";
+    std::cout  << "eve::hypot[eve::pedantic](a, a) "<< eve::hypot[eve::pedantic](a, a)<< "\n";
+    std::cout  << "eve::hypot               (a, a) "<< eve::hypot               (a, a)<< "\n";
+    std::cout  << "eve::hypot[eve::raw]     (a, a) "<< eve::hypot[eve::raw]     (a, a)<< "\n";
+    float f = eve::smallestposval(eve::as<float>());
+    std::cout  << "f " << f << "\n";
+    std::cout  << "eve::hypot[eve::pedantic](f, f) "<< eve::hypot[eve::pedantic](f, f)<< "\n";
+    std::cout  << "eve::hypot               (f, f) "<< eve::hypot               (f, f)<< "\n";
+    std::cout  << "eve::hypot[eve::raw]     (f, f) "<< eve::hypot[eve::raw]     (f, f)<< "\n";
+  }
+  
 }
