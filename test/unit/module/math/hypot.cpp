@@ -173,15 +173,50 @@ TTS_CASE_WITH("Check corner-cases behavior of eve::hypot variants on wide",
   TTS_IEEE_EQUAL(eve::hypot[eve::pedantic](cases.nan, cases.zero), cases.nan);
   TTS_IEEE_EQUAL(eve::hypot[eve::pedantic](cases.zero,cases.nan ), cases.nan);
 
-  TTS_ULP_EQUAL(eve::hypot[eve::pedantic](cases.smallestposval/4, cases.smallestposval/4),
-                cases.smallestposval*eve::sqrt_2(eve::as<T>())/4, 1)<< cases.smallestposval<< '\n';
-  TTS_ULP_EQUAL(eve::hypot(cases.smallestposval/2, cases.smallestposval/2),
-                cases.smallestposval*eve::sqrt_2(eve::as<T>())/2, 1)<< cases.smallestposval<< '\n';
-  TTS_ULP_EQUAL(eve::hypot(cases.mindenormal, cases.mindenormal),
-                cases.mindenormal*eve::sqrt_2(eve::as<T>()), 1)<< cases.mindenormal<< '\n';
-  TTS_ULP_EQUAL(eve::hypot(cases.mindenormal, cases.mindenormal),
-                cases.zero, 1)<< cases.smallestposval<< '\n';
+  if constexpr( eve::platform::supports_denormals )
+  {
+    TTS_ULP_EQUAL(eve::hypot[eve::pedantic](cases.smallestposval/4, cases.smallestposval/4),
+                  cases.smallestposval*eve::sqrt_2(eve::as<T>())/4, 1)<< cases.smallestposval<< '\n';
+    TTS_ULP_EQUAL(eve::hypot(cases.smallestposval/4, cases.smallestposval/4),
+                  cases.smallestposval*eve::sqrt_2(eve::as<T>())/4, 1)<< cases.smallestposval<< '\n';
+    TTS_ULP_EQUAL(eve::hypot(cases.smallestposval/2, cases.smallestposval/2),
+                  cases.smallestposval*eve::sqrt_2(eve::as<T>())/2, 1)<< cases.smallestposval<< '\n';
+    TTS_EQUAL(eve::hypot[eve::pedantic](cases.mindenormal, cases.mindenormal), cases.mindenormal);
+    TTS_EQUAL(eve::hypot(cases.mindenormal, cases.mindenormal), cases.mindenormal);
+
+    using v_t = eve::element_type_t<T>;
+    auto std_hypot = [](auto e, auto f) -> v_t { return std::hypot(e, f); };
+
+    T x0 = cases.smallestposval*T(-0.375);
+    T y0 = cases.smallestposval/32;
+    TTS_ULP_EQUAL(eve::hypot(x0, y0), tts::map(std_hypot, x0, y0), 1);
+    TTS_ULP_EQUAL(eve::hypot[eve::pedantic](x0, y0), tts::map(std_hypot, x0, y0), 1);
+
+    T x1 = cases.smallestposval/128;
+    T y1 = cases.smallestposval/256;
+    TTS_ULP_EQUAL(eve::hypot(x1, y1), tts::map(std_hypot, x1, y1), 1);
+    TTS_ULP_EQUAL(eve::hypot[eve::pedantic](x1, y1), tts::map(std_hypot, x1, y1), 1);
+  }
 #endif
+};
+
+TTS_CASE_TPL("Check hypot on subnormal scalars", eve::test::scalar::ieee_reals)
+<typename T>(tts::type<T>)
+{
+  if constexpr( eve::platform::supports_denormals )
+  {
+    T s  = eve::smallestposval(eve::as<T>{});
+    T x0 = s*T(-0.375);
+    T y0 = s/32;
+    T x1 = s/128;
+    T y1 = s/256;
+
+    TTS_ULP_EQUAL(eve::hypot(x0, y0), std::hypot(x0, y0), 1);
+    TTS_ULP_EQUAL(eve::hypot[eve::pedantic](x0, y0), std::hypot(x0, y0), 1);
+    TTS_ULP_EQUAL(eve::hypot(x1, y1), std::hypot(x1, y1), 1);
+    TTS_ULP_EQUAL(eve::hypot[eve::pedantic](x1, y1), std::hypot(x1, y1), 1);
+  }
+  else { TTS_PASS("The target does not support subnormals."); }
 };
 
 
