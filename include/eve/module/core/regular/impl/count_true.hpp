@@ -12,6 +12,7 @@
 #include <eve/detail/implementation.hpp>
 #include <eve/module/core/constant/true.hpp>
 #include <eve/module/core/regular/popcount.hpp>
+#include <eve/module/core/regular/logical_and.hpp>
 #include <eve/types/top_bits.hpp>
 
 EVE_NAMESPACE::_
@@ -66,6 +67,12 @@ EVE_NAMESPACE::_
       }
 
       return count;
+    }
+    else if constexpr (aggregated_abi<T> && (!C::is_complete || !C::is_inverted)) return count_true(v && cx.mask(as(v)));
+    else if constexpr (aggregated_abi<T>)
+    {
+      auto [l, h] = v.slice();
+      return count_true(l) + count_true(h);
     }
     else if constexpr (relative_nonignore) return count_true(top_bits{v, cx});
     else                                   return count_true[cx](eve::top_bits{v});
