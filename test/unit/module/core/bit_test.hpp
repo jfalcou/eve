@@ -294,6 +294,14 @@ void bit_test_simd(F fn, TruthFn truthFn, T a, T b, T c)
   }
 }
 
+#ifdef SPY_SIMD_IS_RISCV_FIXED_RVV
+template<typename T>
+using rvv_scalar_filter = eve::test::wides<tts::types<T>>::template rvv_pred<eve::as_wide_t<T>>;
+using bit_test_scalar_types = tts::filter<rvv_scalar_filter, eve::test::scalar::all_types_wf16>::types_list;
+#else
+using bit_test_scalar_types = eve::test::scalar::all_types_wf16;
+#endif
+
 template<typename T, std::size_t N, typename F, typename TruthFn>
 void bit_test_scalars(F fn, TruthFn truthFn)
 {
