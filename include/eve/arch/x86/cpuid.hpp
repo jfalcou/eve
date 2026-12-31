@@ -10,7 +10,7 @@
 #include <eve/config.hpp>
 
 
-#if defined(SPY_ARCH_IS_AMD64)
+#if defined(SPY_ARCH_IS_X86) || defined(SPY_ARCH_IS_AMD64)
 #  if __has_include(<cpuid.h>)
 #    include <cpuid.h>
 #    define EVE_HAS_CPUID
@@ -21,7 +21,6 @@
 #  endif
 
 #include <bitset>
-#include <vector>
 #include <array>
 
 namespace

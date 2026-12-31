@@ -290,7 +290,7 @@ TTS_CASE_TPL("width/type manipulation", algo_test::selected_types)
   }
 
   {
-    using width_n = eve::lanes_t<eve::_::cache_line_width<e_t>>;
+    using width_n = eve::lanes_t<eve::platform::cache_line_size / sizeof(e_t)>;
     auto processed = eve::algo::preprocess_range(
     eve::algo::traits(eve::algo::force_width<width_n{}()>), v);
 
