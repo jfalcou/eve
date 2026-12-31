@@ -68,10 +68,10 @@ EVE_NAMESPACE::_
     }
   }
 
-  template<std::ptrdiff_t G, simd_value T, std::same_as<T>... Ts>
+  template<std::ptrdiff_t G, simd_value T, std::same_as<T>... Ts, callable_options O>
   
   kumi::tuple<T, Ts...>
-  deinterleave_groups_(EVE_SUPPORTS(cpu_), eve::lanes_t<G> g, T v0, Ts... vs) noexcept
+  deinterleave_groups_(EVE_REQUIRES(cpu_), O const&, eve::lanes_t<G> g, T v0, Ts... vs) noexcept
     requires ( T::size() >= G)
   {
     auto const values = kumi::make_tuple(v0,vs...);

@@ -24,9 +24,9 @@ try_each_group_position_aggregation(T x, eve::lanes_t<G> g) noexcept
   return kumi::cat(lh, hl);
 }
 
-template<simd_value T, std::ptrdiff_t G>
+template<simd_value T, std::ptrdiff_t G, callable_options O>
  auto
-try_each_group_position_(EVE_SUPPORTS(cpu_), T x, eve::lanes_t<G> g) noexcept
+try_each_group_position_(EVE_REQUIRES(cpu_), O const&, T x, eve::lanes_t<G> g) noexcept
 {
        if constexpr( T::size() == G ) { return kumi::tuple<T> {x}; }
   else if constexpr( logical_value<T> && T::abi_type::is_wide_logical )

@@ -7,6 +7,7 @@
 #include "test.hpp"
 
 #include <eve/module/core.hpp>
+#include <eve/detail/traits.hpp>
 //==================================================================================================
 // Types tests
 //==================================================================================================
@@ -17,8 +18,8 @@ TTS_CASE_TPL("Check return types of lohi", eve::test::simd::integers)
   using sui_t  = eve::as_integer_t<elt_t, unsigned>;
   using sdui_t = eve::downgrade_t<sui_t>;
   using v_t    = eve::as_wide_as_t<sdui_t,T>;
-  using vt_t   = eve::result_t<eve::zip,v_t,v_t>;
-  using t_t    = eve::result_t<eve::zip,sdui_t,sdui_t>;
+  using vt_t   = eve::_::callable_result_t<decltype(eve::zip),v_t,v_t>;
+  using t_t    = eve::_::callable_result_t<decltype(eve::zip),sdui_t,sdui_t>;
 
   TTS_EXPR_IS(eve::lohi(T{})    , vt_t);
   TTS_EXPR_IS(eve::lohi(elt_t{}), t_t);

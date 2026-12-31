@@ -30,9 +30,9 @@ shuffle_l6_l7_blend_nonwide_logicals(P, lanes_t<G>, T x, T y)
 }
 
 // common non wide logical thinking
-template<typename P, logical_simd_value T, std::ptrdiff_t G>
+template<typename P, logical_simd_value T, std::ptrdiff_t G, callable_options O>
  auto
-shuffle_l6_l7_(EVE_SUPPORTS(cpu_), P p, lanes_t<G> g, T x, T y)
+shuffle_l6_l7_(EVE_REQUIRES(cpu_), O const&, P p, lanes_t<G> g, T x, T y)
 {
   if constexpr( auto r = shuffle_l6_l7_blend_nonwide_logicals(p, g, x, y);
                 matched_shuffle<decltype(get<0>(r))> )

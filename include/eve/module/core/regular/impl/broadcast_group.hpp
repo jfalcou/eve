@@ -8,6 +8,7 @@
 #pragma once
 
 #include <eve/arch/abi.hpp>
+#include <eve/traits/as_integer.hpp>
 #include <eve/module/core/regular/broadcast.hpp>
 #include <eve/module/core/regular/min.hpp>
 #include <eve/utility/pattern.hpp>
@@ -55,10 +56,10 @@ inline constexpr auto is_broadcast_group = []()
   else return std::optional<int> {};
 }();
 
-template<simd_value Wide, std::ptrdiff_t Group, std::ptrdiff_t Index, std::ptrdiff_t Width>
+template<simd_value Wide, std::ptrdiff_t Group, std::ptrdiff_t Index, std::ptrdiff_t Width, callable_options O>
 requires((Group > 0) && (Group <= std::min(width_v<Wide>, Width)) && (Index >= 0)
          && (Index < width_v<Wide> / Group)) 
-    auto broadcast_group_(EVE_SUPPORTS(cpu_),
+    auto broadcast_group_(EVE_REQUIRES(cpu_), O const&,
                           Wide           w,
                           lanes_t<Group>   g,
                           index_t<Index> i,
@@ -106,10 +107,10 @@ requires((Group > 0) && (Group <= std::min(width_v<Wide>, Width)) && (Index >= 0
   }
 }
 
-template<simd_value Wide, std::ptrdiff_t Group, std::ptrdiff_t Index, std::ptrdiff_t Width>
+template<simd_value Wide, std::ptrdiff_t Group, std::ptrdiff_t Index, std::ptrdiff_t Width, callable_options O>
 requires((Group > 0) && (Group <= std::min(width_v<Wide>, Width)) && (Index >= 0)
          && (Index < width_v<Wide> / Group)) 
-    auto broadcast_group_(EVE_SUPPORTS(cpu_),
+    auto broadcast_group_(EVE_REQUIRES(cpu_), O const&,
                           logical<Wide>  w,
                           lanes_t<Group>   g,
                           index_t<Index> i,
@@ -130,10 +131,10 @@ requires((Group > 0) && (Group <= std::min(width_v<Wide>, Width)) && (Index >= 0
   }
 }
 
-template<simd_value Wide, std::ptrdiff_t Group, std::ptrdiff_t Index>
+template<simd_value Wide, std::ptrdiff_t Group, std::ptrdiff_t Index, callable_options O>
 requires((Group > 0) && (Group <= width_v<Wide>)&&(Index >= 0)
          && (Index < width_v<Wide> / Group)) 
-    auto broadcast_group_(EVE_SUPPORTS(cpu_), Wide w, lanes_t<Group> g, index_t<Index> i)
+    auto broadcast_group_(EVE_REQUIRES(cpu_), O const&, Wide w, lanes_t<Group> g, index_t<Index> i)
 {
   return broadcast_group(w, g, i, width_t<Wide> {});
 }

@@ -22,15 +22,15 @@ EVE_NAMESPACE::_
     return builtin_shufflevector<lifted>(x.storage(), y.storage());
   }
 
-  template<typename P, arithmetic_scalar_value T, width_type N, std::ptrdiff_t G>
-  auto shuffle_l2_(EVE_SUPPORTS(simd128_), P p, lanes_t<G> g, wide<T, N> x)
+  template<typename P, arithmetic_scalar_value T, width_type N, std::ptrdiff_t G, callable_options O>
+  auto shuffle_l2_(EVE_REQUIRES(simd128_), O const&, P p, lanes_t<G> g, wide<T, N> x)
   {
     if constexpr( !P::has_zeroes ) return wasm_shuffle<P::idxs, G>(x, x);
     else                           return shuffle_l2_element_bit_shift(p, g, x);
   }
 
-  template<typename P, arithmetic_scalar_value T, width_type N, std::ptrdiff_t G>
-  auto shuffle_l2_(EVE_SUPPORTS(simd128_), P, lanes_t<G>, wide<T, N> x, wide<T, N> y)
+  template<typename P, arithmetic_scalar_value T, width_type N, std::ptrdiff_t G, callable_options O>
+  auto shuffle_l2_(EVE_REQUIRES(simd128_), O const&, P, lanes_t<G>, wide<T, N> x, wide<T, N> y)
   {
     if constexpr( !P::has_zeroes ) return wasm_shuffle<P::idxs, G>(x, y);
     else                           return no_matching_shuffle_t {};

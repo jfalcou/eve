@@ -8,7 +8,8 @@
 #pragma once
 
 #include <eve/arch.hpp>
-#include <eve/detail/overload.hpp>
+#include <eve/concept/vectorized.hpp>
+#include <eve/utility/overload.hpp>
 #include <eve/utility/pattern.hpp>
 
 EVE_NAMESPACE
@@ -30,7 +31,27 @@ EVE_NAMESPACE
 //! 0123 4567, group_size = 2  ==> 01452367
 //! @}
 //================================================================================================
-EVE_MAKE_CALLABLE(deinterleave_groups_shuffle_, deinterleave_groups_shuffle);
+template<typename Options>
+struct deinterleave_groups_shuffle_t : callable<deinterleave_groups_shuffle_t, Options>
+{
+  template<typename T, width_type N, std::ptrdiff_t G>
+  EVE_ABI constexpr wide<T, N> operator()(wide<T, N> v, lanes_t<G>) const
+  requires(G <= N)
+  {
+    return EVE_DISPATCH_CALL(v, lanes<G>);
+  }
+
+  template<typename T, width_type N, std::ptrdiff_t G>
+  EVE_ABI constexpr wide<T, N * 2> operator()(wide<T, N> v0, wide<T, N> v1, lanes_t<G>) const
+  requires(G <= N * 2)
+  {
+    return EVE_DISPATCH_CALL(v0, v1, lanes<G>);
+  }
+
+  EVE_CALLABLE_OBJECT(deinterleave_groups_shuffle_t, deinterleave_groups_shuffle_);
+};
+
+inline constexpr auto deinterleave_groups_shuffle = functor<deinterleave_groups_shuffle_t>;
 
 template<std::ptrdiff_t G, width_type N>
 requires(G <= N) inline constexpr auto deinterleave_groups_shuffle_pattern = fix_pattern<N>(

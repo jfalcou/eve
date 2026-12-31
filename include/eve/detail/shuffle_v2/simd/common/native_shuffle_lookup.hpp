@@ -17,9 +17,9 @@
 EVE_NAMESPACE::_
 {
 
-template<typename T, std::ptrdiff_t G, std::ptrdiff_t... I>
+template<typename T, std::ptrdiff_t G, std::ptrdiff_t... I, callable_options O>
  auto
-native_shuffle_lookup_(EVE_SUPPORTS(cpu_), pattern_t<I...>, lanes_t<G> g, T x, auto... xs)
+native_shuffle_lookup_(EVE_REQUIRES(cpu_), O const&, pattern_t<I...>, lanes_t<G> g, T x, auto... xs)
 {
   constexpr auto p = expanded_pattern<T, G, I...>;
 

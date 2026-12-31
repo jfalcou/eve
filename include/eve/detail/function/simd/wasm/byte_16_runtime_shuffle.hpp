@@ -9,8 +9,8 @@
 
 EVE_NAMESPACE::_
 {
-  template<width_type N>
-  wide<std::uint8_t, N> byte_16_runtime_shuffle_(EVE_SUPPORTS(simd128_),
+  template<width_type N, callable_options O>
+  wide<std::uint8_t, N> byte_16_runtime_shuffle_(EVE_REQUIRES(simd128_), O const&,
                                                  wide<std::uint8_t, N> what,
                                                  wide<std::uint8_t, N> pattern) noexcept
     requires (N <= 16)
