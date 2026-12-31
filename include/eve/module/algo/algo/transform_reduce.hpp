@@ -59,7 +59,7 @@ template<typename TraitsSupport> struct transform_reduce_ : TraitsSupport
     template<typename I, std::size_t size>
     EVE_ABI bool unrolled_step(std::array<I, size> arr)
     {
-      eve::_::for_<0, 1, size>([&](auto idx) { step(arr[idx()], ignore_none, idx); });
+      eve::_::unroll<size>([&](auto idx){ step(arr[idx], ignore_none, idx); });
       return false;
     }
 

@@ -29,25 +29,26 @@ TTS_CASE_WITH( "Check behavior of slide_right swizzle"
         )
 <typename T, typename L>(T simd, L logicals)
 {
-  eve::_::for_<0,1,T::size()>
+  eve::_::unroll<T::size()>
   ( [&]<typename Shift>(Shift)
   {
+    constexpr auto shift = static_cast<std::ptrdiff_t>(Shift::value);
     T ref = [=](auto i, auto)
             {
-              return (i < Shift::value) ? 0 : simd.get(i-Shift::value);
+              return (i < shift) ? 0 : simd.get(i - shift);
             };
 
     L lref  = [=](auto i, auto)
               {
                 using l_t = typename L::value_type;
-                return l_t{ i >= Shift::value};
+                return l_t{ i >= shift};
               };
 
-    TTS_EQUAL(eve::slide_right(simd    ,eve::index<Shift::value>), ref);
-    TTS_EQUAL(eve::slide_right(logicals,eve::index<Shift::value>), lref);
+    TTS_EQUAL(eve::slide_right(simd    ,eve::index<shift>), ref);
+    TTS_EQUAL(eve::slide_right(logicals,eve::index<shift>), lref);
 
-    TTS_EQUAL( eve::shuffle(simd, slide_right_pattern<Shift::value,T::size()>)    , ref   );
-    TTS_EQUAL( eve::shuffle(logicals,slide_right_pattern<Shift::value,T::size()>) , lref  );
+    TTS_EQUAL( eve::shuffle(simd, slide_right_pattern<shift,T::size()>)    , ref   );
+    TTS_EQUAL( eve::shuffle(logicals,slide_right_pattern<shift,T::size()>) , lref  );
   }
   );
 };

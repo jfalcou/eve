@@ -22,18 +22,19 @@ TTS_CASE_TPL("Check behavior of slide_right shuffle", eve::test::simd::all_types
   eve::logical<T> lx = x < -3;
   eve::logical<T> ly = y < 4;
 
-  eve::_::for_<0, 1, T::size()>(
-    [&]<int Shift>(std::integral_constant<int, Shift>) {
-      T expected([](int i, int) { return i - Shift; });
-      T actual = eve::slide_right(x, y, eve::index<Shift>);
+  eve::_::unroll<T::size()>(
+    [&]<std::size_t Shift>(std::integral_constant<std::size_t, Shift>) {
+      constexpr auto shift = static_cast<int>(Shift);
+      T expected([&](int i, int) { return i - shift; });
+      T actual = eve::slide_right(x, y, eve::index<shift>);
       TTS_EQUAL(expected, actual);
 
-      eve::logical<T> lexpected([](int i, int) {
-        int full_i = i - Shift;
+      eve::logical<T> lexpected([&](int i, int) {
+        int full_i = i - shift;
         if (full_i < 0) return full_i < -3;
         else            return full_i < 4;
       });
-      eve::logical<T> lactual = eve::slide_right(lx, ly, eve::index<Shift>);
+      eve::logical<T> lactual = eve::slide_right(lx, ly, eve::index<shift>);
 
       TTS_EQUAL(lexpected, lactual);
     }

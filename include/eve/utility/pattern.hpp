@@ -108,10 +108,10 @@ EVE_NAMESPACE
   //! @brief Converts a formula pattern to an index pattern
   template<std::ptrdiff_t Sz, pattern_formula F> constexpr auto fix_pattern(F)
   {
-    return []<auto... N>( std::integer_sequence<std::ptrdiff_t,N...> )
+    return eve::_::apply<static_cast<std::size_t>(Sz)>([](auto... N)
     {
-      return pattern<F{}(N,Sz)...>;
-    }( std::make_integer_sequence<std::ptrdiff_t,Sz>{} );
+      return pattern<F{}(static_cast<std::ptrdiff_t>(N), Sz)...>;
+    });
   }
 
   template<std::ptrdiff_t Sz, pattern_formula F> constexpr auto fix_pattern(as_pattern<F>)

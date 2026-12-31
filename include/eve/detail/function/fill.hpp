@@ -21,10 +21,10 @@ EVE_NAMESPACE::_
     // initializer_list when it should not. We then manually split the two cases.
     if constexpr(width_v<Pack> > 1)
     {
-      return  [&g]<width_type... N>(std::integer_sequence<width_type,N...>)
-              {
-                return Pack( g(N,width_v<Pack>)... );
-              }( std::make_integer_sequence<width_type, width_v<Pack>>{});
+      return eve::_::apply<width_v<Pack>>([&g](auto... N)
+      {
+        return Pack( g(static_cast<width_type>(N), width_v<Pack>)... );
+      });
     }
     else
     {
@@ -40,10 +40,10 @@ EVE_NAMESPACE::_
     // initializer_list when it should not. We then manually split the two cases.
     if constexpr(width_v<Pack> > 1)
     {
-      return  [&g]<width_type... N>(std::integer_sequence<width_type,N...>)
-              {
-                return Pack( g(N)... );
-              }( std::make_integer_sequence<width_type, width_v<Pack>>{});
+      return eve::_::apply<width_v<Pack>>([&g](auto... N)
+      {
+        return Pack( g(static_cast<width_type>(N))... );
+      });
     }
     else
     {

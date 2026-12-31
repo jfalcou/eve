@@ -8,6 +8,8 @@
 #pragma once
 
 #include <eve/arch.hpp>
+#include <eve/detail/abi.hpp>
+#include <eve/detail/meta.hpp>
 #include <eve/traits/width.hpp>
 #include <eve/traits/as_register.hpp>
 #include <eve/types/base.hpp>
@@ -171,7 +173,7 @@ EVE_NAMESPACE
     EVE_ABI explicit wide(S0 const& v0, Ss const&...vs) noexcept
     requires(eve::sized_product_type_or_more<Type,1+sizeof...(Ss)>)
     {
-      storage_base::storage() = [&]<std::size_t... I>(std::index_sequence<I...>)
+      storage_base::storage() = eve::_::apply<kumi::size_v<Type> - (1+sizeof...(Ss))>([&]<std::size_t... I>(std::integral_constant<std::size_t, I>...)
         {
           constexpr auto K = sizeof...(Ss);
           return kumi::map([]<typename N, typename W>(N const& n, W const&)
@@ -182,7 +184,7 @@ EVE_NAMESPACE
                           , kumi::make_tuple(v0, vs..., kumi::element_t<K+I,Type>{}...)
                           , *this
                           );
-        }(std::make_index_sequence<kumi::size_v<Type> - (1+sizeof...(Ss))>{});
+        });
     }
 
 
