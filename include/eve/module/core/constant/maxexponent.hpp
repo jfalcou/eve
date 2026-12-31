@@ -49,7 +49,7 @@ EVE_NAMESPACE
 //!   @code
 //!   namespace eve
 //!   {
-//!     template<eve::floating_value T> constexpr eve::as_integer<T> maxexponent(as<T> x);
+//!     template<eve::floating_value T> constexpr eve::as_integer_t<T> maxexponent(as<T> x);
 //!   }
 //!   @endcode
 //!

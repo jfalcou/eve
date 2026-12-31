@@ -4,9 +4,9 @@
 
 int main()
 {
-  using float_type      = eve::common_compatible<float,float,float>::type;
-  using wide_float_type = eve::common_compatible<eve::wide<float>,eve::wide<float>>::type;
-  using mixed_type      = eve::common_compatible<int, eve::wide<float>, double>::type;
+  using float_type      = eve::common_compatible_t<float,float,float>;
+  using wide_float_type = eve::common_compatible_t<eve::wide<float>,eve::wide<float>>;
+  using mixed_type      = eve::common_compatible_t<int, eve::wide<float>, double>;
 
   std::cout << std::boolalpha
             << std::is_same<float_type, float>::value                 << "\n"

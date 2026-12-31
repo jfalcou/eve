@@ -81,7 +81,7 @@ EVE_NAMESPACE
     constexpr as_logical_t<T>
     is_eqz_(EVE_REQUIRES(cpu_), O const &, T const& a) noexcept
     {
-      if constexpr( scalar_value<T> || is_logical_v<T> )
+      if constexpr( scalar_value<T> || logical_value<T> )
       {
         return !a;
       }

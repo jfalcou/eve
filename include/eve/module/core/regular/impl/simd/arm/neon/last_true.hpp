@@ -26,7 +26,7 @@ template<callable_options O, arithmetic_scalar_value T, width_type N>
   // we still have to convert down here, so we can do it before ignore.
   else if constexpr( eve::current_api < eve::asimd && sizeof(T) >= 2 )
   {
-    using half_e_t = make_integer_t<sizeof(T) / 2, unsigned>;
+    using half_e_t = _::make_integer_t<sizeof(T) / 2, unsigned>;
     if constexpr(relative_conditional_expr<C>)
     {
       auto halved = eve::convert(v0, eve::as<eve::logical<half_e_t>> {});

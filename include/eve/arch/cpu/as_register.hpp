@@ -49,7 +49,7 @@ EVE_NAMESPACE::_
   struct apply_as_wide
   {
     template<typename T>
-    using type = as_wide<T, N>;
+    using type = std::type_identity<as_wide_t<T, N>>;
   };
 
   template<eve::product_type T, width_type N>

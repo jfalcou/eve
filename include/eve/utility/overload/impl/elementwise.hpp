@@ -80,7 +80,7 @@ EVE_NAMESPACE
     {
       // we test for no logicals first to prevent mishandling bools
       constexpr bool no_logicals = !(eve::logical_value<T> || ... || eve::logical_value<Ts>);
-      constexpr bool all_bools   = (std::same_as<T, bool> && ... && std::same_as<Ts, bool>);
+      constexpr bool all_bools   = eve::_::all_the_same<bool, T, Ts...>;
 
       if constexpr (all_bools)
       {

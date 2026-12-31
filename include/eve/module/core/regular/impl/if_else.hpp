@@ -51,7 +51,7 @@ template<scalar_value T, value U, value V, callable_options O>
 template<simd_value T, value U, value V, callable_options O>
  constexpr auto if_else_(EVE_REQUIRES(cpu_), O const&, T const& cond, U const& t, V const& f)
 {
-  if constexpr( !is_logical_v<T> ) return if_else(is_nez(cond), t, f);
+  if constexpr( !logical_value<T> ) return if_else(is_nez(cond), t, f);
   else
   {
     using r_t = as_wide_as_t<common_compatible_t<U, V>,T>;
@@ -59,7 +59,14 @@ template<simd_value T, value U, value V, callable_options O>
 
     if      constexpr(eve::product_type<U> && eve::product_type<V>) return tuple_select(as<r_t>{}, cond, t, f);
     else if constexpr(emulated_abi<T>)                          return map(if_else, cond, r_t(t), r_t(f));
-    else if constexpr(aggregated_abi<T>)                        return aggregate(if_else, cond, r_t(t), r_t(f));
+    else if constexpr(aggregated_abi<T>)
+    {
+      // Aggregated arguments sharing a replication are evaluated per native register;
+      // heterogeneous replications (e.g. a per-register mask over aggregated values)
+      // cannot share registers, so evaluate per half.
+      if constexpr(has_same_replication<T, r_t, r_t>) return aggregate(if_else, cond, r_t(t), r_t(f));
+      else                                            return slice_apply(if_else, cond, r_t(t), r_t(f));
+    }
     else if constexpr(logical_value<r_t> && r_t::abi_type::is_wide_logical)
       return bit_cast(if_else(cond, r_t(t).mask(), r_t(f).mask()), as<r_t>());
     else if constexpr(std::same_as<logical<e_t>, element_type_t<T>>)

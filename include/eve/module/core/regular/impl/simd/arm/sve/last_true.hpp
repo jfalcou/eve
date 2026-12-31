@@ -57,7 +57,7 @@ EVE_NAMESPACE::_
       // no-op in the has_inactive_lanes case.
       m = m && c_m;
 
-      using it = make_integer_t<sizeof(T), unsigned>;
+      using it = _::make_integer_t<sizeof(T), unsigned>;
       return svmaxv(m, eve::iota(as<wide<it, N>>{}));
     }
   }

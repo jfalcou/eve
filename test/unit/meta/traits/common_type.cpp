@@ -153,3 +153,26 @@ TTS_CASE("eve::common_type, generic constants")
     int
   );
 };
+
+TTS_CASE("eve::common_type, have_common_type requires usable types")
+{
+  struct not_default { not_default(int); };
+
+  TTS_CONSTEXPR_EXPECT_NOT((eve::have_common_type<std::int8_t, void>));
+  TTS_CONSTEXPR_EXPECT_NOT((eve::have_common_type<not_default, not_default>));
+};
+
+TTS_CASE("eve::common_type, long lists")
+{
+  using i8  = std::int8_t;
+  using i16 = std::int16_t;
+  using p2  = kumi::tuple<int, int>;
+  using p3  = kumi::tuple<int, int, int>;
+
+  TTS_TYPE_IS((eve::common_type_t<i8, i8, i8, i8, i8, i8, i8, i8, i16>), i16);
+  TTS_TYPE_IS((eve::common_type_t<i16, i8, i8, i8, i8, i8, i8, i8, i8, i8>), i16);
+  TTS_TYPE_IS((eve::common_type_t<i8, i8, i8, i8, i8, i8, i8, i8, i8, i8, i8, i8, i8, i8, i8, i8, double>), double);
+
+  TTS_CONSTEXPR_EXPECT_NOT((eve::have_common_type<p2, p3, p2, p2, p2, p2, p2, p2, p2>));
+  TTS_CONSTEXPR_EXPECT_NOT((eve::have_common_type<p2, p2, p2, p2, p2, p2, p2, p2, p3>));
+};

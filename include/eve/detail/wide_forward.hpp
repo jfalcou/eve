@@ -20,4 +20,10 @@ EVE_NAMESPACE
   template<arithmetic_scalar_value Type, width_type Width = expected_width_v<Type>>
   requires (is_valid_width<Width>)
   struct wide;
+
+  namespace _
+  {
+    template<arithmetic_scalar_value Type, width_type Width>
+    inline constexpr bool is_wide_type_v<wide<Type, Width>> = true;
+  }
 }

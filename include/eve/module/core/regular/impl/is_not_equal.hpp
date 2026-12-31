@@ -37,6 +37,8 @@ EVE_NAMESPACE::_
   {
     if constexpr( eve::product_type<element_type_t<T>> )
     {
+      static_assert(_::supports_equality_v<T> == _::supports_inequality_v<T>,
+        "Either both or none of eve::comparisons::equal and eve::comparisons::not_equal must be provided");
       if constexpr (has_equality_support<T>) return comparisons<T>::not_equal(a,b);
       else                                   return a.storage() != b.storage();
     }

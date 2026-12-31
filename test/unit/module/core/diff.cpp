@@ -43,11 +43,11 @@ TTS_CASE_WITH("Check behavior of diff on all types full range",
   TTS_EQUAL(get<2>(d), a2-a3);
   }
   {
-    auto d = diff(kumi::index_t<1>(), (a0), (a1), (a2), (a3));
+    auto d = diff(eve::index_t<1>(), (a0), (a1), (a2), (a3));
     TTS_EQUAL(get<0>(d), a0-a1);
     TTS_EQUAL(get<1>(d), a1-a2);
     TTS_EQUAL(get<2>(d), a2-a3);
-    auto d2 = diff(kumi::index_t<2>(), (a0), (a1), (a2), (a3));
+    auto d2 = diff(eve::index_t<2>(), (a0), (a1), (a2), (a3));
     TTS_EQUAL(get<0>(d2), (a0-a1)-(a1-a2));
     TTS_EQUAL(get<1>(d2), (a1-a2)-(a2-a3));
   }
@@ -70,11 +70,11 @@ TTS_CASE_WITH("Check behavior of diff on all types full range",
     TTS_EQUAL(get<2>(d), a2-a3);
   }
   {
-    auto d = diff(kumi::index_t<1>(), (a0), (a1), (a2), (a3));
+    auto d = diff(eve::index_t<1>(), (a0), (a1), (a2), (a3));
     TTS_EQUAL(get<0>(d), a0-a1);
     TTS_EQUAL(get<1>(d), a1-a2);
     TTS_EQUAL(get<2>(d), a2-a3);
-    auto d2 = diff(kumi::index_t<2>(), (a0), (a1), (a2), (a3));
+    auto d2 = diff(eve::index_t<2>(), (a0), (a1), (a2), (a3));
     TTS_EQUAL(get<0>(d2), (a0-a1)-(a1-a2));
     TTS_EQUAL(get<1>(d2), (a1-a2)-(a2-a3));
   }
