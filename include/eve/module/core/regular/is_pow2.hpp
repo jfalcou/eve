@@ -8,7 +8,7 @@
 
 #include <eve/concept/value.hpp>
 #include <eve/detail/implementation.hpp>
-#include <eve/traits/overload.hpp>
+#include <eve/utility/overload.hpp>
 #include <eve/module/core/regular/is_gtz.hpp>
 #include <eve/module/core/regular/is_eqz.hpp>
 #include <eve/module/core/regular/dec.hpp>

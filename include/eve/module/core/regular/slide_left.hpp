@@ -8,7 +8,7 @@
 #pragma once
 
 #include <eve/detail/overload.hpp>
-#include <eve/pattern.hpp>
+#include <eve/utility/pattern.hpp>
 
 // TODO DOC
 EVE_NAMESPACE

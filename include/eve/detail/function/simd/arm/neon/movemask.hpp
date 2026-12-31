@@ -8,6 +8,7 @@
 #pragma once
 
 #include <eve/types/logical.hpp>
+#include <eve/traits/as_integer.hpp>
 #include <eve/detail/meta.hpp>
 #include <eve/module/core/regular/bit_cast.hpp>
 #include <eve/module/core/regular/convert.hpp>

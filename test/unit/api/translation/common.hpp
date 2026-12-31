@@ -8,7 +8,7 @@
 #include "test.hpp"
 
 #include <eve/concept/translation.hpp>
-#include <eve/traits/as_translation.hpp>
+#include <eve/utility/as_translation.hpp>
 
 template <typename E>
 struct BaseStruct {

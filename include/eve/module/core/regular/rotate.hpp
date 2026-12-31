@@ -11,7 +11,7 @@
 #include <eve/arch.hpp>
 #include <eve/detail/meta.hpp>
 #include <eve/detail/overload.hpp>
-#include <eve/pattern.hpp>
+#include <eve/utility/pattern.hpp>
 
 #include <array>
 

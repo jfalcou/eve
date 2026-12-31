@@ -8,7 +8,7 @@
 #pragma once
 
 #include <eve/arch.hpp>
-#include <eve/traits/overload.hpp>
+#include <eve/utility/overload.hpp>
 #include <eve/module/core/decorator/core.hpp>
 #include <eve/module/core/constant/mantissamask.hpp>
 #include <eve/module/core/constant/exponentmask.hpp>

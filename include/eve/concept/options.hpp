@@ -8,6 +8,8 @@
 #pragma once
 
 #include <eve/deps/raberu.hpp>
+#include <eve/detail/concepts.hpp>
+#include <eve/config.hpp>
 
 EVE_NAMESPACE
 {

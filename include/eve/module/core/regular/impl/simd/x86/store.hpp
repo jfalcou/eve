@@ -10,6 +10,7 @@
 #include <eve/concept/memory.hpp>
 #include <eve/concept/vectorizable.hpp>
 #include <eve/detail/category.hpp>
+#include <eve/traits/as_floating_point.hpp>
 #include <eve/detail/implementation.hpp>
 #include <eve/forward.hpp>
 #include <eve/module/core/constant/allbits.hpp>

@@ -9,6 +9,7 @@
 
 #include <eve/detail/wide_forward.hpp>
 #include <cstddef>
+#include <type_traits>
 
 EVE_NAMESPACE
 {

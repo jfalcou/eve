@@ -12,7 +12,7 @@
 #include <eve/concept/ptr_translation.hpp>
 #include <eve/detail/implementation.hpp>
 #include <eve/deps/kumi.hpp>
-#include <eve/conditional.hpp>
+#include <eve/utility/conditional.hpp>
 #include <eve/memory/aligned_ptr.hpp>
 #include <eve/memory/soa_ptr.hpp>
 #include <eve/module/core/regular/bit_cast.hpp>

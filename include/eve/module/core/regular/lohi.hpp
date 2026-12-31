@@ -7,7 +7,7 @@
 #pragma once
 
 #include <eve/arch.hpp>
-#include <eve/traits/overload.hpp>
+#include <eve/utility/overload.hpp>
 #include <eve/detail/meta.hpp>
 #include <eve/module/core/regular/shuffle.hpp>
 #include <eve/module/core/regular/zip.hpp>

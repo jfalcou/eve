@@ -11,7 +11,7 @@
 #include <eve/detail/abi.hpp>
 #include <eve/detail/meta.hpp>
 #include <eve/module/core/regular/slide_right.hpp>
-#include <eve/pattern.hpp>
+#include <eve/utility/pattern.hpp>
 
 EVE_NAMESPACE::_
 {

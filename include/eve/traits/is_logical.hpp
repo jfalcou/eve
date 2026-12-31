@@ -8,7 +8,6 @@
 #pragma once
 
 #include <eve/detail/wide_forward.hpp>
-#include <type_traits>
 
 EVE_NAMESPACE
 {

@@ -20,7 +20,7 @@
 // NOTE: for this problem the `eve::algo` machinery does not really bring anything and we will just
 // use pointers.
 
-#include <eve/conditional.hpp>
+#include <eve/utility/conditional.hpp>
 #include <eve/eve.hpp>
 #include <eve/module/core.hpp>
 

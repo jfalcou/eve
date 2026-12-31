@@ -8,7 +8,7 @@
 #pragma once
 
 #include <eve/arch.hpp>
-#include <eve/conditional.hpp>
+#include <eve/utility/conditional.hpp>
 #include <eve/arch/width.hpp>
 
 EVE_NAMESPACE::_

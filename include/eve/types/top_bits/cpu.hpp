@@ -9,7 +9,7 @@
 
 #include <eve/types/logical.hpp>
 #include <eve/concept/vectorized.hpp>
-#include <eve/conditional.hpp>
+#include <eve/utility/conditional.hpp>
 #include <eve/detail/bits.hpp>
 #include <eve/detail/function/movemask.hpp>
 #include <eve/detail/function/slice.hpp>

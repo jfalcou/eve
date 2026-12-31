@@ -8,6 +8,7 @@
 #pragma once
 
 #include <eve/deps/kumi.hpp>
+#include <eve/detail/concepts.hpp>
 #include <eve/detail/meta.hpp>
 #include <eve/traits/translation.hpp>
 #include <eve/concept/translation.hpp>

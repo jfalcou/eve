@@ -11,8 +11,8 @@
 #include "nanobench.h"
 #include "unit/memory/page.hpp"
 
-#include <eve/as.hpp>
-#include <eve/conditional.hpp>
+#include <eve/utility/as.hpp>
+#include <eve/utility/conditional.hpp>
 #include <eve/traits/element_type.hpp>
 #include <cstddef>
 #include <random>

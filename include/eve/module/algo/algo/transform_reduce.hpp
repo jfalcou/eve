@@ -14,7 +14,7 @@
 #include <eve/module/algo/algo/views/convert.hpp>
 #include <eve/module/core.hpp>
 #include <eve/traits.hpp>
-#include <eve/as_element.hpp>
+#include <eve/utility/as_element.hpp>
 
 #include <utility>
 

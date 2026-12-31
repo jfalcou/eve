@@ -7,7 +7,7 @@
 //======================================================================================================================
 #pragma once
 
-#include <eve/traits/overload/impl/callable.hpp>
+#include <eve/utility/overload/impl/callable.hpp>
 
 EVE_NAMESPACE
 {
@@ -20,7 +20,7 @@ EVE_NAMESPACE
   //!   **Defined in Header**
   //!
   //!   @code
-  //!   #include <eve/traits/overload.hpp>
+  //!   #include <eve/utility/overload.hpp>
   //!   @endcode
   //!
   //!   Constants functions in EVE are built using a very common pattern. Inheriting from eve::constant_callable

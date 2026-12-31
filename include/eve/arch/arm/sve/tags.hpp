@@ -9,6 +9,7 @@
 
 #include <eve/arch/cpu/tags.hpp>
 #include <eve/config.hpp>
+#include <eve/detail/concepts.hpp>
 #include <eve/detail/meta.hpp>
 
 EVE_NAMESPACE
