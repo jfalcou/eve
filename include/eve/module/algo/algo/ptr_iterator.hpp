@@ -9,6 +9,7 @@
 
 #include <eve/module/core.hpp>
 #include <eve/module/algo/algo/iterator_helpers.hpp>
+#include <eve/module/algo/algo/detail/preprocess_range.hpp>
 #include <eve/memory/aligned_ptr.hpp>
 #include <eve/traits.hpp>
 
@@ -116,9 +117,9 @@ EVE_ALGO_NAMESPACE
       return eve::load[opts](ptr, tgt);
     }
 
-    EVE_ABI friend auto tagged_dispatch(eve::tag::store_equivalent_, relative_conditional_expr auto c, wv_type v, ptr_iterator self)
+    EVE_ABI auto store_equivalent(relative_conditional_expr auto c, wv_type v) const
     {
-      return kumi::make_tuple(c, v, self.ptr);
+      return kumi::make_tuple(c, v, ptr);
     }
 
     Ptr ptr;

@@ -8,7 +8,6 @@
 #pragma once
 
 #include <eve/arch.hpp>
-#include <eve/detail/overload.hpp>
 #include <eve/module/math/regular/reverse_horner.hpp>
 
 EVE_NAMESPACE

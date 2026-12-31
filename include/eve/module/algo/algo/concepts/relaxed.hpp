@@ -8,6 +8,7 @@
 #pragma once
 
 #include <eve/module/core.hpp>
+#include <eve/detail/invoke.hpp>
 #include <eve/module/algo/algo/concepts/detail.hpp>
 #include <eve/module/algo/algo/detail/preprocess_range.hpp>
 #include <eve/module/algo/algo/concepts/ranges_types.hpp>
@@ -39,7 +40,7 @@ EVE_ALGO_NAMESPACE
   template <typename I>
   concept relaxed_iterator =
     _::iterator_operations<I> &&
-    std::invocable<preprocess_range_, decltype(eve::algo::traits{}), I, I>;
+    eve::_::directly_callable<preprocess_range_t<eve::options<>>, decltype(eve::algo::traits{}), I, I>;
 
   //================================================================================================
   //! @addtogroup eve_algo_concepts
@@ -58,7 +59,7 @@ EVE_ALGO_NAMESPACE
     relaxed_iterator<I> &&
     relaxed_iterator<S> &&
     std::totally_ordered_with<I, S> &&
-    std::invocable<preprocess_range_, decltype(eve::algo::traits{}), I, S> &&
+    eve::_::directly_callable<preprocess_range_t<eve::options<>>, decltype(eve::algo::traits{}), I, S> &&
     requires (I f, S l) {
       { l - f } -> std::same_as<std::ptrdiff_t>;
     };
@@ -81,5 +82,5 @@ EVE_ALGO_NAMESPACE
   concept relaxed_range =
     _::has_begin_end<R> &&
     relaxed_sentinel_for<sentinel_t<R>, iterator_t<R>> &&
-    std::invocable<preprocess_range_, decltype(eve::algo::traits{}), R>;
+    eve::_::directly_callable<preprocess_range_t<eve::options<>>, decltype(eve::algo::traits{}), R>;
 }

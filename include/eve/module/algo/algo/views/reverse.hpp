@@ -7,6 +7,7 @@
 //==================================================================================================
 #pragma once
 
+#include <eve/detail/concepts.hpp>
 #include <eve/module/core.hpp>
 #include <eve/module/algo/algo/concepts/relaxed.hpp>
 #include <eve/module/algo/algo/concepts/types_to_consider.hpp>
@@ -142,20 +143,18 @@ EVE_ALGO_VIEWS_NAMESPACE
     // not eve::iterator--------------------
     template <typename Traits>
     EVE_ABI
-    friend auto tagged_dispatch(preprocess_range_, Traits tr,
-                                reverse_iterator f, reverse_iterator l)
+    auto preprocess_range(Traits tr, reverse_iterator l) const
       requires (!iterator<I>)
     {
-      return preprocess_range(tr, reverse(as_range(l.base, f.base)));
+      return eve::algo::preprocess_range(tr, reverse(as_range(l.base, base)));
     }
 
     template <typename Traits>
     EVE_ABI
-    friend auto tagged_dispatch(preprocess_range_, Traits tr,
-                                reverse_iterator f, unaligned_me l)
+    auto preprocess_range(Traits tr, unaligned_me l) const
       requires (!iterator<I>) && (!std::same_as<I, unaligned_t<I>>)
     {
-      return preprocess_range(tr, reverse(as_range(l.base, f.base)));
+      return eve::algo::preprocess_range(tr, reverse(as_range(l.base, base)));
     }
 
     // eve::iterator -----------------
@@ -219,9 +218,9 @@ EVE_ALGO_VIEWS_NAMESPACE
     EVE_ABI auto end()   const { return reverse(base.begin()); }
 
     template<typename Traits>
-    EVE_ABI friend auto tagged_dispatch(preprocess_range_, Traits tr, reverse_range self)
+    EVE_ABI auto preprocess_range(Traits tr) const
     {
-      auto processed        = preprocess_range(tr, self.base);
+      auto processed = eve::algo::preprocess_range(tr, base);
 
       return preprocess_range_result {
           processed.traits(), reverse(processed.end()), reverse(processed.begin())

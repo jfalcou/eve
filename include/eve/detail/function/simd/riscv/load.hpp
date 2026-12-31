@@ -13,7 +13,7 @@
 #include <eve/detail/category.hpp>
 #include <eve/detail/implementation.hpp>
 #include <eve/detail/intrinsic_wrappers/riscv/rvv_common_masks.hpp>
-#include <eve/module/core/regular/safe.hpp>
+#include <eve/module/core/decorator/safe.hpp>
 #include <eve/module/core/regular/unalign.hpp>
 
 EVE_NAMESPACE::_

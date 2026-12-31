@@ -9,7 +9,6 @@
 
 #include <eve/concept/value.hpp>
 #include <eve/detail/implementation.hpp>
-#include <eve/detail/overload.hpp>
 #include <eve/module/core/regular/logical_ornot.hpp>
 
 EVE_NAMESPACE::_
