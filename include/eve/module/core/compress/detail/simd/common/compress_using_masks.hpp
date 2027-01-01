@@ -9,9 +9,9 @@
 
 #include <eve/module/core/compress/detail/compress_mask_num.hpp>
 #include <eve/detail/function/byte_16_runtime_shuffle.hpp>
-#include <eve/detail/shuffle_v2/shuffle_v2_fwd.hpp>
 
 #include <eve/module/core/regular/if_else.hpp>
+#include <eve/module/core/regular/shuffle_v2.hpp>
 #include <eve/module/core/regular/zip.hpp>
 
 #include <bit>

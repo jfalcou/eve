@@ -8,11 +8,11 @@
 #pragma once
 
 #include <eve/arch.hpp>
-#include <eve/detail/shuffle_v2/shuffle_v2_fwd.hpp>
 #include <eve/module/core/compress/compress_meta.hpp>
 #include <eve/module/core/regular/count_true_in_groups.hpp>
 #include <eve/module/core/regular/if_else.hpp>
 #include <eve/module/core/regular/logical_and.hpp>
+#include <eve/module/core/regular/shuffle_v2.hpp>
 
 EVE_NAMESPACE::_
 {
