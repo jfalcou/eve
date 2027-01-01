@@ -109,15 +109,22 @@ EVE_NAMESPACE::_
   constexpr auto pattern_8_elements_bytes_v alignas(sizeof(T) * 8) =
     pattern_8_elements(idxs_bytes<T>);
 
-  template<callable_options O, typename T, width_type N>
-  auto compress_using_masks_shuffle_(EVE_REQUIRES(cpu_), O const&, wide<T, N> v, std::ptrdiff_t num) noexcept
+  template<callable_options O, typename T, width_type N, std::size_t M>
+  kumi::array<wide<T, N / M>, M>
+  compress_using_masks_shuffle_(EVE_REQUIRES(cpu_), O const&, wide<T, N> v, kumi::array<int, M> nums) noexcept
   {
     using u_t   = eve::as_integer_t<T, unsigned>;
     using bytes = typename wide<T, N>::template rebind<std::uint8_t, sizeof(T) * N>;
 
-    if constexpr ( N == 4 )
+    if constexpr ( M > 1 )
     {
-      u_t const* pattern_p = pattern_4_elements_bytes_v<u_t>[num].data();
+      auto [l, h]   = v.slice();
+      auto [nl, nh] = kumi::split(nums, kumi::index<M / 2>);
+      return kumi::cat(compress_using_masks_shuffle(l, nl), compress_using_masks_shuffle(h, nh));
+    }
+    else if constexpr ( N == 4 )
+    {
+      u_t const* pattern_p = pattern_4_elements_bytes_v<u_t>[get<0>(nums)].data();
       auto     * bytes_p   = (std::uint8_t const*) (pattern_p);
       auto       bytes_ap  = eve::as_aligned(bytes_p, lanes_t<bytes::size()>{});
       bytes pattern{bytes_ap};
@@ -126,11 +133,11 @@ EVE_NAMESPACE::_
       bytes_v       = byte_16_runtime_shuffle(bytes_v, pattern);
       v             = bit_cast(bytes_v, as(v));
 
-      return v;
+      return {v};
     }
     else if constexpr ( N == 8 )
     {
-      u_t const* pattern_p = pattern_8_elements_bytes_v<u_t>[num].data();
+      u_t const* pattern_p = pattern_8_elements_bytes_v<u_t>[get<0>(nums)].data();
       auto     * bytes_p   = (std::uint8_t const*) (pattern_p);
       auto       bytes_ap  = eve::as_aligned(bytes_p, lanes_t<bytes::size()>{});
       bytes pattern{bytes_ap};
@@ -140,47 +147,18 @@ EVE_NAMESPACE::_
       bytes_v       = byte_16_runtime_shuffle(bytes_v, pattern);
       v             = bit_cast(bytes_v, as(v));
 
-      return v;
+      return {v};
     }
   }
 
   template <typename T, width_type N>
-  auto compress_using_masks_to_left(wide<T, N> v) noexcept
+  constexpr std::ptrdiff_t compress_using_masks_group_size()
   {
-    return shuffle_v2(v, [](int i, int) { return i % 2 == 0 ? i + 1 : we_; });
+    constexpr std::size_t shuffle_bytes = current_api >= avx2 ? 32 : 16;
+    return N >= 8 && sizeof(T) * 8 <= shuffle_bytes ? 8 : 4;
   }
 
-  template <typename T>
-  constexpr width_type compress_using_masks_max_len()
-  {
-    if ( current_api >= avx2  ) return sizeof(T) == 1 ? 16 : 32 / sizeof(T);
-    // on avx we could support 8 ints similar to how we do 16 shorts but it's not implemented.
-    if ( current_api >= avx   ) return sizeof(T) == 2 ? 16 : 16 / sizeof(T);
-    if ( current_api >= ssse3 ) return 16 / sizeof(T);
-    return sizeof(T) == 1 ? 8 : 16 / sizeof(T);
-  }
-
-  template<relative_conditional_expr C, typename T, typename U, width_type N>
-  auto compress_using_masks_aggregation(C c, wide<T, N> v, logical<wide<U, N>> mask) noexcept
-  {
-    if constexpr ( !C::is_complete )
-    {
-      mask = mask && c.mask(as(mask));
-      return compress_using_masks_aggregation(ignore_none, v, mask);
-    }
-    else
-    {
-      // splitting as is proves better than converting first
-      // (even if it's converted later - less dependencies).
-      auto [l, h] = v.slice();
-      auto [ml, mh] = mask.slice();
-
-      auto lr = compress_using_masks(l, ml);
-      auto hr = compress_using_masks(h, mh);
-
-      return kumi::cat(lr, hr);
-    }
-  }
+  inline constexpr auto compress_using_masks_mix_adjacent_pattern = [](int i, int) { return i % 2 == 0 ? i + 1 : we_; };
 
   template<callable_options O, typename T, typename U, width_type N>
   auto compress_using_masks_(EVE_REQUIRES(cpu_),
@@ -189,39 +167,29 @@ EVE_NAMESPACE::_
                              logical<wide<U, N>> mask) noexcept
   {
     using C = rbr::result::fetch_t<condition_key, O>;
-    static_assert(!C::is_complete || C::is_inverted, "compress_using_masks: ignore_all has to be handled by the caller");
+    static_assert(!(C::is_complete && !C::is_inverted), "compress_using_masks: ignore_all has to be handled by the caller");
 
-    [[maybe_unused]] auto c = opts[condition_key];
+    constexpr std::ptrdiff_t G = compress_using_masks_group_size<T, N>();
 
-    if constexpr ( compress_using_masks_max_len<T>() < N )
+    if constexpr ( aggregated_abi<wide<U, N>> )
     {
-      return compress_using_masks_aggregation(c, v, mask);
+      return compress_using_masks[opts](v, convert(mask, as<logical<T>>{}));
     }
-    else if constexpr ( aggregated_abi<wide<U, N>> )
+    else if constexpr ( G == 8 && !C::is_complete )
     {
-      return compress_using_masks[c](v, convert(mask, as<logical<T>>{}));
-    }
-    // In all of these cases we should remove ignore
-    else if constexpr ( N != 4 && !C::is_complete )
-    {
-      mask = mask && c.mask(as(mask));
+      mask = mask && opts[condition_key].mask(as(mask));
       return compress_using_masks(v, mask);
     }
-    else if constexpr ( N == 4 )
+    else
     {
-      auto [num, count] = get<0>(compress_mask_num[c](mask, lanes<4>));
-      kumi::tuple cur { compress_using_masks_shuffle(v, num), static_cast<std::ptrdiff_t>(count) };
-      return kumi::array{ cur };
-    }
-    else if constexpr ( N == 8 )
-    {
-      // Reduce variations: in each pair from 4 to 3. 10 and 01 become the same.
-      // Two last elements don't matter.
-      v = eve::if_else(mask, v, compress_using_masks_to_left( v ) );
+      if constexpr ( G == 8 )
+      {
+        v = eve::if_else(mask, v, shuffle_v2(v, compress_using_masks_mix_adjacent_pattern));
+      }
 
-      auto [num, count] = get<0>(compress_mask_num(mask, lanes<8>));
-      kumi::tuple cur { compress_using_masks_shuffle(v, num), static_cast<std::ptrdiff_t>(count) };
-      return kumi::array{ cur };
+      auto [nums, counts] = kumi::transpose(compress_mask_num[opts](mask, lanes<G>));
+      auto shuffled       = compress_using_masks_shuffle(v, kumi::to_array(nums));
+      return kumi::to_array(kumi::zip(shuffled, counts));
     }
   }
 }

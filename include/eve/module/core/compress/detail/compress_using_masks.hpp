@@ -84,11 +84,11 @@ EVE_NAMESPACE::_
   template<typename Options>
   struct compress_using_masks_shuffle_t : callable<compress_using_masks_shuffle_t, Options>
   {
-    template<typename T, width_type N>
-    EVE_ABI wide<T, N>
-    operator()(wide<T, N> v, std::ptrdiff_t num) const noexcept
+    template<typename T, width_type N, std::size_t M>
+    EVE_ABI kumi::array<wide<T, N / M>, M>
+    operator()(wide<T, N> v, kumi::array<int, M> nums) const noexcept
     {
-      return EVE_DISPATCH_CALL(v, num);
+      return EVE_DISPATCH_CALL(v, nums);
     }
 
     EVE_CALLABLE_OBJECT(compress_using_masks_shuffle_t, compress_using_masks_shuffle_);
