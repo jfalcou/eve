@@ -42,19 +42,6 @@ EVE_NAMESPACE
   EVE_CALLABLE_API(compress_using_masks_shuffle_, compress_using_masks_shuffle)
 }
 
-EVE_NAMESPACE
-{
-  EVE_REGISTER_CALLABLE(compress_using_masks_to_left_)
-  EVE_DECLARE_CALLABLE(compress_using_masks_to_left_, compress_using_masks_to_left)
-
-  namespace _
-  {
-    EVE_ALIAS_CALLABLE(compress_using_masks_to_left_, compress_using_masks_to_left);
-  }
-
-  EVE_CALLABLE_API(compress_using_masks_to_left_, compress_using_masks_to_left)
-}
-
 #include <eve/module/core/compress/detail/simd/common/compress_using_masks.hpp>
 
 #if defined(EVE_INCLUDE_X86_HEADER)
