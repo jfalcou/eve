@@ -6,160 +6,65 @@
 **/
 //==================================================================================================
 #include "test.hpp"
+#include "unit/ignores_test.hpp"
 
-#if defined(EVE_SIMD_IS_ANY_FIXED_SVE)
-TTS_CASE("compress_store helpers")
-{
-  TTS_PASS("Nothing to do here");
-};
-#else
 #include <eve/module/core/compress/detail/compress_mask_num.hpp>
 
-#include <bit>
-#include <random>
-TTS_CASE_TPL("compress_store_swizzle_mask_num 4 elements",eve::test::scalar::all_types)
-<typename T>(tts::type<T>)
+#include <array>
+
+namespace
 {
-  using mask_t = eve::logical<eve::wide<T, 4>>;
-
-  auto expected_shuffle_num = [](mask_t mask) {
-    int res = 0;
-    if (mask.get(0)) res += 1;
-    if (mask.get(1)) res += 2;
-    if (mask.get(2)) res += 4;
-    return res;
-  };
-
-  auto run = [&](auto ignore)
+template<std::ptrdiff_t G> kumi::tuple<int, int> expected_chunk(auto mask, std::ptrdiff_t chunk)
+{
+  constexpr auto weights = []
   {
-    for( bool m0 : {false, true} ) {
-      for( bool m1 : {false, true} ) {
-        for( bool m2 : {false, true} ) {
-          for( bool m3 : {false, true} ) {
-            mask_t mask {m0, m1, m2, m3};
-            mask_t mask_with_ignore = mask && ignore.mask(eve::as(mask));
+    if constexpr( G == 4 ) return std::array {1, 2, 4, 0};
+    else                   return std::array {1, 1, 3, 3, 9, 9, 0, 0};
+  }();
 
-            int expected_num = expected_shuffle_num(mask_with_ignore);
+  int num = 0, count = 0;
+  for( std::ptrdiff_t i = 0; i != G; ++i )
+  {
+    if( !mask.get(chunk * G + i) ) continue;
+    num += weights[i];
+    ++count;
+  }
+  return {num, count};
+}
 
-            // complete
+template<std::ptrdiff_t G, typename L> void compress_mask_num_test(L mask)
+{
+  test_ignores_for<L::size()>(
+      [&](auto ignore)
+      {
+        L mask_with_ignore = mask && ignore.mask(eve::as(mask));
+
+        kumi::for_each_index(
+            [&](auto chunk, auto actual)
             {
-              auto [actual_num, actual_count] = eve::_::compress_store_swizzle_mask_num(ignore, mask);
-              TTS_EQUAL(expected_num, actual_num);
+              auto [actual_num, actual_count]     = actual;
+              auto [expected_num, expected_count] = expected_chunk<G>(mask_with_ignore, chunk);
+              TTS_EQUAL(actual_num, expected_num) << mask << ignore;
+              TTS_EQUAL(actual_count, expected_count) << mask << ignore;
+            },
+            eve::_::compress_mask_num[ignore](mask, eve::lanes<G>));
+      });
+}
+}
 
-              std::ptrdiff_t expected_count = eve::count_true(mask_with_ignore);
-              TTS_EQUAL(expected_count, actual_count);
-            }
-          }
-        }
-      }
-    }
-  };
-
-  run(eve::ignore_none);
-  run(eve::ignore_all);
-  run(eve::ignore_first(2));
-  run(eve::ignore_extrema(1, 1));
-  run(eve::ignore_extrema(0, 2));
-  run(eve::ignore_last(2));
-};
-
-TTS_CASE_TPL("compress_store_swizzle_mask_num 8 elements",eve::test::scalar::all_types)
-<typename T>(tts::type<T>)
+TTS_CASE_WITH("compress_mask_num", eve::test::simd::all_types, tts::random_logicals {})
+<typename L>(L mask)
 {
-  using mask_t = eve::logical<eve::wide<T, 8>>;
-
-  std::array<int, 6> count_for_element {1, 1, 3, 3, 9, 9};
-
-  for( std::uint32_t i = 0; i < (1 << 6); ++i )
+  // compress is native here and never uses compress_mask_num
+  if constexpr( eve::current_api >= eve::avx512 || eve::current_api >= eve::sve
+                || eve::current_api >= eve::rvv )
   {
-    mask_t l {false};
-
-    int num   = 0;
-    int count = std::popcount(i);
-
-    for( std::uint32_t bit = 0; bit != 6; ++bit )
-    {
-      if( i & (1 << bit) )
-      {
-        l.set(bit, true);
-        num += count_for_element[bit];
-      }
-    }
-
-    {
-      auto [actual_num, actual_count] = eve::_::compress_store_swizzle_mask_num(l);
-      TTS_EQUAL(num, actual_num);
-      TTS_EQUAL(count, actual_count);
-    }
-
-    ++count;
-
-    {
-      l.set(6, true);
-      auto [actual_num, actual_count] = eve::_::compress_store_swizzle_mask_num(l);
-      TTS_EQUAL(num, actual_num);
-      TTS_EQUAL(count, actual_count);
-      l.set(6, false);
-    }
-
-    {
-      l.set(7, true);
-      auto [actual_num, actual_count] = eve::_::compress_store_swizzle_mask_num(l);
-      TTS_EQUAL(num, actual_num);
-      TTS_EQUAL(count, actual_count);
-      l.set(7, false);
-    }
-
-    ++count;
-
-    {
-      l.set(6, true);
-      l.set(7, true);
-      auto [actual_num, actual_count] = eve::_::compress_store_swizzle_mask_num(l);
-      TTS_EQUAL(num, actual_num);
-      TTS_EQUAL(count, actual_count);
-    }
+    TTS_PASS("compress_mask_num is not used on this platform");
+  }
+  else
+  {
+    if constexpr( L::size() < 4  ) TTS_PASS("compress_mask_num needs at least 4 elements");
+    if constexpr( L::size() >= 4 ) compress_mask_num_test<4>(mask);
+    if constexpr( L::size() >= 8 ) compress_mask_num_test<8>(mask);
   }
 };
-
-TTS_CASE_TPL("compress_store_swizzle_mask_num 16 elements",eve::test::scalar::all_types)
-<typename T>(tts::type<T>)
-{
-  using mask_t = eve::logical<eve::wide<T, 16>>;
-
-  std::array<int, 1000> test_cases;
-
-  std::mt19937 gen;
-  std::uniform_int_distribution<> dis{0, 1 << 16};
-
-  std::generate(test_cases.begin(), test_cases.end(), [&]()mutable{
-    return dis(gen);
-  });
-
-  for( int test_case : test_cases) {
-    mask_t l {false};
-
-    for( std::uint32_t bit = 0; bit != 16; ++bit )
-    {
-      if( test_case & (1 << bit) )
-      {
-        l.set(bit, true);
-      }
-    }
-
-    // For basic case a little bit testing itself but this is what we expect
-    // and if there is an actual problem it will pop up in a upper layer test.
-
-    auto [num1, count1, num2, count2] = eve::_::compress_store_swizzle_mask_num(l);
-
-    auto [lo, hi] = l.slice();
-    auto [expected_num1, expected_count1] = eve::_::compress_store_swizzle_mask_num(lo);
-    auto [expected_num2, expected_count2] = eve::_::compress_store_swizzle_mask_num(hi);
-
-    TTS_EQUAL(expected_num1,     num1);
-    TTS_EQUAL(expected_num2,     num2);
-    TTS_EQUAL(expected_count1, count1);
-    TTS_EQUAL(expected_count2, count2);
-  }
-};
-#endif

@@ -11,13 +11,15 @@
 
 EVE_NAMESPACE::_
 {
-  template<eve::relative_conditional_expr C, typename T>
-  std::pair<int, int>
-  compress_store_swizzle_mask_num_(EVE_SUPPORTS(vmx_), C c, logical<wide<T, 4>> mask)
+  template<callable_options O, typename T>
+  kumi::array<kumi::tuple<int, std::ptrdiff_t>, 1>
+  compress_mask_num_(EVE_REQUIRES(vmx_), O const& opts, logical<wide<T, 4>> mask, lanes_t<4> g) noexcept
     requires (sizeof(T) == 4)
   {
-         if constexpr ( C::is_complete && !C::is_inverted ) return {0, 0};
-    else if constexpr ( !C::is_complete                   ) return compress_store_swizzle_mask_num(ignore_none, mask && c.mask(as(mask)));
+    using C = rbr::result::fetch_t<condition_key, O>;
+
+         if constexpr ( C::is_complete && !C::is_inverted ) return {kumi::tuple {0, 0}};
+    else if constexpr ( !C::is_complete                   ) return compress_mask_num(mask && opts[condition_key].mask(as(mask)), g);
     else
     {
       using l_t = logical<wide<T, 4>>;
@@ -33,7 +35,7 @@ EVE_NAMESPACE::_
       int desc     = sbits_type{vec_sums(sbits.storage(), sbits_type{0}.storage())}.get(3);
       int num      = desc & 0xf;
       int popcount = desc >> 4;
-      return {num, popcount};
+      return {kumi::tuple {num, popcount}};
     }
   }
 }

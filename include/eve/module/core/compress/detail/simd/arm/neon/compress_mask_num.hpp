@@ -89,12 +89,14 @@ EVE_NAMESPACE::_
     }
   }
 
-  template<eve::relative_conditional_expr C, typename T>
-  std::pair<int, int>
-  compress_store_swizzle_mask_num_(EVE_SUPPORTS(neon128_), C c, logical<wide<T, 4>> mask)
+  template<callable_options O, typename T>
+  kumi::array<kumi::tuple<int, std::ptrdiff_t>, 1>
+  compress_mask_num_(EVE_REQUIRES(neon128_), O const& opts, logical<wide<T, 4>> mask, lanes_t<4> g) noexcept
   {
-         if constexpr ( C::is_complete && !C::is_inverted ) return {0, 0};
-    else if constexpr ( !C::is_complete                   ) return compress_store_swizzle_mask_num(ignore_none, mask && c.mask(as(mask)));
+    using C = rbr::result::fetch_t<condition_key, O>;
+
+         if constexpr ( C::is_complete && !C::is_inverted ) return {kumi::tuple {0, 0}};
+    else if constexpr ( !C::is_complete                   ) return compress_mask_num(mask && opts[condition_key].mask(as(mask)), g);
     else
     {
       using l_t = logical<wide<T, 4>>;
@@ -107,29 +109,38 @@ EVE_NAMESPACE::_
       int desc     = sum4(bits);
       int num      = desc & 0xf;
       int popcount = desc >> 4;
-      return {num, popcount};
+      return {kumi::tuple {num, popcount}};
     }
   }
 
-  template<typename T>
-  std::pair<int, int>
-  compress_store_swizzle_mask_num_(EVE_SUPPORTS(neon128_), logical<wide<T, 8>> mask)
+  template<callable_options O, typename T>
+  kumi::array<kumi::tuple<int, std::ptrdiff_t>, 1>
+  compress_mask_num_(EVE_REQUIRES(neon128_), O const& opts, logical<wide<T, 8>> mask, lanes_t<8> g) noexcept
   {
-    // the sums we do won't fit into a char - needs to be converted to short
-    using l_t = logical<wide<T, 8>>;
+    using C = rbr::result::fetch_t<condition_key, O>;
 
-    using bits_type = typename l_t::bits_type;
+    if constexpr ( !(C::is_complete && C::is_inverted) )
+    {
+      return compress_mask_num(mask && opts[condition_key].mask(as(mask)), g);
+    }
+    else
+    {
+      // the sums we do won't fit into a char - needs to be converted to short
+      using l_t = logical<wide<T, 8>>;
 
-    // See comments in the x86 version for chars
-    bits_type bits = mask.bits();
+      using bits_type = typename l_t::bits_type;
 
-    bits_type elements_bit{0x81, 0x81, 0x83, 0x83, 0x89, 0x89, 0x80, 0x80};
-    bits &= elements_bit;
+      // See comments in the x86 version for chars
+      bits_type bits = mask.bits();
 
-    int desc = sum8(bits);
+      bits_type elements_bit{0x81, 0x81, 0x83, 0x83, 0x89, 0x89, 0x80, 0x80};
+      bits &= elements_bit;
 
-    int num      = desc & 0x1f;
-    int popcount = desc >> 7;
-    return {num, popcount};
+      int desc = sum8(bits);
+
+      int num      = desc & 0x1f;
+      int popcount = desc >> 7;
+      return {kumi::tuple {num, popcount}};
+    }
   }
 }

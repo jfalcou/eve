@@ -137,7 +137,9 @@ EVE_NAMESPACE::_
     if constexpr ( !C::is_complete ) mask = mask && opts[condition_key].mask(as(mask));
 
     v = eve::if_else(mask, v, compress_using_masks_to_left( v ) );
-    auto [lo_idx, lo_count, hi_idx, hi_count] = compress_store_swizzle_mask_num(mask);
+    auto [lo, hi]           = compress_mask_num(mask, lanes<8>);
+    auto [lo_idx, lo_count] = lo;
+    auto [hi_idx, hi_count] = hi;
 
     auto [shuffled_lo, shuffled_hi] = compress_using_masks_shuffle_16{lo_idx, hi_idx}(v);
 
