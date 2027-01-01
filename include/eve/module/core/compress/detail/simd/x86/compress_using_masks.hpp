@@ -10,15 +10,6 @@
 // ssse3 -> avx2 (no bmi) ---------------------------------------------------------
 // mask based (@aqrit from StackOverflow's idea)
 
-/*
-  NOTE:
-    We have 3 implementations: 4 elements, 8 elements and 16 elements.
-    For 4 elements we can process ignore better, utilizing top_bits.
-    For every other case since we do a shift + & we have to use the mask => we use the base case.
-
-    At the moment we don't have an avx-512 implementation, since the logical is different.
-*/
-
 EVE_NAMESPACE::_
 {
   template <std::unsigned_integral T>
@@ -65,85 +56,46 @@ EVE_NAMESPACE::_
   }
 
   template<callable_options O, typename T, width_type N>
-  auto compress_using_masks_shuffle_(EVE_REQUIRES(avx2_), O const&, wide<T, N> v, std::ptrdiff_t num) noexcept
+  kumi::array<wide<T, N>, 1>
+  compress_using_masks_shuffle_(EVE_REQUIRES(avx2_), O const&, wide<T, N> v, kumi::array<int, 1> nums) noexcept
     requires ( std::same_as<abi_t<T, N>, x86_256_> )
   {
     using u_t = eve::as_integer_t<T, unsigned>;
 
     if constexpr ( N == 4 )
     {
-      u_t const* pattern_p = pattern_4_elements_dwords_v<u_t>[num].data();
+      u_t const* pattern_p = pattern_4_elements_dwords_v<u_t>[get<0>(nums)].data();
 
       wide<u_t, N> pattern { eve::as_aligned(pattern_p, lanes_t<N>{}) };
-      return permvar8(v, pattern);
+      return {permvar8(v, pattern)};
     }
     else if constexpr ( N == 8 )
     {
-      u_t const* pattern_p = pattern_8_elements_dwords_v<u_t>[num].data();
+      u_t const* pattern_p = pattern_8_elements_dwords_v<u_t>[get<0>(nums)].data();
 
       wide<u_t, N> pattern {eve::as_aligned(pattern_p, lanes_t<N>{})};
-      return permvar8(v, pattern);
+      return {permvar8(v, pattern)};
     }
   }
 
-
-  struct compress_using_masks_shuffle_16
+  template<callable_options O, typename T>
+  kumi::array<wide<T, 8>, 2>
+  compress_using_masks_shuffle_(EVE_REQUIRES(ssse3_), O const&, wide<T, 16> v, kumi::array<int, 2> nums) noexcept
+    requires ( sizeof(T) == 1 )
   {
-    std::ptrdiff_t lo_idx, hi_idx;
+    using u_t      = eve::as_integer_t<T, unsigned>;
+    using pattern8 = wide<u_t, 8>;
 
-    template <typename T, width_type N>
-    auto operator()(wide<T, N> v) const
-    {
-      using half_wide = wide<T, N / 2>;
+    auto [lo_idx, hi_idx] = nums;
 
-      using u_t = eve::as_integer_t<T, unsigned>;
-      using pattern8 = wide<u_t, 8>;
+    pattern8 lo_shuffle{eve::as_aligned(pattern_8_elements_bytes_v<u_t>[lo_idx].data(), eve::lanes<8>)};
+    pattern8 hi_shuffle{eve::as_aligned(pattern_8_elements_bytes_v<u_t>[hi_idx].data(), eve::lanes<8>)};
 
-      auto lo_shuffle_ptr = eve::as_aligned(pattern_8_elements_bytes_v<u_t>[lo_idx].data(), eve::lanes<8>);
-      auto hi_shuffle_ptr = eve::as_aligned(pattern_8_elements_bytes_v<u_t>[hi_idx].data(), eve::lanes<8>);
+    hi_shuffle |= pattern8{0x08};  // adjust higher idxs +8
 
-      pattern8 lo_shuffle{lo_shuffle_ptr};
-      pattern8 hi_shuffle{hi_shuffle_ptr};
+    wide<T, 8> l = _mm_shuffle_epi8(v, lo_shuffle);
+    wide<T, 8> h = _mm_shuffle_epi8(v, hi_shuffle);
 
-      if constexpr (sizeof(T) == 1)
-      {
-        hi_shuffle |= pattern8{0x08};  // adjust higher idxs +8
-
-        half_wide l = _mm_shuffle_epi8(v, lo_shuffle);
-        half_wide h = _mm_shuffle_epi8(v, hi_shuffle);
-
-        return kumi::tuple{l, h};
-      }
-      else
-      {
-        auto [l, h] = v.slice();
-
-        l = _mm_shuffle_epi8(l, lo_shuffle);
-        h = _mm_shuffle_epi8(h, hi_shuffle);
-
-        return kumi::tuple{l, h};
-      }
-    }
-  };
-
-
-  template<callable_options O, typename T, typename U>
-  auto compress_using_masks_(EVE_REQUIRES(ssse3_), O const& opts, wide<T, 16> v, logical<wide<U, 16>> mask) noexcept
-    requires x86_abi<abi_t<T, 16>> && x86_abi<abi_t<U, 16>>
-  {
-    using C = rbr::result::fetch_t<condition_key, O>;
-    static_assert(!C::is_complete || C::is_inverted, "compress_using_masks: ignore_all has to be handled by the caller");
-
-    if constexpr ( !C::is_complete ) mask = mask && opts[condition_key].mask(as(mask));
-
-    v = eve::if_else(mask, v, compress_using_masks_to_left( v ) );
-    auto [lo, hi]           = compress_mask_num(mask, lanes<8>);
-    auto [lo_idx, lo_count] = lo;
-    auto [hi_idx, hi_count] = hi;
-
-    auto [shuffled_lo, shuffled_hi] = compress_using_masks_shuffle_16{lo_idx, hi_idx}(v);
-
-    return kumi::array{ kumi::tuple{shuffled_lo, static_cast<std::ptrdiff_t>(lo_count)}, kumi::tuple{ shuffled_hi, static_cast<std::ptrdiff_t>(hi_count) } };
+    return {l, h};
   }
-
 }
