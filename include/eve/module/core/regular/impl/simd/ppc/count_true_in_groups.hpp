@@ -11,8 +11,6 @@
 #include <eve/detail/implementation.hpp>
 #include <eve/types/top_bits.hpp>
 
-#include <array>
-
 EVE_NAMESPACE::_
 {
   template<callable_options O, arithmetic_scalar_value T, width_type N, std::ptrdiff_t G>
@@ -30,9 +28,7 @@ EVE_NAMESPACE::_
 
       groups_t counts = vec_popcnt(bit_cast(m.bits() & bits_t {1}, as<groups_t> {}).storage());
 
-      std::array<std::ptrdiff_t, N / G> res;
-      for( std::ptrdiff_t i = 0; i != N / G; ++i ) res[i] = counts.get(i);
-      return kumi::to_array(res);
+      return count_true_in_groups_wide_to_array(counts);
     }
   }
 }

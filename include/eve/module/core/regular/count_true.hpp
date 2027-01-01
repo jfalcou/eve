@@ -88,6 +88,10 @@ EVE_NAMESPACE
 
 #include <eve/module/core/regular/impl/count_true.hpp>
 
+#if defined(EVE_INCLUDE_X86_HEADER)
+#  include <eve/module/core/regular/impl/simd/x86/count_true.hpp>
+#endif
+
 #if defined(EVE_INCLUDE_ARM_SVE_HEADER)
 #  include <eve/module/core/regular/impl/simd/arm/sve/count_true.hpp>
 #endif

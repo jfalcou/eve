@@ -47,6 +47,14 @@ EVE_NAMESPACE::_
     return kumi::to_array(res);
   }
 
+  template<typename T, width_type N>
+  auto count_true_in_groups_wide_to_array(wide<T, N> counts) noexcept
+  {
+    std::array<std::ptrdiff_t, N> res;
+    for( std::ptrdiff_t i = 0; i != N; ++i ) res[i] = counts.get(i);
+    return kumi::to_array(res);
+  }
+
   constexpr bool count_true_in_groups_popcount_is_faster() noexcept
   {
     return current_api >= sse4_2 || current_api >= vsx || current_api == simd128;
@@ -125,19 +133,19 @@ EVE_NAMESPACE::_
       constexpr bits_t one_group       = (bits_t {1} << bits_per_group) - 1;
       constexpr bits_t one_per_element = ~bits_t {0} / ((bits_t {1} << bits_per_element) - 1);
 
-      bits_t bits = m.as_int();
+      bits_t bits = m.as_int() & one_per_element;
 
       std::array<std::ptrdiff_t, L::size() / G> res;
       if constexpr( count_true_in_groups_popcount_is_faster() && (G >= 4 || (G == 2 && L::size() == 4)) )
       {
         for( std::ptrdiff_t i = 0; i != L::size() / G; ++i )
         {
-          res[i] = std::popcount((bits >> (i * bits_per_group)) & one_group) / bits_per_element;
+          res[i] = std::popcount((bits >> (i * bits_per_group)) & one_group);
         }
       }
       else
       {
-        bits = count_true_in_groups_reduce_bit_count<bits_per_group>(bits & one_per_element);
+        bits = count_true_in_groups_reduce_bit_count<bits_per_group>(bits);
         for( std::ptrdiff_t i = 0; i != L::size() / G; ++i )
         {
           res[i] = (bits >> (i * bits_per_group)) & one_group;
