@@ -42,7 +42,7 @@ EVE_NAMESPACE::_
       return 8;
     }
 
-    if( current_api < ssse3 ) return sizeof(T) == 8 ? 2 : 4;
+    if( current_api < ssse3 ) return 2;
 
     if( sizeof(T) == 8 ) return 2;
     if( sizeof(T) == 4 ) return 4;
