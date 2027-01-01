@@ -64,8 +64,8 @@ EVE_NAMESPACE::_
     }
   }
 
-  template <typename T, width_type N>
-  auto compress_using_masks_shuffle_(EVE_SUPPORTS(avx2_), wide<T, N> v, std::ptrdiff_t num) noexcept
+  template<callable_options O, typename T, width_type N>
+  auto compress_using_masks_shuffle_(EVE_REQUIRES(avx2_), O const&, wide<T, N> v, std::ptrdiff_t num) noexcept
     requires ( std::same_as<abi_t<T, N>, x86_256_> )
   {
     using u_t = eve::as_integer_t<T, unsigned>;
@@ -127,10 +127,15 @@ EVE_NAMESPACE::_
   };
 
 
-  template <typename T, typename U>
-  auto compress_using_masks_(EVE_SUPPORTS(ssse3_), ignore_none_, wide<T, 16> v, logical<wide<U, 16>> mask)
+  template<callable_options O, typename T, typename U>
+  auto compress_using_masks_(EVE_REQUIRES(ssse3_), O const& opts, wide<T, 16> v, logical<wide<U, 16>> mask) noexcept
     requires x86_abi<abi_t<T, 16>> && x86_abi<abi_t<U, 16>>
   {
+    using C = rbr::result::fetch_t<condition_key, O>;
+    static_assert(!C::is_complete || C::is_inverted, "compress_using_masks: ignore_all has to be handled by the caller");
+
+    if constexpr ( !C::is_complete ) mask = mask && opts[condition_key].mask(as(mask));
+
     v = eve::if_else(mask, v, compress_using_masks_to_left( v ) );
     auto [lo_idx, lo_count, hi_idx, hi_count] = compress_store_swizzle_mask_num(mask);
 

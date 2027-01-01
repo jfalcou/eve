@@ -109,8 +109,8 @@ EVE_NAMESPACE::_
   constexpr auto pattern_8_elements_bytes_v alignas(sizeof(T) * 8) =
     pattern_8_elements(idxs_bytes<T>);
 
-  template <typename T, width_type N>
-  auto compress_using_masks_shuffle_(EVE_SUPPORTS(cpu_), wide<T, N> v, std::ptrdiff_t num) noexcept
+  template<callable_options O, typename T, width_type N>
+  auto compress_using_masks_shuffle_(EVE_REQUIRES(cpu_), O const&, wide<T, N> v, std::ptrdiff_t num) noexcept
   {
     using u_t   = eve::as_integer_t<T, unsigned>;
     using bytes = typename wide<T, N>::template rebind<std::uint8_t, sizeof(T) * N>;
@@ -175,20 +175,23 @@ EVE_NAMESPACE::_
       auto [l, h] = v.slice();
       auto [ml, mh] = mask.slice();
 
-      auto lr = compress_using_masks(ignore_none, l, ml);
-      auto hr = compress_using_masks(ignore_none, h, mh);
+      auto lr = compress_using_masks(l, ml);
+      auto hr = compress_using_masks(h, mh);
 
       return kumi::cat(lr, hr);
     }
   }
 
-  template<relative_conditional_expr C, typename T, typename U, width_type N>
-  auto compress_using_masks_(EVE_SUPPORTS(cpu_),
-                             C c,
+  template<callable_options O, typename T, typename U, width_type N>
+  auto compress_using_masks_(EVE_REQUIRES(cpu_),
+                             O const& opts,
                              wide<T, N> v,
                              logical<wide<U, N>> mask) noexcept
   {
+    using C = rbr::result::fetch_t<condition_key, O>;
     static_assert(!C::is_complete || C::is_inverted, "compress_using_masks: ignore_all has to be handled by the caller");
+
+    [[maybe_unused]] auto c = opts[condition_key];
 
     if constexpr ( compress_using_masks_max_len<T>() < N )
     {
@@ -196,13 +199,13 @@ EVE_NAMESPACE::_
     }
     else if constexpr ( aggregated_abi<wide<U, N>> )
     {
-      return compress_using_masks(c, v, convert(mask, as<logical<T>>{}));
+      return compress_using_masks[c](v, convert(mask, as<logical<T>>{}));
     }
     // In all of these cases we should remove ignore
     else if constexpr ( N != 4 && !C::is_complete )
     {
       mask = mask && c.mask(as(mask));
-      return compress_using_masks(ignore_none, v, mask);
+      return compress_using_masks(v, mask);
     }
     else if constexpr ( N == 4 )
     {
