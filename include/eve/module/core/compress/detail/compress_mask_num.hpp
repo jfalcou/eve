@@ -25,6 +25,7 @@ EVE_NAMESPACE::_
     template<typename T, width_type N, std::ptrdiff_t G>
     EVE_ABI kumi::array<kumi::tuple<int, int>, N / G>
     operator()(logical<wide<T, N>> mask, lanes_t<G> g) const noexcept
+      requires ( G == 4 || G == 8 ) && ( N >= G )
     {
       return EVE_DISPATCH_CALL(mask, g);
     }

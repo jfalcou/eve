@@ -43,14 +43,17 @@ EVE_NAMESPACE::_
 
   template<callable_options O, typename T>
   kumi::array<kumi::tuple<int, int>, 1>
-  compress_mask_num_(EVE_REQUIRES(sse2_), O const&, logical<wide<T, 8>> mask, lanes_t<8> g) noexcept
+  compress_mask_num_(EVE_REQUIRES(sse2_), O const& opts, logical<wide<T, 8>> mask, lanes_t<8> g) noexcept
     requires (current_api < avx512)
   {
     using C = rbr::result::fetch_t<condition_key, O>;
-    static_assert(C::is_complete && C::is_inverted, "compress_mask_num: ignore is only supported for 4 elements");
 
+    if constexpr ( !(C::is_complete && C::is_inverted) )
+    {
+      return compress_mask_num(mask && opts[condition_key].mask(as(mask)), g);
+    }
     // aggregated
-    if constexpr ( eve::aggregated_abi<wide<T, 8>> )
+    else if constexpr ( eve::aggregated_abi<wide<T, 8>> )
     {
       using half_t = make_integer_t<sizeof(T) / 2, unsigned>;
       auto half = eve::convert(mask, eve::as<logical<half_t>>{});
@@ -108,14 +111,17 @@ EVE_NAMESPACE::_
 
   template<callable_options O, typename T>
   kumi::array<kumi::tuple<int, int>, 2>
-  compress_mask_num_(EVE_REQUIRES(sse2_), O const&, logical<wide<T, 16>> mask, lanes_t<8> g) noexcept
+  compress_mask_num_(EVE_REQUIRES(sse2_), O const& opts, logical<wide<T, 16>> mask, lanes_t<8> g) noexcept
     requires (current_api < avx512) && x86_abi<abi_t<T, 16>> // For aggregated 16 elements
   // just do the base case.
   {
     using C = rbr::result::fetch_t<condition_key, O>;
-    static_assert(C::is_complete && C::is_inverted, "compress_mask_num: ignore is only supported for 4 elements");
 
-    if constexpr ( sizeof(T) == 2 )
+    if constexpr ( !(C::is_complete && C::is_inverted) )
+    {
+      return compress_mask_num(mask && opts[condition_key].mask(as(mask)), g);
+    }
+    else if constexpr ( sizeof(T) == 2 )
     {
       auto to_bytes = eve::convert(mask, eve::as<eve::logical<std::uint8_t>>{});
       return compress_mask_num(to_bytes, g);

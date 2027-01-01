@@ -115,26 +115,32 @@ EVE_NAMESPACE::_
 
   template<callable_options O, typename T>
   kumi::array<kumi::tuple<int, int>, 1>
-  compress_mask_num_(EVE_REQUIRES(neon128_), O const&, logical<wide<T, 8>> mask, lanes_t<8>) noexcept
+  compress_mask_num_(EVE_REQUIRES(neon128_), O const& opts, logical<wide<T, 8>> mask, lanes_t<8> g) noexcept
   {
     using C = rbr::result::fetch_t<condition_key, O>;
-    static_assert(C::is_complete && C::is_inverted, "compress_mask_num: ignore is only supported for 4 elements");
 
-    // the sums we do won't fit into a char - needs to be converted to short
-    using l_t = logical<wide<T, 8>>;
+    if constexpr ( !(C::is_complete && C::is_inverted) )
+    {
+      return compress_mask_num(mask && opts[condition_key].mask(as(mask)), g);
+    }
+    else
+    {
+      // the sums we do won't fit into a char - needs to be converted to short
+      using l_t = logical<wide<T, 8>>;
 
-    using bits_type = typename l_t::bits_type;
+      using bits_type = typename l_t::bits_type;
 
-    // See comments in the x86 version for chars
-    bits_type bits = mask.bits();
+      // See comments in the x86 version for chars
+      bits_type bits = mask.bits();
 
-    bits_type elements_bit{0x81, 0x81, 0x83, 0x83, 0x89, 0x89, 0x80, 0x80};
-    bits &= elements_bit;
+      bits_type elements_bit{0x81, 0x81, 0x83, 0x83, 0x89, 0x89, 0x80, 0x80};
+      bits &= elements_bit;
 
-    int desc = sum8(bits);
+      int desc = sum8(bits);
 
-    int num      = desc & 0x1f;
-    int popcount = desc >> 7;
-    return {kumi::tuple {num, popcount}};
+      int num      = desc & 0x1f;
+      int popcount = desc >> 7;
+      return {kumi::tuple {num, popcount}};
+    }
   }
 }
