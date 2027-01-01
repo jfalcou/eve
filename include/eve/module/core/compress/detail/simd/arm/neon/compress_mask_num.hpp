@@ -90,7 +90,7 @@ EVE_NAMESPACE::_
   }
 
   template<callable_options O, typename T>
-  kumi::array<kumi::tuple<int, int>, 1>
+  kumi::array<kumi::tuple<int, std::ptrdiff_t>, 1>
   compress_mask_num_(EVE_REQUIRES(neon128_), O const& opts, logical<wide<T, 4>> mask, lanes_t<4> g) noexcept
   {
     using C = rbr::result::fetch_t<condition_key, O>;
@@ -114,7 +114,7 @@ EVE_NAMESPACE::_
   }
 
   template<callable_options O, typename T>
-  kumi::array<kumi::tuple<int, int>, 1>
+  kumi::array<kumi::tuple<int, std::ptrdiff_t>, 1>
   compress_mask_num_(EVE_REQUIRES(neon128_), O const& opts, logical<wide<T, 8>> mask, lanes_t<8> g) noexcept
   {
     using C = rbr::result::fetch_t<condition_key, O>;

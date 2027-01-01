@@ -12,7 +12,7 @@
 EVE_NAMESPACE::_
 {
   template<callable_options O, typename T>
-  kumi::array<kumi::tuple<int, int>, 1>
+  kumi::array<kumi::tuple<int, std::ptrdiff_t>, 1>
   compress_mask_num_(EVE_REQUIRES(vmx_), O const& opts, logical<wide<T, 4>> mask, lanes_t<4> g) noexcept
     requires (sizeof(T) == 4)
   {

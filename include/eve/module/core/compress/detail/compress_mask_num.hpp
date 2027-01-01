@@ -23,7 +23,7 @@ EVE_NAMESPACE::_
   struct compress_mask_num_t : callable<compress_mask_num_t, Options, relative_conditional_option>
   {
     template<typename T, width_type N, std::ptrdiff_t G>
-    EVE_ABI kumi::array<kumi::tuple<int, int>, N / G>
+    EVE_ABI kumi::array<kumi::tuple<int, std::ptrdiff_t>, N / G>
     operator()(logical<wide<T, N>> mask, lanes_t<G> g) const noexcept
       requires ( G == 4 || G == 8 ) && ( N >= G )
     {

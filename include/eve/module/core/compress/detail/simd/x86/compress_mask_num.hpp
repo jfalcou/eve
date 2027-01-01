@@ -12,7 +12,7 @@
 EVE_NAMESPACE::_
 {
   template<callable_options O, typename T>
-  kumi::array<kumi::tuple<int, int>, 1>
+  kumi::array<kumi::tuple<int, std::ptrdiff_t>, 1>
   compress_mask_num_(EVE_REQUIRES(sse2_), O const& opts, logical<wide<T, 4>> mask, lanes_t<4> g) noexcept
     requires (current_api < avx512) && (sizeof(T) <= 4)
   {
@@ -42,7 +42,7 @@ EVE_NAMESPACE::_
   }
 
   template<callable_options O, typename T>
-  kumi::array<kumi::tuple<int, int>, 1>
+  kumi::array<kumi::tuple<int, std::ptrdiff_t>, 1>
   compress_mask_num_(EVE_REQUIRES(sse2_), O const& opts, logical<wide<T, 8>> mask, lanes_t<8> g) noexcept
     requires (current_api < avx512)
   {
@@ -110,7 +110,7 @@ EVE_NAMESPACE::_
   }
 
   template<callable_options O, typename T>
-  kumi::array<kumi::tuple<int, int>, 2>
+  kumi::array<kumi::tuple<int, std::ptrdiff_t>, 2>
   compress_mask_num_(EVE_REQUIRES(sse2_), O const& opts, logical<wide<T, 16>> mask, lanes_t<8> g) noexcept
     requires (current_api < avx512) && x86_abi<abi_t<T, 16>> // For aggregated 16 elements
   // just do the base case.

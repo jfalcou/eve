@@ -15,7 +15,7 @@
 EVE_NAMESPACE::_
 {
   template<callable_options O, typename T, width_type N, std::ptrdiff_t G>
-  kumi::array<kumi::tuple<int, int>, N / G>
+  kumi::array<kumi::tuple<int, std::ptrdiff_t>, N / G>
   compress_mask_num_(EVE_REQUIRES(cpu_), O const& opts, logical<wide<T, N>> mask, lanes_t<G> g) noexcept
   {
     using C   = rbr::result::fetch_t<condition_key, O>;
@@ -59,7 +59,7 @@ EVE_NAMESPACE::_
       num += 3 * mask.get(3);
       num += 9 * mask.get(4);
       num += 9 * mask.get(5);
-      return {kumi::tuple {num, static_cast<int>(count_true(mask))}};
+      return {kumi::tuple {num, count_true(mask)}};
     }
   }
 }
