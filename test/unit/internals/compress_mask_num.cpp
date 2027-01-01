@@ -7,161 +7,93 @@
 //==================================================================================================
 #include "test.hpp"
 
-#if defined(EVE_SIMD_IS_ANY_FIXED_SVE)
-TTS_CASE("compress_store helpers")
-{
-  TTS_PASS("Nothing to do here");
-};
-#else
 #include <eve/module/core/compress/detail/compress_mask_num.hpp>
 
+#include <array>
 #include <bit>
+#include <cstdint>
 #include <random>
-TTS_CASE_TPL("compress_mask_num 4 elements",eve::test::scalar::all_types)
-<typename T>(tts::type<T>)
+
+namespace
 {
-  using mask_t = eve::logical<eve::wide<T, 4>>;
-
-  auto expected_shuffle_num = [](mask_t mask) {
-    int res = 0;
-    if (mask.get(0)) res += 1;
-    if (mask.get(1)) res += 2;
-    if (mask.get(2)) res += 4;
-    return res;
-  };
-
-  auto run = [&](auto ignore)
-  {
-    for( bool m0 : {false, true} ) {
-      for( bool m1 : {false, true} ) {
-        for( bool m2 : {false, true} ) {
-          for( bool m3 : {false, true} ) {
-            mask_t mask {m0, m1, m2, m3};
-            mask_t mask_with_ignore = mask && ignore.mask(eve::as(mask));
-
-            int expected_num = expected_shuffle_num(mask_with_ignore);
-
-            // complete
-            {
-              auto [actual_num, actual_count] = get<0>(eve::_::compress_mask_num[ignore](mask, eve::lanes<4>));
-              TTS_EQUAL(expected_num, actual_num);
-
-              std::ptrdiff_t expected_count = eve::count_true(mask_with_ignore);
-              TTS_EQUAL(expected_count, actual_count);
-            }
-          }
-        }
-      }
-    }
-  };
-
-  run(eve::ignore_none);
-  run(eve::ignore_all);
-  run(eve::ignore_first(2));
-  run(eve::ignore_extrema(1, 1));
-  run(eve::ignore_extrema(0, 2));
-  run(eve::ignore_last(2));
-};
-
-TTS_CASE_TPL("compress_mask_num 8 elements",eve::test::scalar::all_types)
-<typename T>(tts::type<T>)
+template<std::ptrdiff_t G>
+kumi::tuple<int, int> expected_chunk(std::uint32_t bits)
 {
-  using mask_t = eve::logical<eve::wide<T, 8>>;
-
-  std::array<int, 6> count_for_element {1, 1, 3, 3, 9, 9};
-
-  for( std::uint32_t i = 0; i < (1 << 6); ++i )
+  constexpr auto weights = []
   {
-    mask_t l {false};
+    if constexpr( G == 4 ) return std::array {1, 2, 4, 0};
+    else                   return std::array {1, 1, 3, 3, 9, 9, 0, 0};
+  }();
 
-    int num   = 0;
-    int count = std::popcount(i);
+  int num = 0, count = 0;
+  for( int i = 0; i != G; ++i )
+  {
+    int bit = (bits >> i) & 1;
+    num += bit * weights[i];
+    count += bit;
+  }
+  return {num, count};
+}
 
-    for( std::uint32_t bit = 0; bit != 6; ++bit )
-    {
-      if( i & (1 << bit) )
+template<std::ptrdiff_t G, typename T, std::ptrdiff_t N>
+void check(std::uint32_t bits, int skip_first, int skip_last, auto ignore)
+{
+  eve::logical<eve::wide<T, N>> mask([&](int i, int) { return ((bits >> i) & 1) != 0; });
+
+  std::uint32_t kept = 0;
+  for( int i = skip_first; i < N - skip_last; ++i ) kept |= bits & (1u << i);
+
+  auto actual = eve::_::compress_mask_num[ignore](mask, eve::lanes<G>);
+
+  kumi::for_each_index(
+      [&](auto chunk, auto actual_chunk)
       {
-        l.set(bit, true);
-        num += count_for_element[bit];
-      }
-    }
+        auto [actual_num, actual_count]     = actual_chunk;
+        auto [expected_num, expected_count] = expected_chunk<G>(kept >> (chunk * G));
+        TTS_EQUAL(actual_num, expected_num);
+        TTS_EQUAL(actual_count, expected_count);
+      },
+      actual);
+}
 
+template<std::ptrdiff_t G, typename T, std::ptrdiff_t N>
+void random_masks()
+{
+  // compress is native here and never uses compress_mask_num
+  if constexpr( eve::current_api >= eve::avx512 || eve::current_api >= eve::sve
+                || eve::current_api >= eve::rvv )
+  {
+    TTS_PASS("compress_mask_num is not used on this platform");
+  }
+  else
+  {
+    std::mt19937                    gen;
+    std::uniform_int_distribution<> offset {0, N};
+
+    for( int i = 0; i != 1000; ++i )
     {
-      auto [actual_num, actual_count] = get<0>(eve::_::compress_mask_num(l, eve::lanes<8>));
-      TTS_EQUAL(num, actual_num);
-      TTS_EQUAL(count, actual_count);
-    }
+      std::uint32_t bits  = gen();
+      int           first = offset(gen);
+      int           last  = std::uniform_int_distribution<> {0, static_cast<int>(N) - first}(gen);
 
-    ++count;
-
-    {
-      l.set(6, true);
-      auto [actual_num, actual_count] = get<0>(eve::_::compress_mask_num(l, eve::lanes<8>));
-      TTS_EQUAL(num, actual_num);
-      TTS_EQUAL(count, actual_count);
-      l.set(6, false);
-    }
-
-    {
-      l.set(7, true);
-      auto [actual_num, actual_count] = get<0>(eve::_::compress_mask_num(l, eve::lanes<8>));
-      TTS_EQUAL(num, actual_num);
-      TTS_EQUAL(count, actual_count);
-      l.set(7, false);
-    }
-
-    ++count;
-
-    {
-      l.set(6, true);
-      l.set(7, true);
-      auto [actual_num, actual_count] = get<0>(eve::_::compress_mask_num(l, eve::lanes<8>));
-      TTS_EQUAL(num, actual_num);
-      TTS_EQUAL(count, actual_count);
+      check<G, T, N>(bits, 0, 0, eve::ignore_none);
+      check<G, T, N>(bits, N, 0, eve::ignore_all);
+      check<G, T, N>(bits, first, 0, eve::ignore_first(first));
+      check<G, T, N>(bits, 0, last, eve::ignore_last(last));
+      check<G, T, N>(bits, first, last, eve::ignore_extrema(first, last));
     }
   }
-};
+}
+}
 
-TTS_CASE_TPL("compress_mask_num 16 elements",eve::test::scalar::all_types)
-<typename T>(tts::type<T>)
-{
-  using mask_t = eve::logical<eve::wide<T, 16>>;
+TTS_CASE_TPL("compress_mask_num 4 elements", eve::test::scalar::all_types)
+<typename T>(tts::type<T>) { random_masks<4, T, 4>(); };
 
-  std::array<int, 1000> test_cases;
+TTS_CASE_TPL("compress_mask_num 8 elements", eve::test::scalar::all_types)
+<typename T>(tts::type<T>) { random_masks<8, T, 8>(); };
 
-  std::mt19937 gen;
-  std::uniform_int_distribution<> dis{0, 1 << 16};
+TTS_CASE_TPL("compress_mask_num 16 elements", eve::test::scalar::all_types)
+<typename T>(tts::type<T>) { random_masks<8, T, 16>(); };
 
-  std::generate(test_cases.begin(), test_cases.end(), [&]()mutable{
-    return dis(gen);
-  });
-
-  for( int test_case : test_cases) {
-    mask_t l {false};
-
-    for( std::uint32_t bit = 0; bit != 16; ++bit )
-    {
-      if( test_case & (1 << bit) )
-      {
-        l.set(bit, true);
-      }
-    }
-
-    // For basic case a little bit testing itself but this is what we expect
-    // and if there is an actual problem it will pop up in a upper layer test.
-
-    auto [chunk1, chunk2] = eve::_::compress_mask_num(l, eve::lanes<8>);
-    auto [num1, count1]   = chunk1;
-    auto [num2, count2]   = chunk2;
-
-    auto [lo, hi] = l.slice();
-    auto [expected_num1, expected_count1] = get<0>(eve::_::compress_mask_num(lo, eve::lanes<8>));
-    auto [expected_num2, expected_count2] = get<0>(eve::_::compress_mask_num(hi, eve::lanes<8>));
-
-    TTS_EQUAL(expected_num1,     num1);
-    TTS_EQUAL(expected_num2,     num2);
-    TTS_EQUAL(expected_count1, count1);
-    TTS_EQUAL(expected_count2, count2);
-  }
-};
-#endif
+TTS_CASE_TPL("compress_mask_num 32 elements", eve::test::scalar::all_types)
+<typename T>(tts::type<T>) { random_masks<8, T, 32>(); };
