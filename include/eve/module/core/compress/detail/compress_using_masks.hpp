@@ -27,7 +27,7 @@
 // For 4 elements we do a complete shuffle of the first 3 elements
 // The last one element is always written.
 //
-// Shuffle of 3 elements is 2^3 = 8 - so we store 8 patterns.
+// Shuffle of 3 elements is 2^3 = 8 - so we store 8 shuffle masks.
 //
 // Example:
 //   mask:            [ false, true, false, false]
@@ -38,15 +38,15 @@
 // 8 elements.
 // ==================
 // The first thing we do is combine each pair of adjacent elements.
-// if_else(mask, x, slide_left(x, 1)) would work but we use a cheaper shuffle.
+// if_else(m, x, slide_left(x, 1)) would work but we use a cheaper shuffle.
 //
 // This reduces variativity.
 // Last 2 elements are OK to store.
 // For all previous pairs we reduce the number of options from 4 to 3.
 // [0, 0], [1, 0] and [0, 1], [1, 1].
 //
-// This means we have 3 * 3 * 3 = 27 options, so we need to store 27 patterns.
-// The question is - how do you go from the mask to the pattern number (it's not just top bits).
+// This means we have 3 * 3 * 3 = 27 options, so we need to store 27 shuffle masks.
+// The question is - how do you go from the logical to the shuffle mask number (it's not just top bits).
 //
 // The easiest way is to do it as a base3 number: each 2 elements are a base 3 digit.
 // This is a popcount for 2 elements.
