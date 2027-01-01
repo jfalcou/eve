@@ -209,7 +209,7 @@ EVE_NAMESPACE::_
     }
     else if constexpr ( N == 4 )
     {
-      auto [num, count] = compress_store_swizzle_mask_num[c](mask);
+      auto [num, count] = get<0>(compress_mask_num[c](mask, lanes<4>));
       kumi::tuple cur { compress_using_masks_shuffle(v, num), static_cast<std::ptrdiff_t>(count) };
       return kumi::array{ cur };
     }
@@ -219,7 +219,7 @@ EVE_NAMESPACE::_
       // Two last elements don't matter.
       v = eve::if_else(mask, v, compress_using_masks_to_left( v ) );
 
-      auto [num, count] = compress_store_swizzle_mask_num(mask);
+      auto [num, count] = get<0>(compress_mask_num(mask, lanes<8>));
       kumi::tuple cur { compress_using_masks_shuffle(v, num), static_cast<std::ptrdiff_t>(count) };
       return kumi::array{ cur };
     }
