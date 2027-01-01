@@ -87,28 +87,6 @@ EVE_NAMESPACE::_
   }
 
 
-  template <typename T, width_type N>
-  wide<T, N> compress_using_masks_to_left_(EVE_SUPPORTS(avx_), wide<T, N> v)
-    requires ( std::same_as<abi_t<T, N>, x86_256_> && sizeof(T) <= 4 )
-  {
-         if constexpr ( std::same_as<T, float>                ) return _mm256_permute_ps   (v, _MM_SHUFFLE(0, 3, 2, 1));
-    else if constexpr ( sizeof(T) == 4                        ) return _mm256_shuffle_epi32(v, _MM_SHUFFLE(0, 3, 2, 1));
-    else if constexpr ( sizeof(T) == 2 && current_api == avx2 )
-    {
-      v = _mm256_shufflehi_epi16(v, _MM_SHUFFLE(0, 3, 2, 1));
-      v = _mm256_shufflelo_epi16(v, _MM_SHUFFLE(0, 3, 2, 1));
-      return v;
-    }
-    else if constexpr ( sizeof(T) == 2 )
-    {
-      auto [l, h] = v.slice();
-      l = _mm_bsrli_si128(l, 2);
-      h = _mm_bsrli_si128(h, 2);
-      return {l, h};
-    }
-    else return compress_using_masks_to_left_(EVE_RETARGET(cpu_), v);
-  }
-
   struct compress_using_masks_shuffle_16
   {
     std::ptrdiff_t lo_idx, hi_idx;

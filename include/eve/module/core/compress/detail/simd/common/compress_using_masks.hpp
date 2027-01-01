@@ -11,7 +11,7 @@
 #include <eve/detail/function/byte_16_runtime_shuffle.hpp>
 
 #include <eve/module/core/regular/if_else.hpp>
-#include <eve/module/core/regular/slide_left.hpp>
+#include <eve/module/core/regular/shuffle_v2.hpp>
 #include <eve/module/core/regular/zip.hpp>
 
 #include <bit>
@@ -145,9 +145,9 @@ EVE_NAMESPACE::_
   }
 
   template <typename T, width_type N>
-  auto compress_using_masks_to_left_(EVE_SUPPORTS(cpu_), wide<T, N> v)
+  auto compress_using_masks_to_left(wide<T, N> v) noexcept
   {
-    return eve::slide_left(v, eve::index<1>);
+    return shuffle_v2(v, [](int i, int) { return i % 2 == 0 ? i + 1 : we_; });
   }
 
   template <typename T>
