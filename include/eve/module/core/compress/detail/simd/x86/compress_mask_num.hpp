@@ -48,16 +48,16 @@ EVE_NAMESPACE::_
   {
     using C = rbr::result::fetch_t<condition_key, O>;
 
-    if constexpr ( !(C::is_complete && C::is_inverted) )
-    {
-      return compress_mask_num(mask && opts[condition_key].mask(as(mask)), g);
-    }
     // aggregated
-    else if constexpr ( eve::aggregated_abi<wide<T, 8>> )
+    if constexpr ( eve::aggregated_abi<wide<T, 8>> )
     {
       using half_t = make_integer_t<sizeof(T) / 2, unsigned>;
       auto half = eve::convert(mask, eve::as<logical<half_t>>{});
-      return compress_mask_num(half, g);
+      return compress_mask_num[opts](half, g);
+    }
+    else if constexpr ( !(C::is_complete && C::is_inverted) )
+    {
+      return compress_mask_num(mask && opts[condition_key].mask(as(mask)), g);
     }
     else if constexpr ( sizeof(T) == 4 )
     {

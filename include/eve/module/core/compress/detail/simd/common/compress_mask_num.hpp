@@ -22,17 +22,17 @@ EVE_NAMESPACE::_
     using w_t = wide<T, N>;
     using l_t = logical<w_t>;
 
-    // 4 elements can ignore in top_bits
-    if constexpr ( N != 4 && !(C::is_complete && C::is_inverted) )
-    {
-      return compress_mask_num(mask && opts[condition_key].mask(as(mask)), g);
-    }
-    else if constexpr ( aggregated_abi<w_t> && sizeof(T) > 1 )
+    if constexpr ( aggregated_abi<w_t> && sizeof(T) > 1 )
     {
       // convert to half integers
       // happens to be optimal everywhere where it matters in practice
       using half_t = make_integer_t<sizeof(T) / 2, unsigned>;
       return compress_mask_num[opts](convert(mask, as<logical<half_t>>{}), g);
+    }
+    // 4 elements can ignore in top_bits
+    else if constexpr ( N != 4 && !(C::is_complete && C::is_inverted) )
+    {
+      return compress_mask_num(mask && opts[condition_key].mask(as(mask)), g);
     }
     else if constexpr ( N > G )
     {
