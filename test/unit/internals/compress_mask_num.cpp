@@ -63,8 +63,8 @@ TTS_CASE_WITH("compress_mask_num", eve::test::simd::all_types, tts::random_logic
   }
   else
   {
+    if constexpr( L::size() < 4  ) TTS_PASS("compress_mask_num needs at least 4 elements");
     if constexpr( L::size() >= 4 ) compress_mask_num_test<4>(mask);
     if constexpr( L::size() >= 8 ) compress_mask_num_test<8>(mask);
-    if constexpr( L::size() < 4 ) TTS_PASS("compress_mask_num needs at least 4 elements");
   }
 };
