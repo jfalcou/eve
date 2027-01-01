@@ -6,18 +6,15 @@
 **/
 //==================================================================================================
 #include "test.hpp"
+#include "unit/ignores_test.hpp"
 
 #include <eve/module/core/compress/detail/compress_mask_num.hpp>
 
 #include <array>
-#include <bit>
-#include <cstdint>
-#include <random>
 
 namespace
 {
-template<std::ptrdiff_t G>
-kumi::tuple<int, int> expected_chunk(std::uint32_t bits)
+template<std::ptrdiff_t G> kumi::tuple<int, int> expected_chunk(auto mask, std::ptrdiff_t chunk)
 {
   constexpr auto weights = []
   {
@@ -26,38 +23,37 @@ kumi::tuple<int, int> expected_chunk(std::uint32_t bits)
   }();
 
   int num = 0, count = 0;
-  for( int i = 0; i != G; ++i )
+  for( std::ptrdiff_t i = 0; i != G; ++i )
   {
-    int bit = (bits >> i) & 1;
-    num += bit * weights[i];
-    count += bit;
+    if( !mask.get(chunk * G + i) ) continue;
+    num += weights[i];
+    ++count;
   }
   return {num, count};
 }
 
-template<std::ptrdiff_t G, typename T, std::ptrdiff_t N>
-void check(std::uint32_t bits, int skip_first, int skip_last, auto ignore)
+template<std::ptrdiff_t G, typename L> void compress_mask_num_test(L mask)
 {
-  eve::logical<eve::wide<T, N>> mask([&](int i, int) { return ((bits >> i) & 1) != 0; });
-
-  std::uint32_t kept = 0;
-  for( int i = skip_first; i < N - skip_last; ++i ) kept |= bits & (1u << i);
-
-  auto actual = eve::_::compress_mask_num[ignore](mask, eve::lanes<G>);
-
-  kumi::for_each_index(
-      [&](auto chunk, auto actual_chunk)
+  test_ignores_for<L::size()>(
+      [&](auto ignore)
       {
-        auto [actual_num, actual_count]     = actual_chunk;
-        auto [expected_num, expected_count] = expected_chunk<G>(kept >> (chunk * G));
-        TTS_EQUAL(actual_num, expected_num);
-        TTS_EQUAL(actual_count, expected_count);
-      },
-      actual);
+        L mask_with_ignore = mask && ignore.mask(eve::as(mask));
+
+        kumi::for_each_index(
+            [&](auto chunk, auto actual)
+            {
+              auto [actual_num, actual_count]     = actual;
+              auto [expected_num, expected_count] = expected_chunk<G>(mask_with_ignore, chunk);
+              TTS_EQUAL(actual_num, expected_num) << mask << ignore;
+              TTS_EQUAL(actual_count, expected_count) << mask << ignore;
+            },
+            eve::_::compress_mask_num[ignore](mask, eve::lanes<G>));
+      });
+}
 }
 
-template<std::ptrdiff_t G, typename T, std::ptrdiff_t N>
-void random_masks()
+TTS_CASE_WITH("compress_mask_num", eve::test::simd::all_types, tts::random_logicals {})
+<typename L>(L mask)
 {
   // compress is native here and never uses compress_mask_num
   if constexpr( eve::current_api >= eve::avx512 || eve::current_api >= eve::sve
@@ -67,33 +63,8 @@ void random_masks()
   }
   else
   {
-    std::mt19937                    gen;
-    std::uniform_int_distribution<> offset {0, N};
-
-    for( int i = 0; i != 1000; ++i )
-    {
-      std::uint32_t bits  = gen();
-      int           first = offset(gen);
-      int           last  = std::uniform_int_distribution<> {0, static_cast<int>(N) - first}(gen);
-
-      check<G, T, N>(bits, 0, 0, eve::ignore_none);
-      check<G, T, N>(bits, N, 0, eve::ignore_all);
-      check<G, T, N>(bits, first, 0, eve::ignore_first(first));
-      check<G, T, N>(bits, 0, last, eve::ignore_last(last));
-      check<G, T, N>(bits, first, last, eve::ignore_extrema(first, last));
-    }
+    if constexpr( L::size() >= 4 ) compress_mask_num_test<4>(mask);
+    if constexpr( L::size() >= 8 ) compress_mask_num_test<8>(mask);
+    if constexpr( L::size() < 4 ) TTS_PASS("compress_mask_num needs at least 4 elements");
   }
-}
-}
-
-TTS_CASE_TPL("compress_mask_num 4 elements", eve::test::scalar::all_types)
-<typename T>(tts::type<T>) { random_masks<4, T, 4>(); };
-
-TTS_CASE_TPL("compress_mask_num 8 elements", eve::test::scalar::all_types)
-<typename T>(tts::type<T>) { random_masks<8, T, 8>(); };
-
-TTS_CASE_TPL("compress_mask_num 16 elements", eve::test::scalar::all_types)
-<typename T>(tts::type<T>) { random_masks<8, T, 16>(); };
-
-TTS_CASE_TPL("compress_mask_num 32 elements", eve::test::scalar::all_types)
-<typename T>(tts::type<T>) { random_masks<8, T, 32>(); };
+};

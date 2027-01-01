@@ -436,6 +436,17 @@ namespace tts
   template<typename F> constexpr auto constant(F f) { return constant_t<F> {f}; }
 
   //================================================================================================
+  // Every element is randomly true or false
+  //================================================================================================
+  struct random_logicals
+  {
+    template<typename D> auto operator()(type<D>, auto...) const
+    {
+      return convert_as(random_value(0, 1) == 1, type<boolean_type_t<D>> {});
+    }
+  };
+
+  //================================================================================================
   //================================================================================================
   template<typename T, typename V> requires( requires(V v) { v(eve::as<T>{}); } )
   struct conversion<T, V>
